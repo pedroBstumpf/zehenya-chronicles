@@ -2,7 +2,7 @@
 
 Pessoas, animais, criaturas e caravanas têm vida própria: dormem, trabalham, viajam, caçam e negociam, **com ou sem o jogador por perto**. Nada disso é uma IA que pensa. São **tags de costume**, só para NPCs, que dizem o que cada um faz conforme a hora, a estação e o lugar.
 
-Pedido do Pedro em 16/12/2026. Decisão: [ADR-0013](adr/0013-mundo-vivo-por-tags.md).
+Pedido do Pedro em 16/12/2026. Decisão: [ADR-0013](decisoes.md#adr-0013).
 
 ## 1. Como funciona
 ```mermaid
@@ -83,8 +83,6 @@ O editor de mapas marca os **pontos**: `cama`, `trabalho`, `taverna`, `templo`, 
 - Viajar e descansar gastam períodos inteiros. A ação **Esperar** pula para o próximo.
 - A luz muda ao longo do dia, com uma camada de cor sobre o mapa.
 
-Antes, explorar não gastava tempo. Mudou porque, com o relógio parado, ninguém veria uma rotina acontecer.
-
 ## 5. Perto e longe
 | | Perto: o mapa em que você está | Longe: o resto do mundo |
 |---|---|---|
@@ -156,14 +154,14 @@ Na virada da estação, grupos que perderam gente se refazem em parte. Isso impe
 | Mesma semente, mesmo mundo | sim |
 | Tempo com algum assentamento em escassez | 1% |
 
-O modelo é leve e estável. **Dois ajustes para a F2-02**: a escassez quase não aparece, então as caravanas precisam perder a carga ao ser assaltadas, o que o protótipo não fazia; e a escolta se repete a cada período, e deve contar uma vez por viagem.
+O modelo é leve e estável. **Dois ajustes para a F3-04**: a escassez quase não aparece, então as caravanas precisam perder a carga ao ser assaltadas, o que o protótipo não fazia; e a escolta se repete a cada período, e deve contar uma vez por viagem.
 
 ## 11. Em que tarefa entra
 | Tarefa | Parte |
 |--------|-------|
 | F0-05 | Costumes usam o mesmo motor de tags |
-| F1-06 | Relógio, luz do dia e rotina dos moradores da vila |
-| F1-07 | Testemunhas, percepção, Renome e Postura |
-| F2-01 | Estações e clima no mapa-múndi |
-| F2-02 | Grupos que viajam, encontros, rotas de comércio e rumores |
-| F3-02 a F3-05 | Moradores e fauna de cada região, só com dados |
+| F3-01 | Relógio, luz do dia e rotina dos moradores da vila |
+| F3-02 | Testemunhas, percepção, Renome e Postura |
+| F3-03 | Estações e clima no mapa-múndi |
+| F3-04 | Grupos que viajam, encontros, rotas de comércio e rumores |
+| F4-01 a F4-04 | Moradores e fauna de cada região, só com dados |

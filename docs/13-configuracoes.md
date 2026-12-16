@@ -4,12 +4,12 @@ Blocos para a F0-01 e a F0-02. Cada um é um arquivo do repositório.
 
 **Testados em 15/12/2026**, num projeto descartável em Linux com Python 3.13: lint, tipos, testes e fronteiras passam; import proibido e `random` são barrados; os hooks numeram os commits e recusam mensagens fora do formato. O `ci.yml` passou só no verificador de sintaxe. Nada disso foi executado no Windows: a F0-01 confirma os hooks, e a F0-02, o CI.
 
-Depois da F0-02, vale o arquivo do repositório, não este documento.
+**Documento temporário**: a F0-02 o apaga, porque os arquivos passam a existir no repositório.
 
 ## F0-01
 
 ### `pyproject.toml`
-O `pygame-ce` tem a versão fixada de propósito ([ADR-0011](adr/0011-desenho-pela-placa-de-video.md)).
+O `pygame-ce` tem a versão fixada de propósito ([ADR-0011](decisoes.md#adr-0011)).
 
 `TID251` proíbe `random` e `pickle`. O `Rng` do domínio é o único que usa `random`, com `# noqa: TID251, S311` e o motivo ao lado.
 
@@ -182,9 +182,9 @@ if __name__ == "__main__":
 ```
 
 ### `tools/git/check_commit_msg.py`
-O escopo novo entra aqui e no `docs/12`.
+O escopo novo entra só aqui.
 ```python
-"""Confere o formato `NNNN tipo(escopo): descrição` (docs/12).
+"""Confere o formato `NNNN tipo(escopo): descrição` (docs/03).
 
 Hook commit-msg: recebe o arquivo da mensagem. No CI: `--range BASE..HEAD`.
 """

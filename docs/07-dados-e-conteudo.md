@@ -12,11 +12,10 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ## Pastas
 ```text
 data/
-├── config/      # palette.json, input.json, audio.json
+├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json
 ├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
-├── alignments/  # mantras, com as tags que os confirmam e contrariam
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
 ├── promises/    # Promessas, com 5 marcos e recompensas
 ├── conditions/  # Condições: Limite, tags, duração, crescimento, nomes por parte do corpo
@@ -46,6 +45,7 @@ data/
 - Todo arquivo de definições tem `"schema": 1` e uma lista `"entries"`.
 - `id` único **no seu tipo**, em inglês, `snake_case`, nunca reaproveitado.
 - Textos por chave: `"name_key": "creature.forest_wolf.name"`.
+- Asset se cita por **id** (`portraits/forest_wolf`), sem pasta nem extensão ([docs/05](05-arte-e-audio.md#trocar-os-assets)).
 - Campo desconhecido é erro (`extra="forbid"`): pega digitação errada.
 - Um arquivo grande demais se divide por região ou arquétipo. O leitor junta todos os da pasta.
 
@@ -185,7 +185,7 @@ Costumes de NPCs, Defeitos, eventos, diálogos, missões, mapas e itens usam **o
 | `has_item` · `has_coins` | `give_item` · `take_item` · `give_coins` · `take_coins` |
 | `party_has_tag` · `companion_in_party` | `recruit` · `change_bond` · `apply_condition` · `treat_condition` |
 | `stance_above` · `stance_below` · `renown_at_least` · `bond_at_least` | `change_stance` · `raise_renown` · `grant_title` · `mark_goal` · `gain_story_point` |
-| `has_background` · `has_alignment` · `has_scar` · `path_mark` | `add_path_mark` · `tag_choice` · `make_promise` · `keep_promise` · `break_promise` · `gain_xp` |
+| `has_background` · `has_scar` · `path_mark` | `add_path_mark` · `tag_choice` · `make_promise` · `keep_promise` · `break_promise` · `gain_xp` |
 | `season` · `period` · `weather` · `region` | `advance_time` · `start_encounter` · `move_to_map` |
 | `action_has_tag` · `place_has_tag` · `target_has_tag` | `set_activity` · `spread_rumor` |
 | `all_of` · `any_of` · `not` | `add_tag` · `remove_tag` |
@@ -271,7 +271,7 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 
 ## Receita: criar um inimigo
 1. Escreva a entrada em `data/creatures/` e os textos em `pt_br.json`.
-2. Gere o provisório: `uv run python tools/make_placeholder.py portrait <nome>`.
+2. Gere o provisório: `uv run python tools/make_placeholder.py`.
 3. Ponha-o num encontro de `data/encounters/`.
 4. Rode `check_content.py` e o simulador no encontro.
 5. Jogue o encontro. Nenhuma linha de Python deve mudar.

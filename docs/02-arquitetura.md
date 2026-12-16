@@ -55,9 +55,9 @@ sequenceDiagram
 - **Evento**: o que aconteceu (`ConditionApplied`, `LimitReached`, `ActorMoved`). A cena só anima eventos e **nunca calcula regra**.
 - `preview` e `apply` usam a mesma função de cálculo, então a prévia nunca mente.
 
-- **Reação**: `apply` de um ataque pode devolver `AwaitingReaction` em vez do resultado. A cena mostra o painel, faz o teste de tempo e manda o comando `React(reação, acerto)`. O domínio recebe só o grau do acerto (`perfect`, `good`, `miss`, `off`), nunca segundos: continua puro e testável ([ADR-0014](adr/0014-reacao-com-teste-de-tempo.md)).
+- **Reação**: `apply` de um ataque pode devolver `AwaitingReaction` em vez do resultado. A cena mostra o painel, faz o teste de tempo e manda o comando `React(reação, acerto)`. O domínio recebe só o grau do acerto (`perfect`, `good`, `miss`, `off`), nunca segundos: continua puro e testável ([ADR-0014](decisoes.md#adr-0014)).
 
-Esse formato também deixa aberta a porta para replays e multiplayer ([ADR-0007](adr/0007-um-jogador.md)).
+Esse formato também deixa aberta a porta para replays e multiplayer ([ADR-0007](decisoes.md#adr-0007)).
 
 ## Estado do jogo
 - **`GameState`**: grupo, mundo, tempo, missões, Influência e sementes. É o que vai para o save.
@@ -73,7 +73,7 @@ O combate é um **modo** da cena de exploração, não uma cena nova: a câmera,
 3. Recalcular a visão **só se** alguém se moveu ou uma porta mudou.
 4. `draw` pelo `Canvas`, numa área de 1920×1080 que se ajusta à janela, com bordas se a proporção for outra.
 
-A F0-03 decide se o `Canvas` usa a placa de vídeo ou a CPU ([ADR-0011](adr/0011-desenho-pela-placa-de-video.md)).
+A F0-03 decide se o `Canvas` usa a placa de vídeo ou a CPU ([ADR-0011](decisoes.md#adr-0011)).
 
 ## Quadro do mapa, em ordem
 1. Para cada andar abaixo do foco, do mais fundo ao mais próximo: imagem, objetos, tokens visíveis e névoa daquele andar.
@@ -97,23 +97,10 @@ Conversões só em `engine/camera.py` e `domain/world/hex.py`.
 | Código | Origem | O que acontece |
 |--------|--------|----------------|
 | `content_invalid` | JSON fora do formato ou id órfão | Em desenvolvimento, para com arquivo e campo; no CI, falha |
-| `asset_missing` | Imagem ou som ausente | Mostra o quadriculado magenta e registra no log |
+| `asset_missing` | Id sem arquivo em nenhuma camada | Mostra o quadriculado magenta e registra no log |
 | `save_corrupted` | Save ilegível | Oferece a cópia anterior (`.bak`) |
 | `save_newer` | Save de versão mais nova | Explica e não abre |
 | `unexpected` | Qualquer outro | Salva o log e mostra onde ele está |
 
 ## Decisões
-| Tema | Decisão | ADR |
-|------|---------|-----|
-| Linguagem e biblioteca | Python 3.13 e pygame-ce | [0001](adr/0001-python-e-pygame-ce.md) |
-| Organização | Camadas com domínio puro | [0002](adr/0002-camadas-com-dominio-puro.md) |
-| Movimento | Livre na exploração, grade dinâmica no combate, hexágonos no mapa-múndi | [0003](adr/0003-grade-dinamica-e-hexagonos.md) |
-| Regras | Motor de tags dirigido por dados | [0004](adr/0004-motor-de-tags.md) |
-| Conteúdo | JSON validado e editor de mapas próprio | [0005](adr/0005-conteudo-em-json-e-editor-proprio.md) |
-| Saves e sorte | JSON versionado e semente | [0006](adr/0006-saves-e-aleatoriedade.md) |
-| Multiplayer | Fora da v1.0.0 | [0007](adr/0007-um-jogador.md) |
-| Repositório e ambiente | Público, Windows, uv | [0008](adr/0008-repositorio-e-ambiente.md) |
-| Mundo vivo | Tags de costume, calculadas por período | [0013](adr/0013-mundo-vivo-por-tags.md) |
-| Personagens | Tokens | [0009](adr/0009-personagens-como-tokens.md) |
-| Verticalidade | Andares sobrepostos | [0010](adr/0010-andares-sobrepostos.md) |
-| Desenho | Placa de vídeo, com CPU de reserva | [0011](adr/0011-desenho-pela-placa-de-video.md) |
+Os motivos e o que foi descartado estão em [decisoes.md](decisoes.md).

@@ -38,12 +38,12 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 |----------|-----------:|------------------------------|
 | Hexágonos no mapa-múndi | 19 (raio 2) | 3 regiões abertas e a Terra Corrompida |
 | Locais feitos à mão | 8 | 2 por região, com 1 a 3 andares cada |
-| Andares de mapa | cerca de 22 | 16 nos locais e 6 nos mapas de encontro. Montados no editor; cerca de 4 têm ilustração própria |
+| Andares de mapa | cerca de 22 | 16 nos locais e 6 nos mapas de encontro, montados no editor |
 | Mapas de encontro | 6 modelos | 2 por região aberta, com variação de objetos, inimigos e clima |
 | Companheiros prontos | 4 | NPCs com Nível, história e Questline próprios. O jogador também pode **criar** os seus. Grupo de 2 a 5, contando o protagonista |
-| Aspectos | 72, oito por arquétipo | Lista no [docs/06 §3](06-sistemas-de-jogo.md#lista-de-aspectos); mais 30 Defeitos |
+| Aspectos | 72, oito por arquétipo | Lista no [docs/06 §3](12-aspectos-e-defeitos.md#lista-de-aspectos); mais 30 Defeitos |
 | Formas de ação | 8 | Genéricas: mudam conforme o Aspecto |
-| Habilidades | 29 | As do livro, nos Níveis 3 e 6 do Aspecto |
+| Habilidades | 15 | Das 29 do livro; as outras na `v1.2.0` ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)) |
 | Inimigos | 12 | 4 por região aberta. A tag `corrompido` cria as versões do fim do jogo |
 | Chefes | 4, e 1 menor | 3 tenentes com 2 Fases, o final com 3, e o Minotauro |
 | NPCs com nome | 30 | Rotina por tags de costume ([docs/15](15-mundo-vivo-e-npcs.md)) |
@@ -55,7 +55,7 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | Promessas | 8 | Escolhas de diálogo, com consequência |
 | Rótulos que o jogador aplica | 12 | Usam o mesmo motor de tags |
 | Rótulos de Background | 18 a 24 | Uma vantagem de regra cada |
-| Posses | 2 montarias, 3 casas, 3 lojas | Uma casa e uma loja por assentamento aberto |
+| Montarias | 2 | Casas e lojas próprias ficam para a `v1.2.0` |
 | Caminhos para o final | 3 | Herói, Guardião e Nêmesis, sobre a mesma espinha ([docs/08](08-mundo-e-narrativa.md#estrutura-da-história)) |
 
 **Mundo semiaberto** quer dizer: depois da introdução, três regiões podem ser visitadas em qualquer ordem. As missões e o Nível dos inimigos, visível no mapa, orientam o jogador. A quarta região, a Terra Corrompida, abre quando um dos caminhos avança.
@@ -63,10 +63,11 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 ### Fora da v1.0.0
 | Item do GDD | Motivo | Situação |
 |-------------|--------|----------|
-| Multiplayer | Dobra o custo de quase todo sistema | Depois da v1.0.0 ([ADR-0007](adr/0007-um-jogador.md)), decidido pelo Pedro em 15/12/2026 |
+| Multiplayer | Dobra o custo de quase todo sistema | Depois da v1.0.0 ([ADR-0007](decisoes.md#adr-0007)), decidido pelo Pedro em 15/12/2026 |
 | Caminhos Governante, Mercador e Clérigo | Cada um pede sistemas próprios (exército, economia, divindades) | Candidatos a updates |
 | Voo, mergulho e parkour livre | Exigem física de altura | A v1 tem até 3 andares, escadas, escalada, pulo e queda |
 | Mapas criados por jogadores | Pedem tutorial, proteção e suporte | Primeiro update, `v1.1.0` ([docs/14 §12](14-mapas-andares-e-visao.md#12-mapas-fixos-e-mapas-dos-jogadores)) |
+| Criação de itens, casas e lojas próprias, Alinhamento, 14 Habilidades | Cada um é uma tarefa, e nenhum é preciso para o jogo ter começo, meio e fim | `v1.2.0`. Regras prontas no docs/06 |
 | Dublagem | Custo | Sem previsão |
 | Escolha livre de qualquer hexágono inicial | Cada início pede introdução própria | A v1 oferece 3 pontos de partida |
 
@@ -127,35 +128,6 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 5. Evoluir Aspectos, equipar o grupo e ver o mundo mudar.
 6. Seguir um dos três caminhos até a Terra Corrompida e o final.
 
-## Requisitos funcionais
-| ID | Requisito | Fase |
-|----|-----------|:----:|
-| RF-01 | Explorar mapas com movimento livre, colisão, andares, campo de visão e névoa | 1 |
-| RF-02 | Interagir com objetos e conversar com NPCs, com escolhas condicionais | 1 |
-| RF-03 | Lutar por turnos, em grade dinâmica, no mapa da exploração | 1 |
-| RF-04 | Combinar tags de personagens, itens e terreno, com a prévia do resultado | 1 |
-| RF-05 | Criar o protagonista por Aspectos, com retrato, borda e cor | 1 |
-| RF-06 | Evoluir por Treinos, Objetivos, Promessas e Quase Morte | 1 |
-| RF-07 | Salvar e carregar em 3 espaços, mais salvamento automático | 1 |
-| RF-16 | Ver moradores seguirem a própria rotina conforme a hora | 1 |
-| RF-18 | Esconder-se e ser percebido, conforme luz, som e visão | 1 |
-| RF-19 | Ganhar e perder Renome e Postura com cidades, facções e espécies, com consequências | 1 |
-| RF-20 | Criar o passado do protagonista com Rótulos de Background | 1 |
-| RF-21 | Marcar Objetivos próprios e fazer Promessas, no diário | 2 |
-| RF-23 | Subir de Nível, aumentar as barras e gastar Pontos de Estória | 1 |
-| RF-24 | Alcançar um Limite, passar pela Rolagem de Morte e carregar Cicatrizes e Heranças | 1 |
-| RF-25 | Acampar e passar dias na cidade com ações por personagem: treinar, tratar, criar, reunir informações | 2 |
-| RF-22 | Comprar montarias, casas e lojas | 2 |
-| RF-08 | Viajar pelo mapa-múndi, gastando períodos do dia | 2 |
-| RF-09 | Encontrar eventos aleatórios com escolhas e consequências | 2 |
-| RF-10 | Aceitar, cumprir, falhar e perder missões com prazo | 2 |
-| RF-11 | Criar companheiros ou recrutar NPCs prontos, e controlá-los no combate | 2 |
-| RF-12 | Usar itens, equipamentos e lojas | 2 |
-| RF-13 | Ver dia, noite, estação, clima e Influência alterarem o mundo | 2 |
-| RF-17 | Encontrar caravanas, animais e criaturas que viajam e interagem sozinhos, e ouvir rumores do que houve longe | 2 |
-| RF-14 | Chegar ao final por três caminhos | 3 |
-| RF-15 | Configurar volume, tela, teclas, tamanho do texto e velocidade | 4 |
-
 ## Requisitos não funcionais
 | ID | Requisito | Meta | Como medir |
 |----|-----------|------|------------|
@@ -166,21 +138,26 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | RNF-05 | Compatibilidade | Saves desde a v0.2.0 abrem na v1.0.0 | Teste com saves guardados |
 | RNF-06 | Legibilidade | Tokens, textos e ícones legíveis em 720p, 1080p e 1440p, em qualquer zoom | Conferência visual |
 | RNF-09 | Memória | Até 1 GB com o maior mapa aberto | `tools/perf.py` |
-| RNF-07 | Acesso | Tudo jogável só com teclado; nenhuma informação só por cor | Checklist da F4-02 |
-| RNF-08 | Distribuição | Um `.zip` para Windows, até 300 MB, sem instalar Python | Build da F0-02 e da F4-03 |
+| RNF-07 | Acesso | Tudo jogável só com teclado; nenhuma informação só por cor | Checklist da F5-02 |
+| RNF-08 | Distribuição | Um `.zip` para Windows, até 300 MB, sem instalar Python | Build da F0-02 e da F5-05 |
 
 **Alerta** (15/12/2026): no experimento com andares, o desenho pela CPU levou 25,2 ms em 1080p com 3 andares, acima da meta. Por isso a forma de desenhar é a primeira prova técnica do projeto, na F0-03 ([docs/14 §8](14-mapas-andares-e-visao.md#8-medições-do-experimento)).
 
 ## Decisões em aberto
 Cada uma tem prazo. As do mapa estão no [docs/14](14-mapas-andares-e-visao.md#10-perguntas-em-aberto).
 
-**Já decididas pelo Pedro em 15/12/2026**: o nome é Zehenya; o repositório é público; o multiplayer fica para depois da v1.0.0; cenários com tokens e andares; regras do VTT adaptadas, com Aspectos de lista em 9 Árvores de Habilidades; mapa-múndi hexagonal; caminhos Herói, Guardião e Nêmesis; mapas montados com pincel, assets e ilustrações pontuais; mapas de jogadores na `v1.1.0`. **Em 16/12/2026**: NPCs com rotina por tags de costume; um Defeito por Tema; um Aspecto evoluído por vez; escopo reduzido; grade dinâmica no combate; Renome; Furtividade; protagonista camponês com Background; posses; começar com Guerreiro, Ladrão e Feiticeiro (depois, os 9); Nêmesis fica na v1.0.0; **o livro Estória é a referência das regras** ([docs/17](17-estoria-no-jogo.md)).
+O que já está decidido está em [decisoes.md](decisoes.md) e no documento de cada área.
 
 | Pergunta | Recomendação | Decidir até |
 |----------|--------------|-------------|
-| Revisar a lista de 72 Aspectos e 30 Defeitos; escrever os Backgrounds | O Pedro. Listas no [docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos) | **F1-10** |
-| **Quanto custam montarias, casas e lojas?** Itens já têm fórmula | O Pedro decide, com a conta de ganho por hora em mãos | **F2-06** |
-| `madrugador` é quem fica acordado até tarde ou quem acorda cedo? | Dois costumes: `notívago` e `madrugador` ([docs/15 §2](15-mundo-vivo-e-npcs.md#2-tags-de-costume)) | F1-06 |
-| Quem é o vilão e por que está preso? | Definir em uma página, com o segredo que o jogador descobre | F2-07 |
-| Por que o camponês sai de casa? | Um acontecimento na vila inicial, igual para todos, com reações ao Background | F1-12 |
-| Quem são os 4 companheiros prontos? | Um por faixa de Nível ([docs/06 §8](06-sistemas-de-jogo.md#8-companheiros)), cada um com uma Questline pessoal | F2-05 |
+| Revisar a lista de 72 Aspectos e 30 Defeitos; escrever os Backgrounds | O Pedro. Listas no [docs/12](12-aspectos-e-defeitos.md) | **F2-03** |
+| **Quanto custa uma montaria?** Itens já têm fórmula | O Pedro decide, com a conta de ganho por hora em mãos | **F3-07** |
+| `madrugador` é quem fica acordado até tarde ou quem acorda cedo? | Dois costumes: `notívago` e `madrugador` ([docs/15 §2](15-mundo-vivo-e-npcs.md#2-tags-de-costume)) | F3-01 |
+| Quem é o vilão e por que está preso? | Definir em uma página, com o segredo que o jogador descobre | F3-08 |
+| Por que o camponês sai de casa? | Um acontecimento na vila inicial, igual para todos, com reações ao Background | F2-05 |
+| Quem são os 4 companheiros prontos? | Um por faixa de Nível ([docs/06 §8](06-sistemas-de-jogo.md#8-companheiros)), cada um com uma Questline pessoal | F3-06 |
+| Um bando no mapa-múndi vira quantos na luta? | 1 integrante = 1 token, até 8; quem sobra, foge | F3-04 |
+| Morador importante pode morrer? | Cai e se recupera, salvo se o jogador insistir, com aviso | F3-02 |
+| Como ensinar? | Uma ideia por vez: andar, tag, luta, andar de cima, Aspecto | F2-05 |
+| Explorar recompensa? | Todo mapa tem 1 segredo em outro andar e 1 atalho | F2-05 |
+| Há níveis de dificuldade? | Três, que mudam só o teste das Reações: +2, 0, −2 | F5-02 |

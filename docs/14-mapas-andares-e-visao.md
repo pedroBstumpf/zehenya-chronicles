@@ -2,7 +2,7 @@
 
 O mapa local funciona como a mesa de um VTT: cenários ilustrados, paredes invisíveis, tokens que andam livremente na exploração, campo de visão e névoa de guerra. O diferencial são os **andares sobrepostos**: imagens empilhadas por onde os personagens circulam e se veem, de cima para baixo e de baixo para cima.
 
-Referência de funcionamento: o VTT do Pedro, [Game Master's Dream](https://github.com/pedroBstumpf/DiceTag) (repositório DiceTag), lido em 15/12/2026. Decisões e motivos: [ADR-0003](adr/0003-grade-dinamica-e-hexagonos.md) e [ADR-0010](adr/0010-andares-sobrepostos.md).
+Referência de funcionamento: o VTT do Pedro, [Game Master's Dream](https://github.com/pedroBstumpf/DiceTag) (repositório DiceTag), lido em 15/12/2026. Decisões e motivos: [ADR-0003](decisoes.md#adr-0003) e [ADR-0010](decisoes.md#adr-0010).
 
 | Na ponte | No desfiladeiro | Na torre |
 |---|---|---|
@@ -13,7 +13,7 @@ As imagens vêm de um experimento em pygame-ce, com arte provisória gerada por 
 ## 1. Peças de um mapa
 | Peça | O que é |
 |------|---------|
-| **Andar** | Um nível do mapa, montado com fundo, pinceladas e assets (§6). O andar 0 é opaco; os de cima têm partes transparentes |
+| **Andar** | Um nível do mapa, montado com fundo, pinceladas e assets (§11). O andar 0 é opaco; os de cima têm partes transparentes |
 | **Abertura** | Parte transparente de um andar. É por ela que se vê e se cai. É onde nada foi pintado ou onde se usou a borracha |
 | **Parede** | Linha, círculo ou porta, invisível para o jogador |
 | **Asset fixo** | Imagem parada que faz parte do cenário: pedra, tapete, tronco |
@@ -76,7 +76,7 @@ Ninguém cai por acidente: andar não entra em abertura, o personagem para na bo
 - **Exploração**: livre, com WASD ou clique no destino. Os companheiros seguem o líder e contornam obstáculos.
 - **Colisão**: o token é um círculo. Ao encostar numa parede, desliza ao longo dela.
 - **Correr**: segurar `Shift` leva de 7 para 12,5 quadrados por segundo. Correr faz barulho e encerra o modo furtivo. No combate, `Shift` só acelera a animação; a distância por ação é a mesma.
-- **Combate**: aparece a **grade dinâmica**, com quadrados de 75 cm. O token comum ocupa 2 × 2. Regras em [docs/06 §6](06-sistemas-de-jogo.md#6-combate).
+- **Combate**: aparece a **grade dinâmica**, com quadrados de 75 cm. O token comum ocupa 2 × 2. Regras em [docs/09](09-combate.md).
 
 **Malha interna**: ao carregar, o mapa é dividido em células de 25 cm, que o jogador nunca vê. Serve para achar caminhos e para montar a grade: cada quadrado do combate são 3 × 3 células e fica bloqueado se a maior parte delas estiver em parede ou abertura.
 
@@ -154,7 +154,7 @@ O limite para 60 fps é 16,7 ms. A névoa é a parte mais cara: 60% do quadro co
 
 **Conclusões**
 - numpy é necessário, e a visão só é recalculada quando alguém se move ou uma porta muda.
-- Desenhar na CPU em 1080p não basta para três andares. A saída está no [ADR-0011](adr/0011-desenho-pela-placa-de-video.md) e é decidida na F0-03, no PC do Pedro.
+- Desenhar na CPU em 1080p não basta para três andares. A saída está no [ADR-0011](decisoes.md#adr-0011) e é decidida na F0-03, no PC do Pedro.
 - Memória: 449 MB no experimento, com cópias prontas de cada andar em cada profundidade.
 
 ## 9. Limitações e respostas
@@ -181,7 +181,7 @@ O limite para 60 fps é 16,7 ms. A névoa é a parte mais cara: 60% do quadro co
 | Empurrar alguém de um andar mata? | Em geral não: uma Ameaça de 4 de Poder por andar, e só com 6 de Poder sobrando | decidido |
 
 ## 11. Como um andar é montado
-Motivos e comparação: [ADR-0012](adr/0012-mapas-montados-e-fundidos.md).
+Motivos e comparação: [ADR-0012](decisoes.md#adr-0012).
 
 | Ordem | Camada | Vai para | Exemplo |
 |:---:|--------|----------|---------|
@@ -206,9 +206,9 @@ Motivos e comparação: [ADR-0012](adr/0012-mapas-montados-e-fundidos.md).
 - Formatos: redondo suave, redondo duro, irregular e borracha. Tamanho e força ajustáveis.
 
 ### Assets
-- Formatos aceitos: **PNG e WebP**, com transparência. O editor converte para WebP ao importar.
-- **Importar**: arrastar o arquivo para a janela. O editor pede nome, tamanho em metros, categoria, tipo de parede e tags, e guarda tudo. Da segunda vez em diante, o asset já chega com colisão.
-- **Animados**: WebP animado. GIF também abre, mas a transparência dele é só "tem ou não tem", o que deixa fumaça e fogo com borda dura; no teste, as bordas suaves se perderam. O editor converte o formato, mas não recupera a suavidade.
+- Formatos aceitos: **PNG e WebP**, com transparência. O `check_assets.py --fix` converte para WebP.
+- **Biblioteca**: o editor lista `data/props/`. Cada peça traz tamanho em metros, categoria, tipo de parede e tags, então já chega com colisão. Peça nova é uma linha nesses dados; arrastar arquivos para a janela fica para a `v1.1.0`.
+- **Animados**: só WebP animado. O GIF perde as bordas suaves.
 - 60 assets animados de 128 px custaram 0,9 ms por quadro. Limite: 60 por mapa, 24 quadros cada.
 
 ## 12. Mapas fixos e mapas dos jogadores

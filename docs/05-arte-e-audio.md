@@ -1,7 +1,44 @@
 # 05 — Arte e áudio
 
-Em 15/12/2026 o pixel art deu lugar a **cenários ilustrados com tokens**, como numa mesa virtual de RPG. Os motivos são facilidade de produção, liberdade criativa e simplicidade. As seções de arte do brief em Pygame deixam de valer.
+Cenários ilustrados com tokens, como numa mesa virtual de RPG. **Até a F5-03, todo asset é provisório, gerado por Python**; este documento diz como fazer o definitivo e como trocar um pelo outro.
 
+## Trocar os assets
+**Em uma frase**: ponha o arquivo novo em `assets/game/`, com o mesmo id do provisório, e abra o jogo. Nenhuma linha de código muda.
+
+### Como funciona
+O código e os dados pedem um **id**, como `portraits/forest_wolf`. Nunca um caminho, uma extensão ou um tamanho em pixels. O `AssetStore` procura nas camadas, em ordem:
+
+```text
+assets/game/portraits/forest_wolf.*          1º  arte definitiva
+assets/placeholder/portraits/forest_wolf.*   2º  gerado por Python
+quadriculado magenta, com aviso no log       3º  não existe
+```
+A ordem fica em `data/config/assets.json` (`"layers": ["game", "placeholder"]`). Acrescentar uma camada no começo troca o jogo inteiro de estilo, sem apagar nada.
+
+### O que deixa a troca segura
+| Regra | Por quê |
+|-------|---------|
+| O **tamanho na tela vem dos dados**, não da imagem: metros no mapa, unidades na interface | um retrato de 128 px e um de 1024 px ocupam o mesmo lugar |
+| **Colisão, cobertura e tags ficam em `data/props/`** | trocar o desenho da pedra não muda o mapa |
+| Muda a resolução; **não muda a proporção** | o `check_assets.py` recusa uma imagem achatada |
+| Imagem parada e WebP animado são **o mesmo tipo** para o código | uma fogueira pode ganhar animação depois |
+| Nenhuma regra lê cor ou pixel. Exceção: a abertura de um andar vem da transparência | ao trocar a ilustração de um andar, regrave o mapa no editor |
+| Som segue igual: id, camadas, volume nos dados | música provisória também se troca |
+| Cores e fontes da interface em `palette.json` e `fonts.json` | mudar o visual dos menus é mudar dados |
+
+### Passo a passo
+1. `uv run python tools/check_assets.py --missing` lista o que ainda é provisório, do mais visto ao menos visto, com id, proporção e tamanho sugerido.
+2. Faça a imagem, em PNG ou WebP, e salve em `assets/game/<id>`.
+3. `uv run python tools/check_assets.py --fix` converte para WebP, confere a proporção e pede a origem para o `CREDITS.csv`.
+4. Abra o jogo com `--watch-assets`: ele recarrega a imagem a cada vez que você salva.
+5. Não gostou? Apague o arquivo: o provisório volta.
+
+### Os provisórios
+`tools/make_placeholder.py` lê `data/` e gera **tudo o que falta**: texturas, objetos, retratos com iniciais e cor da família, ícones, bordas e sons curtos. O mesmo id dá sempre a mesma imagem. São legíveis, e não bonitos: bastam para jogar e testar. Nunca se retoca um provisório à mão; ou se muda o gerador, ou se faz o definitivo.
+
+**A prova**: um teste abre o jogo só com `placeholder`, e outro com uma camada de imagens de tamanhos diferentes. Os dois percorrem a mesma jornada. Se um id, tamanho ou extensão escapar para o código, o teste quebra. Nasce na F0-04 com a tela de título e cresce com cada jornada do smoke.
+
+**Ordem de troca na F5-03**: interface e título → retratos → kit da Floresta → demais kits → eventos e mapa-múndi.
 ## Direção
 **Uma mesa de RPG que ganhou vida.** O mapa parece uma ilustração feita à mão, vista de cima: é montado no editor com texturas, pinceladas e assets desenhados no mesmo estilo. Os personagens são tokens. A interface é o grimório do cartógrafo: capa de couro, filetes de ouro, páginas de pergaminho.
 
@@ -140,7 +177,7 @@ flowchart LR
 1. **O jogo nunca espera pela arte.** O rascunho usa texturas lisas: chão, água, parede, abertura.
 2. Assets com IA: gere **em lote, com a mesma referência de estilo**, e confira vista de cima, luz e fundo transparente.
 3. Para um lugar marcante, o editor exporta a planta do andar, com paredes e escala, para guiar a ilustração.
-4. Arte final tem o mesmo nome e tamanho do provisório. Trocar não exige código.
+4. Para trocar o provisório, veja [Trocar os assets](#trocar-os-assets).
 5. Um mapa só está pronto depois de jogado.
 
 ### Kit de bioma
@@ -154,13 +191,13 @@ flowchart LR
 
 **Noite e estações não pedem arte nova**: são camadas de cor e matiz sobre o mesmo mapa, com neve e folhas como pinceladas opcionais.
 
-**O kit da Floresta vem primeiro e define o padrão.**
+**O kit da Floresta vem primeiro e define o padrão dos outros.** Vale a pena aprovar o estilo antes de fazer o segundo.
 
 ## Pastas e nomes
 ```text
 assets/
 ├── references/      # imagens aprovadas, não vão para o build
-├── placeholder/     # rascunhos, mesma estrutura de game/
+├── placeholder/     # gerados por Python, mesma estrutura de game/
 ├── game/
 │   ├── textures/    # forest/grass.webp
 │   ├── props/       # forest/barrel.webp, forest/campfire.webp (animado)
@@ -189,7 +226,9 @@ Nomes em inglês, `snake_case`.
 - Animados com até 24 quadros.
 - Retratos quadrados.
 - Nome no padrão e linha no `CREDITS.csv`.
-- Lista do que ainda é rascunho, por região.
+- Nenhum caminho ou extensão de asset dentro de `src/` e `data/`: só ids.
+- Proporção igual à do provisório.
+- Lista do que ainda é provisório, por região.
 
 ## Áudio
 Instrumentos medievais com a sensação de uma história moderna e acolhedora. *Kingdom Hearts* e *The Legend of Zelda* são referência de emoção, não de melodia.

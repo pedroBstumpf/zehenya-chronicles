@@ -1,4 +1,4 @@
-# 17 — O Estória no jogo, sem Narrador
+# 16 — O Estória sem Narrador
 
 O livro *Estória — Livro Básico de Regras* (Pedro Bianchi, edição revisada de 2026) é a **referência principal das regras** (Pedro, 16/12/2026). O [docs/06](06-sistemas-de-jogo.md) diz como cada regra funciona no jogo. Este documento diz **quem faz o papel do Narrador**, onde o jogo difere do livro e o que ficou em dúvida.
 
@@ -58,74 +58,31 @@ Na mesa, o Narrador faz três trabalhos: **inventa**, **julga** e **conduz**. No
 - **Escrever Aspectos livres.** O computador não os entenderia. O nome do Tema, do Objetivo, dos itens e do passado continuam livres.
 - **O bom senso.** Um Narrador vê que a regra ficou boba e muda. O jogo não vê: por isso há tetos, simulador e teste com pessoas.
 
-## 2. Regra por regra
-**Igual** = a do livro. **Adaptada** = a mesma ideia, fechada para o computador. **Do jogo** = não está no livro.
+## 2. Onde o jogo difere do livro
+O que não está aqui é igual ao livro; o [docs/06](06-sistemas-de-jogo.md) e o [docs/09](09-combate.md) citam a página de cada regra.
 
-| Regra | Página | Situação | [docs/06](06-sistemas-de-jogo.md) |
-|-------|:---:|----------|:---:|
-| Tudo é Rótulo com Nível | 17 | Igual, com tags por baixo | §1 |
-| Rolagem de Poder e as cinco faixas | 35–36 | **Igual** | §2 |
-| Até dois Aspectos, máximo +12 | 35 | **Igual** | §2 |
-| Itens que ajudam e itens que reforçam | 36–37 | **Igual** | §7 |
-| Aplicar Poder | 38–39 | Adaptada: divisão padrão, livre no Crítico | §2 |
-| Vantagem e Desvantagem de ±2 | 46 | Igual, com lista fechada | §2 |
-| Poder Crescente | 39 | Adaptada: virou a tabela de combinações | §1 |
-| Três Temas, Defeito Nível 2, 2 Treinos | 22–25 | **Igual** | §3 |
-| Aspectos escritos pelo jogador | 23 | Adaptada: lista de 72 | §3 |
-| Pontos de Aspecto pela Idade | 19 | Igual. Adulto = os 6 pontos já decididos | §3 |
-| Habilidades nos Níveis 3 e 6 | 26–29 | **Igual**: as 29, com as ofertas por Aspecto | §4 |
-| Formas de ação no mapa | — | Do jogo | §4 |
-| Treino: SA e SN | 25 | Igual; limite por Cena é proposta | §5 |
-| Objetivo, marcos e Realização | 23–24 | Adaptada: 7 modelos | §5 |
-| Promessas com 5 marcos | 21 | Adaptada: marcos por fato | [docs/08](08-mundo-e-narrativa.md#promessas) |
-| Pontos de Estória, máximo 2 | 45 | Igual; Rótulos de uma lista | §5 |
-| Alinhamento | 20 | Adaptada: 12 mantras, conferidos por dia | §5 |
-| Nível e XP | — | Do jogo (Pedro) | §5 |
-| Turnos alternados | 35 | **Igual** | §6 |
-| Uma ação por turno | 35 | **Difere**: duas (Pedro) | §6 |
-| Poder contra Poder | 43 | **Igual**: é a conta do dano | §6 |
-| Cansaço da Reação | 44 | **Igual** | §6 |
-| Teste de tempo | — | Do jogo (Pedro) | §6 |
-| Limites de 12, com Condições que se acumulam | 30 | Igual na conta; a tela mostra o que resta, e o teto cresce com o Nível (Pedro) | §5–6 |
-| Duração das Condições | 41–42 | Igual, com tipo em dados | §6 |
-| Tratar, uma vez por Cena | 41 | **Igual** | §6 |
-| Chefes: categorias, Fases, Limite de Fase | 59–62 | Igual; o chefe anda e faz uma ação | §6 |
-| Criação de itens | 54 | Igual, com ingredientes por tipo | §7 |
-| Laços de −6 a +6, Nêmesis | 21 | Igual. Substitui a Confiança | §8 |
-| Desafios de 4 a 24 | 42 | Igual. Substitui a Oposição | §9 |
-| Rolagem de Sorte | 40 | **Igual** | §9 |
-| Furtividade e armadilhas | 39–40 | **Igual** | §10 |
-| Renome de 1 a 6 e Título | 19 | Igual | §11 |
-| Postura por cidade, facção e espécie | — | Do jogo (Pedro): o sinal que o livro deixa ao Narrador | §11 |
-| Pratas e preço por Rótulo | 20, 56 | Igual. Substitui o Eiro | §13 |
-| Métodos e Escolas da Mana | 63–67 | Adaptada | §14 |
-| Custo da magia igual ao Poder usado | 59 | Igual ao Long Shot, agora em toda luta (Pedro) | §14 |
-| Morte, Cicatriz e Herança | 48–50 | Igual, com três opções de mortalidade | §15 |
-| Acampamento e Estadia | 52–57 | Igual, ligados ao relógio | §16 |
+| Assunto | Livro | No jogo | Motivo |
+|---------|-------|---------|--------|
+| Ações por turno | uma (p. 35) | **duas** (Pedro) | na grade, andar custa uma |
+| Nível e XP | "ninguém sobe de nível" (p. 44) | barra de Nível × 10 (Pedro) | calibra regiões, chefes e companheiros |
+| Limites | fixos em 12 (p. 30) | +2 pontos por Nível; a tela mostra o que resta (Pedro) | sensação de crescer; o Chefe Lendário ganhou uma ação para acompanhar |
+| Reação | só dados | com teste de tempo (Pedro) | o turno do inimigo vira jogo |
+| Aspectos | escritos pelo jogador (p. 23) | lista de 72 | o computador não julga texto |
+| Formas de ação | não há | 8 | o mapa tem alcance e área |
+| Dividir o Poder | livre (p. 38) | padrão por ação; livre no Crítico e na magia | ritmo da luta |
+| Custo da magia | só no Long Shot (p. 59) | o Poder usado, em toda luta, escolhido depois de rolar (Pedro) | o livro deixa em aberto (p. 68) |
+| Poder Crescente | o Narrador decide (p. 39) | tabela de combinações de tags | — |
+| Objetivos | livres (p. 24) | 7 modelos que o jogo acompanha | — |
+| Alinhamento | por sessão (p. 20) | por dia. *Na v1.2.0* | não há sessão |
+| Refazer uma rolagem com PE | não há | 1 vez por Cena, +5 (Pedro) | — |
+| Renome | alcance de 1 a 6 (p. 19) | igual, mais **Postura** de −6 a +6 por grupo (Pedro) | o livro deixa o sinal ao Narrador |
+| Promessa e Realização | 1 PE | 1 PE e 5 de XP | liga os dois sistemas |
+| Morte | Rolagem de Morte (p. 48) | igual, com opções Branda e Implacável | — |
 
-## 3. Onde o livro e as decisões do Pedro se chocam
-O livro manda. Nestes pontos havia uma decisão anterior do Pedro, e por isso cada escolha está à vista:
-
-| Assunto | Decisão anterior | Livro | Ficou | Por quê |
-|---------|------------------|-------|-------|---------|
-| Ações por turno | duas | uma | **duas** | a grade faz andar custar uma; no livro, andar é de graça |
-| Nível e XP | barra de Nível × 10 | "ninguém sobe de nível" | **barra mantida, como medida** | calibra regiões, chefes e companheiros |
-| Prêmio por Nível | 1 PE e 2 pontos de barra | o Limite não cresce | **1 PE e 2 pontos** | confirmado pelo Pedro; o Chefe Lendário ganhou uma segunda ação para acompanhar |
-| Aspectos na rolagem | um | dois | **dois** | é o que dá força ao golpe; a base fixa "4 +" saiu |
-| Treinar | um Estudo por vez | 2 por Tema, todos juntos | **livro** | e "Estudo" passou a se chamar **Treino** |
-| Custo de Aspecto novo | 6 × (quantos tem − 6) | 3 Sucessos | **livro**, até 9 por Tema | o teto por Tema já segura |
-| Defeito | começa em 1 | começa em 2 | **livro** | — |
-| Promessas, Objetivos | só 5 de XP | marcos, Laço e 1 PE | **os dois** | o XP fica por cima |
-| PE para refazer rolagem, +5 | sim | não existe | **mantido** | pedido do Pedro; divide o uso "por Cena" |
-| Renome | positivo e negativo por grupo | alcance de 1 a 6 | **os dois**: Renome e Postura | respondem a perguntas diferentes |
-| Furtividade | de 1 a 12 | o Poder da rolagem, sem teto | **livro** | no meio do jogo já passa de 12 num Crítico |
-| Vida | barras que esvaziam | Limites que enchem | **os dois** | a regra é a do livro, com Condições que têm nome; a barra desce até 0 |
-| Caído | volta com 1 no fim | Rolagem de Morte | **livro** | confirmado pelo Pedro; há opção Branda |
-| Moeda | Eiro | Prata | **livro** | — |
-
-## 4. Fora da v1.0.0
+## 3. Fora da v1.0.0
 | Regra | Página | Motivo |
 |-------|:---:|--------|
+| Criação de itens e Alinhamento | 54, 20 | saíram para o jogo chegar antes: `v1.2.0` |
 | Guilda | 57 | é um sistema inteiro; primeiro candidato a update |
 | Hordas e exércitos | 47 | o teto é de 8 inimigos por luta |
 | Time-Skip | 58 | a partida dura um ano do mundo |
@@ -135,14 +92,7 @@ O livro manda. Nestes pontos havia uma decisão anterior do Pedro, e por isso ca
 | Aspecto com nome de Escola e Círculos | 65–67 | o custo e as listas ainda não estão no livro |
 | Aspecto, Defeito ou Rótulo escrito à mão | 23 | o computador não julga |
 
-## 5. Para o Pedro decidir
-**Respondidas em 16/12/2026**: personagens podem morrer de vez, pela Rolagem de Morte; o Nível aumenta as barras; a magia custa o Poder usado; o mundo se chama Zehenya; os capítulos 4 a 7 ainda não existem.
-
-O Poder de uma magia é escolhido **depois** de rolar (Pedro, 16/12/2026). As **duas ações** por turno, decididas antes do livro, continuam.
-
-**Nenhuma pergunta de regra em aberto.** As que surgirem entram aqui.
-
-## 6. Trechos do livro que não batem entre si
+## 4. Trechos do livro que não batem entre si
 Achados ao transformar o texto em regra. Vale corrigir na próxima edição.
 
 | Assunto | Um trecho | Outro | O jogo usa |

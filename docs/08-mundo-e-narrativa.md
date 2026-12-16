@@ -7,10 +7,10 @@ Zehenya é um mundo medieval em que todos usam alguma magia. Os deuses sumiram e
 
 **Tema**: uma pessoa qualquer, com vontade verdadeira, pode mudar o mundo. Para o bem ou para o mal.
 
-Estes documentos ficam num repositório público. Detalhes que seriam spoiler para os jogadores podem ficar fora dele ([ADR-0008](adr/0008-repositorio-e-ambiente.md)).
+Estes documentos ficam num repositório público. Detalhes que seriam spoiler para os jogadores podem ficar fora dele ([ADR-0008](decisoes.md#adr-0008)).
 
 ## Mapa-múndi
-19 hexágonos: um centro e dois anéis (1 + 6 + 12). Coordenadas axiais (`q`, `r`). Os hexágonos aparecem como linhas discretas sobre uma ilustração do mundo. Nos mapas locais, a grade só aparece no combate ([ADR-0003](adr/0003-grade-dinamica-e-hexagonos.md)).
+19 hexágonos: um centro e dois anéis (1 + 6 + 12). Coordenadas axiais (`q`, `r`). Os hexágonos aparecem como linhas discretas sobre uma ilustração do mundo. Nos mapas locais, a grade só aparece no combate ([ADR-0003](decisoes.md#adr-0003)).
 
 | Região | Hexágonos | Nível dos inimigos | Acesso | Locais feitos à mão |
 |--------|----------:|:------:|--------|---------------------|
@@ -133,7 +133,7 @@ A voz volta a cada marca e reage ao que você fez. Assim, Nêmesis não é um bo
 | **Guardião** | defender o último selo, onda após onda | o mal dorme; alguém precisa ficar de guarda |
 | **Nêmesis** | contra **quem você salvou ou traiu**: os de maior Laço e Postura do outro lado, e talvez seus companheiros | o vilão se ergue, e você governa ao lado dele, ou tenta tomar o lugar dele |
 
-Os textos dos finais são propostas, a fechar com o Pedro na F2-07.
+Os textos dos finais são propostas, a fechar com o Pedro na F3-08.
 
 **O que muda dentro de cada final**: Influência, Postura, Laços e companheiros que ficaram. São trechos trocados por condições, não finais novos.
 
@@ -162,14 +162,14 @@ O primeiro pilar diz que o jogador define o objetivo. O diário é onde ele faz 
 - **Objetivo de Tema**: o grande, um por Tema, com 6 marcos e Realização. Regra no [docs/06 §5](06-sistemas-de-jogo.md#objetivo-e-realização).
 - **Objetivo Secundário** (livro, p. 57): o do dia a dia, de 2 a 6 marcos, marcado no diário. É o que está abaixo.
 
-- Qualquer **rumor, lugar, pessoa, item ou Postura** pode ser marcado como objetivo: "comprar a casa do moleiro", "ser amigo dos lobos", "achar quem queimou a ponte".
+- Qualquer **rumor, lugar, pessoa, item ou Postura** pode ser marcado como objetivo: "comprar o cavalo do moleiro", "ser amigo dos lobos", "achar quem queimou a ponte".
 - O jogo reconhece quando se cumpre, porque cada objetivo é uma condição do vocabulário comum ([docs/07](07-dados-e-conteudo.md#condições-e-efeitos-compartilhados)).
 - Até 3 ao mesmo tempo. Cumprir dá uma linha na crônica da partida e a recompensa do porte dele. Muitas vezes também marca um Objetivo de Tema:
 
 | Porte | Exemplo | Recompensa |
 |-------|---------|------------|
 | Pequeno, 2 marcos | comprar uma espada, visitar o moinho | 2 Sucessos num Treino |
-| **Grande**, 4 a 6 marcos | ter uma casa, chegar a +4 de Postura, achar quem queimou a ponte | **5 de XP** |
+| **Grande**, 4 a 6 marcos | ter uma montaria, chegar a +4 de Postura, achar quem queimou a ponte | **5 de XP** |
 
 O porte vem nos dados de cada alvo, e o jogo o mostra antes de marcar. Sem essa diferença, bastaria marcar metas bobas para subir sem parar.
 
@@ -196,4 +196,4 @@ As missões aparecem na mesma tela, separadas das suas metas.
 - A fala muda com a hora, a estação e os rumores, por condições, sem diálogo próprio para cada caso.
 
 ## Falta escrever
-Cada item tem uma tarefa no [docs/12](12-git-e-branches.md): nome, natureza e voz do vilão, os 3 tenentes, o mapa exato dos 19 hexágonos, os 4 companheiros e os textos dos finais.
+Cada item tem uma tarefa no [docs/10](10-plano.md): nome, natureza e voz do vilão, os 3 tenentes, o mapa exato dos 19 hexágonos, os 4 companheiros e os textos dos finais.

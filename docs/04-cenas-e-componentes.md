@@ -1,21 +1,21 @@
 # 04 — Cenas e componentes
 
 ## Cenas
-| Cena | Mostra | Fase |
+| Cena | Mostra | Tarefa |
 |------|--------|:----:|
-| `title` | Novo jogo, continuar, carregar, opções | 0 |
-| `map_editor` | Ferramenta de produção, aberta com `--editor` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | 1 |
-| `character_creation` | Cartão, Histórico, Alinhamento, 3 Temas, pontos, mochila e ponto de partida | 1 |
-| `exploration` | Mapa local, com os modos explorar, diálogo e combate | 1 |
-| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | 1 |
-| `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | 2 |
-| `journal` | Objetivos próprios, missões, prazos, rumores e crônica | 2 |
-| `travel_event` | Ilustração, texto, escolhas e resultado | 2 |
-| `shop` | Comprar, vender, encomendar | 2 |
-| `camp` | Acampamento e Estadia: ações de cada personagem, rolagens e o que veio à noite | 2 |
-| `death_roll` | Rolagem de Morte, Cicatriz e Herança, sobre o mapa | 1 |
-| `options` | Som, tela, teclas, texto e velocidade | 4 |
-| `ending` | Final conforme o caminho e as escolhas | 3 |
+| `title` | Novo jogo, continuar, carregar, opções | F0-04 |
+| `map_editor` | Ferramenta de produção, aberta com `--editor` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
+| `character_creation` | Cartão, Histórico, 3 Temas, pontos, mochila e ponto de partida | F2-03 |
+| `exploration` | Mapa local, com os modos explorar, diálogo e combate | F1-03 |
+| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | F2-03 |
+| `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
+| `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
+| `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
+| `shop` | Comprar, vender, encomendar | F3-07 |
+| `camp` | Acampamento e Estadia: ações de cada personagem, rolagens e o que veio à noite | F3-03 |
+| `death_roll` | Rolagem de Morte, Cicatriz e Herança, sobre o mapa | F2-04 |
+| `options` | Som, tela, teclas, texto e velocidade | F5-02 |
+| `ending` | Final conforme o caminho e as escolhas | F3-08 |
 
 O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca. As transições são componentes do motor.
 
@@ -85,7 +85,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `SceneManager`, `Scene` | Pilha de cenas | Todas | F0-04 | |
 | `InputMap` | Tecla → ação | Todas | F0-04 | |
 | `Viewport` | 1920×1080 → janela, com bordas | Todas | F0-04 | |
-| `AssetStore` | Carrega uma vez e guarda; libera o mapa anterior; ajusta matiz | Todas | F0-04 | |
+| `AssetStore` | Acha o asset pelo id, nas camadas `game` e `placeholder`; ajusta ao tamanho pedido; guarda; libera o mapa anterior | Todas | F0-04 | |
 | `Camera` | Segue, zoom, limites, tremor e conversão tela ↔ mapa por andar | Exploração, mapa-múndi, editor | F1-01 | |
 | `FloorRenderer` | Andares com paralaxe e brilho | Exploração, editor | F1-01 | |
 | `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem | Abrir mapa, editor | F1-01 | |
@@ -93,11 +93,11 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `TokenSprite` | Retrato, borda, sombra, anel, barra, ícones | Mapa, ordem de turno, ficha, diálogo | F1-03 | |
 | `Tween` | Interpola valores: investida, tremor, queda | Tokens, interface, câmera | F1-03 | |
 | `FogRenderer` | Névoa e memória de cada andar | Exploração, editor | F1-04 | |
-| `GridOverlay` | Grade dinâmica, quadrados alcançáveis, bloqueados e área do ataque | Combate, editor | F1-09 | |
-| `ShapePainter` | Zonas, caminho e área de visão | Combate, editor | F1-09 | |
-| `EffectPlayer` | Efeitos por tag, montados por dados | Combate, terreno, eventos | F1-09 | |
-| `DaylightTint` | Cor da hora e da estação sobre o mapa | Exploração, mapa-múndi | F1-06 | |
-| `AudioPlayer` | Música, ambiente e efeitos, com volumes separados | Todas | F1-12 | |
+| `GridOverlay` | Grade dinâmica, quadrados alcançáveis, bloqueados e área do ataque | Combate, editor | F2-02 | |
+| `ShapePainter` | Zonas, caminho e área de visão | Combate, editor | F2-02 | |
+| `EffectPlayer` | Efeitos por tag, montados por dados | Combate, terreno, eventos | F2-02 | |
+| `DaylightTint` | Cor da hora e da estação sobre o mapa | Exploração, mapa-múndi | F3-01 | |
+| `AudioPlayer` | Música, ambiente e efeitos, com volumes separados | Todas | F2-05 | |
 
 ### Interface (`ui/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
@@ -106,22 +106,22 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | |
 | `MenuList` | Lista com foco, teclado e mouse | Título, diálogo, itens, loja | F0-04 | |
 | `DialogueBox` | Retrato, nome, texto e escolhas | Diálogo, eventos | F1-05 | |
-| `LimitBar` | Corpo, Mente e Espírito: quanto resta; lista as Condições sob o cursor | Combate, ficha | F1-09 | |
-| `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F1-09 | |
-| `ProgressPips` | Marcos, usos de Kit e caixas de Alinhamento | Ficha, diário, mochila | F1-10 | |
-| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F1-09 | |
-| `Tooltip` | Explicação sob foco | Todos | F1-09 | |
-| `ConfirmDialog` | Confirma ação sem volta | Saves, viagem, missões | F1-11 | |
-| `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F1-10 | |
-| `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F1-10 | |
-| `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F1-10 | |
-| `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F1-10 | |
-| `TabBar` | Abas com filete dourado na ativa | Ficha, opções | F1-10 | |
-| `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F1-09 | |
-| `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F1-09 | |
-| `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F1-09 | |
-| `TimingBar` | Marcador, faixas e os três modos de tempo | Combate, opções | F1-09 | |
-| `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos e Limite | Mochila, loja, saque, criação | F1-10 | |
+| `LimitBar` | Corpo, Mente e Espírito: quanto resta; lista as Condições sob o cursor | Combate, ficha | F2-02 | |
+| `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | |
+| `ProgressPips` | Marcos e usos de Kit | Ficha, diário, mochila | F2-03 | |
+| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F2-02 | |
+| `Tooltip` | Explicação sob foco | Todos | F2-02 | |
+| `ConfirmDialog` | Confirma ação sem volta | Saves, viagem, missões | F1-06 | |
+| `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F2-03 | |
+| `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F2-03 | |
+| `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F2-03 | |
+| `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F2-03 | |
+| `TabBar` | Abas com filete dourado na ativa | Ficha, opções | F2-03 | |
+| `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F2-02 | |
+| `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | |
+| `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F2-02 | |
+| `TimingBar` | Marcador, faixas e os três modos de tempo | Combate, opções | F2-02 | |
+| `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos e Limite | Mochila, loja, saque, criação | F2-03 | |
 
 ### Apresentação (`presentation/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
@@ -129,8 +129,8 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `GameContext` | Estado, portas e serviços entregues à cena | Todas | F0-06 | |
 | `CharacterView` | Personagem do domínio → `TokenSprite` | Exploração, ficha, criação, loja | F1-03 | |
 | `MapView` | Mapa do domínio → andares, objetos e névoa | Exploração, editor | F1-01 | |
-| `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F1-09 | |
-| `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F1-09 | |
+| `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |
+| `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F2-02 | |
 
 ### Peças do mapa
 Objetos do mapa são montados com peças, no editor, sem classe nova:

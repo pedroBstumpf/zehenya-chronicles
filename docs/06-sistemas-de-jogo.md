@@ -2,12 +2,12 @@
 
 **A regra do jogo é o sistema Estória**, do livro do Pedro (*Estória — Livro Básico de Regras*, edição revisada de 2026, 72 páginas). Este documento diz como cada regra funciona **sem Narrador**. As páginas citadas são as do livro.
 
-**Quem manda, em ordem** (Pedro, 16/12/2026, [ADR-0015](adr/0015-estoria-como-sistema.md)):
+**Quem manda, em ordem** (Pedro, 16/12/2026, [ADR-0015](decisoes.md#adr-0015)):
 1. o livro;
-2. o que o Pedro decidiu para o jogo e o livro não trata: grade, andares, duas ações, teste de tempo, XP;
+2. o que o Pedro decidiu para o jogo ([docs/16 §2](16-estoria-sem-narrador.md#2-onde-o-jogo-difere-do-livro));
 3. as adaptações do Claude, marcadas aqui como **proposta**.
 
-O que era papel do Narrador e quem faz agora, as regras que ficam para depois e as dúvidas do próprio livro estão no [docs/17](17-estoria-no-jogo.md). **Números que não são do livro** moram em `data/rules/` e são ajustados com o simulador.
+O que era papel do Narrador e quem faz agora, as regras que ficam para depois e as dúvidas do próprio livro estão no [docs/16](16-estoria-sem-narrador.md). **Números que não são do livro** moram em `data/rules/` e são ajustados com o simulador.
 
 ## 1. Rótulos e tags
 Tudo é **Rótulo**: uma palavra que diz o que é verdade, quase sempre com Nível de 1 a 6 (p. 17). Se ajuda na ação, soma; se atrapalha, subtrai. Condições e cenário podem passar de 6; Desafios vão de 4 a 24.
@@ -39,8 +39,6 @@ Uma tag é uma palavra com efeito em regra. Personagens, itens, terreno, clima e
 Ids em inglês (`fire`, `flammable`); nomes em português no `pt_br.json`. Teto da v1.0.0: **30 tags**. Tag nova precisa de ao menos duas combinações. NPCs têm ainda as **tags de costume**, que não contam nesse teto ([docs/15](15-mundo-vivo-e-npcs.md)).
 
 ### Combinações de tags
-*Antes se chamavam "reações". O nome mudou para não confundir com a **Reação** de quem é atacado (§6).*
-
 Uma combinação é uma linha de dados: **quando** uma tag encontra outra, **acontece** um efeito.
 
 | Chega | Encontra | Efeito |
@@ -116,7 +114,7 @@ Cada ponto de Poder final vira **1 Nível de Rótulo**, ou tira 1 Nível de uma 
 | 12 | 0% | 0% | 10% | 28% | 62% |
 
 - Com Poder 0, a Falha Crítica não faz nada. Com Poder negativo, continua negativo (p. 36).
-- **Não há mais base fixa** de 4 + Aspecto. Ela existia porque só um Aspecto entrava; com dois, como no livro, o golpe inicial já tem de 5 a 7 de Poder.
+- Com dois Aspectos, o golpe inicial já tem de 5 a 7 de Poder.
 
 ### O segundo Aspecto
 Cada Aspecto diz, em dados, em que situações **apoia**. A ação é Golpear com Espadas, e Comando não ajuda; Fúria, sim. O jogo já marca o melhor par, e a prévia mostra a conta. O jogador troca com um clique.
@@ -175,119 +173,6 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 
 **Arquétipo** é só como a lista se organiza: 9 arquétipos, 8 Aspectos cada. Não é classe, que o livro evita de propósito (p. 10).
 
-### Lista de Aspectos
-72 Aspectos. Ficam como estão por enquanto (Pedro, 16/12/2026). ✦ = mágico (§14). "Só apoia" quer dizer que não tem ação própria: entra como segundo Aspecto.
-
-#### Guerreiro
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Espadas** | Golpe de corte. No Nível 3, Arco amplo em volta de si. | Golpear, Arco amplo (Nível 3) | Aparar (bloqueio; só corpo a corpo) | golpear, bloquear |
-| **Machados** | Golpe pesado: +1 no Poder final, −1 na rolagem. | Rachar | — | golpear |
-| **Lanças** | Alcance de 4 quadrados. | Estocar | Manter distância (esquiva; só corpo a corpo) | golpear |
-| **Escudos** | Empurra inimigos. Dá `Protegido` a aliados. | Empurrar, Proteger | Erguer o escudo (bloqueio) | bloquear |
-| **Armadura** | Soma nas Reações com armadura equipada. Permite firmar-se. | Firmar-se | — | bloquear |
-| **Sobrevivência** | Trata feridos. Gasta 1 uso do Kit. | Cuidar | — | tratar, perceber |
-| **Comando** | Aliados em volta ganham `Inspirado`. | Brado | — | falar, resistir |
-| **Fúria** | Fica `Furioso`: soma ao atacar e subtrai ao reagir. | Enfurecer | Engolir a dor (bloqueio; só Corpo) | golpear, resistir |
-
-#### Ladrão
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Adagas** | Golpe preciso, em área pequena. | Punhalada | Contragolpe (esquiva; só corpo a corpo) | golpear |
-| **Venenos** | `Envenenado`: Condição Crescente, +1 Nível por rodada até ser tratada. | Envenenar | — | golpear, criar |
-| **Acrobacia** | 15 quadrados com uma ação só. | Disparada | Cambalhota (esquiva) | esquivar, andar |
-| **Furtar** | Tira Pratas de moradores e de inimigos. | Bater carteira | — | esconder |
-| **Furtividade** | Soma para se esconder. | só apoia | Sumir de vista (esquiva; só à distância) | esconder, golpear oculto |
-| **Lábia** | Provoca: pesa na Mente. Soma em conversas. | Provocar | Distrair (esquiva; só contra pessoas) | falar |
-| **Armadilhas** | Arma no chão: fere e prende o primeiro inimigo que passar. | Armar | — | criar, perceber |
-| **Disfarce** | Soma para passar por quem não é. | só apoia | — | esconder, falar |
-
-#### Arqueiro
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Arco** | Flechas a 16 quadrados. | Flecha | — | atirar |
-| **Besta** | Alcance 12, +1 de Poder, −1 de chance. | Virote pesado | — | atirar |
-| **Arremesso** | Facas a 7 quadrados, em área pequena. | Arremessar | — | atirar |
-| **Mira** | `Mirando`: soma no próximo tiro. | Mirar | — | atirar, perceber |
-| **Falcoaria** | O falcão alcança longe e deixa `Cego`. | Falcão | — | perceber, feras |
-| **Flecha incendiária** | Põe fogo no que for inflamável, sem gastar Mana. | Incendiar | — | atirar |
-| **Rastreio** | Soma contra feras e para achar rastros. | só apoia | — | perceber, feras |
-| **Emboscada** | Soma quando ataca oculto, com qualquer arma. | só apoia | — | golpear oculto, atirar oculto |
-
-#### Druida
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Raízes** ✦ | O alvo fica `Preso`: não anda até vencer o Nível. | Enraizar | Parede de raízes (bloqueio; Mana) | magia, bloquear |
-| **Ervas** ✦ | Trata Corpo e veneno. | Cataplasma | — | tratar, criar |
-| **Espinhos** ✦ | O chão fere quem terminar o turno nele. | Espinheiro | — | magia |
-| **Chuva** ✦ | Molha uma área grande e apaga o fogo. | Chover | — | magia |
-| **Enxame** ✦ | Atinge a Mente numa área e deixa `Cego`. | Enxame | — | magia |
-| **Companheiro animal** ✦ | Chama um javali até o fim da luta. | Chamar javali | — | feras |
-| **Forma de fera** ✦ | Vira fera: Vantagem ao golpear e ao andar. | Virar fera | — | golpear, andar |
-| **Voz das feras** | Soma para falar com feras e acalmá-las. | só apoia | — | feras, falar |
-
-#### Clérigo
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Cura** ✦ | Trata Condições de Corpo. | Curar | — | tratar, magia |
-| **Luz** ✦ | Fere à distância e deixa `Cego`. | Clarão | Ofuscar (esquiva; só corpo a corpo, Mana) | magia, perceber |
-| **Bênção** ✦ | `Abençoado` a todos numa área, de longe. | Abençoar | — | magia, resistir |
-| **Exorcismo** ✦ | Atinge o Espírito. | Exorcizar | — | magia, resistir |
-| **Martelo sagrado** | Golpe de impacto e luz. | Martelar | — | golpear |
-| **Santuário** ✦ | `Protegido` a todos numa área. | Santuário | Escudo de luz (bloqueio; Mana) | magia, bloquear |
-| **Consolo** | Trata Condições de Mente. | Consolar | — | tratar a Mente, falar |
-| **Fé** | Soma contra ataques à Mente e ao Espírito. | só apoia | Firmar a fé (bloqueio; Mente e Espírito) | resistir, magia |
-
-#### Mago
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Arcano** ✦ | Projétil que ignora armadura. | Projétil arcano | — | magia |
-| **Telecinese** ✦ | Empurra um alvo 6 quadrados, de longe. | Mover | Desviar no ar (esquiva; só à distância, Mana) | magia, esquivar |
-| **Barreira** ✦ | `Protegido` em um aliado, à distância. | Barreira | Barreira instantânea (bloqueio; Mana) | magia, bloquear |
-| **Tempo** ✦ | Um aliado ganha 1 ação a mais no próximo turno. | Acelerar | — | magia |
-| **Passo** ✦ | Some e aparece a até 10 quadrados, à vista. | Passo | Sumir no ar (esquiva; Mana) | magia, esquivar |
-| **Runas** ✦ | Runa no chão: explode no primeiro inimigo. | Gravar runa | — | magia, criar |
-| **Drenar** | Atinge o Espírito e tira 1 de `Drenado` de você. | Drenar | — | magia |
-| **Erudição** | Soma ao treinar com livros e em rolagens de saber. | só apoia | — | estudar, perceber |
-
-#### Feiticeiro
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Raio** ✦ | Salta entre alvos molhados. | Relâmpago | — | magia |
-| **Fogo** ✦ | Queima o chão. No nível 3, Explosão. | Bola de fogo, Explosão (Nível 3) | — | magia |
-| **Gelo** ✦ | Em quem está `Molhado`, deixa `Congelado`. | Estilhaço | Muro de gelo (bloqueio; Mana) | magia, bloquear |
-| **Vento** ✦ | Empurra todos numa área. | Rajada | Soprar para longe (esquiva; só à distância, Mana) | magia, esquivar |
-| **Ilusão** ✦ | Assusta: `Amedrontado`, que pesa na Mente. | Pavor | Imagem falsa (esquiva; Mana) | magia, esconder |
-| **Conjurar** ✦ | Chama um lobo espectral até o fim da luta. | Chamar lobo | — | magia |
-| **Sombra** ✦ | Atinge o Espírito e deixa `Cego`. | Sombra | — | magia, esconder |
-| **Sangue** | O custo vira ferimento no Corpo, em vez de Mana. +2 no Poder disponível. | Lança de sangue | — | magia |
-
-#### Monge
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Punhos** | +1 no Poder final sem arma equipada. | Golpe de punho | Aparar com a mão (bloqueio; só corpo a corpo) | golpear, bloquear |
-| **Chute voador** | Alcance 4 e empurra 2. | Chute voador | — | golpear, andar |
-| **Ponto vital** | Com Sucesso, o alvo perde 1 ação. | Ponto vital | — | golpear |
-| **Esquiva** | Soma ao esquivar. | só apoia | Esquivar | esquivar |
-| **Meditação** | Trata `Drenado` em combate. | Meditar | — | resistir |
-| **Fôlego** | Trata `Cansado` e metade de um ferimento seu. | Respirar | — | resistir, andar |
-| **Corrida** | +1 quadrado por Nível em cada ação de andar. | só apoia | — | andar, esquivar |
-| **Serenidade** | Trata medo, confusão e cegueira de um aliado. | Acalmar | Centrar-se (bloqueio; Mente e Espírito) | resistir, tratar a Mente |
-
-#### Aventureiro
-| Aspecto | O que faz | Ação | Reação | Apoia em |
-|---------|-----------|------|--------|----------|
-| **Improviso** | Luta com o que houver na Cena. Na Falha, o Poder é 2, não 1. | Improvisar | Usar o que houver (bloqueio) | golpear, bloquear, criar |
-| **Chicote** | Alcance 5 e puxa o alvo para perto. | Laçar | — | golpear |
-| **Bombas** | Explosão de fogo. Gasta 1 frasco de óleo. | Bomba | — | atirar, criar |
-| **Primeiros socorros** | Trata, e põe de pé quem ficou fora de ação. | Socorrer | — | tratar |
-| **Histórias** | Trata a Mente de todos em volta, pela metade. | Contar história | — | falar |
-| **Exploração** | Terreno difícil custa 1. Soma em Desafios de viagem. | só apoia | — | andar, perceber |
-| **Barganha** | Soma ao negociar preço. | só apoia | — | negociar |
-| **Sorte** | Um dado de Azar por Cena vira Neutro. | só apoia | — | Rolagens de Sorte |
-
-**Todo Aspecto com Reação** serve para reagir do seu jeito; os outros entram como apoio nas Reações gerais (§6).
-
 ### Defeitos
 Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **subtrai** da rolagem. Quem percebe é o jogo, por condições em dados, e a prévia mostra o motivo. Se vários combinam, vale só o pior.
 
@@ -296,48 +181,12 @@ Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **su
 - **Voluntário** (p. 24): escolha um Defeito a mais e ganhe a mesma quantidade em Pontos de Aspecto. Não baixa com Pontos de Estória. *Proposta: até o Nível 3, e só Defeitos marcados como frequentes, para ninguém trocar "contra chefes" por 6 pontos.*
 - **Acréscimo do jogo** (Pedro): quando um Defeito atrapalha, dá 1 Sucesso ao Treino mais avançado daquele Tema.
 
-### Lista de Defeitos
-30 Defeitos gerais.
-
-| Defeito | Atrapalha |
-|---------|-----------|
-| Medo de altura | perto de um abismo ou na ponte |
-| Pavor de fogo | com fogo a até 4 quadrados |
-| Medo de água | molhado ou dentro da água |
-| Medo do escuro | de noite, longe de uma luz |
-| Trauma de feras | contra feras |
-| Coração mole | contra pessoas |
-| Intimidado | contra alvos maiores que você |
-| Nojo de bicho miúdo | contra alvos menores que você |
-| Fatalista | contra chefes |
-| Piedoso | contra quem está com menos de metade de uma barra |
-| Vingativo | atacando alguém que não foi o último a ferir você |
-| Mãos trêmulas | atacando a mais de 8 quadrados |
-| Evita contato | atacando um alvo colado em você |
-| Orgulhoso | com um aliado colado em você |
-| Dependente | sem aliado a até 6 quadrados |
-| Pânico de cerco | com 3 inimigos ou mais a até 6 quadrados |
-| Covarde | com o Corpo abaixo da metade |
-| Confiante demais | com todas as barras cheias |
-| Previsível | repetindo a mesma ação no turno |
-| Ofegante | atacando depois de andar no turno |
-| Inquieto | atacando sem ter andado no turno |
-| Lento para reagir | na primeira rodada |
-| Sem fôlego | da quinta rodada em diante |
-| Magia instável | usando Aspectos mágicos |
-| Brusco | atacando a Mente ou o Espírito |
-| Dorminhoco | de manhã |
-| Sonolento | de madrugada |
-| Desajeitado com metal | com algo metálico equipado |
-| Inseguro sem arma | sem arma equipada |
-| Sensível | com medo, cego ou envenenado |
-
 ### A ficha
 Os campos são os da ficha do livro (p. 69 a 72 do PDF), com a organização do DiceTag. Retratos do grupo no topo, para trocar de personagem.
 
 | Aba | Cartões |
 |-----|---------|
-| **Ficha** | Cartão (retrato, nome, Título, Espécie, Idade, Tamanho, Renome, Pratas, Nível e XP, Pontos de Estória, Alinhamento com 3 caixas + e 3 −) · **Limites** com as Condições de cada um · **uma coluna por Tema** (Aspectos, Defeito, Objetivo com marcos, 2 Treinos com SA e SN) |
+| **Ficha** | Cartão (retrato, nome, Título, Espécie, Idade, Tamanho, Renome, Pratas, Nível e XP, Pontos de Estória) · **Limites** com as Condições de cada um · **uma coluna por Tema** (Aspectos, Defeito, Objetivo com marcos, 2 Treinos com SA e SN) |
 | **Mochila** | itens com caixa de equipar, Carta de Item ao lado, Kits com 5 usos |
 | **Laços** | Laços com Nível, Promessas com 5 marcos, Renome e Postura das facções |
 | **Arquétipos** | a lista completa, para escolher o que treinar |
@@ -346,7 +195,7 @@ Os campos são os da ficha do livro (p. 69 a 72 do PDF), com a organização do 
 O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apagado no que falta aprender.
 
 ## 4. Formas de ação e Habilidades
-**Formas** e **Habilidades** são coisas diferentes. Antes, o documento chamava as Formas de "Habilidades"; o nome passou a ser o do livro.
+**Formas** e **Habilidades** são coisas diferentes: a forma é como o Aspecto age no mapa; a Habilidade é um talento do livro.
 
 ### Formas de ação
 O jeito como um Aspecto age no mapa. Só existem porque o jogo tem grade:
@@ -395,7 +244,9 @@ A lista do livro (p. 26 a 29). Um Aspecto ganha uma ao chegar ao **Nível 3** e 
 | **Inabalável** | Condições da Cena que atrapalham contam metade. Nv. 2: não contam |
 | **Laço Inquebrável** | o Laço soma em dobro. Nv. 2: em triplo |
 
-São 29, contando as três de Limite. **Falha e Falha Crítica** têm o custo que o livro diz. Na v1.0.0 entram em dois lotes: 15 na F1-13 e o resto na F3-01.
+São 29, contando as três de Limite. **Falha e Falha Crítica** têm o custo que o livro diz.
+
+**Na v1.0.0 entram 15** *(proposta)*: Rapidez, Poderoso, Ação Surpresa, Maestria, Precisão, Defensor, Salvaguarda, Contra-Ataque, Auto Defesa, Fortitude, Guarnecido, Curador, Furtivo, Engrandecer e Segunda Chance. Cobrem atacar, defender, curar, esconder-se e fazer magia. As outras 14 chegam na `v1.2.0`.
 
 ## 5. Evolução
 O livro tem cinco caminhos, e "ninguém sobe de nível" (p. 44). O jogo usa **quatro deles** e guarda a barra de XP, que o Pedro decidiu, como **medida** por cima. O quinto, a Guilda, fica para depois.
@@ -438,7 +289,7 @@ Cada Tema tem um Objetivo, escolhido de **modelos** que o jogo sabe acompanhar e
 | Derrotar `inimigo` | pista, servo vencido, confronto | pacto ou trégua com ele |
 | Dominar `Aspecto` | cada Nível ganho, professor achado | abandonar o Treino |
 | Descobrir `segredo` | cada pista | mentir sobre ele, vender a pista |
-| Possuir `casa, loja ou item` | juntar, negociar, comprar | gastar com outra coisa grande |
+| Possuir `montaria ou item raro` | juntar, negociar, comprar | gastar com outra coisa grande |
 | Pagar `dívida de honra` | cada reparação | repetir o erro |
 
 - São 6 marcos. O jogo marca sozinho, com aviso na tela, quando o evento acontece. **O último só vem com o fato**, nunca com Ponto de Estória.
@@ -464,6 +315,8 @@ Cada Tema tem um Objetivo, escolhido de **modelos** que o jogo sabe acompanhar e
 **Acréscimo do jogo** (Pedro): 1 vez por Cena, gastar 1 PE para refazer uma rolagem com **+5 no Poder final**, se acertar.
 
 ### Alinhamento
+> Na `v1.2.0`. Até lá, não aparece na ficha nem na criação.
+
 O mantra do personagem, com 3 caixas positivas e 3 negativas (p. 20). Escolhe-se de 12 frases, como "Ajuda sempre os necessitados". Cada uma tem tags do que a confirma e do que a contraria, e as escolhas de diálogo, evento e missão têm as mesmas tags.
 - A "sessão" do livro vira **o dia**: ao dormir, o jogo confere o que aconteceu e marca no máximo uma caixa.
 - Três positivas: 1 PE, e recomeça. Três negativas: pode trocar de mantra.
@@ -489,231 +342,7 @@ Não é do livro. É a **medida** que o Pedro quis na ficha, e o jogo precisa de
 - **Nível da party**: média do grupo, arredondada.
 
 ## 6. Combate
-Uma Cena de combate acontece no mapa da exploração, numa **grade dinâmica** ([ADR-0003](adr/0003-grade-dinamica-e-hexagonos.md)). De **2 a 5 personagens** contra até 8 inimigos.
-
-### Turnos
-| Regra | De onde vem |
-|-------|-------------|
-| **Os lados se alternam**: um seu, um deles, um seu… Quem sobra age em sequência no fim | livro, p. 35 |
-| **Você começa**, a não ser que tenha sido surpreendido. Surpreendido, fica `Pego de Surpresa 2` na primeira rodada | livro |
-| **Você escolhe qual personagem age** em cada vez, e pode passar | livro |
-| Cada um age **uma vez por rodada** | livro |
-| No turno, **duas ações**: andar até 10 quadrados, atacar, usar item, interagir, esconder-se, perceber. Pode repetir | Pedro |
-| **Reagir não gasta ação** | livro |
-| Uma rodada vale **20 segundos** do relógio | Pedro |
-
-- A iniciativa por 2d12 saiu: era minha, e a do livro é mais simples e mais tática.
-- **Por que duas ações, se o livro dá uma**: no livro não há mapa, e andar não custa nada. Aqui, andar é uma ação. A Habilidade **Rapidez** dá uma terceira.
-- O andar pode ser dividido e desfeito até a próxima ação de outro tipo. Na grade, uma e duas ações têm cores diferentes.
-- **Fugir**: levar todos a uma saída do mapa. Sempre permitido, até de chefes (p. 62), que se recuperam em parte.
-
-### Grade dinâmica
-Quadrados de 75 cm, que só aparecem no combate.
-
-| Passo | Tamanho (p. 19) | Espaço | Exemplos |
-|:---:|---------|:---:|----------|
-| 1 | Ínfimo | 1 × 1, pode dividir o quadrado | inseto, fada |
-| 2 | Pequeno | 1 × 1 | rato, corvo, criança, goblin |
-| 3 | **Médio** | **2 × 2** | pessoas, lobo |
-| 4 | Grande | 3 × 3 | urso, cavalo, ogro, minotauro |
-| 5 | Gigante | 4 × 4 | gigante |
-| 6 | Enorme | 6 × 6 | dragão jovem |
-| 7 | Colossal | 8 × 8 ou mais | dragão ancestral |
-
-```text
- . . . . . . . .      H = humano, 2 × 2
- . H H . . L L .      L = lobo, 2 × 2
- . H H x x L L .      x = golpe: 2 × 2, a até 2 quadrados
- . . . x x . r .      r = rato, 1 × 1
-```
-
-- **Todo ataque atinge uma área de quadrados**, que o jogador posiciona antes de confirmar. Quem tiver **qualquer** quadrado dentro dela é atingido, aliados inclusive.
-- Formas: quadrado, linha, cone em degraus e anel em volta de si.
-- Criatura maior é mais fácil de acertar com áreas e ocupa mais passagem; em troca, tem mais alcance e força.
-- A diagonal custa 1. Aliados se atravessam, mas não param no mesmo espaço; inimigos bloqueiam.
-
-### Posição
-| Situação | Regra |
-|----------|-------|
-| Terreno difícil (`água`, lama) | cada quadrado custa 2 |
-| Vizinho de um inimigo | cada quadrado a até 2 dele custa 2. Assim, quem está na frente protege quem está atrás |
-| Cobertura, flanco, altura | uma Vantagem ou Desvantagem (§2) |
-| Todo o alvo fora da linha | sem ataque |
-| Entre andares | só à distância, com a linha passando por uma abertura. Cada andar soma 4 quadrados |
-| **Empurrar para baixo** | o Deslocar precisa sobrar com **6 de Poder ou mais** depois da Reação |
-| Queda | Ameaça de 4 de Poder por andar, e o alvo perde 1 ação ([docs/14 §3](14-mapas-andares-e-visao.md#3-andares)) |
-
-### Ataque
-1. Escolher ação, área e o par de Aspectos. A prévia mostra chance, Poder e cada tag que vai reagir.
-2. Rolar 2d12 + Poder e aplicar a tabela do §2.
-3. Somar os itens que reforçam: é o **Poder final** da **Ameaça**.
-4. Cada alvo **reage**.
-5. O que sobra vira **Condição** no Limite que a ação atinge.
-
-> **Condição recebida = Poder final do ataque − Poder final da Reação.** Pode chegar a 0.
-
-É a conta que o Pedro definiu para o jogo, e é a do livro (p. 43).
-
-- **Um lançamento por ação.** Na área, cada alvo reage por si: é a "forma detalhada" (p. 39).
-- O dano tem **nome e lugar**: `Corte no Braço 3`. O nome sai de uma tabela por tipo de golpe e parte do corpo, sorteada. O lugar tem tag: `perna` pesa para andar, `braço` para golpear.
-
-### Reação
-**Todo alvo pode reagir, sempre**, mesmo fora do turno (p. 43). É uma Rolagem de Poder comum: cada ponto anula 1 Nível da Ameaça.
-
-| Jeito de reagir | Soma na rolagem | Soma no Poder final | Se anular tudo |
-|-----------------|-----------------|---------------------|----------------|
-| **Resistir** | não rola | armadura | — |
-| **Bloquear** | Aspectos que apoiam bloquear; **escudo** | armadura | fica onde está |
-| **Esquivar** | Aspectos que apoiam esquivar; Tamanho menor | nada | **sai da área**, até 3 quadrados, e escapa do empurrão |
-| **Reação de Aspecto** | aquele Aspecto e um apoio | armadura, se for bloqueio | conforme o Aspecto (§3) |
-
-- **Armadura reforça** (`Resistente` soma no Poder final). **Escudo ajuda a conseguir** (soma na rolagem). É a separação do livro (p. 37).
-- Contra ataques à **Mente** e ao **Espírito**, valem os Aspectos que apoiam *resistir*; a armadura não.
-- **Falha Crítica**: não anula nada e ainda recebe uma Condição.
-- **Esquivar precisa de saída.** Sem espaço livre fora da área, a Reação vale só como bloqueio sem armadura.
-- Se a armadura já segura tudo, o jogo resolve sozinho.
-
-**Reagir cansa** (p. 44). Cada Reação depois da primeira na mesma rodada:
-
-| Reação na rodada | 1ª | 2ª | 3ª | 4ª | 5ª | 6ª em diante |
-|------------------|:---:|:---:|:---:|:---:|:---:|:---:|
-| Modificador | — | −2 | −4 | −6 | −8 | −10 |
-
-Vale para todos. **Cercar e atacar em sequência** é a melhor forma de furar uma defesa forte. A tela mostra o cansaço em cada token. `Resistir` não rola e não cansa.
-
-### Teste de tempo
-Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na faixa clara (Pedro, 16/12/2026). Soma **só na rolagem**, como o +4 da Segunda Chance do livro: muda a chance, não o Poder.
-
-| Acerto | Na rolagem |
-|--------|:---:|
-| No centro | +5 |
-| Na faixa | +2 |
-| Fora | −1 |
-
-- Só o jogador tem. Inimigos reagem só com os dados.
-- **Acessibilidade**: `Normal`, 1,2 s; `Calmo`, 2,3 s e faixa maior; `Desligado`, +1 fixo. Trocável no meio da luta.
-- O tempo nunca pressiona a **escolha**, só o teste. Código no [ADR-0014](adr/0014-reacao-com-teste-de-tempo.md).
-
-### Limites e Condições
-**Não há pontos de vida** (p. 30). Cada personagem tem três **Limites**, e as Condições negativas se acumulam **de zero até o teto**:
-
-| Limite | Base | O que soma |
-|--------|:---:|------------|
-| **Corpo** | 12 | ferimentos, veneno, cansaço, fome |
-| **Mente** | 12 | medo, confusão, loucura, sentimentos fortes |
-| **Espírito** | 12 | maldições, corrupção, `Drenado` (a Mana gasta) |
-
-- O teto muda por Espécie, item, pelas três Habilidades de Limite e pelos **2 pontos de cada Nível** (§5).
-- Condição positiva ligada a um Limite, como `Abençoado`, aumenta o teto enquanto dura.
-- **Na tela**, a barra mostra **quanto ainda resta**: começa em 12 e desce. Com 8 Níveis de Condição, restam 4. Passar o cursor lista cada Condição pelo nome.
-- **Chegar a 0** é o mesmo que o livro chama de alcançar o Limite: leva à Rolagem de Morte (§15).
-
-**Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. Vale apenas **a pior** de cada grupo, para os feridos não entrarem numa espiral.
-
-**Duração** (p. 41), em dados:
-
-| Tipo | Some | Exemplos |
-|------|------|----------|
-| De rodada | depois de tantas rodadas quanto o Nível | `Cego`, `Preso`, `Amedrontado`, `Protegido` |
-| De Cena | no fim da Cena | `Pego de Surpresa`, `Distraído`, `Furioso` |
-| De Descanso | ao dormir | `Cansado`, `Com Sono` |
-| A tratar | só com tratamento | ferimentos, maldições |
-| **Crescente** | só com tratamento, e **piora** a cada rodada ou período | `Em Chamas`, `Envenenado`, `Sangrando` |
-
-`Preso` e `Congelado` não deixam andar; gastar uma ação faz uma Rolagem de Poder contra o Nível. `Atordoado` tira uma ação.
-
-### Recuperação
-**Tratar é Aplicar Poder** sobre a Condição: cada ponto tira 1 Nível (p. 41). O Aspecto precisa combinar: medicina não cura medo.
-
-- **Cada personagem trata a mesma Condição uma vez por Cena.** Por isso, quem tem menos Poder começa.
-- Um Acampamento ou uma Estadia é uma Cena nova: pode-se tentar de novo.
-
-| Como | Efeito |
-|------|--------|
-| Aspecto de tratar, ou Primeiros socorros | Poder final contra a Condição |
-| Poção e remédio | a Carta de Item diz o Poder: `Cura 4` tira 4, sem rolar |
-| Curandeiro da vila | trata por Pratas: 10 por Nível |
-| Comer | acaba com a `Fome` |
-| Dormir | acaba com `Cansado` e `Com Sono`; pode dar `Descansado 2` |
-| **Mana** | `Drenado` cai 1 por período, 3 ao comer, 4 ao acampar, 8 ao dormir numa cama |
-
-- **Dormir não fecha ferimento.** É a mudança que mais pesa em relação à versão anterior: agora o grupo precisa de quem cure, de remédio ou de um curandeiro.
-- **Fome** voltou, leve: um dia inteiro de viagem sem comida dá `Fome 1`, que cresce 1 por dia.
-- Os números de recuperação do `Drenado` são propostas. O custo das magias está no §14.
-
-### IA dos inimigos
-- Usam as mesmas regras: dois Aspectos, Condições e Reações, com o cansaço.
-- **Quem não alcança ninguém se esconde**, fora da linha de visão.
-- **Quem é atingido entra na luta**, mesmo sendo de outro bando, e age na rodada seguinte.
-- Cada um tem um **comportamento** em dados. A IA avalia a prévia das ações em até 24 posições e escolhe entre as melhores. Lobos cercam, para cansar a Reação; saqueadores fogem quando passam da metade do Limite.
-
-### Força dos inimigos
-Um inimigo comum tem Limites baixos: o goblin do livro tem 3 em cada (p. 30).
-
-| Nível de referência | Limites | Ataque | Item | Reação | Armadura | Exemplo |
-|:---:|:---:|:---:|:---:|:---:|:---:|---------|
-| 1 | 3 | 3 | +2 | 2 | 0 | goblin, rato |
-| 2 | 4 | 4 | +1 | 3 | 0 | lobo |
-| 3 | 6 | 5 | +1 | 4 | 1 | saqueador |
-| 5 | 8 | 7 | +2 | 6 | 1 | soldado, urso |
-| 7 | 12 | 9 | +3 | 8 | 2 | elite da Terra Corrompida |
-
-"Ataque" e "Reação" já somam os dois Aspectos. Um dos três Limites costuma ser menor: é o **Defeito escondido** em escala pequena.
-
-| Quem | De onde vem a força |
-|------|---------------------|
-| **Comuns e criaturas** | próprios e fixos. Um lobo da Floresta é sempre o mesmo lobo |
-| **Chefes e tenentes** | acompanham o Nível da party, com piso da região |
-
-### Chefes
-Jogam com as regras próprias do livro (p. 59 a 62):
-
-| | Chefe Menor | Chefe | Chefe Lendário |
-|---|:---:|:---:|:---:|
-| Rolagem | 2d12 | 3d12, os 2 maiores | 4d12, os 2 maiores |
-| Aspecto na rolagem | o melhor, até +6 | até +6 | até +6 |
-| Características Lendárias | até 8 | até 10 | até 12 |
-| **Fases** | 2 | 2 | 3 |
-| **Limite de Fase** (até 24) | 3 × personagens | 4 × personagens | 5 × personagens |
-| Ação Lendária, fora do turno | — | — | 1 por rodada |
-| Na v1.0.0 | Minotauro e afins | 3 tenentes | o final |
-
-- **Turnos**: um para cada dois personagens, arredondando para cima. Cada turno do Chefe Menor e do Chefe é **andar e uma ação**. O Lendário tem **duas ações**, como os personagens.
-- **Cada Fase diz o que conta** para o Limite dela: só golpes na ferida, só luz, destruir os cristais. O resto atrapalha o chefe, mas não aproxima da vitória. O texto aparece na tela quando alguém descobre.
-- Ao vencer uma Fase, ele perde parte das Condições e ganha Rótulos novos. O Limite seguinte é igual ou menor.
-- **Características Lendárias são itens**: podem ser quebradas na luta e **saqueadas** depois.
-- **Defeitos escondidos**: quem explora um soma o Nível dele à rolagem. Descobrem-se com Perceber, Reconhecimento ou Reunir informações.
-- **Covil**: o chefe gasta Poder para criar Rótulos no mapa, como `Teto Instável`.
-
-### Metas de balanceamento
-Simulação de 16/12/2026, de 600 a 2.000 lutas por caso, com as regras deste documento: dois Aspectos, duas ações, cansaço da Reação, sem tática, sem cura e sem Habilidades. Na primeira rodada, uma ação vai para se aproximar; depois, 70% atacam duas vezes. Teste de tempo neutro.
-
-| Grupo | Inimigos | 2 contra 3 | 3 contra 4 | 5 contra 7 | Rodadas | Golpe médio |
-|-------|----------|:---:|:---:|:---:|:---:|:---:|
-| começo: ataque 6, Reação 4 | Limite 3 | 100% | 100% | 100% | 2 | 5,4 |
-| começo | Limite 6 | 80% | 92% | 95% | 3 | 3,8 |
-| meio: ataque 8, Reação 6 | Limite 6 | 100% | 100% | 100% | 2 | 7,7 |
-| meio | Limite 8 | 69% | 84% | 84% | 3 | 6,2 |
-| fim: ataque 11, Reação 9 | Limite 8 | 100% | 100% | 100% | 2 | 13 |
-| fim | Limite 12 | 72% | 86% | 86% | 2–3 | 10 |
-
-Essas lutas usam Corpo 12. Com os pontos de barra dos Níveis todos no Corpo (16 no meio, 22 no fim), as difíceis sobem para 85% a 97% no meio e 94% a 100% no fim.
-
-| Chefe | Corpo do grupo | Ações por turno | 2 | 3 | 4 | 5 | Rodadas |
-|-------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Menor, grupo no começo | 12 | 1 | 92% | 90% | 99% | 99% | 2–3 |
-| Chefe, grupo no meio | 14 | 1 | 94% | 94% | 99% | 99% | 2–3 |
-| Chefe, grupo no meio | 14 | 2 | 49% | 50% | 75% | 73% | 2–3 |
-| Lendário, grupo no fim | 18 | 1 | 100% | 100% | 100% | 100% | 2 |
-| Lendário, grupo no fim | 18 | 2 | 84% | 87% | 98% | 97% | 2–3 |
-
-- **As regras do livro funcionam sem base fixa.** O golpe inicial causa de 3 a 5 Níveis, porque dois Aspectos entram na rolagem. Isso resolve o "sempre 1" do protótipo.
-- **As categorias de chefe do livro casam com os atos**: Menor no 1, Chefe no 2, Lendário no final. Um Lendário contra um grupo de começo vence quase sempre.
-- **As barras que crescem pedem um final mais forte**: com uma ação, o Lendário perdia sempre. Com duas, volta a ameaçar. Para o Chefe do meio, duas ações são demais e uma é pouco: o Covil e as Habilidades dele fecham a diferença, na F1-08.
-- **As lutas estão curtas**: 2 a 3 rodadas, e a meta era 3 a 5. No mapa, com distância e cobertura, devem crescer. Se não, a F1-08 sobe a Reação e a quantidade dos inimigos, não o Limite.
-- Um grupo com só um Aspecto bom por rolagem sofre: com ataque 4, vence 20% contra inimigos de Limite 6. A criação deve sugerir pares.
-
-**Metas**: combate comum em 3 a 5 rodadas; 85% ou mais para quem usa o terreno, 60% a 85% para quem o ignora. Chefe em 4 a 8 rodadas.
+Tem documento próprio: [docs/09](09-combate.md).
 
 ## 7. Itens e equipamento
 Todo item é um conjunto de Rótulos (p. 36). Cada Rótulo entra de **um** jeito, escrito nos dados:
@@ -747,6 +376,8 @@ Todo item é um conjunto de Rótulos (p. 36). Cada Rótulo entra de **um** jeito
 Itens ruins tendem a Rótulos negativos. Na v1.0.0, o Nível é limitado pela região, para uma espada de Nível 6 não sair de um baú da vila. *(proposta)*
 
 ### Criar e consertar
+> Na `v1.2.0`. Na v1.0.0, o ferreiro da vila conserta por metade do preço do item.
+
 Uma Rolagem de Poder com Aspectos que apoiam *criar*, no Acampamento ou numa oficina (p. 54). O Poder final vira Rótulos na Carta de Item, escolhidos de uma lista que combina com os Aspectos usados.
 
 | | Ingredientes | | Ingredientes |
@@ -770,7 +401,7 @@ O grupo vai de 2 a 5 personagens, contando o protagonista. O jogador controla to
 | Pode discutir, partir ou trair | não | sim |
 
 ### Laços
-São a relação entre dois personagens, de **−6 a +6** (p. 21). **Substituem a Confiança** de 0 a 5.
+São a relação entre dois personagens, de **−6 a +6** (p. 21).
 
 - Laço novo começa no 1; os que vêm do Histórico, no 2 ou 3.
 - **Soma na rolagem** quando o outro está na Cena e a ação é por ele ou com ele: proteger, flanquear junto, tratar. Pode atrapalhar: com um Laço alto, ver o outro cair dá `Abalado` do mesmo Nível.
@@ -801,12 +432,12 @@ São **4 na v1.0.0**, cada um com uma Questline pessoal e barra de XP própria.
 | 6 | borda da Terra Corrompida | uma **Promessa cumprida** e chegar até lá vivo |
 
 - Quem é forte não obedece a qualquer um: com Laço baixo, pode recusar uma ordem arriscada **fora** do combate, nunca dentro.
-- Todos têm 3 Temas, Alinhamento e **3 opiniões** em dados: o que aprovam, o que reprovam e do que têm medo.
+- Todos têm 3 Temas e **3 opiniões** em dados: o que aprovam, o que reprovam e do que têm medo.
 - Quem fica de fora volta para casa e segue a própria rotina.
 
 ## 9. Fora do combate
 ### Desafios
-Um obstáculo que nenhum golpe resolve é um **Desafio de Nível 4 a 24** (p. 42). **Substitui a Oposição** de 0 a 6. O grupo soma Poder até alcançar o Nível.
+Um obstáculo que nenhum golpe resolve é um **Desafio de Nível 4 a 24** (p. 42). O grupo soma Poder até alcançar o Nível.
 
 | Nível | Tamanho | Exemplos |
 |:---:|---------|----------|
@@ -928,7 +559,6 @@ O protagonista é **um camponês comum de Zehenya**. Não vem de outro mundo, ne
 | Cartão | nome, retrato, borda, cor, **Idade** (padrão Adulto), Tamanho (Médio) |
 | Espécie | **Humano** na v1.0.0. O capítulo de Espécies não veio no PDF; as outras entram como dados |
 | Histórico | **3 Rótulos de Background** e uma frase livre para cada |
-| Alinhamento | um mantra, de 12 |
 | Três Temas | nome livre, 3 Aspectos, 1 Defeito e 1 Objetivo cada |
 | Pontos de Aspecto | os da Idade: **6 para Adulto** |
 | Defeito voluntário | opcional |
@@ -947,7 +577,7 @@ Um botão **Sortear** preenche tudo, e a tela **sugere pares** de Aspectos que s
 | `contrabandista` | sabe caminhos; Postura +1 com bandos |
 
 - Cada um dá **uma** vantagem de regra e abre falas e escolhas. O Rótulo vale +2 quando combina, como os de Espécie.
-- São de 18 a 24 na v1.0.0. O Pedro escreve a lista antes da F1-10.
+- São de 18 a 24 na v1.0.0. O Pedro escreve a lista antes da F2-03.
 
 ## 13. Dinheiro e posses
 A moeda é a **Prata** (p. 20), no lugar do Eiro.
@@ -962,10 +592,10 @@ Uma espada `Afiada 2`, `Flamejante 2` e `Lascada 2` custa 100. Postura, Laço co
 |--------|----------------|
 | **Itens** | pela fórmula |
 | **Montarias** | viajam 2 hexágonos de estrada por período; carregam mais |
-| **Casas** | cama própria, baú, companheiros moram lá; Postura +1 na cidade |
-| **Lojas** | renda por semana, que depende das caravanas que chegam |
+| **Casas** *(v1.2.0)* | cama própria, baú, companheiros moram lá; Postura +1 na cidade |
+| **Lojas** próprias *(v1.2.0)* | renda por semana, que depende das caravanas que chegam |
 
-> **Montarias, casas e lojas**: o livro não dá preço. Continuam decisão do Pedro, antes da F2-06.
+> **Montarias**: o livro não dá preço. É decisão do Pedro, antes da F3-07. Casas e lojas, na v1.2.0.
 
 ## 14. Magia
 Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
@@ -1070,7 +700,7 @@ Cada queda tem 37% de chance de ser a última. Uma luta difícil derruba cerca d
 | Armadilhas | defesa do acampamento, numa das direções |
 | Treinar | Sucessos de Treino. Até 2 vezes; a segunda dá `Cansado 1` |
 | Tratar | Níveis de Condição removidos |
-| Criar e consertar | Rótulos no item (§7) |
+| Criar *(v1.2.0)* | Rótulos no item (§7) |
 | Conversar | o Laço muda, sem rolagem; pode nascer uma Promessa |
 | Feitiço | Rótulo de proteção no acampamento |
 | **Só na Estadia**: reunir informações | um Desafio: acumula Poder até saber |
