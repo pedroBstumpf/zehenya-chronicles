@@ -41,7 +41,7 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | Andares de mapa | cerca de 22 | 16 nos locais e 6 nos mapas de encontro, montados no editor |
 | Mapas de encontro | 6 modelos | 2 por região aberta, com variação de objetos, inimigos e clima |
 | Companheiros prontos | 4 | NPCs com Nível, história e Questline próprios. O jogador também pode **criar** os seus. Grupo de 2 a 5, contando o protagonista |
-| Aspectos | 71, sete ou oito por arquétipo | Lista no [docs/06 §3](12-aspectos-e-defeitos.md#lista-de-aspectos); mais 30 Defeitos |
+| Aspectos | 72, oito por arquétipo | Lista no [docs/06 §3](12-aspectos-e-defeitos.md#lista-de-aspectos); mais 30 Defeitos |
 | Formas de ação | 8 | Genéricas: mudam conforme o Aspecto |
 | Habilidades | 15 | Das 29 do livro; as outras na `v1.2.0` ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)) |
 | Inimigos | 12 | 4 por região aberta. A tag `corrompido` cria as versões do fim do jogo |
@@ -149,7 +149,7 @@ O que já está decidido está em [decisoes.md](decisoes.md) e no documento de c
 | Pergunta | Recomendação | Decidir até |
 |----------|--------------|-------------|
 | Quais são as Formas de Magia e o que cada uma faz? | O Pedro, com a proposta do Claude | **F2-00** |
-| Revisar a lista de 71 Aspectos e 30 Defeitos; escrever os Backgrounds | O Pedro. Listas no [docs/12](12-aspectos-e-defeitos.md) | **F2-03** |
+| Revisar a lista de 72 Aspectos e 30 Defeitos; escrever os Backgrounds | O Pedro. Listas no [docs/12](12-aspectos-e-defeitos.md) | **F2-03** |
 | **Quanto custa uma montaria?** Itens já têm fórmula | O Pedro decide, com a conta de ganho por hora em mãos | **F3-07** |
 | `madrugador` é quem fica acordado até tarde ou quem acorda cedo? | Dois costumes: `notívago` e `madrugador` ([docs/15 §2](15-mundo-vivo-e-npcs.md#2-tags-de-costume)) | F3-01 |
 | Quem é o vilão e por que está preso? | Definir em uma página, com o segredo que o jogador descobre | F3-08 |
