@@ -1,0 +1,4 @@
+{
+  "background": "ui/title_background",
+  "panel": { "image": "ui/panel", "slice": 0.25, "border": 16 }
+}

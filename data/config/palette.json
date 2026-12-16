@@ -1,0 +1,19 @@
+{
+  "leather_950": "#1F140D",
+  "leather_900": "#2B1C12",
+  "leather_800": "#3A2618",
+  "leather_700": "#4E3422",
+  "leather_600": "#6B4A30",
+  "gold_300": "#E8C97A",
+  "gold_400": "#D9B25F",
+  "gold_500": "#B8903F",
+  "gold_700": "#8A6A2A",
+  "parchment_50": "#F4EAD3",
+  "parchment_200": "#E3D2AC",
+  "parchment_400": "#C9B48E",
+  "text": "#FFFFFF",
+  "seal": "#A33A2A",
+  "seal_light": "#E07A5F",
+  "moss": "#7F9A62",
+  "ink": "#5C7FA3"
+}

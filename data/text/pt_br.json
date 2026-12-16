@@ -1,0 +1,12 @@
+{
+  "game.name": "Zehenya Chronicles",
+  "title.new_game": "Novo jogo",
+  "title.new_game.unavailable": "A aventura começa na Fase 1.",
+  "title.continue": "Continuar",
+  "title.continue.unavailable": "Ainda não há saves: eles chegam na Fase 1.",
+  "title.load": "Carregar",
+  "title.load.unavailable": "Ainda não há saves: eles chegam na Fase 1.",
+  "title.options": "Opções",
+  "title.options.unavailable": "As opções chegam na Fase 5.",
+  "title.quit": "Sair"
+}

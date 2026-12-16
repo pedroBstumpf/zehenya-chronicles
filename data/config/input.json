@@ -1,0 +1,26 @@
+{
+  "keys": {
+    "move_up": ["w", "up"],
+    "move_down": ["s", "down"],
+    "move_left": ["a", "left"],
+    "move_right": ["d", "right"],
+    "zoom_in": ["=", "[+]"],
+    "zoom_out": ["-", "[-]"],
+    "look_up": ["page up"],
+    "look_down": ["page down"],
+    "confirm": ["return", "space", "e"],
+    "cancel": ["escape", "x"],
+    "party": ["c"],
+    "inventory": ["i"],
+    "journal": ["j"],
+    "run": ["left shift", "right shift"],
+    "wait": ["t"],
+    "world_map": ["m"],
+    "inspect": ["tab"],
+    "end_turn": ["r"]
+  },
+  "mouse": {
+    "confirm": "left",
+    "cancel": "right"
+  }
+}
