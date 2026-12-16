@@ -17,7 +17,7 @@
 | `options` | Som, tela, teclas, texto e velocidade | F5-02 |
 | `ending` | Final conforme o caminho e as escolhas | F3-08 |
 
-O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca. As transições são componentes do motor.
+O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
 
 ## Controles padrão
 O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções.
@@ -82,10 +82,10 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
 | `Canvas` | Única porta de desenho: abre a janela; desenha imagens com recorte, escala, cor, transparência e multiplicação (névoa) pela placa de vídeo | Todas | F0-03 | ✓ |
-| `SceneManager`, `Scene` | Pilha de cenas | Todas | F0-04 | |
-| `InputMap` | Tecla → ação | Todas | F0-04 | |
-| `Viewport` | 1920×1080 → janela, com bordas | Todas | F0-04 | |
-| `AssetStore` | Acha o asset pelo id, nas camadas `game` e `placeholder`; ajusta ao tamanho pedido; guarda; libera o mapa anterior | Todas | F0-04 | |
+| `SceneManager`, `Scene` | Pilha de cenas, pedidas pelo nome | Todas | F0-04 | ✓ |
+| `InputMap` | Tecla e clique → ação; o movimento do mouse vira `point` | Todas | F0-04 | ✓ |
+| `Viewport` | 1920×1080 → janela, com bordas. É a opção `logical_size` do `Canvas` | Todas | F0-04 | ✓ |
+| `AssetStore` | Acha imagem e fonte pelo id, nas camadas `game` e `placeholder`; guarda; libera o mapa anterior (`forget`). O tamanho na tela é dado no desenho | Todas | F0-04 | ✓ |
 | `Camera` | Segue, zoom, limites, tremor e conversão tela ↔ mapa por andar | Exploração, mapa-múndi, editor | F1-01 | |
 | `FloorRenderer` | Andares com paralaxe e brilho | Exploração, editor | F1-01 | |
 | `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem | Abrir mapa, editor | F1-01 | |
@@ -102,9 +102,10 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 ### Interface (`ui/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
-| `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | |
-| `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | |
-| `MenuList` | Lista com foco, teclado e mouse | Título, diálogo, itens, loja | F0-04 | |
+| `Theme` | Cores da paleta e fontes por papel (`title`, `ui`, `reading`…) | Todos | F0-04 | ✓ |
+| `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | ✓ |
+| `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | ✓ |
+| `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo | Título, diálogo, itens, loja | F0-04 | ✓ |
 | `DialogueBox` | Retrato, nome, texto e escolhas | Diálogo, eventos | F1-05 | |
 | `LimitBar` | Corpo, Mente e Espírito: quanto resta; lista as Condições sob o cursor | Combate, ficha | F2-02 | |
 | `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | |
