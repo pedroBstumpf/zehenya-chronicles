@@ -174,7 +174,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 | Ancião | 10 | 2 | sim |
 | Ancestral | 12 | 3 | só NPCs |
 
-**Arquétipo** é só como a lista se organiza: 9 arquétipos, com 7 ou 8 Aspectos cada. Não é classe, que o livro evita de propósito (p. 10).
+**Arquétipo** é só como a lista se organiza: 9 arquétipos, 8 Aspectos cada. Não é classe, que o livro evita de propósito (p. 10).
 
 ### Defeitos
 Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **subtrai** da rolagem. Quem percebe é o jogo, por condições em dados, e a prévia mostra o motivo. Se vários combinam, **todos subtraem** (Pedro, 16/12/2026).

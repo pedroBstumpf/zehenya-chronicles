@@ -49,7 +49,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | [ ] | F2-00 | `feat/f2-00-magic` | Magia: o que é uma Forma de Magia, quais existem e o efeito de cada uma; os Aspectos mágicos que as ensinam, como Conjurar e Companheiro animal; como se aprendem e quanto custam. Regra no docs/06 §14, Formas em dados, teste de domínio. **Antes: o Pedro define as Formas de Magia** | 06 §3, §14, 12 |
 | [ ] | F2-01 | `feat/f2-01-combat-core` | Combate no domínio, sem tela: grade, turnos alternados, áreas, cobertura, flanco, andares, 8 formas de ação, Reações, magia, IA, chefe com Fases e **simulador** | 06 §1–2, §4, §14, 09 |
 | [ ] | F2-02 | `feat/f2-02-combat-scene` | Combate no mapa: grade, prévia, painel de Reação, teste de tempo, efeitos por tag; grama queima, barril explode, empurrão derruba | 04, 05, 09 |
-| [ ] | F2-03 | `feat/f2-03-characters` | Criação, ficha, 71 Aspectos e 30 Defeitos em dados, Cartas de Item, companheiro criado. **Antes: o Pedro revisa as listas e escreve os Backgrounds** | 04, 06 §3, §7, §12, 07, 12 |
+| [ ] | F2-03 | `feat/f2-03-characters` | Criação, ficha, 72 Aspectos e 30 Defeitos em dados, Cartas de Item, companheiro criado. **Antes: o Pedro revisa as listas e escreve os Backgrounds** | 04, 06 §3, §7, §12, 07, 12 |
 | [ ] | F2-04 | `feat/f2-04-evolution` | Treinos, Objetivos, Realização, Pontos de Estória, XP e Nível, 15 Habilidades, Rolagem de Morte, Cicatrizes | 06 §4–5, §15, 07 |
 | [ ] | F2-05 | `feat/f2-05-first-slice` | Vila em 2 andares, 8 moradores, 3 lutas, o Minotauro e o começo do ato 1. **`v0.1.0`** | 08, 09 |
 

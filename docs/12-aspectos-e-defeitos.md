@@ -3,7 +3,7 @@
 As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, e este arquivo é apagado. As regras estão no [docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos).
 
 ## Lista de Aspectos
-71 Aspectos. ✦ = mágico (§14). "Só apoia" quer dizer que não tem ação própria: entra como segundo Aspecto. **Nenhum muda regra** ([docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)): "O que faz" diz só a ação e as Condições que ela aplica; alcance e área vêm da forma.
+72 Aspectos. ✦ = mágico (§14). "Só apoia" quer dizer que não tem ação própria: entra como segundo Aspecto. **Nenhum muda regra** ([docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)): "O que faz" diz só a ação e as Condições que ela aplica; alcance e área vêm da forma.
 
 ### Guerreiro
 | Aspecto | O que faz | Ação | Reação | Apoia em |
@@ -87,6 +87,7 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | **Ilusão** ✦ | Assusta: `Amedrontado`, que pesa na Mente. | Pavor | Imagem falsa (esquiva; Mana) | magia, esconder |
 | **Conjurar** ✦ | Permite aprender Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)). | Formas de Magia | — | magia |
 | **Sombra** ✦ | Atinge o Espírito e deixa `Cego`. | Sombra | — | magia, esconder |
+| **Alquimista** | Prepara poções e misturas. | só apoia | — | criar, estudar |
 
 ### Monge
 | Aspecto | O que faz | Ação | Reação | Apoia em |
@@ -110,7 +111,7 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | **Histórias** | Trata a Mente de todos em volta, pela metade. | Contar história | — | falar |
 | **Exploração** | Soma em Desafios de viagem. | só apoia | — | andar, perceber |
 | **Barganha** | Soma ao negociar preço. | só apoia | — | negociar |
-| **Sortudo** | Soma como Modificador em quase qualquer teste. | só apoia | — | quase todas |
+| **Sortudo** | Soma em Reações e em testes contra o cenário, como pular um penhasco ou escapar de um perigo. Nunca ao atacar. | só apoia | — | bloquear, esquivar, resistir, Desafios do cenário |
 
 **Todo Aspecto com Reação** serve para reagir com ele, como bloqueio ou esquiva; os outros entram como apoio nas Reações gerais ([docs/09](09-combate.md#reação)).
 
