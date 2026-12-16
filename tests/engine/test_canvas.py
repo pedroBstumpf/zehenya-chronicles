@@ -11,14 +11,12 @@ GREEN = (0, 255, 0)
 
 
 @pytest.fixture(params=[True, False], ids=["gpu", "cpu"])
-def canvas(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[Canvas]:
+def canvas(request: pytest.FixtureRequest) -> Iterator[Canvas]:
     # Sem janela, o SDL desenha pela CPU nos dois casos; o código testado é o mesmo do jogo.
-    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
     canvas = Canvas("Teste", (40, 20), use_gpu=request.param)
     canvas.clear(BLUE)
     yield canvas
     canvas.close()
-    pygame.quit()
 
 
 def solid(color: tuple[int, int, int], size: tuple[int, int] = (4, 4)) -> pygame.Surface:
@@ -110,3 +108,32 @@ def test_update_replaces_the_image_content(canvas: Canvas) -> None:
 
     assert pixel(canvas, 1, 1) == GREEN
     assert image.size == (4, 4)
+
+
+def test_text_becomes_an_image_that_wraps_at_the_given_width(canvas: Canvas) -> None:
+    font = pygame.font.Font(None, 20)
+
+    line = canvas.text(font, "uma frase bem comprida", RED)
+    wrapped = canvas.text(font, "uma frase bem comprida", RED, wrap_width=60)
+
+    assert line.size[0] > 60
+    assert wrapped.size[0] <= 60
+    assert wrapped.size[1] > line.size[1]
+
+
+def test_logical_size_is_the_drawing_area_whatever_the_window() -> None:
+    canvas = Canvas("Teste", (40, 20), logical_size=(80, 40))
+    try:
+        assert canvas.size == (80, 40)
+        canvas.clear(BLUE)
+        canvas.draw(canvas.load(solid(RED)), (40, 0, 40, 40))  # metade direita da área
+        assert pixel(canvas, 30, 10) == RED
+        assert pixel(canvas, 10, 10) == BLUE
+    finally:
+        canvas.close()
+
+
+def test_close_shuts_pygame_down() -> None:
+    Canvas("Teste", (40, 20)).close()
+
+    assert not pygame.get_init()

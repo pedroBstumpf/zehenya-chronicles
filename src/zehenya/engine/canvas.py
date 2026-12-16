@@ -34,16 +34,39 @@ class Canvas:
     """
 
     def __init__(
-        self, title: str, size: tuple[int, int], *, use_gpu: bool = True, vsync: bool = False
+        self,
+        title: str,
+        size: tuple[int, int],
+        *,
+        logical_size: tuple[int, int] | None = None,
+        resizable: bool = False,
+        use_gpu: bool = True,
+        vsync: bool = False,
     ) -> None:
-        pygame.display.init()
-        self._window = pygame.Window(title, size)
+        pygame.init()
+        self._window = pygame.Window(title, size, resizable=resizable)
         # -1: placa de vídeo se houver, senão CPU. 0: sempre CPU, para medir a reserva.
         self._renderer = video.Renderer(self._window, accelerated=-1 if use_gpu else 0, vsync=vsync)
+        if logical_size is not None:
+            # Viewport: o jogo desenha sempre nesse tamanho, e o SDL o ajusta à janela,
+            # com bordas se a proporção for outra. A posição do mouse chega já convertida.
+            self._renderer.logical_size = logical_size
+
+    @property
+    def size(self) -> tuple[int, int]:
+        """Tamanho da área de desenho, em unidades da tela lógica."""
+        # Sem tela lógica, o SDL responde (0, 0), e vale o tamanho da janela.
+        # A área do SDL (get_viewport) não serve: arredonda a escala e perde 1 px.
+        width, height = self._renderer.logical_size
+        return (width, height) if width else self._window.size
 
     def load(self, surface: pygame.Surface) -> Image:
         """Copia a imagem para a placa de vídeo. Caro: faça ao abrir, não a cada quadro."""
         return Image(video.Texture.from_surface(self._renderer, surface))
+
+    def text(self, font: pygame.font.Font, text: str, color: Color, wrap_width: int = 0) -> Image:
+        """Escreve o texto numa imagem nova. `wrap_width` > 0 quebra as linhas nessa largura."""
+        return self.load(font.render(text, True, color, wraplength=wrap_width))
 
     def update(self, image: Image, surface: pygame.Surface) -> None:
         """Troca o conteúdo de uma imagem do mesmo tamanho, como a máscara da névoa."""
@@ -72,8 +95,7 @@ class Canvas:
         texture = image._texture
         if src is not None:
             if dst is None:
-                view = self._renderer.get_viewport()
-                dst = (view.x, view.y, view.w, view.h)
+                dst = (0, 0, *self.size)
             fitted = _fit_inside(src, dst, image.size)
             if fitted is None:
                 return
@@ -94,7 +116,9 @@ class Canvas:
         return self._renderer.to_surface()
 
     def close(self) -> None:
+        """Fecha a janela e encerra o Pygame, que o `Canvas` iniciou."""
         self._window.destroy()
+        pygame.quit()
 
 
 def _fit_inside(src: Area, dst: Area, size: tuple[int, int]) -> tuple[Area, Area] | None:
