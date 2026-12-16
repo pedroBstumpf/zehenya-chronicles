@@ -1,0 +1,161 @@
+# 04 — Cenas e componentes
+
+## Cenas
+| Cena | Mostra | Fase |
+|------|--------|:----:|
+| `title` | Novo jogo, continuar, carregar, opções | 0 |
+| `map_editor` | Ferramenta de produção, aberta com `--editor` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | 1 |
+| `character_creation` | Cartão, Histórico, Alinhamento, 3 Temas, pontos, mochila e ponto de partida | 1 |
+| `exploration` | Mapa local, com os modos explorar, diálogo e combate | 1 |
+| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | 1 |
+| `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | 2 |
+| `journal` | Objetivos próprios, missões, prazos, rumores e crônica | 2 |
+| `travel_event` | Ilustração, texto, escolhas e resultado | 2 |
+| `shop` | Comprar, vender, encomendar | 2 |
+| `camp` | Acampamento e Estadia: ações de cada personagem, rolagens e o que veio à noite | 2 |
+| `death_roll` | Rolagem de Morte, Cicatriz e Herança, sobre o mapa | 1 |
+| `options` | Som, tela, teclas, texto e velocidade | 4 |
+| `ending` | Final conforme o caminho e as escolhas | 3 |
+
+O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca. As transições são componentes do motor.
+
+## Controles padrão
+O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções.
+
+| Ação | Teclado | Mouse |
+|------|---------|-------|
+| `move_*` | WASD ou setas | Clique no destino |
+| `zoom_in`, `zoom_out` | + e − | Roda do mouse |
+| `look_up`, `look_down` | PageUp e PageDown | Selo ▲ ▼ do token |
+| `confirm` | Enter, Espaço ou E | Botão esquerdo |
+| `cancel` | Esc ou X | Botão direito |
+| `party` | C | Botão na tela |
+| `inventory` | I | Botão na tela |
+| `journal` | J | Botão na tela |
+| `run` | segurar Shift | Botão na tela |
+| `wait` | T | Botão na tela |
+| `world_map` | M | Botão na tela |
+| `inspect` | Tab | Passar o cursor |
+| `end_turn` | R | Botão na tela |
+
+## Tela de combate
+```text
+┌──────────────────────────────────────────────────────────┐
+│ Vez: SUA   já agiram: [Iara] [Lobo]             Rodada 2 │
+│                                                          │
+│     ilustração, com a grade fina perto de quem age, os   │
+│     quadrados alcançáveis pintados e a área do golpe     │
+│                                                          │
+│                                  ┌─────────────────────┐ │
+│                                  │ Fogo 3 · Projetar   │ │
+│                                  │ com [Arcano 2] ▾    │ │
+│                                  │ +2 um andar acima   │ │
+│                                  │ Poder 7 · Parc.+ 93%│ │
+│                                  │ ! grama vai queimar │ │
+│ Pedro C 9/12 M 12/12 E 8/12 ◆ ◆ └─────────────────────┘ │
+└──────────────────────────────────────────────────────────┘
+```
+**Regra de ouro**: antes de confirmar, o jogador vê a chance, o Poder e **cada tag que vai reagir**, com o motivo. É assim que ele aprende o sistema. A tela também mostra **distância, alcance, cobertura e andar**, sempre antes do clique. O movimento pode ser desfeito até a próxima ação.
+
+**Os dois Aspectos**: a ação traz o primeiro; o segundo já vem escolhido, e o `▾` troca entre os que apoiam. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu.
+
+### Painel de Reação
+Abre quando um personagem do jogador é alvo. O jogo espera o tempo que for preciso pela escolha.
+
+```text
+┌────────────────────────────────────────────────┐
+│ Iara reage (2ª na rodada: −2). Mordida: 5      │
+│ [1 Resistir]   [2 Bloquear]     [3 Esquivar]   │
+│  recebe 4       recebe 3/2/0/0   35% ilesa     │
+│ [4 Aparar]                                     │
+│  recebe 3/1/0/0        Teste de tempo: normal  │
+└────────────────────────────────────────────────┘
+        ▒▒▒▒▒▒▒▒▒▒▒▒░░░░██░░░░▒▒▒▒▒▒▒▒▒▒   ← depois da escolha
+```
+- Teclas `1` a `9` escolhem; `Espaço` repete a última Reação e também para o marcador.
+- Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e já conta o cansaço da Reação. O resultado do tempo aparece em palavras e em número, não só em cor.
+
+## Catálogo de componentes
+Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A coluna "Tarefa" diz quando ele nasce; marque ✓ quando existir.
+
+### Motor (`engine/`)
+| Componente | Faz | Reutilizado em | Tarefa | ✓ |
+|------------|-----|----------------|--------|---|
+| `Canvas` | Única porta de desenho, por placa de vídeo ou CPU | Todas | F0-03 | |
+| `SceneManager`, `Scene` | Pilha de cenas | Todas | F0-04 | |
+| `InputMap` | Tecla → ação | Todas | F0-04 | |
+| `Viewport` | 1920×1080 → janela, com bordas | Todas | F0-04 | |
+| `AssetStore` | Carrega uma vez e guarda; libera o mapa anterior; ajusta matiz | Todas | F0-04 | |
+| `Camera` | Segue, zoom, limites, tremor e conversão tela ↔ mapa por andar | Exploração, mapa-múndi, editor | F1-01 | |
+| `FloorRenderer` | Andares com paralaxe e brilho | Exploração, editor | F1-01 | |
+| `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem | Abrir mapa, editor | F1-01 | |
+| `AnimatedImage` | WebP animado, tocado por `dt` | Objetos vivos, efeitos | F1-02 | |
+| `TokenSprite` | Retrato, borda, sombra, anel, barra, ícones | Mapa, ordem de turno, ficha, diálogo | F1-03 | |
+| `Tween` | Interpola valores: investida, tremor, queda | Tokens, interface, câmera | F1-03 | |
+| `FogRenderer` | Névoa e memória de cada andar | Exploração, editor | F1-04 | |
+| `GridOverlay` | Grade dinâmica, quadrados alcançáveis, bloqueados e área do ataque | Combate, editor | F1-09 | |
+| `ShapePainter` | Zonas, caminho e área de visão | Combate, editor | F1-09 | |
+| `EffectPlayer` | Efeitos por tag, montados por dados | Combate, terreno, eventos | F1-09 | |
+| `DaylightTint` | Cor da hora e da estação sobre o mapa | Exploração, mapa-múndi | F1-06 | |
+| `AudioPlayer` | Música, ambiente e efeitos, com volumes separados | Todas | F1-12 | |
+
+### Interface (`ui/`)
+| Componente | Faz | Reutilizado em | Tarefa | ✓ |
+|------------|-----|----------------|--------|---|
+| `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | |
+| `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | |
+| `MenuList` | Lista com foco, teclado e mouse | Título, diálogo, itens, loja | F0-04 | |
+| `DialogueBox` | Retrato, nome, texto e escolhas | Diálogo, eventos | F1-05 | |
+| `LimitBar` | Corpo, Mente e Espírito: quanto resta; lista as Condições sob o cursor | Combate, ficha | F1-09 | |
+| `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F1-09 | |
+| `ProgressPips` | Marcos, usos de Kit e caixas de Alinhamento | Ficha, diário, mochila | F1-10 | |
+| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F1-09 | |
+| `Tooltip` | Explicação sob foco | Todos | F1-09 | |
+| `ConfirmDialog` | Confirma ação sem volta | Saves, viagem, missões | F1-11 | |
+| `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F1-10 | |
+| `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F1-10 | |
+| `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F1-10 | |
+| `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F1-10 | |
+| `TabBar` | Abas com filete dourado na ativa | Ficha, opções | F1-10 | |
+| `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F1-09 | |
+| `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F1-09 | |
+| `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F1-09 | |
+| `TimingBar` | Marcador, faixas e os três modos de tempo | Combate, opções | F1-09 | |
+| `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos e Limite | Mochila, loja, saque, criação | F1-10 | |
+
+### Apresentação (`presentation/`)
+| Componente | Faz | Reutilizado em | Tarefa | ✓ |
+|------------|-----|----------------|--------|---|
+| `GameContext` | Estado, portas e serviços entregues à cena | Todas | F0-06 | |
+| `CharacterView` | Personagem do domínio → `TokenSprite` | Exploração, ficha, criação, loja | F1-03 | |
+| `MapView` | Mapa do domínio → andares, objetos e névoa | Exploração, editor | F1-01 | |
+| `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F1-09 | |
+| `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F1-09 | |
+
+### Peças do mapa
+Objetos do mapa são montados com peças, no editor, sem classe nova:
+
+| Peça | Dados | Exemplos |
+|------|-------|----------|
+| `Picture` | imagem, giro, tamanho, andar | tudo que aparece |
+| `Collider` | círculo ou polígono, com tipo de parede | tronco, mesa, pedra |
+| `Cover` | cai para 17% de opacidade com alguém embaixo, aliado ou inimigo à vista | copa, telhado |
+| `Interactable` | ação, texto | baú, placa, porta |
+| `Tagged` | tags | barril `inflamável`, poça `água` |
+| `Dialogue` | id do diálogo | NPC |
+| `Container` | tabela de itens | baú, corpo |
+| `Transition` | mapa e ponto de chegada | porta, saída |
+| `FloorLink` | andar e ponto de chegada, custo | escada, corda, alçapão |
+| `SoundZone` | som, raio | cachoeira, taverna |
+| `EncounterTrigger` | id do encontro | emboscada |
+| `Conditional` | condição de existência | ponte caída, NPC de missão |
+
+Barril que explode é `Picture` + `Collider` + `Tagged`. O comportamento vem das combinações de tags.
+
+## Estados de cada tela
+Toda tela com dados prevê **vazio** ("Nenhuma missão ainda. Converse com os moradores."), **cheio** (lista com rolagem) e **indisponível** (a opção aparece apagada, com o motivo).
+
+## Acesso
+- Foco sempre visível; tudo acessível pelo teclado.
+- Nenhuma informação só por cor: tags têm ícone e nome; alvo válido tem contorno e símbolo.
+- Texto em dois tamanhos; velocidade das animações em 1×, 2× e 4×; tremor de tela desligável.

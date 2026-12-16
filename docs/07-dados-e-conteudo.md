@@ -1,0 +1,277 @@
+# 07 — Dados e conteúdo
+
+## Três tipos de dado
+| Tipo | Onde | Quem escreve | Muda durante o jogo? |
+|------|------|--------------|:---:|
+| **Definição** | `data/` | Pedro e Claude | Não |
+| **Estado** | memória (`GameState`) | O jogo | Sim |
+| **Save** | pasta do usuário | O jogo | A cada salvamento |
+
+O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `data/` corrige também os saves existentes.
+
+## Pastas
+```text
+data/
+├── config/      # palette.json, input.json, audio.json
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json
+├── tags/        # tags.json, combinations.json, habits.json
+├── backgrounds/ # Rótulos de Background
+├── alignments/  # mantras, com as tags que os confirmam e contrariam
+├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
+├── promises/    # Promessas, com 5 marcos e recompensas
+├── conditions/  # Condições: Limite, tags, duração, crescimento, nomes por parte do corpo
+├── scars/       # Cicatrizes e Heranças, por Limite
+├── challenges/  # Desafios: Nível, prazo, jeitos aceitos e o que vem se falhar
+├── factions/    # cidades, facções e espécies, com as reações por nível de Postura
+├── aspects/     # um arquétipo por arquivo, e flaws.json
+├── forms/       # formas de ação: alcance, área, o que aplicam
+├── abilities/   # as 29 Habilidades do livro
+├── creatures/   # um arquivo por família; bosses.json, com as Fases
+├── behaviors/   # perfis de IA
+├── items/
+├── encounters/  # um arquivo por região
+├── npcs/        # moradores por região: costumes, casa, trabalho
+├── groups/      # caravanas, rebanhos, matilhas, bandos, patrulhas
+├── companions/  # um arquivo por companheiro
+├── dialogues/   # um arquivo por conversa
+├── events/      # um arquivo por região, mais any.json
+├── quests/      # um arquivo por missão
+├── world/       # hexes.json, regions.json, seasons.json, meetings.json, world_events.json
+├── maps/        # um arquivo por mapa, feito no editor
+├── props/       # objetos reutilizáveis, com colisão e tags
+└── text/        # pt_br.json
+```
+
+## Convenções
+- Todo arquivo de definições tem `"schema": 1` e uma lista `"entries"`.
+- `id` único **no seu tipo**, em inglês, `snake_case`, nunca reaproveitado.
+- Textos por chave: `"name_key": "creature.forest_wolf.name"`.
+- Campo desconhecido é erro (`extra="forbid"`): pega digitação errada.
+- Um arquivo grande demais se divide por região ou arquétipo. O leitor junta todos os da pasta.
+
+## Exemplos
+Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
+
+**Combinação de tags** (`data/tags/combinations.json`)
+```json
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "fire_ignites_flammable",
+      "incoming": "fire",
+      "present": "flammable",
+      "priority": 10,
+      "spreads": true,
+      "effects": [{ "type": "apply_condition", "condition": "burning", "level": 2 }],
+      "reason_key": "combination.fire_ignites_flammable"
+    }
+  ]
+}
+```
+
+**Aspecto** (`data/aspects/sorcerer.json`)
+```json
+{
+  "id": "fire",
+  "archetype": "sorcerer",
+  "name_key": "aspect.fire.name",
+  "tags": ["fire"],
+  "magic": true,
+  "method": "project",
+  "school": "elementalism",
+  "supports": ["magic"],
+  "forms": [
+    { "form": "project", "from_level": 1, "split": [{ "condition": "burn_wound", "share": 1.0 }] },
+    { "form": "spread", "from_level": 3, "split": [{ "condition": "burn_wound", "share": 1.0 }] }
+  ],
+  "abilities": ["precision", "enlarge", "multiply", "mastery", "duration", "powerful"],
+  "learn_needs": ["teacher", "grimoire", "bond"],
+  "reaction": null
+}
+```
+`supports` diz em que situações ele entra como segundo Aspecto ([docs/06 §2](06-sistemas-de-jogo.md#o-segundo-aspecto)). `abilities` são as que o jogo oferece nos Níveis 3 e 6. `split` é a divisão padrão do Poder.
+
+**Condição** (`data/conditions/body.json`)
+```json
+{
+  "id": "burning",
+  "name_key": "condition.burning.name",
+  "limit": "body",
+  "tags": ["burning", "wound"],
+  "duration": "growing",
+  "growth": { "every": "round", "amount": 2 },
+  "treated_by": ["water", "heal"]
+}
+```
+`duration` é `rounds`, `scene`, `rest`, `treat` ou `growing`. As `tags` decidem em que rolagens ela pesa.
+
+Um Aspecto com Reação (`data/aspects/warrior.json`, só o campo):
+```json
+{
+  "reaction": { "id": "raise_shield", "kind": "block", "only": [], "costs_mana": false }
+}
+```
+`kind` é `block` ou `dodge`. `only` limita: `melee`, `ranged`, `mind_spirit`, `body`, `against_people`.
+
+**Item** (`data/items/weapons.json`)
+```json
+{
+  "id": "good_sword",
+  "name_key": "item.good_sword.name",
+  "text_key": "item.good_sword.text",
+  "image": "items/good_sword",
+  "slot": "weapon",
+  "labels": [
+    { "key": "item.label.sharp", "level": 2, "role": "boosts", "tags": ["slash"] },
+    { "key": "item.label.metallic", "level": 1, "role": "enables", "tags": ["metallic"] }
+  ],
+  "limit": 6
+}
+```
+`role` segue o livro: `helps` soma na rolagem, `boosts` soma no Poder final, `enables` não soma. O preço sai da fórmula; `price_override` só para item especial.
+
+**Criatura** (`data/creatures/wolves.json`)
+```json
+{
+  "id": "forest_wolf",
+  "name_key": "creature.forest_wolf.name",
+  "portrait": "forest_wolf",
+  "frame": "enemy",
+  "size": 2,
+  "species": "wolf",
+  "tags": ["beast", "organic"],
+  "limits": { "body": 4, "mind": 3, "spirit": 4 },
+  "level": 2,
+  "scales_with_party": false,
+  "aspects": [{ "key": "creature.label.bite", "level": 3, "supports": ["strike"] }, { "key": "creature.label.pack", "level": 1, "supports": ["strike", "dodge"] }, { "key": "creature.label.agile", "level": 2, "supports": ["dodge"] }],
+  "flaws": [{ "key": "creature.flaw.fears_fire", "level": 2, "when": [{ "type": "action_has_tag", "tag": "fire" }] }],
+  "actions": [{ "form": "strike", "condition": "bite_wound", "item_level": 1 }],
+  "behavior": "pack_hunter",
+  "loot": "wolf_common"
+}
+```
+
+**Evento de viagem** (`data/events/forest.json`)
+```json
+{
+  "id": "broken_cart",
+  "regions": ["forest"],
+  "weight": 10,
+  "cooldown_days": 20,
+  "when": [{ "type": "influence_below", "value": 50 }],
+  "image": "events/broken_cart",
+  "text_key": "event.broken_cart.text",
+  "choices": [
+    {
+      "text_key": "event.broken_cart.repair",
+      "challenge": { "level": 6, "rounds": 2, "ways": ["survival", "impact", "craft"] },
+      "success": [{ "type": "give_coins", "amount": 60 }, { "type": "change_stance", "with": "merchants", "amount": 1 }],
+      "failure": [{ "type": "advance_time", "periods": 1 }]
+    },
+    { "text_key": "event.broken_cart.leave", "effects": [] }
+  ]
+}
+```
+
+## Condições e efeitos compartilhados
+Costumes de NPCs, Defeitos, eventos, diálogos, missões, mapas e itens usam **o mesmo vocabulário**. Implementado uma vez no domínio, serve a todos.
+
+| Condições (`when`) | Efeitos |
+|--------------------|---------|
+| `has_flag` · `not_flag` | `set_flag` · `clear_flag` |
+| `influence_above` · `influence_below` | `change_influence` |
+| `quest_state` | `start_quest` · `advance_quest` · `fail_quest` |
+| `has_item` · `has_coins` | `give_item` · `take_item` · `give_coins` · `take_coins` |
+| `party_has_tag` · `companion_in_party` | `recruit` · `change_bond` · `apply_condition` · `treat_condition` |
+| `stance_above` · `stance_below` · `renown_at_least` · `bond_at_least` | `change_stance` · `raise_renown` · `grant_title` · `mark_goal` · `gain_story_point` |
+| `has_background` · `has_alignment` · `has_scar` · `path_mark` | `add_path_mark` · `tag_choice` · `make_promise` · `keep_promise` · `break_promise` · `gain_xp` |
+| `season` · `period` · `weather` · `region` | `advance_time` · `start_encounter` · `move_to_map` |
+| `action_has_tag` · `place_has_tag` · `target_has_tag` | `set_activity` · `spread_rumor` |
+| `all_of` · `any_of` · `not` | `add_tag` · `remove_tag` |
+
+Tipo novo só quando duas peças de conteúdo precisarem dele. Cada um tem teste.
+
+## Mapas
+Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)). Posições em metros, a partir do canto superior esquerdo.
+
+```json
+{
+  "schema": 1,
+  "id": "forest_village",
+  "size": [60, 40],
+  "floors": [
+    {
+      "name_key": "map.forest_village.ravine",
+      "base": { "image": "maps/forest_village/floor_0" },
+      "walls": [{ "id": "w1", "kind": "wall", "shape": "line", "points": [[23.5, 0], [25.6, 8.7]] }],
+      "zones": [{ "id": "z1", "shape": "polygon", "points": [[28, 0], [31, 0], [30, 40], [26, 40]], "tags": ["water"] }],
+      "stamps": [],
+      "props": [{ "id": "p1", "prop": "barrel", "at": [22, 30], "rotation": 15 }]
+    },
+    {
+      "name_key": "map.forest_village.clearing",
+      "base": { "texture": "forest/grass" },
+      "paint": { "mask": "maps/forest_village/paint_1", "textures": ["forest/dirt", "forest/leaves"] },
+      "walls": [
+        { "id": "w2", "kind": "wall", "shape": "circle", "center": [17, 14.6], "radius": 0.4 },
+        { "id": "d1", "kind": "door", "shape": "line", "points": [[41.2, 17.9], [41.2, 20]], "open": false }
+      ],
+      "zones": [{ "id": "z2", "shape": "circle", "center": [10, 30], "radius": 5, "tags": ["flammable", "organic"] }],
+      "stamps": [{ "prop": "rock_large", "at": [12, 8], "rotation": 40, "scale": 1.2, "flip": false, "tint": null }],
+      "props": [{ "id": "p2", "prop": "campfire", "at": [14, 22] }]
+    }
+  ],
+  "links": [{ "id": "l1", "kind": "ladder", "from": { "floor": 1, "at": [24, 24] }, "to": { "floor": 0, "at": [25, 24] } }],
+  "entries": { "road": { "floor": 1, "at": [2, 20] } }
+}
+```
+
+- `base`, `paint` e `stamps` são fundidos numa imagem ao abrir o mapa; `props` são os objetos vivos ([docs/14 §11](14-mapas-andares-e-visao.md#11-como-um-andar-é-montado)).
+- As aberturas vêm da transparência do andar fundido. Ao gravar, o editor guarda uma máscara pequena delas, para o domínio calcular visão sem abrir imagens.
+- O estado que muda (porta aberta, barril destruído, névoa explorada) fica no save, não no mapa.
+- As formas são próximas das do VTT do Pedro, o que permite escrever um importador, se um dia fizer falta.
+
+**Mapas de encontro**: `data/maps/templates/` guarda os 6. Eles marcam **pontos de variação**, e a semente escolhe objetos, inimigos e tesouros a cada visita. O mesmo chão serve a vários.
+
+**Morador** (`data/npcs/forest.json`)
+```json
+{
+  "id": "baker_tonia",
+  "name_key": "npc.baker_tonia.name",
+  "portrait": "baker_tonia",
+  "habits": ["early_riser", "devout"],
+  "home_map": "forest_village",
+  "points": { "bed": "bed_3", "work": "oven_1" },
+  "dialogue": "baker_tonia",
+  "shop": "bakery"
+}
+```
+
+## Saves
+- Local: `%APPDATA%\ZehenyaChronicles\saves\`. Três espaços e um automático.
+- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` e `state`.
+- **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e renomeia.
+- **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência. Nunca se edita uma migração publicada.
+- **Saves de exemplo**: cada versão publicada deixa um em `tests/fixtures/saves/`, para sempre.
+- Id removido de `data/` entra em `data/config/renamed_ids.json`, com o substituto.
+- Salva-se na exploração e no mapa-múndi. Em combate, não: o automático ocorre logo antes.
+
+## O que o `check_content.py` confere
+1. Todo arquivo entra no modelo, sem campo desconhecido.
+2. Todo id citado existe: tags, itens, mapas, diálogos e imagens.
+3. Toda chave de texto existe; chaves sem uso são listadas.
+4. Todo nó de diálogo tem saída e pode ser alcançado.
+5. Toda missão pode ser concluída e tem resultado para a falha.
+6. Toda transição e toda ligação de andar chega a um ponto livre, fora de paredes e aberturas.
+7. Todo lugar obrigatório do mapa pode ser alcançado a partir da entrada.
+8. Paredes fechadas onde deveriam: avisa sobre vãos menores que um token.
+9. Toda tag tem ao menos duas combinações.
+10. As quantidades são comparadas com o teto do `docs/01`.
+
+## Receita: criar um inimigo
+1. Escreva a entrada em `data/creatures/` e os textos em `pt_br.json`.
+2. Gere o provisório: `uv run python tools/make_placeholder.py portrait <nome>`.
+3. Ponha-o num encontro de `data/encounters/`.
+4. Rode `check_content.py` e o simulador no encontro.
+5. Jogue o encontro. Nenhuma linha de Python deve mudar.
