@@ -246,7 +246,7 @@ A lista do livro (p. 26 a 29). Um Aspecto ganha uma ao chegar ao **Nível 3** e 
 
 São 29, contando as três de Limite. **Falha e Falha Crítica** têm o custo que o livro diz.
 
-**Na v1.0.0 entram 15** *(proposta)*: Rapidez, Poderoso, Ação Surpresa, Maestria, Precisão, Defensor, Salvaguarda, Contra-Ataque, Auto Defesa, Fortitude, Guarnecido, Curador, Furtivo, Engrandecer e Segunda Chance. Cobrem atacar, defender, curar, esconder-se e fazer magia. As outras 14 chegam na `v1.2.0`.
+**Na v1.0.0 entram 15** (Pedro, 16/12/2026): Rapidez, Poderoso, Ação Surpresa, Maestria, Precisão, Defensor, Salvaguarda, Contra-Ataque, Auto Defesa, Fortitude, Guarnecido, Curador, Furtivo, Engrandecer e Segunda Chance. Cobrem atacar, defender, curar, esconder-se e fazer magia. As outras 14 chegam na `v1.2.0`.
 
 ## 5. Evolução
 O livro tem cinco caminhos, e "ninguém sobe de nível" (p. 44). O jogo usa **quatro deles** e guarda a barra de XP, que o Pedro decidiu, como **medida** por cima. O quinto, a Guilda, fica para depois.
