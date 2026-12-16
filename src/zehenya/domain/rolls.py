@@ -113,7 +113,7 @@ def build_power(
     - `aspects`: no máximo dois.
     - Condições: todas as que pesam nesta situação, pelas tags. Positivas somam,
       negativas subtraem; opostas se anulam na conta.
-    - `flaws`: os Defeitos que valem agora, com o Nível positivo. Só o pior subtrai.
+    - `flaws`: os Defeitos que cabem na Cena ou na ação, com o Nível positivo. Todos subtraem.
     - `others`: item que ajuda, Laço, Espécie e Título, já com o sinal.
     """
     if len(aspects) > 2:
@@ -123,9 +123,7 @@ def build_power(
         if any(situation in tag_defs[t].situations for t in condition.tags(condition_defs)):
             sign = 1 if condition_defs[condition.definition].positive else -1
             terms.append(Term("condition", condition.definition, sign * condition.level))
-    if flaws:
-        worst = max(flaws, key=lambda flaw: flaw.value)
-        terms.append(Term("flaw", worst.key, -worst.value))
+    terms.extend(Term("flaw", flaw.key, -flaw.value) for flaw in flaws)
     terms.extend(others)
     if advantage:
         terms.append(Term("advantage", "advantage", advantage))

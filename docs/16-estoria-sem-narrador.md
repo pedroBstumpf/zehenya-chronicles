@@ -26,7 +26,7 @@ Na mesa, o Narrador faz três trabalhos: **inventa**, **julga** e **conduz**. No
 |---|---|---|---|
 | decide se precisa rolar | quais ações têm risco | sem risco nem prazo, acontece direto | — |
 | aceita ou não cada Aspecto | em que cada Aspecto **apoia** | filtra e sugere o melhor par | o par, entre os que cabem |
-| cobra Defeitos e Condições | a condição de cada Defeito; a tag de cada Condição | soma as Condições que pesam e o pior Defeito | — |
+| cobra Defeitos e Condições | a condição de cada Defeito; a tag de cada Condição | soma as Condições e os Defeitos que pesam | — |
 | dá Vantagem e Desvantagem | a lista do [docs/06 §2](06-sistemas-de-jogo.md#vantagem-e-desvantagem) | mede tamanho, altura, flanco, Renome | a posição |
 | fixa o Nível do Desafio | o Nível e o prazo | a soma do Poder do grupo | quem tenta, e como |
 | aprova os Rótulos criados | o que cada ação pode aplicar | a divisão padrão | a divisão, num Crítico |

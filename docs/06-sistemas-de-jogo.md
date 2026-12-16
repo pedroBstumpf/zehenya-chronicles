@@ -87,7 +87,7 @@ Usada para atacar, reagir, vencer Desafios, tratar, criar e se esconder (p. 35):
 | Laço com quem está na Cena | o Nível | automático |
 | Espécie | ±2 | automático |
 | Título | o Renome | automático, em conversas |
-| Defeito | −Nível | automático; só o pior |
+| Defeitos | −Nível de cada um | automático; todos os que cabem na Cena ou na ação |
 | Vantagens e Desvantagens | ±2 por passo | automático |
 
 | Total | Resultado | O Poder vira |
@@ -175,7 +175,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 **Arquétipo** é só como a lista se organiza: 9 arquétipos, 8 Aspectos cada. Não é classe, que o livro evita de propósito (p. 10).
 
 ### Defeitos
-Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **subtrai** da rolagem. Quem percebe é o jogo, por condições em dados, e a prévia mostra o motivo. Se vários combinam, vale só o pior.
+Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **subtrai** da rolagem. Quem percebe é o jogo, por condições em dados, e a prévia mostra o motivo. Se vários combinam, **todos subtraem** (Pedro, 16/12/2026).
 
 - **Do Tema**: Nível 2. Pode subir ou descer, nunca some. Troca-se numa Realização, e cada Ponto de Estória tira 2 Níveis.
 - **Da Idade**: Nível 2 cada.

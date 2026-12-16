@@ -129,14 +129,24 @@ def test_positive_conditions_add_and_opposites_cancel_out() -> None:
     assert power("shoot", [Condition("inspired", 2)]) == 0
 
 
-def test_two_aspects_at_most_and_only_the_worst_flaw() -> None:
+def test_two_aspects_at_most() -> None:
     aspects = [Term("aspect", "fury", 4), Term("aspect", "swords", 3)]
-    flaws = [Term("flaw", "clumsy", 1), Term("flaw", "coward", 2)]
 
-    assert power("strike", [], aspects=aspects, flaws=flaws) == 5
+    assert power("strike", [], aspects=aspects) == 7
 
     with pytest.raises(ValueError, match="dois Aspectos"):
         power("strike", [], aspects=[*aspects, Term("aspect", "command", 1)])
+
+
+def test_every_flaw_that_fits_subtracts() -> None:
+    flaws = [Term("flaw", "clumsy", 1), Term("flaw", "coward", 2)]
+
+    result = build_power(
+        "strike", conditions=[], condition_defs=CONDITIONS, tag_defs=TAGS, flaws=flaws
+    )
+
+    assert result.terms == (Term("flaw", "clumsy", -1), Term("flaw", "coward", -2))
+    assert result.power == -3
 
 
 def test_the_sum_lists_each_term_for_the_preview() -> None:
