@@ -73,7 +73,7 @@ O combate é um **modo** da cena de exploração, não uma cena nova: a câmera,
 3. Recalcular a visão **só se** alguém se moveu ou uma porta mudou.
 4. `draw` pelo `Canvas`, numa área de 1920×1080 que se ajusta à janela, com bordas se a proporção for outra.
 
-A F0-03 decide se o `Canvas` usa a placa de vídeo ou a CPU ([ADR-0011](decisoes.md#adr-0011)).
+O `Canvas` desenha pela placa de vídeo; sem ela, o SDL usa a CPU com o mesmo código ([ADR-0011](decisoes.md#adr-0011)). Os desenhos se acumulam e só aparecem no `present`, no fim do quadro.
 
 ## Quadro do mapa, em ordem
 1. Para cada andar abaixo do foco, do mais fundo ao mais próximo: imagem, objetos, tokens visíveis e névoa daquele andar.

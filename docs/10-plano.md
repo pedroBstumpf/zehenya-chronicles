@@ -28,7 +28,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 |---|----|--------|---------|-----|
 | [x] | F0-01 | `chore/f0-01-bootstrap-project` | Projeto com uv, camadas vazias, lint, tipos, testes, fronteiras e hooks. `uv run zehenya` abre uma janela e fecha certo | 02, 03 |
 | [x] | F0-02 | `ci/f0-02-workflow` | CI em Windows e Linux, e `.zip` para Windows gerado por tag. Apaga o `docs/13` | 03 |
-| [ ] | F0-03 | `spike/f0-03-floor-rendering` | Placa de vídeo ou CPU, medido no PC do Pedro. Nasce o `Canvas`; resultado na decisão 0011. Parte de `spikes/f0-03/`, apagada no fim | 14 §3, §8, decisão 0011 |
+| [x] | F0-03 | `spike/f0-03-floor-rendering` | Placa de vídeo ou CPU, medido no PC do Pedro. Nasce o `Canvas`; resultado na decisão 0011. Parte de `spikes/f0-03/`, apagada no fim | 14 §3, §8, decisão 0011 |
 | [ ] | F0-04 | `feat/f0-04-engine-core` | Loop com `dt`, `SceneManager`, `InputMap`, paleta, fontes, `Panel`, `Label`, `MenuList`, tela de título. **`AssetStore` por camadas, gerador de provisórios e `check_assets.py`, que entra no job `qualidade` do CI** | 02, 04, 05 |
 | [ ] | F0-05 | `feat/f0-05-rules-core` | `Rng`, Rótulos e tags, combinações, Rolagem de Poder e de Sorte, Aplicar Poder, Condições e Limites | 06 §1–2, §9, 09 "Limites e Condições" |
 | [ ] | F0-06 | `feat/f0-06-content-loader` | Leitor de `data/`, condições e efeitos básicos, `check_content.py` no job `qualidade` do CI, `GameContext` | 02, 07 |
@@ -106,7 +106,7 @@ Peça com *"Novo update: …"*. Branch `<tipo>/u-NNN-<descricao>`.
 |-------|----------|
 | Combate sem graça | Vem cedo, com simulador e parada obrigatória |
 | Escopo cresce no meio | Teto no `docs/01`; ideia nova vai para "Ideias" |
-| Três andares pesados | Medir na F0-03, antes de qualquer mapa; CPU em 720p como reserva |
+| Três andares pesados | Pela placa de vídeo, 10 ms numa integrada (F0-03); medir de novo na F5-01, com mapas reais |
 | Desenho por placa de vídeo é experimental no pygame-ce | Tudo atrás do `Canvas`; versão fixada |
 | Editor toma tempo demais | Só o essencial da F1-02; conforto vai para "Ideias" |
 | Regras demais para quem nunca jogou Estória | Uma ideia por vez; botão Sortear; segundo Aspecto já escolhido |

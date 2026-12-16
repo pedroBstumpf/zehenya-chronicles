@@ -3,7 +3,7 @@
 @AGENTS.md
 
 ## Situação (16/12/2026)
-- Base do projeto pronta (F0-01): uv, camadas vazias, lint, tipos, testes, fronteiras e hooks; `uv run zehenya` abre uma janela vazia. CI em Windows e Linux; tag `v*` gera rascunho de Release com o `.zip` (F0-02). **Próxima tarefa**: `F0-03`, no `docs/10`.
+- Base do projeto pronta (F0-01): uv, camadas vazias, lint, tipos, testes, fronteiras e hooks; `uv run zehenya` abre uma janela vazia. CI em Windows e Linux; tag `v*` gera rascunho de Release com o `.zip` (F0-02). `engine/canvas.py` desenha pela placa de vídeo, medida em 10 ms com 3 andares (F0-03), mas o jogo ainda não o usa. **Próxima tarefa**: `F0-04`, no `docs/10`.
 - **Objetivo**: o jogo completo da v1.0.0 (`docs/01`), em seis fases. Não é protótipo.
 - **Regras**: são as do livro *Estória*, do Pedro. `docs/06` e `docs/09` traduzem; `docs/16` diz o que é dado, o que é automático e onde o jogo difere. Se o livro não diz, pergunte.
 - **Assets**: todos provisórios, gerados por Python, até a F5-03. Nenhuma tarefa espera arte (`docs/05`, "Trocar os assets").
