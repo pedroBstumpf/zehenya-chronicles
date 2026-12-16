@@ -2,7 +2,7 @@
 
 Blocos para a F0-01 e a F0-02. Cada um é um arquivo do repositório.
 
-**Testados em 15/12/2026**, num projeto descartável em Linux com Python 3.13: lint, tipos, testes e fronteiras passam; import proibido e `random` são barrados; os hooks numeram os commits e recusam mensagens fora do formato. O `ci.yml` passou só no verificador de sintaxe. Nada disso foi executado no Windows: a F0-01 confirma os hooks, e a F0-02, o CI.
+**Testados em 15/12/2026**, num projeto descartável em Linux com Python 3.13: lint, tipos, testes e fronteiras passam; import proibido e `random` são barrados; os hooks numeram os commits e recusam mensagens fora do formato. O `ci.yml` passou só no verificador de sintaxe. **No Windows 11**, a F0-01 confirmou tudo isso, hooks incluídos; falta o CI, que a F0-02 confirma.
 
 **Documento temporário**: a F0-02 o apaga, porque os arquivos passam a existir no repositório.
 
