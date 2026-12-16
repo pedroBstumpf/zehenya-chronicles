@@ -31,7 +31,7 @@ flowchart TD
 | `scenes/x` | Uma tela: liga regras a desenho e entrada | todas as de baixo | outra `scenes/y` |
 | `app` | Ponto de entrada; cria e conecta as peças | tudo | — |
 
-O `import-linter` impõe essas regras no CI. A configuração está testada em [docs/13](13-configuracoes.md).
+O `import-linter` impõe essas regras no CI. A configuração fica no `pyproject.toml`.
 
 ## Como uma ação acontece
 O exemplo é um ataque, mas toda ação segue o mesmo caminho.

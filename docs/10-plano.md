@@ -26,12 +26,12 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 ### Fase 0 — Base
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
-| [x] | F0-01 | `chore/f0-01-bootstrap-project` | Projeto com uv, camadas vazias, lint, tipos, testes, fronteiras e hooks. `uv run zehenya` abre uma janela e fecha certo | 02, 03, 13 |
-| [ ] | F0-02 | `ci/f0-02-workflow` | CI em Windows e Linux, e `.zip` para Windows gerado por tag. Apaga o `docs/13` | 03, 13 |
+| [x] | F0-01 | `chore/f0-01-bootstrap-project` | Projeto com uv, camadas vazias, lint, tipos, testes, fronteiras e hooks. `uv run zehenya` abre uma janela e fecha certo | 02, 03 |
+| [x] | F0-02 | `ci/f0-02-workflow` | CI em Windows e Linux, e `.zip` para Windows gerado por tag. Apaga o `docs/13` | 03 |
 | [ ] | F0-03 | `spike/f0-03-floor-rendering` | Placa de vídeo ou CPU, medido no PC do Pedro. Nasce o `Canvas`; resultado na decisão 0011. Parte de `spikes/f0-03/`, apagada no fim | 14 §3, §8, decisão 0011 |
-| [ ] | F0-04 | `feat/f0-04-engine-core` | Loop com `dt`, `SceneManager`, `InputMap`, paleta, fontes, `Panel`, `Label`, `MenuList`, tela de título. **`AssetStore` por camadas, gerador de provisórios e `check_assets.py`** | 02, 04, 05 |
+| [ ] | F0-04 | `feat/f0-04-engine-core` | Loop com `dt`, `SceneManager`, `InputMap`, paleta, fontes, `Panel`, `Label`, `MenuList`, tela de título. **`AssetStore` por camadas, gerador de provisórios e `check_assets.py`, que entra no job `qualidade` do CI** | 02, 04, 05 |
 | [ ] | F0-05 | `feat/f0-05-rules-core` | `Rng`, Rótulos e tags, combinações, Rolagem de Poder e de Sorte, Aplicar Poder, Condições e Limites | 06 §1–2, §9, 09 "Limites e Condições" |
-| [ ] | F0-06 | `feat/f0-06-content-loader` | Leitor de `data/`, condições e efeitos básicos, `check_content.py`, `GameContext` | 02, 07 |
+| [ ] | F0-06 | `feat/f0-06-content-loader` | Leitor de `data/`, condições e efeitos básicos, `check_content.py` no job `qualidade` do CI, `GameContext` | 02, 07 |
 
 ### Fase 1 — Mapa
 | ✓ | ID | Branch | Entrega | Ler |

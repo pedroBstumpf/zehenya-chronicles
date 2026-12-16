@@ -38,7 +38,6 @@ uv run pytest               # testes
 | [05 Arte e áudio](docs/05-arte-e-audio.md) | Estilo, e **como trocar os assets provisórios** |
 | [07 Dados](docs/07-dados-e-conteudo.md) | Formato dos JSON, dos mapas e dos saves |
 | [14 Mapas e visão](docs/14-mapas-andares-e-visao.md) | Andares, paredes, névoa e editor |
-| [13 Configurações](docs/13-configuracoes.md) | Temporário: a F0-02 apaga |
 
 Regras para quem escreve código, pessoa ou IA: [AGENTS.md](AGENTS.md).
 

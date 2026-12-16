@@ -5,6 +5,7 @@ description = "Zehenya Chronicles: RPG tático por turnos baseado em tags"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+  # Versão fixa de propósito: o desenho por placa de vídeo é experimental (ADR-0011).
   "pygame-ce==2.5.8",
   "numpy>=2.5,<3",
   "pydantic>=2.14,<3",
@@ -45,6 +46,7 @@ select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PTH", "RUF", "T20", 
 "tools/**" = ["T20", "S603", "S607"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
+# Só o Rng do domínio usa random, com `# noqa: TID251, S311` e o motivo ao lado.
 "random".msg = "Use o Rng do domínio, que recebe semente (docs/06)."
 "pickle".msg = "Saves e dados são JSON (ADR-0006)."
 

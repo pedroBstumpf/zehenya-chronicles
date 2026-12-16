@@ -41,7 +41,7 @@ O GitHub muda nomes de tela às vezes. Se não achar um campo, procure pelo nome
 ## 3. Primeira tarefa
 No Cursor: *File › Open Folder* → a pasta do projeto → painel do Claude Code → conversa nova, em **modo de planejamento**:
 
-> Leia o CLAUDE.md e faça a tarefa F0-01 do docs/10. A pasta já tem a documentação e o commit 0001 existe na main: gere o projeto nesta mesma pasta sem sobrescrever esses arquivos. Use as configurações do docs/13. Mostre o plano antes de editar.
+> Leia o CLAUDE.md e faça a tarefa F0-01 do docs/10. A pasta já tem a documentação e o commit 0001 existe na main: gere o projeto nesta mesma pasta sem sobrescrever esses arquivos. Mostre o plano antes de editar.
 
 ## 4. Rotina de cada tarefa
 1. Conversa nova: *"Faça a tarefa F0-04 do docs/10"*.
