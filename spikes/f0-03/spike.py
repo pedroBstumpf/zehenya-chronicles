@@ -1,8 +1,9 @@
 """Experimento descartável: andares sobrepostos, visão, névoa e tokens em pygame-ce."""
 import os, sys, time, math
-os.environ["SDL_VIDEODRIVER"]="dummy"; os.environ["SDL_AUDIODRIVER"]="dummy"
+if not os.environ.get("SPIKE_REAL_WINDOW"):os.environ["SDL_VIDEODRIVER"]="dummy"
+os.environ["SDL_AUDIODRIVER"]="dummy"
 import numpy as np, pygame as pg
-pg.init(); W,H=1920,1080; win=pg.display.set_mode((W,H)); PX=48; MW,MH=2880,1920
+pg.init(); W,H=1920,1080; win=pg.display.set_mode((W,H),pg.HIDDEN if os.environ.get("SPIKE_REAL_WINDOW") else 0); PX=48; MW,MH=2880,1920
 rng=np.random.default_rng(4)
 def noise(w,h,cells,oct=4):
     out=np.zeros((w,h),np.float32);a=1;t=0
