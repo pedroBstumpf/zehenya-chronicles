@@ -82,8 +82,7 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
   "school": "elementalism",
   "supports": ["magic"],
   "forms": [
-    { "form": "project", "from_level": 1, "split": [{ "condition": "burn_wound", "share": 1.0 }] },
-    { "form": "spread", "from_level": 3, "split": [{ "condition": "burn_wound", "share": 1.0 }] }
+    { "form": "project", "split": [{ "condition": "burn_wound", "share": 1.0 }] }
   ],
   "abilities": ["precision", "enlarge", "multiply", "mastery", "duration", "powerful"],
   "learn_needs": ["teacher", "grimoire", "bond"],
