@@ -70,7 +70,7 @@ Uma combinação é uma linha de dados: **quando** uma tag encontra outra, **aco
 2. Reunir as do alvo: natureza + equipamento + estados + zonas onde está.
 3. Aplicar as combinações que valem, em ordem de `priority` e depois de `id`.
 4. Tags criadas agora **não** disparam outra combinação na mesma ação, exceto as marcadas com `spreads`.
-5. Cada alvo, objeto ou zona reage no máximo uma vez por ação. Isso impede laço infinito.
+5. Cada alvo, objeto ou zona reage no máximo uma vez por ação, e cada combinação vale uma vez nele. Isso impede laço infinito.
 6. A prévia roda os mesmos passos, sem alterar o estado.
 7. **Um lançamento de dados por ação.** Se a área pega vários alvos, os dados são os mesmos e cada alvo tem as próprias Vantagens. Depois, **cada alvo reage por si**.
 
@@ -82,7 +82,7 @@ Usada para atacar, reagir, vencer Desafios, tratar, criar e se esconder (p. 35):
 | Entra na rolagem | Quanto | Quem escolhe no jogo |
 |------------------|--------|----------------------|
 | **Aspectos** | **até dois**, somando no máximo +12 | a ação traz o primeiro; o jogo sugere o segundo, e o jogador pode trocar |
-| Condições suas e da Cena | o Nível | automático, pelas tags |
+| Condições suas e da Cena | o Nível; todas as que pesam somam | automático, pelas tags |
 | Item que **ajuda a conseguir** | o Nível | automático |
 | Laço com quem está na Cena | o Nível | automático |
 | Espécie | ±2 | automático |
@@ -93,7 +93,7 @@ Usada para atacar, reagir, vencer Desafios, tratar, criar e se esconder (p. 35):
 | Total | Resultado | O Poder vira |
 |-------|-----------|--------------|
 | 6 ou menos | Falha Crítica | negativo: você recebe uma Condição desse Nível |
-| 7 a 12 | Falha | 1 |
+| 7 a 12 | Falha | 0 |
 | 13 a 18 | Sucesso Parcial | metade, para cima |
 | 19 a 23 | Sucesso | inteiro |
 | 24 ou mais | Sucesso Crítico | dobro. Habilidades também dobram |
@@ -113,7 +113,8 @@ Cada ponto de Poder final vira **1 Nível de Rótulo**, ou tira 1 Nível de uma 
 | 10 | 0% | 1% | 19% | 35% | 46% |
 | 12 | 0% | 0% | 10% | 28% | 62% |
 
-- Com Poder 0, a Falha Crítica não faz nada. Com Poder negativo, continua negativo (p. 36).
+- **Poder abaixo de 2 conta como 2** (Pedro, 16/12/2026). Com Poder 0, 1 ou negativo, os graus dão −2, 0, 1, 2 e 4. Na Falha Crítica, o Poder negativo pesa se for pior: com −3, dá −3 (p. 36).
+- Os Rótulos que só reforçam o efeito não somam numa Falha nem numa Falha Crítica: não há efeito a reforçar *(proposta)*.
 - Com dois Aspectos, o golpe inicial já tem de 5 a 7 de Poder.
 
 ### O segundo Aspecto
@@ -449,7 +450,7 @@ Um obstáculo que nenhum golpe resolve é um **Desafio de Nível 4 a 24** (p. 42
 
 1. O jogo mostra o Nível e o **prazo**, se houver, em rodadas ou períodos.
 2. Cada personagem escolhe **um jeito**: qualquer Aspecto cujas tags combinem com as do obstáculo.
-3. O Poder final desconta do Nível. Numa Falha, 1. Numa Falha Crítica, nada, e vem uma Condição.
+3. O Poder final desconta do Nível. Numa Falha, nada. Numa Falha Crítica, nada, e vem uma Condição.
 4. Fora de combate, cada rodada gasta tempo do relógio: insistir é possível, e custa.
 5. Prazo vencido: acontece o que estava escrito. Nunca é "nada".
 
@@ -639,7 +640,7 @@ Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
 | só `Queimadura 3`, para acabar com um ferido | 3 | 7 |
 
 - A escolha vem **depois** da rolagem (Pedro, 16/12/2026): combina com *Multiplicar*, que no livro dobra o Poder e a Mana após a rolagem (p. 27), e ninguém paga por um Poder que não saiu.
-- **Falha**: o resultado é 1, mais o bônus de magia abaixo. **Crítico**: o dobro fica disponível, mas usá-lo também custa.
+- **Falha**: o resultado é 0, e não há o que gastar. **Crítico**: o dobro fica disponível, mas usá-lo também custa.
 - **Em área**, paga-se uma vez, não por alvo.
 - **Reação mágica** segue a mesma conta: anular 5 Níveis custa 5.
 - **Curar com magia** também: tirar 4 Níveis de um ferimento custa 4 de Espírito.

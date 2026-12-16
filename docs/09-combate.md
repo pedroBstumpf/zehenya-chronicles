@@ -120,13 +120,13 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 - **Na tela**, a barra mostra **quanto ainda resta**: começa em 12 e desce. Com 8 Níveis de Condição, restam 4. Passar o cursor lista cada Condição pelo nome.
 - **Chegar a 0** é o mesmo que o livro chama de alcançar o Limite: leva à Rolagem de Morte (docs/06 §15).
 
-**Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. Vale apenas **a pior** de cada grupo, para os feridos não entrarem numa espiral.
+**Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. **Todas as que pesam somam**, positivas e negativas, e as opostas se anulam na conta: `Corajoso 3` e `Amedrontado 2` dão +1 (Pedro, 16/12/2026). A mesma Condição recebida de novo é outra, à parte: dois cortes no braço, de 3 e de 2, tiram 5.
 
 **Duração** (p. 41), em dados:
 
 | Tipo | Some | Exemplos |
 |------|------|----------|
-| De rodada | depois de tantas rodadas quanto o Nível | `Cego`, `Preso`, `Amedrontado`, `Protegido` |
+| De rodada | depois de tantas rodadas quanto o Nível, ou no fim da Cena *(proposta)* | `Cego`, `Preso`, `Amedrontado`, `Protegido` |
 | De Cena | no fim da Cena | `Pego de Surpresa`, `Distraído`, `Furioso` |
 | De Descanso | ao dormir | `Cansado`, `Com Sono` |
 | A tratar | só com tratamento | ferimentos, maldições |
