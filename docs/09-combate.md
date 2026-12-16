@@ -77,7 +77,7 @@ Quadrados de 75 cm, que só aparecem no combate.
 | **Resistir** | não rola | armadura | — |
 | **Bloquear** | Aspectos que apoiam bloquear; **escudo** | armadura | fica onde está |
 | **Esquivar** | Aspectos que apoiam esquivar; Tamanho menor | nada | **sai da área**, até 3 quadrados, e escapa do empurrão |
-| **Reação de Aspecto** | aquele Aspecto e um apoio | armadura, se for bloqueio | conforme o Aspecto (docs/06 §3) |
+| **Reação de Aspecto** | aquele Aspecto e um apoio | armadura, se for bloqueio | como bloquear ou esquivar, conforme o tipo |
 
 - **Armadura reforça** (`Resistente` soma no Poder final). **Escudo ajuda a conseguir** (soma na rolagem). É a separação do livro (p. 37).
 - Contra ataques à **Mente** e ao **Espírito**, valem os Aspectos que apoiam *resistir*; a armadura não.

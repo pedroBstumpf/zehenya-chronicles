@@ -157,6 +157,8 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 
 **Aspecto** é o que ele sabe, faz ou tem. O jogador **escolhe de uma lista**, porque o programa precisa saber o que cada um faz. O nome do Tema é livre, e o tipo dele (p. 22) serve de inspiração na tela: Capacidade, Conhecimento, Classe, Povo, Devoção, História, Missão, Social, Personalidade, Natureza, Serviço ou Mistério.
 
+**Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. Alcance e área vêm da forma de ação (§4). Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras.
+
 | Nível | 1 | 2 | 3 | 4 | 5 | 6 |
 |-------|---|---|---|---|---|---|
 | Grau | Novato | Aprendiz | Adepto | Especialista | Mestre | Grão-Mestre |
@@ -196,7 +198,7 @@ Os campos são os da ficha do livro (p. 69 a 72 do PDF), com a organização do 
 O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apagado no que falta aprender.
 
 ## 4. Formas de ação e Habilidades
-**Formas** e **Habilidades** são coisas diferentes: a forma é como o Aspecto age no mapa; a Habilidade é um talento do livro.
+**Formas** e **Habilidades** são coisas diferentes: a forma é como o Aspecto age no mapa; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
 
 ### Formas de ação
 O jeito como um Aspecto age no mapa. Só existem porque o jogo tem grade:
