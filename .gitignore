@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+.coverage
+
+# Build
+build/
+dist/
+
+# Local
+.env
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
