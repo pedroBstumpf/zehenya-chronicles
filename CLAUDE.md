@@ -7,7 +7,7 @@
 - **Objetivo**: o jogo completo da v1.0.0 (`docs/01`), em seis fases. Não é protótipo.
 - **Regras**: são as do livro *Estória*, do Pedro. `docs/06` e `docs/09` traduzem; `docs/16` diz o que é dado, o que é automático e onde o jogo difere. Se o livro não diz, pergunte.
 - **Assets**: todos provisórios, gerados por Python, até a F5-03. Nenhuma tarefa espera arte (`docs/05`, "Trocar os assets").
-- **Decisões do Pedro, não invente**: Aspectos, Defeitos e Backgrounds (F2-03), companheiros (F3-06), preço das montarias (F3-07), vilão e finais (F3-08).
+- **Decisões do Pedro, não invente**: Formas de Magia (F2-00), Aspectos, Defeitos e Backgrounds (F2-03), companheiros (F3-06), preço das montarias (F3-07), vilão e finais (F3-08).
 - O Pedro pediu simplicidade: na dúvida, a solução menor.
 
 ## Com quem você trabalha

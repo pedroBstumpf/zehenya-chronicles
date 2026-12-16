@@ -157,7 +157,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 
 **Aspecto** é o que ele sabe, faz ou tem. O jogador **escolhe de uma lista**, porque o programa precisa saber o que cada um faz. O nome do Tema é livre, e o tipo dele (p. 22) serve de inspiração na tela: Capacidade, Conhecimento, Classe, Povo, Devoção, História, Missão, Social, Personalidade, Natureza, Serviço ou Mistério.
 
-**Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. Alcance e área vêm da forma de ação (§4). Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras.
+**Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. Alcance e área vêm da forma de ação (§4). Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras. Efeitos específicos de magia vêm das **Formas de Magia** (§14).
 
 | Nível | 1 | 2 | 3 | 4 | 5 | 6 |
 |-------|---|---|---|---|---|---|
@@ -174,7 +174,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 | Ancião | 10 | 2 | sim |
 | Ancestral | 12 | 3 | só NPCs |
 
-**Arquétipo** é só como a lista se organiza: 9 arquétipos, 8 Aspectos cada. Não é classe, que o livro evita de propósito (p. 10).
+**Arquétipo** é só como a lista se organiza: 9 arquétipos, com 7 ou 8 Aspectos cada. Não é classe, que o livro evita de propósito (p. 10).
 
 ### Defeitos
 Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **subtrai** da rolagem. Quem percebe é o jogo, por condições em dados, e a prévia mostra o motivo. Se vários combinam, **todos subtraem** (Pedro, 16/12/2026).
@@ -607,6 +607,8 @@ Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
 |------|---------------|---------|
 | Com nome de **Forma** (`Magia de Fogo`) | mais fundo, uma coisa só | **é como os nossos funcionam**: Fogo, Raio, Cura… |
 | Com nome de **Escola** (`Elementarista`) | uma Forma nova a cada Nível | depois da v1.0.0 |
+
+**Formas de Magia** (Pedro, 16/12/2026): alguns Aspectos mágicos, como Conjurar e Companheiro animal, permitem **aprender Formas de Magia**, e é a Forma que produz um efeito específico. Quais existem, como se aprendem, o que cada uma faz e quanto custa: tarefa **F2-00** do [docs/10](10-plano.md).
 
 **Os quatro Métodos da Mana** (p. 63) dizem como a Forma chega ao mapa:
 
