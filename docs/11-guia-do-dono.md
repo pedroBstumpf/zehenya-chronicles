@@ -67,6 +67,7 @@ No Cursor: *File › Open Folder* → a pasta do projeto → painel do Claude Co
 |--------|-------|
 | F0-01 | Ler as [decisões](decisoes.md) e mudar o que não concordar: depois do código, fica mais caro |
 | F1-02 em diante | Montar os mapas no editor |
+| **Antes da F2-00** | Definir as Formas de Magia e o que cada uma faz |
 | **Antes da F2-01** | Recomendado: uma sessão de teste das regras na mesa (abaixo) |
 | **Antes da F2-03** | Revisar Aspectos e Defeitos ([docs/12](12-aspectos-e-defeitos.md)) e escrever os Backgrounds |
 | Fim da Fase 2 | Organizar o teste com 3 pessoas |

@@ -12,7 +12,7 @@ Resumo para pessoas e assistentes de IA. Os detalhes estão em `docs/`.
 - **`engine/` e `ui/` não conhecem as regras do jogo.** Recebem dados prontos para desenhar.
 - **Uma cena não importa outra.** A troca passa pelo `SceneManager`.
 - **Conteúdo é dado, não código.** Aspecto, inimigo, item, evento, missão e diálogo novos entram em `data/`. Um `if enemy_id == "wolf"` no código está errado: crie uma tag ou um efeito.
-- **Aspecto não muda regra**: soma no Poder onde a situação combina e aplica Condições condizentes com o nome. Só Habilidades mudam regras ([docs/06 §3](docs/06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)).
+- **Aspecto não muda regra**: soma no Poder onde a situação combina e aplica Condições condizentes com o nome. Só Habilidades mudam regras; efeitos específicos de magia vêm das Formas de Magia ([docs/06 §3](docs/06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)).
 - **NPC age por tags de costume**, nunca por código próprio. O mundo é calculado uma vez por período, não a cada quadro (ADR-0013).
 - **Nenhum id órfão**: todo id citado em `data/` existe. `check_content.py` confere.
 - **Aleatoriedade só pelo `Rng` do domínio**, que recebe semente. `random` é proibido no lint.

@@ -3,7 +3,7 @@
 As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, e este arquivo é apagado. As regras estão no [docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos).
 
 ## Lista de Aspectos
-72 Aspectos. ✦ = mágico (§14). "Só apoia" quer dizer que não tem ação própria: entra como segundo Aspecto. **Nenhum muda regra** ([docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)): "O que faz" diz só a ação e as Condições que ela aplica; alcance e área vêm da forma.
+71 Aspectos. ✦ = mágico (§14). "Só apoia" quer dizer que não tem ação própria: entra como segundo Aspecto. **Nenhum muda regra** ([docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)): "O que faz" diz só a ação e as Condições que ela aplica; alcance e área vêm da forma.
 
 ### Guerreiro
 | Aspecto | O que faz | Ação | Reação | Apoia em |
@@ -49,7 +49,7 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | **Espinhos** ✦ | O chão fere quem terminar o turno nele. | Espinheiro | — | magia |
 | **Chuva** ✦ | Molha uma área grande e apaga o fogo. | Chover | — | magia |
 | **Enxame** ✦ | Atinge a Mente numa área e deixa `Cego`. | Enxame | — | magia |
-| **Companheiro animal** ✦ | Chama um javali até o fim da luta. | Chamar javali | — | feras |
+| **Companheiro animal** ✦ | Permite aprender Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)). | Formas de Magia | — | feras |
 | **Forma de fera** ✦ | Vira fera: `Transformado`, que soma ao golpear e ao andar. | Virar fera | — | golpear, andar |
 | **Voz das feras** | Soma para falar com feras e acalmá-las. | só apoia | — | feras, falar |
 
@@ -85,9 +85,8 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | **Gelo** ✦ | Em quem está `Molhado`, deixa `Congelado`. | Estilhaço | Muro de gelo (bloqueio; Mana) | magia, bloquear |
 | **Vento** ✦ | Empurra todos numa área. | Rajada | Soprar para longe (esquiva; só à distância, Mana) | magia, esquivar |
 | **Ilusão** ✦ | Assusta: `Amedrontado`, que pesa na Mente. | Pavor | Imagem falsa (esquiva; Mana) | magia, esconder |
-| **Conjurar** ✦ | Chama um lobo espectral até o fim da luta. | Chamar lobo | — | magia |
+| **Conjurar** ✦ | Permite aprender Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)). | Formas de Magia | — | magia |
 | **Sombra** ✦ | Atinge o Espírito e deixa `Cego`. | Sombra | — | magia, esconder |
-| **Sangue** | *A definir com o Pedro*: o que havia aqui mudava o custo da magia. | Lança de sangue | — | magia |
 
 ### Monge
 | Aspecto | O que faz | Ação | Reação | Apoia em |
@@ -111,7 +110,7 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | **Histórias** | Trata a Mente de todos em volta, pela metade. | Contar história | — | falar |
 | **Exploração** | Soma em Desafios de viagem. | só apoia | — | andar, perceber |
 | **Barganha** | Soma ao negociar preço. | só apoia | — | negociar |
-| **Sorte** | *A definir com o Pedro*: o que havia aqui é a Habilidade Afortunado. | só apoia | — | Rolagens de Sorte |
+| **Sortudo** | Soma como Modificador em quase qualquer teste. | só apoia | — | quase todas |
 
 **Todo Aspecto com Reação** serve para reagir com ele, como bloqueio ou esquiva; os outros entram como apoio nas Reações gerais ([docs/09](09-combate.md#reação)).
 
