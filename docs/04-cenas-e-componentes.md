@@ -81,7 +81,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 ### Motor (`engine/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
-| `Canvas` | Única porta de desenho, por placa de vídeo ou CPU | Todas | F0-03 | |
+| `Canvas` | Única porta de desenho: abre a janela; desenha imagens com recorte, escala, cor, transparência e multiplicação (névoa) pela placa de vídeo | Todas | F0-03 | ✓ |
 | `SceneManager`, `Scene` | Pilha de cenas | Todas | F0-04 | |
 | `InputMap` | Tecla → ação | Todas | F0-04 | |
 | `Viewport` | 1920×1080 → janela, com bordas | Todas | F0-04 | |

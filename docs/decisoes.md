@@ -73,11 +73,13 @@ De 1 a 3 andares, 3 m entre eles. A transparência da imagem diz por onde se vê
 *Descartado*: Vista isométrica (achata a ilustração); trocar de imagem ao subir (perde ver um andar do outro); 3D.
 
 ## ADR-0011
-**Desenho pela placa de vídeo, com CPU de reserva** (Claude · **a F0-03 decide**)
+**Desenho pela placa de vídeo** (Claude · medido na F0-03)
 
-Três andares em 1080p levaram 25,2 ms pela CPU; o limite é 16,7 ms. O módulo de placa de vídeo do pygame-ce é experimental, por isso todo desenho passa por `engine/canvas.py` e a versão é fixada. **Critério**: 95% dos quadros em até 12 ms, em 1080p, com 3 andares e 40 tokens. Se falhar, CPU em 720p.
+Três andares em 1080p levaram 25,2 ms pela CPU; o limite é 16,7 ms. Todo desenho passa pelo `Renderer` do SDL, dentro de `engine/canvas.py`. Esse módulo do pygame-ce é experimental, por isso a versão é fixada. **Critério**: 95% dos quadros em até 12 ms, em 1080p, com 3 andares e 40 tokens. **Resultado**: 10,0 ms numa placa integrada ([docs/14 §8](14-mapas-andares-e-visao.md#8-medições-do-experimento)).
 
-*Descartado*: moderngl com shaders (plano seguinte, se os dois falharem).
+Sem placa de vídeo, o próprio SDL desenha pela CPU, com o mesmo código: 19,4 ms em 720p, abaixo de 60 fps. Aceito, porque quase todo PC com Windows tem uma placa que serve.
+
+*Descartado*: dois códigos de desenho, um para a placa e outro para a CPU (dobra os testes, e o da CPU guardava cópias de cada andar, 449 MB); moderngl com shaders (desnecessário).
 
 ## ADR-0012
 **Mapas montados no editor e fundidos ao abrir** (Pedro · Claude: método misto)

@@ -152,10 +152,19 @@ O limite para 60 fps é 16,7 ms. A névoa é a parte mais cara: 60% do quadro co
 | Python puro | 11 ms | 80 ms | 552 ms |
 | numpy | 0,3 ms | 2,1 ms | 13,3 ms |
 
+**Pelo `Canvas`** (F0-03): 16/12/2026, Windows 11, processador i7-14700 com placa integrada Intel UHD 770, janela de verdade, o mesmo mapa com 40 tokens e a névoa refeita a cada quadro. Tempo por quadro (95%), o pior de duas rodadas:
+
+| Desenho | 1 andar | 2 andares | 3 andares |
+|---------|--------:|----------:|----------:|
+| Placa de vídeo, 1080p | 4,1 ms | 10,0 ms | 10,0 ms |
+| CPU do SDL, 1080p | | | 39,8 ms |
+| CPU do SDL, 720p | | | 19,4 ms |
+| Desenho do experimento, CPU, 1080p, 21 tokens, sem janela | 9,5 ms | 17,4 ms | 22,3 ms |
+
 **Conclusões**
 - numpy é necessário, e a visão só é recalculada quando alguém se move ou uma porta muda.
-- Desenhar na CPU em 1080p não basta para três andares. A saída está no [ADR-0011](decisoes.md#adr-0011) e é decidida na F0-03, no PC do Pedro.
-- Memória: 449 MB no experimento, com cópias prontas de cada andar em cada profundidade.
+- Desenhar na CPU em 1080p não basta para três andares. Pela placa de vídeo basta, mesmo numa integrada ([ADR-0011](decisoes.md#adr-0011)).
+- Pela placa, cada andar é uma imagem só: o tamanho, o brilho e a transparência de cada profundidade são aplicados na hora de desenhar. O experimento, pela CPU, guardava cópias prontas e usava 449 MB.
 
 ## 9. Limitações e respostas
 | Limitação | Consequência | Resposta |
@@ -174,7 +183,7 @@ O limite para 60 fps é 16,7 ms. A névoa é a parte mais cara: 60% do quadro co
 ## 10. Perguntas em aberto
 | Pergunta | Recomendação | Decidir até |
 |----------|--------------|-------------|
-| Placa de vídeo ou CPU? | Placa de vídeo, se passar no seu PC | F0-03 |
+| Placa de vídeo ou CPU? | Placa de vídeo; sem ela, a CPU do SDL ([ADR-0011](decisoes.md#adr-0011)) | decidido |
 | Quanto a câmera vê de uma vez? | 40 × 22 m, com zoom de 70% a 150% | F1-01 |
 | A visão soma o grupo ou só o selecionado? | Soma; é mais gentil e igual ao VTT | F1-04 |
 | O andar de cima aparece para quem está embaixo? | Sim, translúcido e sem tokens, salvo os vistos pela abertura | F1-04 |

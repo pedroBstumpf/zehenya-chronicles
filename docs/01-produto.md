@@ -141,8 +141,6 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | RNF-07 | Acesso | Tudo jogável só com teclado; nenhuma informação só por cor | Checklist da F5-02 |
 | RNF-08 | Distribuição | Um `.zip` para Windows, até 300 MB, sem instalar Python | Build da F0-02 e da F5-05 |
 
-**Alerta** (15/12/2026): no experimento com andares, o desenho pela CPU levou 25,2 ms em 1080p com 3 andares, acima da meta. Por isso a forma de desenhar é a primeira prova técnica do projeto, na F0-03 ([docs/14 §8](14-mapas-andares-e-visao.md#8-medições-do-experimento)).
-
 ## Decisões em aberto
 Cada uma tem prazo. As do mapa estão no [docs/14](14-mapas-andares-e-visao.md#10-perguntas-em-aberto).
 
