@@ -1,0 +1,7 @@
+{
+  "title": { "font": "cinzel", "size": 112 },
+  "heading": { "font": "cinzel", "size": 44 },
+  "reading": { "font": "eb_garamond", "size": 32 },
+  "ui": { "font": "inter", "size": 34 },
+  "measure": { "font": "jetbrains_mono", "size": 26 }
+}
