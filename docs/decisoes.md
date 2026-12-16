@@ -1,0 +1,115 @@
+# Decisões
+
+Uma entrada por decisão técnica ou de design que custaria caro mudar: o que foi decidido, por quê e o que foi descartado. Até a F0-01 fechar, editam-se à vontade. Depois, **uma decisão não se reescreve**: cria-se outra, que diz qual substitui. No texto e nos commits, cite `ADR-0003`.
+
+## ADR-0001
+**Python 3.13 e pygame-ce** (Pedro · Claude: edição `ce`)
+
+O brief pediu Python com Pygame, sem engine, para aprender construindo. O `pygame` original não tem versão desde 09/2024; o `pygame-ce` segue ativo (2.5.8 em 08/2026) e usa o mesmo `import pygame`. Dependências do jogo: só `pygame-ce`, `pydantic` e `numpy`, que levou a visão de 80 ms para 2,1 ms.
+
+*Descartado*: Godot (não atende ao objetivo de aprender com código); Python 3.14 (menos conservador).
+
+## ADR-0002
+**Camadas com domínio puro** (Claude, do playbook)
+
+O domínio recebe **comandos** e devolve **novo estado e eventos**; a cena só anima. Assim se testa e simula o combate sem abrir janela. O `import-linter` barra quem cruza a fronteira ([docs/02](02-arquitetura.md)).
+
+*Descartado*: ECS completo (feito para milhares de entidades); herdar de `pygame.sprite.Sprite` (prende as regras ao Pygame).
+
+## ADR-0003
+**Exploração livre, grade no combate, hexágonos no mundo** (Pedro)
+
+Quadrados de 75 cm, token comum em 2 × 2. Áreas e distâncias ficam exatas, e o tamanho das criaturas passa a importar. Cada quadrado são 3 × 3 células da malha interna, então parede torta funciona sem trabalho extra.
+
+*Descartado*: Sem grade (difícil de ler e equilibrar); quadrado de 1,5 m por token (cenário quadrado demais).
+
+## ADR-0004
+**Motor de tags dirigido por dados** (Pedro · Claude: adaptações)
+
+Uma só lista de tags para personagens, itens, terreno, clima e ações. Combinação = tag que chega + tag presente → efeito. Aspectos vêm de lista fechada, porque o computador não julga texto livre. Teto de 30 tags, cada uma com ao menos duas combinações.
+
+*Descartado*: Aspectos escritos pelo jogador; somar quantos couberem (sempre valeria somar tudo).
+
+## ADR-0005
+**Conteúdo em JSON e editor próprio** (Pedro: mapas como no VTT · Claude: formato)
+
+Modelos em pydantic, campo desconhecido é erro, tudo conferido no CI. O editor é uma cena do jogo: o que se vê é o que se joga.
+
+*Descartado*: Exportar do VTT (faltam aberturas, zonas e ligações); Tiled (feito para tiles); YAML; SQLite.
+
+## ADR-0006
+**Saves versionados e sorte com semente** (Claude)
+
+JSON com `format_version`, gravação segura e migrações nunca editadas. Compatível a partir da v0.2.0. Uma semente por finalidade (combate, eventos, mapas, mundo), guardada no save: bug se repete, e recarregar não muda a sorte.
+
+*Descartado*: `pickle` (executa código de arquivo baixado); formato cifrado (trapaça não importa aqui).
+
+## ADR-0007
+**Um jogador na v1.0.0** (Pedro)
+
+Rede dobra o custo de quase tudo. A porta fica aberta: comandos e eventos são objetos simples, e o domínio não conhece a tela.
+
+*Descartado*: Cooperativo desde o início.
+
+## ADR-0008
+**Repositório público, Windows, uv** (Pedro: público e Cursor · Claude: uv e hooks)
+
+Sem licença de uso: todos os direitos reservados. CI em Windows e Linux. Hooks em Python, que aceitam o BOM do PowerShell. Assets até 5 MB no Git comum. Spoilers podem ficar fora do repositório.
+
+*Descartado*: pip + venv; hooks em Node, como no playbook.
+
+## ADR-0009
+**Personagens como tokens** (Pedro)
+
+Um retrato redondo serve ao mapa, ao diálogo e à ficha. Movimento, golpe e queda por código. O token não mostra direção: nenhuma regra depende de "estar de costas".
+
+*Descartado*: Sprites em camadas (44 desenhos por personagem); figuras vistas de cima.
+
+## ADR-0010
+**Verticalidade por andares sobrepostos** (Pedro · Claude: paralaxe e linha do olho)
+
+De 1 a 3 andares, 3 m entre eles. A transparência da imagem diz por onde se vê e se cai. Regras no [docs/14](14-mapas-andares-e-visao.md).
+
+*Descartado*: Vista isométrica (achata a ilustração); trocar de imagem ao subir (perde ver um andar do outro); 3D.
+
+## ADR-0011
+**Desenho pela placa de vídeo, com CPU de reserva** (Claude · **a F0-03 decide**)
+
+Três andares em 1080p levaram 25,2 ms pela CPU; o limite é 16,7 ms. O módulo de placa de vídeo do pygame-ce é experimental, por isso todo desenho passa por `engine/canvas.py` e a versão é fixada. **Critério**: 95% dos quadros em até 12 ms, em 1080p, com 3 andares e 40 tokens. Se falhar, CPU em 720p.
+
+*Descartado*: moderngl com shaders (plano seguinte, se os dois falharem).
+
+## ADR-0012
+**Mapas montados no editor e fundidos ao abrir** (Pedro · Claude: método misto)
+
+Fundo, pinceladas e assets fixos viram uma imagem por andar ao abrir: 1.500 peças soltas custam 23 ms por quadro; fundidas, 1 ms. O arquivo guarda a receita, então trocar um asset atualiza todos os mapas.
+
+*Descartado*: Só ilustrações (ritmo da pintura); só assets (chão pobre); guardar o andar fundido (envelhece).
+
+## ADR-0013
+**Mundo vivo por tags de costume** (Pedro · Claude: limites)
+
+NPCs agem por regras em dados, calculadas uma vez por período. Longe, só hexágono e atividade; perto, o token anda. O relógio corre na exploração e no combate, e para em diálogo e menus ([docs/15](15-mundo-vivo-e-npcs.md)).
+
+*Descartado*: Árvores de comportamento; modelo de linguagem; horário fixo; simular a cada quadro.
+
+## ADR-0014
+**Reação com teste de tempo** (Pedro · Claude: números e modos)
+
+Todo alvo reage, e o turno do inimigo vira jogo. O teste muda só a **rolagem**, não o Poder. O domínio recebe o grau do acerto, nunca segundos. Modos normal, calmo e desligado. Nunca se salva com uma Reação pendente ([docs/09](09-combate.md#reação)).
+
+*Descartado*: Dificuldade fixa do alvo (passiva); teste também no ataque (dobra as interrupções).
+
+## ADR-0015
+**O Estória é o sistema de regras** (Pedro)
+
+O livro manda. O papel do Narrador se divide em dado, regra automática e escolha do jogador ([docs/16](16-estoria-sem-narrador.md)). Onde o Pedro decidiu diferente para o jogo, a diferença está registrada lá.
+
+*Descartado*: Regras próprias; copiar sem adaptar; IA generativa como Narrador (imprevisível, cara, não se testa).
+
+## ADR-0016
+**Assets por id e por camadas** (Pedro: provisórios em Python, trocados depois · Claude: método)
+
+O código e os dados pedem um **id**, nunca um arquivo, extensão ou tamanho em pixels. O `AssetStore` procura nas camadas, em ordem: `game`, depois `placeholder`. Trocar arte é soltar um arquivo ([docs/05](05-arte-e-audio.md#trocar-os-assets)).
+
+*Descartado*: Caminho fixo no código (cada troca vira tarefa); sobrescrever o provisório (não dá para voltar nem saber o que falta).
