@@ -3,7 +3,7 @@
 @AGENTS.md
 
 ## Situação (16/12/2026)
-- Base pronta: uv, lint, tipos, testes, fronteiras e hooks (F0-01); CI em Windows e Linux e `.zip` por tag (F0-02); `Canvas` pela placa de vídeo, 10 ms com 3 andares (F0-03). `uv run zehenya` abre a tela de título: laço com `dt`, pilha de cenas, `InputMap`, `AssetStore` por camadas, `Theme`, `Panel`, `Label` e `MenuList`; provisórios por `tools/make_placeholder.py`, conferidos por `tools/check_assets.py` no CI (F0-04). O `app` lê os JSON de `data/` direto, até o leitor da F0-06. **Próxima tarefa**: `F0-05`, no `docs/10`.
+- Base pronta: uv, lint, tipos, testes, fronteiras e hooks (F0-01); CI em Windows e Linux e `.zip` por tag (F0-02); `Canvas` pela placa de vídeo, 10 ms com 3 andares (F0-03). `uv run zehenya` abre a tela de título: laço com `dt`, pilha de cenas, `InputMap`, `AssetStore` por camadas, `Theme`, `Panel`, `Label` e `MenuList`; provisórios por `tools/make_placeholder.py`, conferidos por `tools/check_assets.py` no CI (F0-04). O `app` lê os JSON de `data/` direto, até o leitor da F0-06. Regras em `domain/`, sem tela: `Rng`, tags e Condições, combinações por alvo, Rolagem de Poder e de Sorte, Aplicar Poder e Limites; os modelos de dados nasceram lá, os arquivos em `data/` vêm com o leitor (F0-05). **Próxima tarefa**: `F0-06`, no `docs/10`.
 - **Objetivo**: o jogo completo da v1.0.0 (`docs/01`), em seis fases. Não é protótipo.
 - **Regras**: são as do livro *Estória*, do Pedro. `docs/06` e `docs/09` traduzem; `docs/16` diz o que é dado, o que é automático e onde o jogo difere. Se o livro não diz, pergunte.
 - **Assets**: todos provisórios, gerados por Python, até a F5-03. Nenhuma tarefa espera arte (`docs/05`, "Trocar os assets").
