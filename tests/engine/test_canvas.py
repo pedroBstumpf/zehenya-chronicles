@@ -53,6 +53,18 @@ def test_stretches_the_chosen_part_of_the_image(canvas: Canvas) -> None:
     assert pixel(canvas, 9, 9) == GREEN
 
 
+def test_part_of_the_crop_outside_the_image_stays_empty(canvas: Canvas) -> None:
+    # A câmera perto da borda do mapa pede um recorte que passa da imagem.
+    halves = solid(RED, (10, 10))
+    halves.fill(GREEN, (0, 0, 5, 10))
+
+    canvas.draw(canvas.load(halves), (0, 0, 20, 10), src=(-10, 0, 20, 10))
+
+    assert pixel(canvas, 4, 2) == BLUE
+    assert pixel(canvas, 12, 2) == GREEN
+    assert pixel(canvas, 17, 2) == RED
+
+
 def test_without_destination_covers_the_whole_window(canvas: Canvas) -> None:
     canvas.draw(canvas.load(solid(RED)))
 

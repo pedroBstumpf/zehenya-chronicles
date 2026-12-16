@@ -70,6 +70,14 @@ class Canvas:
         preto apaga.
         """
         texture = image._texture
+        if src is not None:
+            if dst is None:
+                view = self._renderer.get_viewport()
+                dst = (view.x, view.y, view.w, view.h)
+            fitted = _fit_inside(src, dst, image.size)
+            if fitted is None:
+                return
+            src, dst = fitted
         # A cor, o alpha e o modo valem para a textura toda, então são postos a cada
         # desenho. O SDL guarda os valores de cada pedido, mesmo antes do `present`.
         texture.blend_mode = pygame.BLENDMODE_MOD if multiply else pygame.BLENDMODE_BLEND
@@ -87,3 +95,21 @@ class Canvas:
 
     def close(self) -> None:
         self._window.destroy()
+
+
+def _fit_inside(src: Area, dst: Area, size: tuple[int, int]) -> tuple[Area, Area] | None:
+    """Corta o recorte na borda da imagem e encolhe o destino na mesma proporção.
+
+    O SDL corta o recorte mas não o destino, e a imagem sairia esticada. None: nada a desenhar.
+    """
+    sx, sy, sw, sh = src
+    dx, dy, dw, dh = dst
+    left, top = max(sx, 0), max(sy, 0)
+    right, bottom = min(sx + sw, size[0]), min(sy + sh, size[1])
+    if right <= left or bottom <= top:
+        return None
+    kx, ky = dw / sw, dh / sh
+    return (
+        (left, top, right - left, bottom - top),
+        (dx + (left - sx) * kx, dy + (top - sy) * ky, (right - left) * kx, (bottom - top) * ky),
+    )
