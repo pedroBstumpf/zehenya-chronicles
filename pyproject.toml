@@ -1,0 +1,91 @@
+[project]
+name = "zehenya"
+version = "0.0.0"
+description = "Zehenya Chronicles: RPG tático por turnos baseado em tags"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "pygame-ce==2.5.8",
+  "numpy>=2.5,<3",
+  "pydantic>=2.14,<3",
+]
+
+[project.scripts]
+zehenya = "zehenya.app.main:main"
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17",
+  "mypy>=2.4",
+  "pytest>=9.2",
+  "pytest-cov>=7.1",
+  "import-linter>=2.17",
+  "pre-commit>=4.7",
+  "pillow>=13",
+  "pyinstaller>=6.22",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zehenya"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "tools"]
+extend-exclude = ["spikes"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "PTH", "RUF", "T20", "S", "ANN", "TID251"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ANN"]
+"tools/**" = ["T20", "S603", "S607"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"random".msg = "Use o Rng do domínio, que recebe semente (docs/06)."
+"pickle".msg = "Saves e dados são JSON (ADR-0006)."
+
+[tool.mypy]
+strict = true
+files = ["src", "tools"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["smoke: abre o jogo sem janela e percorre uma jornada"]
+
+[tool.importlinter]
+root_package = "zehenya"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Camadas (docs/02)"
+type = "layers"
+layers = [
+  "zehenya.app",
+  "zehenya.scenes",
+  "zehenya.presentation",
+  "zehenya.ui | zehenya.content",
+  "zehenya.engine | zehenya.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domínio e conteúdo não conhecem o Pygame"
+type = "forbidden"
+source_modules = ["zehenya.domain", "zehenya.content"]
+forbidden_modules = ["pygame", "zehenya.engine", "zehenya.ui"]
+
+[[tool.importlinter.contracts]]
+name = "Motor e UI não conhecem as regras do jogo"
+type = "forbidden"
+source_modules = ["zehenya.engine", "zehenya.ui"]
+forbidden_modules = ["zehenya.domain", "zehenya.content"]
+
+[[tool.importlinter.contracts]]
+name = "Uma cena não importa outra"
+type = "independence"
+modules = ["zehenya.scenes.*"]
