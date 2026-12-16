@@ -3,3 +3,5 @@
 *.ogg binary
 *.ttf binary
 *.aseprite binary
+*.webp binary
+*.otf binary

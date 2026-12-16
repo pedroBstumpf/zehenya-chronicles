@@ -14,4 +14,7 @@ Licenças conforme o PyPI em 15/12/2026. A revisão das obrigações de cada lic
 ## Fontes, áudio, imagens e código copiado
 | Nome | Autor | Origem | Licença | Onde é usado |
 |------|-------|--------|---------|--------------|
-| | | | | |
+| Cinzel | The Cinzel Project Authors | [google/fonts](https://github.com/google/fonts/tree/main/ofl/cinzel), baixada em 16/12/2026 | SIL OFL 1.1 (`assets/fonts/cinzel_ofl.txt`) | `assets/fonts/cinzel.ttf`: títulos |
+| EB Garamond | The EB Garamond Project Authors | [google/fonts](https://github.com/google/fonts/tree/main/ofl/ebgaramond), baixada em 16/12/2026 | SIL OFL 1.1 (`assets/fonts/eb_garamond_ofl.txt`) | `assets/fonts/eb_garamond.ttf`: nomes e leitura |
+| Inter | The Inter Project Authors | [google/fonts](https://github.com/google/fonts/tree/main/ofl/inter), baixada em 16/12/2026 | SIL OFL 1.1 (`assets/fonts/inter_ofl.txt`) | `assets/fonts/inter.ttf`: interface |
+| JetBrains Mono | The JetBrains Mono Project Authors | [google/fonts](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono), baixada em 16/12/2026 | SIL OFL 1.1 (`assets/fonts/jetbrains_mono_ofl.txt`) | `assets/fonts/jetbrains_mono.ttf`: medidas |
