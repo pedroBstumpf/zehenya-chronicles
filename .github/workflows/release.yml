@@ -1,0 +1,41 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch: # botão "Run workflow": gera o .zip sem tag, para testar o build
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  windows:
+    name: zip para Windows
+    runs-on: windows-latest
+    permissions:
+      contents: write # criar o rascunho do Release
+    env:
+      VERSION: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run python tools/build_windows.py "$VERSION"
+      - name: Rascunho do Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # Rascunho: o Pedro testa o .zip num usuário sem Python e só então publica.
+        run: gh release create "$VERSION" dist/*.zip --draft --verify-tag --title "$VERSION" --generate-notes
+      - name: Artefato do teste
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: zip-windows
+          path: dist/*.zip
+          if-no-files-found: error

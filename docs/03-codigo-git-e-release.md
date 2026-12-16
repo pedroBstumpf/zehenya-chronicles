@@ -129,7 +129,8 @@ O jogo é local, sem conta, servidor ou dado pessoal. Protege-se o progresso do 
 **Log**: `%LOCALAPPDATA%\ZehenyaChronicles\logs\`, os 5 últimos, com versão, semente, cena e erro. Não sai do computador sozinho.
 
 ## Empacotar e lançar
-- **PyInstaller** em modo pasta, entregue como `.zip`. Roda no GitHub Actions, em Windows, ao criar uma tag. `data/` e `assets/` vão junto, menos `assets/references/`.
+- **PyInstaller** em modo pasta, entregue como `.zip`. `uv run python tools/build_windows.py` gera o `.zip` em `dist/`, no PC ou no CI. `data/` e `assets/` vão junto, menos `assets/references/`.
+- O workflow `release.yml` roda em Windows ao criar uma tag e deixa um **rascunho** de Release com o `.zip`. O botão *Run workflow* gera o `.zip` sem tag, só para testar.
 - Todo acesso a arquivo passa por `app/paths.py`, que funciona no código e no executável.
 - Cada marco fecha com `chore(app): release vX.Y.Z`. Depois do merge: `git tag -a vX.Y.Z -m "vX.Y.Z"` e `git push origin vX.Y.Z`.
 - `feat` sobe o segundo número; o resto, o terceiro.
@@ -138,7 +139,9 @@ O jogo é local, sem conta, servidor ou dado pessoal. Protege-se o progresso do 
 - [ ] CI verde; `check_content.py` e `check_assets.py` sem erros; lista de provisórios conferida.
 - [ ] RNF medidos no Windows do Pedro e anotados no `docs/10`.
 - [ ] Todos os saves de `tests/fixtures/saves/` abrem; o desta versão foi acrescentado.
-- [ ] `.zip` aberto num usuário sem Python, e a parte nova jogada do começo ao fim.
 - [ ] `CHANGELOG.md`, versão do `pyproject.toml` e créditos atualizados.
+
+**Antes de publicar o rascunho:**
+- [ ] `.zip` do rascunho aberto num usuário sem Python, e a parte nova jogada do começo ao fim.
 
 Ao fim de cada fase: `uv lock --upgrade` numa branch própria, e uma passada em provisórios, catálogo e "Ideias".
