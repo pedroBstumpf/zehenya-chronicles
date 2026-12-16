@@ -29,12 +29,16 @@ A ordem fica em `data/config/assets.json` (`"layers": ["game", "placeholder"]`).
 ### Passo a passo
 1. `uv run python tools/check_assets.py --missing` lista o que ainda é provisório, do mais visto ao menos visto, com id, proporção e tamanho sugerido.
 2. Faça a imagem, em PNG ou WebP, e salve em `assets/game/<id>`.
-3. `uv run python tools/check_assets.py --fix` converte para WebP, confere a proporção e pede a origem para o `CREDITS.csv`.
-4. Abra o jogo com `--watch-assets`: ele recarrega a imagem a cada vez que você salva.
+3. `uv run python tools/check_assets.py --fix` converte para WebP, confere a proporção e pede a origem para o `CREDITS.csv`. *Chega na F1-02; até lá, escreva a linha à mão.*
+4. Abra o jogo com `--watch-assets`: ele recarrega a imagem a cada vez que você salva. *Chega na F1-02; até lá, reabra o jogo.*
 5. Não gostou? Apague o arquivo: o provisório volta.
 
 ### Os provisórios
 `tools/make_placeholder.py` lê `data/` e gera **tudo o que falta**: texturas, objetos, retratos com iniciais e cor da família, ícones, bordas e sons curtos. O mesmo id dá sempre a mesma imagem. São legíveis, e não bonitos: bastam para jogar e testar. Nunca se retoca um provisório à mão; ou se muda o gerador, ou se faz o definitivo.
+
+- **Como ele acha os ids**: todo texto de `data/` que começa por uma pasta de `assets/game/` (`ui/`, `portraits/`, `icons/`…) é um id de asset.
+- **Desenho**: ids com receita própria no gerador (`ui/panel`) ganham um desenho pensado; os outros, um retângulo na cor do id, com as iniciais, no tamanho de "Dimensões".
+- Os provisórios são PNG e ficam no Git, para o jogo abrir direto de um clone. Rode o gerador depois de citar um id novo; ele também apaga o que `data/` não cita mais.
 
 **A prova**: um teste abre o jogo só com `placeholder`, e outro com uma camada de imagens de tamanhos diferentes. Os dois percorrem a mesma jornada. Se um id, tamanho ou extensão escapar para o código, o teste quebra. Nasce na F0-04 com a tela de título e cresce com cada jornada do smoke.
 
@@ -220,15 +224,18 @@ Nomes em inglês, `snake_case`.
 **Não imite** o estilo de um artista vivo pelo nome, nem personagens ou mapas de outros jogos.
 
 ## O que o `check_assets.py` confere
-- Formato, tamanho máximo e até 5 MB por arquivo.
-- Ilustrações do mesmo mapa com o mesmo tamanho.
-- Texturas com 512 px e sem emenda visível (compara as bordas opostas).
-- Animados com até 24 quadros.
+Roda no job `qualidade` do CI.
+
+- Todo id citado em `data/` existe em alguma camada.
+- Formato (PNG ou WebP) e até 5 MB por arquivo.
 - Retratos quadrados.
-- Nome no padrão e linha no `CREDITS.csv`.
-- Nenhum caminho ou extensão de asset dentro de `src/` e `data/`: só ids.
+- Nome no padrão e linha no `CREDITS.csv`, para cada arquivo de `assets/game/`.
+- Nenhum caminho ou extensão de asset dentro de `src/` e `data/`: só ids. A exceção é o `AssetStore`.
 - Proporção igual à do provisório.
-- Lista do que ainda é provisório, por região.
+- Cada fonte do `fonts.json` existe em `assets/fonts/`.
+- Com `--missing`, a lista do que ainda é provisório, na ordem de troca da F5-03.
+
+Entram com os assets de mapa: ilustrações do mesmo mapa com o mesmo tamanho e texturas com 512 px, sem emenda visível (F1-01); animados com até 24 quadros (F1-02).
 
 ## Áudio
 Instrumentos medievais com a sensação de uma história moderna e acolhedora. *Kingdom Hearts* e *The Legend of Zelda* são referência de emoção, não de melodia.

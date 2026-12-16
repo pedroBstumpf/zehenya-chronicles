@@ -29,15 +29,15 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | [x] | F0-01 | `chore/f0-01-bootstrap-project` | Projeto com uv, camadas vazias, lint, tipos, testes, fronteiras e hooks. `uv run zehenya` abre uma janela e fecha certo | 02, 03 |
 | [x] | F0-02 | `ci/f0-02-workflow` | CI em Windows e Linux, e `.zip` para Windows gerado por tag. Apaga o `docs/13` | 03 |
 | [x] | F0-03 | `spike/f0-03-floor-rendering` | Placa de vídeo ou CPU, medido no PC do Pedro. Nasce o `Canvas`; resultado na decisão 0011. Parte de `spikes/f0-03/`, apagada no fim | 14 §3, §8, decisão 0011 |
-| [ ] | F0-04 | `feat/f0-04-engine-core` | Loop com `dt`, `SceneManager`, `InputMap`, paleta, fontes, `Panel`, `Label`, `MenuList`, tela de título. **`AssetStore` por camadas, gerador de provisórios e `check_assets.py`, que entra no job `qualidade` do CI** | 02, 04, 05 |
+| [x] | F0-04 | `feat/f0-04-engine-core` | Loop com `dt`, `SceneManager`, `InputMap`, paleta, fontes, `Panel`, `Label`, `MenuList`, tela de título. **`AssetStore` por camadas, gerador de provisórios e `check_assets.py`, que entra no job `qualidade` do CI** | 02, 04, 05 |
 | [ ] | F0-05 | `feat/f0-05-rules-core` | `Rng`, Rótulos e tags, combinações, Rolagem de Poder e de Sorte, Aplicar Poder, Condições e Limites | 06 §1–2, §9, 09 "Limites e Condições" |
 | [ ] | F0-06 | `feat/f0-06-content-loader` | Leitor de `data/`, condições e efeitos básicos, `check_content.py` no job `qualidade` do CI, `GameContext` | 02, 07 |
 
 ### Fase 1 — Mapa
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
-| [ ] | F1-01 | `feat/f1-01-map-floors` | Formato do mapa, fusão das camadas fixas, andares com paralaxe, câmera com zoom | 07 "Mapas", 14 §1–3, §11 |
-| [ ] | F1-02 | `feat/f1-02-map-editor` | Editor **essencial**: fundo, pincel e borracha, assets, paredes, portas, zonas, ligações, pontos, andares, desfazer, salvar, testar | 04, 14 §2, §6, §11 |
+| [ ] | F1-01 | `feat/f1-01-map-floors` | Formato do mapa, fusão das camadas fixas, andares com paralaxe, câmera com zoom. `check_assets.py`: ilustrações do mesmo mapa e texturas sem emenda | 07 "Mapas", 14 §1–3, §11 |
+| [ ] | F1-02 | `feat/f1-02-map-editor` | Editor **essencial**: fundo, pincel e borracha, assets, paredes, portas, zonas, ligações, pontos, andares, desfazer, salvar, testar. `check_assets.py --fix`, conferência dos animados e `--watch-assets` | 04, 14 §2, §6, §11 |
 | [ ] | F1-03 | `feat/f1-03-token-movement` | Tokens, WASD e clique, colisão que desliza, grupo que segue, escadas, queda, coberturas que somem | 05 "Tokens", 14 §3–4 |
 | [ ] | F1-04 | `feat/f1-04-vision-fog` | Visão com paredes e portas, linha do olho entre andares, névoa e memória | 14 §3, §5, §7 |
 | [ ] | F1-05 | `feat/f1-05-interaction-dialogue` | Baús, portas, alavancas, NPCs parados e diálogo com condições | 04, 07, 08 "Diálogo" |
