@@ -112,7 +112,7 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
   "treated_by": ["water", "heal"]
 }
 ```
-`duration` é `rounds`, `scene`, `rest`, `treat` ou `growing`. As `tags` decidem em que rolagens ela pesa.
+`duration` é `fades` (passageira), `treat` ou `growing` ([docs/09](09-combate.md#limites-e-condições)). As `tags` decidem em que rolagens ela pesa.
 
 **Item** (`data/items/weapons.json`)
 ```json

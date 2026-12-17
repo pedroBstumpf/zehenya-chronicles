@@ -122,15 +122,13 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 
 **Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. **Todas as que pesam somam**, positivas e negativas, e as opostas se anulam na conta: `Corajoso 3` e `Amedrontado 2` dão +1 (Pedro, 16/12/2026). A mesma Condição recebida de novo é outra, à parte: dois cortes no braço, de 3 e de 2, tiram 5.
 
-**Duração** (p. 41), em dados:
+**Nível e duração** (Pedro, 17/12/2026): uma Condição vai do **Nível 1 ao 12**; Poder acima de 12 aplica 12. O tipo de cada uma fica em dados:
 
-| Tipo | Some | Exemplos |
-|------|------|----------|
-| De rodada | depois de tantas rodadas quanto o Nível, ou no fim da Cena *(proposta)* | `Cego`, `Preso`, `Amedrontado`, `Protegido` |
-| De Cena | no fim da Cena | `Pego de Surpresa`, `Distraído`, `Furioso` |
-| De Descanso | ao dormir | `Cansado`, `Com Sono` |
-| A tratar | só com tratamento | ferimentos, maldições |
-| **Crescente** | só com tratamento, e **piora** a cada rodada ou período | `Em Chamas`, `Envenenado`, `Sangrando` |
+| Tipo | Como muda | Exemplos |
+|------|-----------|----------|
+| **Passageira** | perde 1 Nível por rodada e, fora do combate, 1 por período do dia; some no zero. Com o Nível, cai o quanto pesa e o quanto ocupa do Limite | `Cego`, `Preso`, `Amedrontado`, `Protegido`, `Distraído`, `Furioso`, `Cansado`, `Inspirado` |
+| A tratar | só sai com tratamento | ferimentos, maldições |
+| **Crescente** | só sai com tratamento, e **piora** a cada rodada ou período, até o 12 | `Em Chamas`, `Envenenado`, `Sangrando` |
 
 `Preso` e `Congelado` não deixam andar; gastar uma ação faz uma Rolagem de Poder contra o Nível. `Atordoado` tira uma ação.
 

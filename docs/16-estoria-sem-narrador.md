@@ -37,7 +37,7 @@ Na mesa, o Narrador faz três trabalhos: **inventa**, **julga** e **conduz**. No
 |---|---|---|---|
 | joga os inimigos | Rótulos e comportamento | IA: alvo, posição, ação e Reação | — |
 | diz que Condição o golpe deixa | tabela por tipo de golpe e parte do corpo | sorteia o nome; o Nível é a sobra da Reação | — |
-| diz quanto ela dura e se piora | tipo de duração de cada Condição | conta rodadas, Cenas e períodos | quando e como tratar |
+| diz quanto ela dura e se piora | tipo de duração de cada Condição | conta rodadas e períodos | quando e como tratar |
 | cria Fases, Covil e Defeitos do chefe | tudo, um a um | troca de Fase, turnos por tamanho do grupo | como descobrir e explorar |
 | decide se o derrotado morre ou foge | quem não pode morrer | Rolagem de Morte dos NPCs | poupar, prender ou matar o rendido |
 

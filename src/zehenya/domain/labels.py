@@ -28,7 +28,8 @@ Situation = Literal[
     "study",
 ]
 LimitName = Literal["body", "mind", "spirit"]
-Duration = Literal["rounds", "scene", "rest", "treat", "growing"]
+# Passageira, a tratar ou Crescente (docs/09, "Limites e Condições").
+Duration = Literal["fades", "treat", "growing"]
 
 
 class Definition(BaseModel):
@@ -80,13 +81,11 @@ class Condition:
     """Uma Condição sobre alguém.
 
     `extra_tags` traz o que se decide ao aplicar, como a parte do corpo do ferimento.
-    `rounds_left` só existe nas Condições de rodada.
     """
 
     definition: str
     level: int
     extra_tags: frozenset[str] = field(default_factory=frozenset)
-    rounds_left: int | None = None
 
     def tags(self, defs: Mapping[str, ConditionDef]) -> frozenset[str]:
         """As tags da definição somadas às desta Condição."""
