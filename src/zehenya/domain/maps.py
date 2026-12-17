@@ -1,0 +1,193 @@
+"""Formato dos mapas e dos props (docs/07, "Mapas"; docs/14 §1 e §11).
+
+Tudo em metros, a partir do canto superior esquerdo. Pixels só existem no motor.
+O que muda durante o jogo (porta aberta, névoa) fica no estado, nunca aqui.
+"""
+
+from collections.abc import Iterator, Mapping
+from typing import Annotated, Literal, Self
+
+from pydantic import Field, model_validator
+
+from zehenya.domain.labels import Definition, Entry
+
+MAX_FLOORS = 3
+MAX_PAINT_TEXTURES = 4
+# Teto de 4096 px de lado, com 48 px por metro (docs/14 §1).
+MAX_SIDE_METERS = 4096 / 48
+
+Point = tuple[float, float]
+Meters = Annotated[float, Field(gt=0)]
+HexColor = Annotated[str, Field(pattern=r"^#[0-9A-Fa-f]{6}$")]
+# Tipos de parede (docs/14 §2).
+WallKind = Literal["wall", "window", "foliage", "low", "door"]
+# Meios de trocar de andar (docs/14 §3).
+LinkKind = Literal["stairs", "ramp", "ladder", "rope", "climb", "trapdoor"]
+
+
+class PropDef(Entry):
+    """Peça reutilizável (`data/props/`): imagem, tamanho no mapa, parede e tags.
+
+    O tamanho em metros é o que vale: a imagem pode ter qualquer resolução.
+    """
+
+    image: str
+    size: tuple[Meters, Meters]
+    wall: WallKind | None = None
+    tags: tuple[str, ...] = ()
+
+
+class Base(Definition):
+    """Fundo do andar: uma ilustração ou uma textura repetida, nunca as duas."""
+
+    image: str | None = None
+    texture: str | None = None
+
+    @model_validator(mode="after")
+    def _one_of(self) -> Self:
+        if (self.image is None) == (self.texture is None):
+            raise ValueError("o fundo tem image ou texture, um dos dois")
+        return self
+
+
+class Paint(Definition):
+    """Pinceladas: cada canal da máscara (R, G, B, A) é o peso de uma textura."""
+
+    mask: str
+    textures: tuple[str, ...] = Field(min_length=1, max_length=MAX_PAINT_TEXTURES)
+
+
+class Wall(Definition):
+    """Linha (dois pontos ou mais) ou círculo. Invisível para o jogador."""
+
+    id: str
+    kind: WallKind
+    shape: Literal["line", "circle"]
+    points: tuple[Point, ...] = ()
+    center: Point | None = None
+    radius: Meters | None = None
+    open: bool = False
+
+    @model_validator(mode="after")
+    def _shape(self) -> Self:
+        _check_shape(self.shape == "circle", self.points, self.center, self.radius, 2, "dois")
+        if self.open and self.kind != "door":
+            raise ValueError("só porta abre")
+        return self
+
+
+class Zone(Definition):
+    """Área com tags ou gatilho: água, grama seca, saída."""
+
+    id: str
+    shape: Literal["polygon", "circle"]
+    points: tuple[Point, ...] = ()
+    center: Point | None = None
+    radius: Meters | None = None
+    tags: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def _shape(self) -> Self:
+        _check_shape(self.shape == "circle", self.points, self.center, self.radius, 3, "três")
+        return self
+
+
+class Stamp(Definition):
+    """Asset fixo, fundido na imagem do andar. `rotation` em graus, no sentido do relógio."""
+
+    prop: str
+    at: Point
+    rotation: float = 0
+    scale: Meters = 1
+    flip: bool = False
+    tint: HexColor | None = None
+
+
+class PlacedProp(Definition):
+    """Objeto vivo: desenhado a cada quadro, porque se move, anima ou reage."""
+
+    id: str
+    prop: str
+    at: Point
+    rotation: float = 0
+
+
+class Floor(Definition):
+    """Um andar. Sem `base`, é aberto onde nada foi pintado nem carimbado."""
+
+    name_key: str
+    base: Base | None = None
+    paint: Paint | None = None
+    walls: tuple[Wall, ...] = ()
+    zones: tuple[Zone, ...] = ()
+    stamps: tuple[Stamp, ...] = ()
+    props: tuple[PlacedProp, ...] = ()
+
+
+class Place(Definition):
+    floor: int = Field(ge=0)
+    at: Point
+
+
+class Link(Definition):
+    """Passagem entre andares: escada, corda, alçapão."""
+
+    id: str
+    kind: LinkKind
+    from_: Place = Field(alias="from")
+    to: Place
+
+
+class MapDef(Entry):
+    """Um mapa de `data/maps/`, feito no editor. Andares do mais baixo (0) ao mais alto."""
+
+    size: tuple[Meters, Meters]
+    floors: tuple[Floor, ...] = Field(min_length=1, max_length=MAX_FLOORS)
+    links: tuple[Link, ...] = ()
+    entries: Mapping[str, Place] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if max(self.size) > MAX_SIDE_METERS:
+            raise ValueError(f"lado maior que {MAX_SIDE_METERS:.1f} m (4096 px)")
+        places = [
+            *((f"entrada '{name}'", place) for name, place in self.entries.items()),
+            *(
+                (f"ligação '{link.id}'", end)
+                for link in self.links
+                for end in (link.from_, link.to)
+            ),
+        ]
+        for owner, place in places:
+            if place.floor >= len(self.floors):
+                raise ValueError(f"{owner}: o andar {place.floor} não existe")
+            if not (0 <= place.at[0] <= self.size[0] and 0 <= place.at[1] <= self.size[1]):
+                raise ValueError(f"{owner}: o ponto {place.at} está fora do mapa")
+        seen: set[str] = set()
+        for item_id in self._ids():
+            if item_id in seen:
+                raise ValueError(f"id '{item_id}' repetido no mapa")
+            seen.add(item_id)
+        return self
+
+    def _ids(self) -> Iterator[str]:
+        for floor in self.floors:
+            yield from (wall.id for wall in floor.walls)
+            yield from (zone.id for zone in floor.zones)
+            yield from (prop.id for prop in floor.props)
+        yield from (link.id for link in self.links)
+
+
+def _check_shape(
+    circle: bool,
+    points: tuple[Point, ...],
+    center: Point | None,
+    radius: float | None,
+    minimum: int,
+    minimum_word: str,
+) -> None:
+    if circle:
+        if center is None or radius is None or points:
+            raise ValueError("círculo tem center e radius, sem points")
+    elif len(points) < minimum or center is not None or radius is not None:
+        raise ValueError(f"precisa de {minimum_word} pontos ou mais, sem center nem radius")
