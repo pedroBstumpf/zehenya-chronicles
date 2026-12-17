@@ -117,3 +117,10 @@ O livro manda. O papel do Narrador se divide em dado, regra automática e escolh
 O código e os dados pedem um **id**, nunca um arquivo, extensão ou tamanho em pixels. O `AssetStore` procura nas camadas, em ordem: `game`, depois `placeholder`. Trocar arte é soltar um arquivo ([docs/05](05-arte-e-audio.md#trocar-os-assets)).
 
 *Descartado*: Caminho fixo no código (cada troca vira tarefa); sobrescrever o provisório (não dá para voltar nem saber o que falta).
+
+## ADR-0017
+**Editor: desfazer por fotos e borracha só de pincelada** (Pedro: borracha · Claude: método)
+
+Cada edição gera um mapa novo, validado, e o histórico guarda até 50 fotos, com as máscaras pintadas. Desfazer é voltar uma foto ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)). A borracha só apaga pincelada: o fundo (`base`) cobre o andar inteiro, e a abertura vem de andar sem fundo ou de ilustração com transparência. Assim o andar 0 nunca fura por engano.
+
+*Descartado*: Comandos com "desfazer" próprio (cada um pode errar a volta); máscara de buracos sobre o fundo (mais uma imagem por andar, e fura sem querer).

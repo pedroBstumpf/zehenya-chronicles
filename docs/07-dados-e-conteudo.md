@@ -235,7 +235,7 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 - `base` é uma ilustração (`image`) ou uma textura repetida (`texture`). Sem `base`, o andar só existe onde há pincelada ou carimbo; o resto é abertura.
 - Na máscara de `paint`, cada canal (R, G, B, A) é o peso de uma das até 4 `textures`, na ordem.
 - O tamanho de um carimbo vem do prop, vezes `scale`; `tint` multiplica as cores.
-- As aberturas vêm da transparência do andar fundido. Ao gravar, o editor guarda uma máscara pequena delas, para o domínio calcular visão sem abrir imagens.
+- As aberturas vêm da transparência do andar fundido. A partir da F1-03, ao gravar, o editor guarda uma máscara pequena delas, para o domínio calcular movimento e visão sem abrir imagens.
 - O estado que muda (porta aberta, barril destruído, névoa explorada) fica no save, não no mapa.
 - As formas são próximas das do VTT do Pedro, o que permite escrever um importador, se um dia fizer falta.
 
@@ -279,7 +279,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 
 Entram com os dados que conferem:
 - nós de diálogo com saída e alcançáveis (F1-05);
-- transições e ligações de andar num ponto livre, lugares obrigatórios alcançáveis e vãos menores que um token (F1-02, F1-03). Hoje, o modelo do mapa já confere que entradas e ligações caem dentro do mapa e num andar que existe;
+- transições e ligações de andar num ponto livre, lugares obrigatórios alcançáveis e vãos menores que um token (F1-03, com a máscara das aberturas). Hoje, o modelo do mapa já confere que entradas e ligações caem dentro do mapa e num andar que existe;
 - missões que podem ser concluídas e têm resultado para a falha (F3-05);
 - toda tag com ao menos duas combinações (F2-00, com a lista completa de tags);
 - quantidades comparadas com o teto do `docs/01` (F4-01).
