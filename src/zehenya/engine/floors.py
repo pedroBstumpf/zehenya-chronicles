@@ -98,6 +98,20 @@ class FloorBaker:
             piece = self.fuse(recipe, (left, top, right - left, bottom - top))
             self._canvas.update(image, piece, (left, top))
 
+    def opaque_cells(self, recipe: FloorRecipe, cell: float) -> np.ndarray:
+        """Onde o andar tem chão: `[linha, coluna]` verdadeiro se a célula de `cell` metros
+        é opaca em mais da metade (docs/14 §1, "Abertura").
+
+        Funde o andar de novo, na memória: feito uma vez, ao abrir o mapa.
+        """
+        alpha = pygame.surfarray.array_alpha(self.fuse(recipe)).T  # linhas, colunas
+        block = round(cell * PIXELS_PER_METER)
+        rows, columns = -(-alpha.shape[0] // block), -(-alpha.shape[1] // block)
+        padded = np.zeros((rows * block, columns * block), dtype=np.float32)
+        padded[: alpha.shape[0], : alpha.shape[1]] = alpha
+        mean = padded.reshape(rows, block, columns, block).mean(axis=(1, 3))
+        return mean >= 128
+
     def _get(self, asset_id: str) -> pygame.Surface:
         if asset_id not in self._cache:
             self._cache[asset_id] = self._assets.surface(asset_id)
@@ -112,13 +126,17 @@ class FloorBaker:
 
 @dataclass(frozen=True)
 class Sprite:
-    """Um objeto vivo neste quadro: a imagem da vez, centro e tamanho em metros."""
+    """Um objeto vivo ou token neste quadro: a imagem da vez, centro e tamanho em metros.
+
+    `alpha` soma-se à transparência do andar, como a cobertura que some ou o token que cai.
+    """
 
     image: Image
     center: Point
     size: Point
     rotation: float = 0  # graus, no sentido do relógio
     flip: bool = False
+    alpha: int = 255
 
 
 @dataclass(frozen=True)
@@ -146,7 +164,8 @@ class FloorRenderer:
     ) -> None:
         """Do andar mais baixo ao mais alto, cada um em torno do centro da câmera.
 
-        `sprites[i]`: os objetos vivos do andar `i`, desenhados logo depois dele.
+        `sprites[i]`: o que se desenha sobre o andar `i`, na ordem: objetos vivos, tokens
+        e coberturas (docs/14 §11).
         """
         for index, image in enumerate(floors):
             look = self._looks.get(index - focus)
@@ -163,7 +182,7 @@ class FloorRenderer:
                 canvas.draw(
                     sprite.image,
                     camera.rect(corner, sprite.size, look.scale),
-                    alpha=look.alpha,
+                    alpha=look.alpha * sprite.alpha // 255,
                     tint=look.tint,
                     angle=sprite.rotation,
                     flip=sprite.flip,
