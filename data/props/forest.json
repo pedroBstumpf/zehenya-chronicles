@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "entries": [
+    {"id": "rock_large", "image": "props/forest/rock_large", "size": [2, 1.6], "wall": "wall"},
+    {"id": "rock_small", "image": "props/forest/rock_small", "size": [1, 0.8], "wall": "wall"},
+    {
+      "id": "log",
+      "image": "props/forest/log",
+      "size": [3, 0.8],
+      "wall": "low",
+      "tags": ["flammable"]
+    },
+    {
+      "id": "bush",
+      "image": "props/forest/bush",
+      "size": [1.6, 1.6],
+      "wall": "foliage",
+      "tags": ["flammable"]
+    },
+    {
+      "id": "wood_planks",
+      "image": "props/forest/wood_planks",
+      "size": [2, 3],
+      "tags": ["flammable"]
+    },
+    {"id": "stone_slab", "image": "props/forest/stone_slab", "size": [2, 2]}
+  ]
+}

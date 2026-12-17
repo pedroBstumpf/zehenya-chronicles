@@ -21,6 +21,8 @@
   },
   "mouse": {
     "confirm": "left",
-    "cancel": "right"
+    "cancel": "right",
+    "zoom_in": "wheel_up",
+    "zoom_out": "wheel_down"
   }
 }

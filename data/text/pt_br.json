@@ -16,5 +16,10 @@
   "tag.wound.name": "Ferimento",
   "condition.burning.name": "Em Chamas",
   "combination.fire_ignites_flammable": "O fogo pega no que é inflamável.",
-  "combination.water_douses_burning": "A água apaga as chamas."
+  "combination.water_douses_burning": "A água apaga as chamas.",
+  "exploration.floor": "{name} · andar {number} de {count}",
+  "exploration.help": "WASD move a câmera · + e − ou a roda dão zoom · PageUp e PageDown trocam o andar · Esc volta",
+  "map.sandbox.ravine": "Ravina",
+  "map.sandbox.bridge": "Ponte",
+  "map.sandbox.tower": "Alto da torre"
 }
