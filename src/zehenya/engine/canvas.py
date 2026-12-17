@@ -6,6 +6,7 @@ o próprio SDL desenha pela CPU. O resto do jogo não sabe qual dos dois está e
 
 import itertools
 import math
+import weakref
 from collections.abc import Sequence
 
 import pygame
@@ -20,7 +21,7 @@ WHITE: Color = (255, 255, 255)
 class Image:
     """Imagem já entregue à placa de vídeo. Nasce em `Canvas.load`."""
 
-    __slots__ = ("_texture",)
+    __slots__ = ("__weakref__", "_texture")
 
     def __init__(self, texture: video.Texture) -> None:
         self._texture = texture
@@ -55,6 +56,8 @@ class Canvas:
             # Viewport: o jogo desenha sempre nesse tamanho, e o SDL o ajusta à janela,
             # com bordas se a proporção for outra. A posição do mouse chega já convertida.
             self._renderer.logical_size = logical_size
+        # Só para o `close`: sem guardar as imagens vivas, ele não as alcançaria.
+        self._images: weakref.WeakSet[Image] = weakref.WeakSet()
 
     @property
     def size(self) -> tuple[int, int]:
@@ -66,7 +69,9 @@ class Canvas:
 
     def load(self, surface: pygame.Surface) -> Image:
         """Copia a imagem para a placa de vídeo. Caro: faça ao abrir, não a cada quadro."""
-        return Image(video.Texture.from_surface(self._renderer, surface))
+        image = Image(video.Texture.from_surface(self._renderer, surface))
+        self._images.add(image)
+        return image
 
     def text(self, font: pygame.font.Font, text: str, color: Color, wrap_width: int = 0) -> Image:
         """Escreve o texto numa imagem nova. `wrap_width` > 0 quebra as linhas nessa largura."""
@@ -166,7 +171,16 @@ class Canvas:
         return self._renderer.to_surface()
 
     def close(self) -> None:
-        """Fecha a janela e encerra o Pygame, que o `Canvas` iniciou."""
+        """Fecha a janela e encerra o Pygame, que o `Canvas` iniciou.
+
+        A ordem importa: imagens, depois o `Renderer`, depois a janela. Fechar a janela
+        apaga as texturas no SDL, mas o objeto do Python guarda o endereço e o libera
+        quando morre, mais tarde; até lá, o endereço pode já ser de uma textura nova.
+        Uma imagem guardada depois do `close` não desenha mais.
+        """
+        for image in list(self._images):
+            del image._texture
+        del self._renderer
         self._window.destroy()
         pygame.quit()
 
