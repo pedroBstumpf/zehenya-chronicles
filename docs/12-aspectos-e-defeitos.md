@@ -29,10 +29,10 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | **Armadilheiro** | criar, perceber | `Preso`, em quem cai na armadilha |
 | **Impostor** | esconder, falar | — |
 
-### Arqueiro
+### Caçador
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Flecheiro** | atirar com arco | — |
+| **Arqueiro** | atirar com arco | — |
 | **Besteiro** | atirar com besta | — |
 | **Arremessador** | atirar, ao arremessar | — |
 | **Certeiro** | atirar, perceber | — |
