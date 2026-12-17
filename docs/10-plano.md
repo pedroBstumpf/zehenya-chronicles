@@ -37,7 +37,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
 | [x] | F1-01 | `feat/f1-01-map-floors` | Formato do mapa, fusão das camadas fixas, andares com paralaxe, câmera com zoom. `check_assets.py`: ilustrações do mesmo mapa e texturas sem emenda | 07 "Mapas", 14 §1–3, §11 |
-| [ ] | F1-02 | `feat/f1-02-map-editor` | Editor **essencial**: fundo, pincel e borracha, assets, paredes, portas, zonas, ligações, pontos, andares, desfazer, salvar, testar. `check_assets.py --fix`, conferência dos animados e `--watch-assets` | 04, 14 §2, §6, §11 |
+| [ ] | F1-02 | `feat/f1-02-map-editor` | Editor **essencial**: fundo, pincel e borracha, assets, paredes, portas, zonas, ligações, pontos, andares, desfazer, salvar, testar. `check_assets.py --fix`, conferência dos animados e `--watch-assets`. Objetos vivos, com `AnimatedImage`, desenhados no editor e na exploração | 04, 14 §2, §6, §11 |
 | [ ] | F1-03 | `feat/f1-03-token-movement` | Tokens, WASD e clique, colisão que desliza, grupo que segue, escadas, queda, coberturas que somem | 05 "Tokens", 14 §3–4 |
 | [ ] | F1-04 | `feat/f1-04-vision-fog` | Visão com paredes e portas, linha do olho entre andares, névoa e memória | 14 §3, §5, §7 |
 | [ ] | F1-05 | `feat/f1-05-interaction-dialogue` | Baús, portas, alavancas, NPCs parados e diálogo com condições | 04, 07, 08 "Diálogo" |

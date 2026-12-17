@@ -129,7 +129,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 |------------|-----|----------------|--------|---|
 | `GameContext` | Estado, portas e serviços entregues à cena, com o `InputMap` | Todas | F0-06 | ✓ |
 | `CharacterView` | Personagem do domínio → `TokenSprite` | Exploração, ficha, criação, loja | F1-03 | |
-| `MapView` | Mapa do domínio → andares; objetos e névoa nas F1-04 e F1-05 | Exploração, editor | F1-01 | ✓ |
+| `MapView` | Mapa do domínio → andares; objetos vivos, parados ou animados, na F1-02; névoa na F1-04 | Exploração, editor | F1-01 | ✓ |
 | `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |
 | `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F2-02 | |
 
