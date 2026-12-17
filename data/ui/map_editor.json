@@ -1,0 +1,20 @@
+{
+  "panel": {"image": "ui/panel", "slice": 0.25, "border": 16},
+  "new_map": {"size": [60, 40], "base": "textures/forest/grass"},
+  "colors": {
+    "wall": "parchment_50",
+    "window": "ink",
+    "foliage": "moss",
+    "low": "gold_400",
+    "door": "seal_light",
+    "door_open": "seal",
+    "zone": "ink",
+    "point": "gold_300",
+    "link": "seal_light",
+    "selected": "gold_300",
+    "drawing": "text"
+  },
+  "brush": {"size": 1.5, "strength": 0.6, "size_range": [0.25, 8]},
+  "click_reach": 12,
+  "ghost_alpha": 160
+}

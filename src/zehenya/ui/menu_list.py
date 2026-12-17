@@ -36,12 +36,14 @@ class MenuList:
         y: float,
         width: float,
         line_height: float,
+        role: str = "ui",
     ) -> None:
+        """`role`: a fonte do `Theme`; o editor usa uma menor, para caberem mais opções."""
         self._items = tuple(items)
         self._x, self._y = x, y
         self._width, self._line_height = width, line_height
-        self._labels = [Label(theme, item.text) for item in self._items]
-        self._marker = Label(theme, MARKER, color=FOCUSED)
+        self._labels = [Label(theme, item.text, role=role) for item in self._items]
+        self._marker = Label(theme, MARKER, role=role, color=FOCUSED)
         self._reason = Label(theme, "", role="reading", color=REASON, wrap_width=int(width))
         self.focus = 0
 

@@ -3,7 +3,7 @@ from collections.abc import Iterator
 import pygame
 import pytest
 
-from zehenya.engine.brush import dab, empty_mask, stroke
+from zehenya.engine.brush import dab, empty_mask, mask_for, paint_on_map, stroke
 
 
 @pytest.fixture(autouse=True)
@@ -66,3 +66,15 @@ def test_stroke_paints_a_continuous_line() -> None:
 
     assert all(weights(mask, x, 5)[2] == 255 for x in range(5, 36))
     assert changed.left <= 3 and changed.right >= 37
+
+
+def test_painting_on_the_map_works_in_meters() -> None:
+    mask = mask_for((10, 5))  # 120 x 60 pontos
+
+    area = paint_on_map(mask, (10, 5), (2, 2), (2, 2), 0.5, channel=0, strength=1, shape="hard")
+
+    assert mask.get_size() == (120, 60)
+    assert weights(mask, 24, 24)[0] == 255
+    assert area is not None
+    x, y, w, h = area
+    assert x < 1.5 < 2.5 < x + w and y < 1.5 < 2.5 < y + h

@@ -143,3 +143,18 @@ def test_available_lists_ids_of_a_folder_in_every_layer(tmp_path: Path, canvas: 
     assets = AssetStore(tmp_path, ["game", "placeholder"], canvas)
 
     assert assets.available("textures") == ["textures/forest/grass", "textures/forest/moss"]
+
+
+def test_freeze_and_thaw_undo_an_edit(tmp_path: Path, canvas: Canvas) -> None:
+    assets = AssetStore(tmp_path, ["game"], canvas)
+    mask = pygame.Surface((3, 2), pygame.SRCALPHA)
+    mask.fill((10, 20, 30, 0))
+    assets.put("maps/test/paint_0", mask)
+    frozen = assets.freeze("maps/test/paint_0")
+
+    mask.fill((255, 255, 255, 255))
+    assets.thaw("maps/test/paint_0", frozen)
+
+    assert assets.surface("maps/test/paint_0").get_at((2, 1)) == (10, 20, 30, 0)
+    assets.discard("maps/test/paint_0")
+    assert assets.edited("maps/test/paint_0") is None

@@ -17,7 +17,7 @@ import pygame
 
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.camera import PIXELS_PER_METER, Camera, Point
-from zehenya.engine.canvas import WHITE, Canvas, Color, Image
+from zehenya.engine.canvas import WHITE, Area, Canvas, Color, Image
 
 PixelArea = tuple[int, int, int, int]
 
@@ -86,6 +86,17 @@ class FloorBaker:
         for stamp in recipe.stamps:
             _stamp(floor, self._get(stamp.image), stamp, (x, y))
         return floor
+
+    def refresh(self, image: Image, recipe: FloorRecipe, area: Area) -> None:
+        """Funde de novo só o pedaço `area` (canto e tamanho, em metros) e o troca em `image`."""
+        width, height = image.size
+        left = max(0, math.floor(area[0] * PIXELS_PER_METER))
+        top = max(0, math.floor(area[1] * PIXELS_PER_METER))
+        right = min(width, math.ceil((area[0] + area[2]) * PIXELS_PER_METER))
+        bottom = min(height, math.ceil((area[1] + area[3]) * PIXELS_PER_METER))
+        if right > left and bottom > top:
+            piece = self.fuse(recipe, (left, top, right - left, bottom - top))
+            self._canvas.update(image, piece, (left, top))
 
     def _get(self, asset_id: str) -> pygame.Surface:
         if asset_id not in self._cache:
