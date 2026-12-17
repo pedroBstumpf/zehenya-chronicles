@@ -38,6 +38,8 @@ Branch `<tipo>/<id>-<descricao>`, criada da `main` atualizada. Commits `tipo(esc
 ## Comandos
 ```bash
 uv run zehenya                              # abre o jogo
+uv run zehenya --map sandbox --watch-assets # abre um mapa e recarrega a arte salva
+uv run zehenya --editor sandbox             # editor de mapas (id novo cria um mapa)
 uv run pytest                               # testes
 uv run ruff check . && uv run ruff format . # lint e formatação
 uv run mypy                                 # tipos

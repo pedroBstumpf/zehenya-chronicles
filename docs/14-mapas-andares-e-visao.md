@@ -96,24 +96,25 @@ Ninguém cai por acidente: andar não entra em abertura, o personagem para na bo
 - Portas vistas continuam desenhadas na memória.
 
 ## 6. O editor de mapas
-Uma cena do próprio jogo, aberta com `uv run zehenya --editor`, com o funcionamento que você já conhece do VTT. O mapa é visto **exatamente** como no jogo, e o Tiled deixa de ser necessário.
+Uma cena do próprio jogo, aberta com `uv run zehenya --editor <id>`: abre `data/maps/<id>.json` ou começa um mapa novo de 60 × 40 m com esse id. O mapa é visto **exatamente** como no jogo, e o Tiled deixa de ser necessário. As teclas ficam na seção `editor` do `data/config/input.json`.
 
 | Ferramenta | Tecla | Faz |
 |------------|:---:|-----|
-| Selecionar | V | move, gira e redimensiona objetos, pontos de parede e zonas |
+| Selecionar | V | clica e arrasta objetos, pontos de parede, centro e raio de círculos, pontas de ligação; à direita, troca o tipo da parede, abre a porta, marca as tags da zona |
 | Mover mapa | M ou botão do meio | desloca a vista |
-| Parede | W | linha ponto a ponto, círculo e porta; a barra escolhe o tipo |
-| Zona | Z | polígono ou círculo, com tags e gatilho |
-| Fundo | G | textura que cobre tudo ou uma ilustração pronta |
-| Pincel | B | pinta texturas com borda suave; a borracha abre aberturas |
-| Asset | A | biblioteca com busca; girar, espelhar, tamanho, cor, espalhar vários |
-| Ligação | L | liga dois andares |
-| Ponto | P | marca cama, trabalho, taverna, ronda… para a rotina dos NPCs ([docs/15](15-mundo-vivo-e-npcs.md)) |
-| Andar | PageUp / PageDown | troca o andar em foco |
-| Ver como jogador | F | liga visão e névoa a partir de um ponto |
-| Testar | F5 | joga o mapa na hora |
+| Parede | W | linha ponto a ponto ou círculo; porta, com dois pontos; a barra escolhe o tipo |
+| Zona | Z | polígono ou círculo, com tags |
+| Fundo | G | textura que cobre tudo, ilustração pronta ou nenhum (andar aberto) |
+| Pincel | B | pinta texturas com borda suave, até 4 por andar; a borracha só apaga pincelada |
+| Asset | A | lista do `data/props/`, como asset fixo ou objeto vivo |
+| Ligação | L | clica numa ponta, troca de andar e clica na outra |
+| Ponto | P | marca cama, trabalho, taverna, templo, praça e ronda, para a rotina dos NPCs ([docs/15](15-mundo-vivo-e-npcs.md)) |
+| Andar | PageUp / PageDown, Ctrl+N | troca o andar em foco; cria um andar em cima, até 3 |
+| Testar | F5 | joga o mapa da memória, no andar e no ponto que o editor mostra |
 
-Também: Ctrl+Z e Ctrl+Y, Delete, Ctrl+C e Ctrl+V, Shift para alinhar. `Ctrl+S` grava o JSON de `data/maps/` ([docs/07](07-dados-e-conteudo.md#mapas)).
+Também: Delete apaga; `,` e `.` giram 15°; `[` e `]` mudam o tamanho; H espelha; Enter ou clique direito termina uma linha; clicar no primeiro ponto a fecha. Ctrl+Z e Ctrl+Y desfazem e refazem. `Ctrl+S` grava o JSON de `data/maps/` ([docs/07](07-dados-e-conteudo.md#mapas)), o nome dos andares novos no `pt_br.json` e a máscara pintada em `assets/game/maps/<id>/`, com a linha no `CREDITS.csv`. Esc com mudanças não gravadas pede um segundo Esc.
+
+**Ver como jogador**, com visão e névoa a partir de um ponto, chega com a visão, na F1-04.
 
 **Como se monta um andar** está no §11, e os mapas dos jogadores, no §12.
 
@@ -213,6 +214,7 @@ Motivos e comparação: [ADR-0012](decisoes.md#adr-0012).
 - A pincelada não grava pixels do mapa: grava **onde** cada textura aparece, numa máscara pequena (um ponto a cada 4 px), com um canal (R, G, B, A) por textura. Trocar a textura de grama atualiza todos os mapas.
 - Texturas de 512 × 512 px que se repetem sem emenda.
 - Formatos: redondo suave, redondo duro, irregular e borracha. Tamanho e força ajustáveis.
+- A borracha só apaga pincelada ([ADR-0017](decisoes.md#adr-0017)). Para um andar de cima com buracos, monte-o sem fundo e pinte o chão, ou use uma ilustração com transparência.
 
 ### Assets
 - Formatos aceitos: **PNG e WebP**, com transparência. O `check_assets.py --fix` converte para WebP.

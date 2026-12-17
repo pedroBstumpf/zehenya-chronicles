@@ -37,7 +37,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
 | [x] | F1-01 | `feat/f1-01-map-floors` | Formato do mapa, fusão das camadas fixas, andares com paralaxe, câmera com zoom. `check_assets.py`: ilustrações do mesmo mapa e texturas sem emenda | 07 "Mapas", 14 §1–3, §11 |
-| [ ] | F1-02 | `feat/f1-02-map-editor` | Editor **essencial**: fundo, pincel e borracha, assets, paredes, portas, zonas, ligações, pontos, andares, desfazer, salvar, testar. `check_assets.py --fix`, conferência dos animados e `--watch-assets`. Objetos vivos, com `AnimatedImage`, desenhados no editor e na exploração | 04, 14 §2, §6, §11 |
+| [x] | F1-02 | `feat/f1-02-map-editor` | Editor **essencial**: fundo, pincel e borracha, assets, paredes, portas, zonas, ligações, pontos, andares, desfazer, salvar, testar. `check_assets.py --fix`, conferência dos animados e `--watch-assets`. Objetos vivos, com `AnimatedImage`, desenhados no editor e na exploração | 04, 14 §2, §6, §11 |
 | [ ] | F1-03 | `feat/f1-03-token-movement` | Tokens, WASD e clique, colisão que desliza, grupo que segue, escadas, queda, coberturas que somem | 05 "Tokens", 14 §3–4 |
 | [ ] | F1-04 | `feat/f1-04-vision-fog` | Visão com paredes e portas, linha do olho entre andares, névoa e memória | 14 §3, §5, §7 |
 | [ ] | F1-05 | `feat/f1-05-interaction-dialogue` | Baús, portas, alavancas, NPCs parados e diálogo com condições | 04, 07, 08 "Diálogo" |
@@ -95,7 +95,7 @@ Peça com *"Novo update: …"*. Branch `<tipo>/u-NNN-<descricao>`.
 | U-001 | `v1.1.0` | Mapas criados por jogadores ([docs/14 §12](14-mapas-andares-e-visao.md#12-mapas-fixos-e-mapas-dos-jogadores)) |
 | U-002 | `v1.2.0` | O que saiu da v1.0.0 para ela chegar antes: criação de itens, casas e lojas próprias, Alinhamento e as outras 14 Habilidades. As regras já estão no `docs/06` |
 
-**Ideias** (anote em vez de implementar): Guilda, Hordas, Time-Skip, Agouro, Escolas e Long Shot, do livro · multiplayer cooperativo · caminhos Governante, Mercador e Clérigo · mais regiões e companheiros · voo e mergulho · retrato do próprio jogador · importar cenas do VTT · começar em qualquer hexágono · tradução para inglês.
+**Ideias** (anote em vez de implementar): Guilda, Hordas, Time-Skip, Agouro, Escolas e Long Shot, do livro · multiplayer cooperativo · caminhos Governante, Mercador e Clérigo · mais regiões e companheiros · voo e mergulho · retrato do próprio jogador · importar cenas do VTT · começar em qualquer hexágono · tradução para inglês · conforto do editor: busca na biblioteca, cor do asset fixo, espalhar vários, Ctrl+C e Ctrl+V, Shift para alinhar, mudar o tamanho do mapa, rolar listas longas.
 
 ## Se atrasar, corte nesta ordem
 1. missões pessoais dos companheiros; 2. eventos escritos, de 16 para 8; 3. companheiros prontos, de 4 para 3; 4. terceiro andar dos mapas; 5. Montanha para um update.
