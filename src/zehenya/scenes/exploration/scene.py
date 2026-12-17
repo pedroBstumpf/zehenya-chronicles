@@ -61,6 +61,7 @@ class ExplorationScene:
                 self._context.scenes.pop()
 
     def update(self, dt: float) -> None:
+        self._view.update(dt)
         held = self._context.inputs.held
         dx = held("move_right") - held("move_left")
         dy = held("move_down") - held("move_up")

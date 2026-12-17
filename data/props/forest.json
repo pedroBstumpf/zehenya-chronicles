@@ -23,6 +23,14 @@
       "size": [2, 3],
       "tags": ["flammable"]
     },
-    {"id": "stone_slab", "image": "props/forest/stone_slab", "size": [2, 2]}
+    {"id": "stone_slab", "image": "props/forest/stone_slab", "size": [2, 2]},
+    {"id": "campfire", "image": "props/forest/campfire", "size": [1.2, 1.2], "tags": ["fire"]},
+    {
+      "id": "barrel",
+      "image": "props/forest/barrel",
+      "size": [0.8, 0.8],
+      "wall": "wall",
+      "tags": ["flammable"]
+    }
   ]
 }

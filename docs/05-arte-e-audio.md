@@ -43,7 +43,8 @@ A ordem fica em `data/config/assets.json` (`"layers": ["game", "placeholder"]`).
   - Textura: 512 × 512 px, que se repete sem emenda.
   - Ilustração de andar: o tamanho do mapa, com grade de 1 m; acima do andar 0, só uma faixa.
   - Máscara de pincelada: um ponto a cada 4 px, um canal (R, G, B, A) por textura.
-- Os provisórios são PNG e ficam no Git, para o jogo abrir direto de um clone. Rode o gerador depois de citar um id novo; ele também apaga o que `data/` não cita mais.
+- Prop animado: o gerador o reconhece pelo nome (`campfire`, `torch`, `flag`) e faz um WebP animado de 8 quadros.
+- Os provisórios são PNG, salvo os animados, e ficam no Git, para o jogo abrir direto de um clone. Rode o gerador depois de citar um id novo; ele também apaga o que `data/` não cita mais.
 
 **A prova**: um teste abre o jogo só com `placeholder`, e outro com uma camada de imagens de tamanhos diferentes. Os dois percorrem a mesma jornada. Se um id, tamanho ou extensão escapar para o código, o teste quebra. Nasce na F0-04 com a tela de título e cresce com cada jornada do smoke.
 

@@ -5,7 +5,7 @@ ao abrir o mapa. Não desenha na tela: monta a imagem que o `Canvas` vai desenha
 (ADR-0011, ADR-0012). Assim o jogo desenha uma imagem por andar, com 10 ou 1.500 peças.
 
 `FloorRenderer` desenha cada andar com a escala, a cor e a transparência da sua
-distância até o andar em foco.
+distância até o andar em foco, e por cima dele os seus objetos vivos, com a mesma aparência.
 """
 
 from collections.abc import Mapping, Sequence
@@ -78,6 +78,17 @@ class FloorBaker:
 
 
 @dataclass(frozen=True)
+class Sprite:
+    """Um objeto vivo neste quadro: a imagem da vez, centro e tamanho em metros."""
+
+    image: Image
+    center: Point
+    size: Point
+    rotation: float = 0  # graus, no sentido do relógio
+    flip: bool = False
+
+
+@dataclass(frozen=True)
 class FloorLook:
     """Aparência de um andar a uma distância do foco: 0 é ele; -1, o de baixo."""
 
@@ -98,13 +109,32 @@ class FloorRenderer:
         floors: Sequence[Image],
         focus: int,
         size: Point,
+        sprites: Sequence[Sequence[Sprite]] = (),
     ) -> None:
-        """Do andar mais baixo ao mais alto, cada um em torno do centro da câmera."""
+        """Do andar mais baixo ao mais alto, cada um em torno do centro da câmera.
+
+        `sprites[i]`: os objetos vivos do andar `i`, desenhados logo depois dele.
+        """
         for index, image in enumerate(floors):
             look = self._looks.get(index - focus)
-            if look is not None:
-                dst = camera.rect((0, 0), size, look.scale)
-                canvas.draw(image, dst, alpha=look.alpha, tint=look.tint)
+            if look is None:
+                continue
+            canvas.draw(
+                image, camera.rect((0, 0), size, look.scale), alpha=look.alpha, tint=look.tint
+            )
+            for sprite in sprites[index] if index < len(sprites) else ():
+                corner = (
+                    sprite.center[0] - sprite.size[0] / 2,
+                    sprite.center[1] - sprite.size[1] / 2,
+                )
+                canvas.draw(
+                    sprite.image,
+                    camera.rect(corner, sprite.size, look.scale),
+                    alpha=look.alpha,
+                    tint=look.tint,
+                    angle=sprite.rotation,
+                    flip=sprite.flip,
+                )
 
 
 def _pixels(meters: float) -> int:

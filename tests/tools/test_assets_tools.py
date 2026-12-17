@@ -159,3 +159,13 @@ def test_props_placeholders_have_the_size_of_the_data(root: Path) -> None:
     with Image.open(root / "assets" / "placeholder" / "props" / "forest" / "log.png") as log:
         assert log.size == (3 * 48, round(0.8 * 48))
         assert log.mode == "RGBA"
+
+
+def test_props_that_move_get_an_animated_webp_placeholder(root: Path) -> None:
+    folder = root / "assets" / "placeholder" / "props" / "forest"
+
+    with Image.open(folder / "campfire.webp") as fire:
+        assert fire.n_frames == make_placeholder.ANIMATED_FRAMES
+        assert fire.size == (round(1.2 * 48), round(1.2 * 48))
+    assert not (folder / "campfire.png").exists()
+    assert (folder / "barrel.png").is_file()
