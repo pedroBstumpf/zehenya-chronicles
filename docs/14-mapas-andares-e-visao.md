@@ -64,7 +64,7 @@ A diferença de tamanho em torno da câmera cria **paralaxe**: ao andar, o fundo
 | Escada, rampa | anda-se por cima; o foco muda no meio da passagem |
 | Corda, parede de escalada | ação de exploração; no combate, gasta todo o movimento |
 | Pular por uma abertura | permitido, com confirmação; ver queda |
-| Ser empurrado | a forma Deslocar joga alguém numa abertura se sobrar **6 de Poder ou mais** depois da Reação |
+| Ser empurrado | a ação Empurrar joga alguém numa abertura se sobrar **6 de Poder ou mais** depois da Reação |
 
 **Queda**: uma Ameaça de 4 de Poder por andar, e o alvo perde 1 ação. Quem cai pode reagir com Aspectos de *esquivar* ou *andar*. Quem pula de propósito reage com uma Vantagem.
 

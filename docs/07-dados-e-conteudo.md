@@ -23,7 +23,7 @@ data/
 ├── challenges/  # Desafios: Nível, prazo, jeitos aceitos e o que vem se falhar
 ├── factions/    # cidades, facções e espécies, com as reações por nível de Postura
 ├── aspects/     # um arquétipo por arquivo, e flaws.json
-├── forms/       # formas de ação: alcance, área, o que aplicam
+├── actions/     # as ações fixas: grupo, situação, alcance, área, divisão padrão
 ├── abilities/   # as 29 Habilidades do livro
 ├── creatures/   # um arquivo por família; bosses.json, com as Fases
 ├── behaviors/   # perfis de IA
@@ -70,6 +70,19 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
 }
 ```
 
+**Ação** (`data/actions/combat.json`)
+```json
+{
+  "id": "slash",
+  "group": "combat",
+  "name_key": "action.slash.name",
+  "situation": "strike",
+  "weapon_tag": "slash",
+  "split": [{ "condition": "wound", "share": 1.0 }]
+}
+```
+`weapon_tag` diz que a ação só aparece com uma arma que tenha aquele Rótulo; o alcance e a área vêm da arma. `split` é a divisão padrão do Poder ([docs/06 §4](06-sistemas-de-jogo.md#ações)).
+
 **Aspecto** (`data/aspects/sorcerer.json`)
 ```json
 {
@@ -78,18 +91,14 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
   "name_key": "aspect.fire.name",
   "tags": ["fire"],
   "magic": true,
-  "method": "project",
   "school": "elementalism",
-  "supports": ["magic"],
-  "forms": [
-    { "form": "project", "split": [{ "condition": "burn_wound", "share": 1.0 }] }
-  ],
+  "supports": [{ "situation": "magic" }],
+  "applies": ["burn_wound"],
   "abilities": ["precision", "enlarge", "multiply", "mastery", "duration", "powerful"],
-  "learn_needs": ["teacher", "grimoire", "bond"],
-  "reaction": null
+  "learn_needs": ["teacher", "grimoire", "bond"]
 }
 ```
-`supports` diz em que situações ele entra como segundo Aspecto ([docs/06 §2](06-sistemas-de-jogo.md#o-segundo-aspecto)). `abilities` são as que o jogo oferece nos Níveis 3 e 6. `split` é a divisão padrão do Poder.
+`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)), e pode filtrar pela arma: Espadas tem `{ "situation": "strike", "weapon": "sword" }`. `applies` são as Condições que ele acrescenta à divisão do Poder. `abilities` são as que o jogo oferece nos Níveis 3 e 6.
 
 **Condição** (`data/conditions/body.json`)
 ```json
@@ -105,14 +114,6 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
 ```
 `duration` é `rounds`, `scene`, `rest`, `treat` ou `growing`. As `tags` decidem em que rolagens ela pesa.
 
-Um Aspecto com Reação (`data/aspects/warrior.json`, só o campo):
-```json
-{
-  "reaction": { "id": "raise_shield", "kind": "block", "only": [], "costs_mana": false }
-}
-```
-`kind` é `block` ou `dodge`. `only` limita: `melee`, `ranged`, `mind_spirit`, `body`, `against_people`.
-
 **Item** (`data/items/weapons.json`)
 ```json
 {
@@ -122,13 +123,15 @@ Um Aspecto com Reação (`data/aspects/warrior.json`, só o campo):
   "image": "items/good_sword",
   "slot": "weapon",
   "labels": [
+    { "key": "item.label.slashing", "level": 1, "role": "boosts", "tags": ["slash"] },
+    { "key": "item.label.piercing", "level": 1, "role": "boosts", "tags": ["pierce"] },
     { "key": "item.label.sharp", "level": 2, "role": "boosts", "tags": ["slash"] },
     { "key": "item.label.metallic", "level": 1, "role": "enables", "tags": ["metallic"] }
   ],
   "limit": 6
 }
 ```
-`role` segue o livro: `helps` soma na rolagem, `boosts` soma no Poder final, `enables` não soma. O preço sai da fórmula; `price_override` só para item especial.
+`role` segue o livro: `helps` soma na rolagem, `boosts` soma no Poder final, `enables` não soma. As tags `slash`, `pierce`, `impact` e `shot` dizem que ataques a arma permite: esta espada corta e perfura. O preço sai da fórmula; `price_override` só para item especial.
 
 **Criatura** (`data/creatures/wolves.json`)
 ```json
@@ -145,7 +148,7 @@ Um Aspecto com Reação (`data/aspects/warrior.json`, só o campo):
   "scales_with_party": false,
   "aspects": [{ "key": "creature.label.bite", "level": 3, "supports": ["strike"] }, { "key": "creature.label.pack", "level": 1, "supports": ["strike", "dodge"] }, { "key": "creature.label.agile", "level": 2, "supports": ["dodge"] }],
   "flaws": [{ "key": "creature.flaw.fears_fire", "level": 2, "when": [{ "type": "action_has_tag", "tag": "fire" }] }],
-  "actions": [{ "form": "strike", "condition": "bite_wound", "item_level": 1 }],
+  "weapon": { "labels": [{ "key": "creature.label.fangs", "level": 1, "role": "boosts", "tags": ["pierce"] }] },
   "behavior": "pack_hunter",
   "loot": "wolf_common"
 }

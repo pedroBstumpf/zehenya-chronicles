@@ -30,7 +30,7 @@ Uma tag é uma palavra com efeito em regra. Personagens, itens, terreno, clima e
 | Categoria | Exemplos | Onde aparece |
 |-----------|----------|--------------|
 | Elemento | `fogo` `água` `gelo` `raio` `luz` `sombra` | Ações, Aspectos |
-| Forma | `corte` `impacto` `perfuração` | Ações, armas |
+| Ataque | `corte` `perfuração` `impacto` `disparo` | Ações, armas |
 | Material | `inflamável` `metálico` `pedra` `orgânico` | Terreno, objetos, armaduras |
 | Estado | `em_chamas` `molhado` `congelado` `atordoado` `oculto` `protegido` `envenenado` `amedrontado` `inspirado` `cego` `preso` `furioso` `mirando` `acelerado` | Temporários, com duração |
 | Natureza | `fera` `espírito` `corrompido` `humano` | Criaturas |
@@ -62,11 +62,11 @@ Uma combinação é uma linha de dados: **quando** uma tag encontra outra, **aco
 - Uma **zona** é um polígono ou círculo com tags: um trecho de grama `inflamável`, um lago `água`. Quem tem o centro dentro dela recebe as tags.
 - Uma zona reage **inteira**. Um campo grande é dividido no editor em várias zonas que se tocam.
 - O fogo passa de uma zona para as que a tocam, uma vez por rodada.
-- Formas de ação com área criam zonas temporárias, em quadrados da grade, com duração.
+- Ações com área criam zonas temporárias, em quadrados da grade, com duração.
 - Paredes cortam a área: uma explosão não atravessa a pedra. O cálculo é o mesmo da visão.
 
 ### Ordem de resolução
-1. Reunir as tags da ação: Aspectos + forma de ação + item.
+1. Reunir as tags da ação: Aspectos + ação + arma ou item.
 2. Reunir as do alvo: natureza + equipamento + estados + zonas onde está.
 3. Aplicar as combinações que valem, em ordem de `priority` e depois de `id`.
 4. Tags criadas agora **não** disparam outra combinação na mesma ação, exceto as marcadas com `spreads`.
@@ -81,7 +81,7 @@ Usada para atacar, reagir, vencer Desafios, tratar, criar e se esconder (p. 35):
 
 | Entra na rolagem | Quanto | Quem escolhe no jogo |
 |------------------|--------|----------------------|
-| **Aspectos** | **até dois**, somando no máximo +12 | a ação traz o primeiro; o jogo sugere o segundo, e o jogador pode trocar |
+| **Aspectos** | **até dois**, somando no máximo +12 | o jogo sugere o par que mais soma na ação, e o jogador pode trocar |
 | Condições suas e da Cena | o Nível; todas as que pesam somam | automático, pelas tags |
 | Item que **ajuda a conseguir** | o Nível | automático |
 | Laço com quem está na Cena | o Nível | automático |
@@ -117,14 +117,14 @@ Cada ponto de Poder final vira **1 Nível de Rótulo**, ou tira 1 Nível de uma 
 - Os Rótulos que só reforçam o efeito não somam numa Falha nem numa Falha Crítica: não há efeito a reforçar *(proposta)*.
 - Com dois Aspectos, o golpe inicial já tem de 5 a 7 de Poder.
 
-### O segundo Aspecto
-Cada Aspecto diz, em dados, em que situações **apoia**. A ação é Golpear com Espadas, e Comando não ajuda; Fúria, sim. O jogo já marca o melhor par, e a prévia mostra a conta. O jogador troca com um clique.
+### Os dois Aspectos
+Cada Aspecto diz, em dados, em que situações **soma**. A ação é Cortar com uma espada: Espadas soma, Comando não, Fúria sim. O jogo já marca o melhor par, e a prévia mostra a conta. O jogador troca com um clique.
 
-São 14 situações: golpear, atirar, magia, bloquear, esquivar, resistir, andar, esconder, perceber, falar, negociar, tratar, criar e estudar. `feras` e `oculto` filtram. A coluna "Apoia em" do §3 diz quais.
+São 14 situações: golpear, atirar, magia, bloquear, esquivar, resistir, andar, esconder, perceber, falar, negociar, tratar, criar e estudar. Cada ação cai numa delas (§4). A arma (`com espada`), `feras` e `oculto` filtram. A coluna "Soma em" do [docs/12](12-aspectos-e-defeitos.md) diz quais.
 
 ### Dividir o Poder
 No livro, o jogador reparte o Poder entre vários Rótulos e alvos. O próprio livro avisa que fazer isso a todo golpe arrasta a cena (p. 39). Por isso:
-- Cada ação tem uma **divisão padrão** em dados. `Enraizar`: metade em ferimento, metade em `Preso`.
+- Cada ação tem uma **divisão padrão** em dados, e cada Aspecto usado acrescenta as Condições dele. Cortar com Venenos: metade em ferimento, metade em `Envenenado`.
 - Ações com dois efeitos têm três escolhas rápidas antes da rolagem: **tudo no primeiro, metade e metade, tudo no segundo**.
 - Num **Sucesso Crítico**, o jogo abre a divisão livre, ponto a ponto, entre os efeitos e alvos que a ação permite.
 - Só aparecem Rótulos que combinam com a ação: sem lâmina, não há corte.
@@ -157,7 +157,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 
 **Aspecto** é o que ele sabe, faz ou tem. O jogador **escolhe de uma lista**, porque o programa precisa saber o que cada um faz. O nome do Tema é livre, e o tipo dele (p. 22) serve de inspiração na tela: Capacidade, Conhecimento, Classe, Povo, Devoção, História, Missão, Social, Personalidade, Natureza, Serviço ou Mistério.
 
-**Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. Alcance e área vêm da forma de ação (§4). Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras. Efeitos específicos de magia vêm das **Formas de Magia** (§14).
+**Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. **As ações são as mesmas para todos** (§4): `Espadas 2` soma +2 ao cortar com uma espada, e quem não tem o Aspecto corta sem esse bônus. Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras. Efeitos específicos de magia vêm das **Formas de Magia** (§14).
 
 | Nível | 1 | 2 | 3 | 4 | 5 | 6 |
 |-------|---|---|---|---|---|---|
@@ -197,22 +197,34 @@ Os campos são os da ficha do livro (p. 69 a 72 do PDF), com a organização do 
 
 O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apagado no que falta aprender.
 
-## 4. Formas de ação e Habilidades
-**Formas** e **Habilidades** são coisas diferentes: a forma é como o Aspecto age no mapa; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
+## 4. Ações e Habilidades
+**Ações** e **Habilidades** são coisas diferentes: a ação é o que qualquer personagem pode fazer; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
 
-### Formas de ação
-O jeito como um Aspecto age no mapa. Só existem porque o jogo tem grade:
+### Ações
+**Todo personagem tem a mesma lista de ações**, em cinco grupos (Pedro, 17/12/2026). Nenhum Aspecto dá ou tira uma ação: ele só muda o Modificador de cada uma (§3). Cada ação cai numa das 14 situações do §2, que dizem quais Aspectos, Condições e Defeitos pesam nela.
 
-| Forma | Alcance e área | Aplica |
-|-------|----------------|--------|
-| Golpear | 2 quadrados, 2 × 2 | ferimento |
-| Projetar | 16, 2 × 2 | ferimento ou Condição |
-| Espalhar | 10, 4 × 4, com metade do Poder | em todos na área; cada alvo reage |
-| Impor | 10, 3 × 3 | Condição negativa |
-| Proteger | aliado a até 6 | `Protegido`, que soma nas Reações |
-| Deslocar | até 5 quadrados | move a si ou ao alvo |
-| Tratar | 2 quadrados | tira Níveis de uma Condição |
-| Perceber | raio de 10 | revela Rótulos, Limites e quem está escondido |
+| Grupo | Ação | O que faz | Situação |
+|-------|------|-----------|----------|
+| **Itens** | Usar item | poção, Kit ou outro item da mochila. Com Kit, trata: tira Níveis de uma Condição de alguém a até 2 quadrados | conforme o item; tratar, com Kit |
+| | Trocar a arma | equipa outra arma da mochila | não rola |
+| | Arremessar | joga um objeto arremessável, até 8 quadrados *(proposta)* | atirar |
+| | Armar armadilha | põe no chão uma armadilha da mochila (§9) | criar |
+| | Furtar | tira Pratas ou um item de quem está colado | esconder |
+| **Combate** | Cortar · Perfurar · Esmagar · Disparar | ataca com a arma equipada, nos jeitos que ela permite (abaixo) | golpear; Disparar é atirar |
+| | Preparar defesa | em si ou num aliado a até 2 quadrados: `Protegido`, que soma nas Reações | bloquear |
+| | Mirar | `Mirando`: soma no próximo ataque | perceber |
+| | Empurrar | empurra quem está colado, até 5 quadrados | golpear |
+| **Magia** | uma Forma de Magia que o personagem conhece | o que a Forma diz (§14) | magia |
+| **Movimento** | Andar · Escalar · Nadar · Abaixar | até 10 quadrados, com os custos de terreno do [docs/09](09-combate.md#posição) | andar, quando há risco |
+| | Esconder-se | vira `Furtivo` (§10) | esconder |
+| | Procurar | revela Rótulos, Limites e quem está escondido, num raio de 10 | perceber |
+| **Interação** | Intimidar · Persuadir · Enganar · Distrair · Inspirar | fala no meio da luta. Uma Ameaça à Mente do alvo, que reage (§9, "Conversa"); Inspirar dá `Inspirado` aos aliados em volta | falar |
+
+**Os ataques vêm da arma.** Os Rótulos `Cortante`, `Perfurante`, `Esmagadora` e `Disparo` dizem quais ela permite, e uma arma pode ter mais de um: a espada corta e perfura. Sem arma, o personagem esmaga com as mãos. O alcance e a área estão nos dados da arma: corpo a corpo, 2 quadrados e área 2 × 2; à distância, 16 quadrados *(proposta)*.
+
+**Ação Extra** (Pedro, 17/12/2026): uma vez por rodada, uma Magia marcada nos dados pode ser lançada como **Ação Extra**, além das duas do turno. Assim dá para lançar a Magia e depois agir com ela em efeito. Quais Magias servem: tarefa **F2-00**.
+
+As Reações também são as mesmas para todos: Resistir, Bloquear e Esquivar ([docs/09](09-combate.md#reação)). Fora do combate, as mesmas ações servem nos Desafios, e negociar, criar e estudar entram no Acampamento e nas conversas.
 
 ### Habilidades
 A lista do livro (p. 26 a 29). Um Aspecto ganha uma ao chegar ao **Nível 3** e outra ao **Nível 6**. Repetir a mesma no 6 a torna **Nível 2**. O jogo só oferece as que fazem sentido para o Aspecto, por uma lista em dados: é o papel que o livro dá ao Narrador. A Habilidade se anuncia **antes** de rolar; só as de gatilho, como Salvaguarda e Ação Surpresa, aparecem na hora.
@@ -357,6 +369,7 @@ Todo item é um conjunto de Rótulos (p. 36). Cada Rótulo entra de **um** jeito
 | **só permite** | não soma | `Retornável`, `Voador` |
 
 - **Rótulo óbvio vale 1**: toda espada é `Cortante 1`. A Carta de Item traz os outros, de 1 a 6: `Afiada 2`, `Flamejante 2`.
+- **Os Rótulos de ataque** (`Cortante`, `Perfurante`, `Esmagadora`, `Disparo`) também dizem que ataques a arma permite (§4).
 - **Arma e Aspecto precisam combinar.** Espada não ajuda quem atira flechas.
 - **Lendário**: um Rótulo de Nível 5 ou mais, ou uma habilidade única.
 - **Três espaços** em uso por personagem: arma, armadura e amuleto. Escudo ocupa a mão livre. *(do jogo)*
@@ -608,15 +621,15 @@ Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
 | Com nome de **Forma** (`Magia de Fogo`) | mais fundo, uma coisa só | **é como os nossos funcionam**: Fogo, Raio, Cura… |
 | Com nome de **Escola** (`Elementarista`) | uma Forma nova a cada Nível | depois da v1.0.0 |
 
-**Formas de Magia** (Pedro, 16/12/2026): alguns Aspectos mágicos, como Conjurar e Companheiro animal, permitem **aprender Formas de Magia**, e é a Forma que produz um efeito específico. Quais existem, como se aprendem, o que cada uma faz e quanto custa: tarefa **F2-00** do [docs/10](10-plano.md).
+**Formas de Magia** (Pedro, 16/12/2026): alguns Aspectos mágicos, como Conjurar e Companheiro animal, permitem **aprender Formas de Magia**, e é a Forma que produz um efeito específico. As Formas que o personagem conhece são o grupo **Magia** das ações (§4). A lista completa, como se aprendem, o que cada uma faz, quanto custa e quais servem de Ação Extra: tarefa **F2-00** do [docs/10](10-plano.md).
 
 **Os quatro Métodos da Mana** (p. 63) dizem como a Forma chega ao mapa:
 
-| Método | O que é | Formas de ação |
-|--------|---------|----------------|
+| Método | O que é | No mapa |
+|--------|---------|---------|
 | **Assimilar** | a Mana dentro de si | tratar a si, transformar-se |
 | **Envolver** | em volta do corpo | proteger, reagir, arma encantada |
-| **Projetar** | para longe | Projetar, Espalhar |
+| **Projetar** | para longe | ataque à distância ou em área |
 | **Injetar** | em outro ser ou objeto | tratar outro, encantar item |
 
 **Injetar num ser vivo sem ele querer é crime** em quase todos os reinos: com testemunha, Postura −2.
@@ -646,10 +659,10 @@ Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
 - A escolha vem **depois** da rolagem (Pedro, 16/12/2026): combina com *Multiplicar*, que no livro dobra o Poder e a Mana após a rolagem (p. 27), e ninguém paga por um Poder que não saiu.
 - **Falha**: o resultado é 0, e não há o que gastar. **Crítico**: o dobro fica disponível, mas usá-lo também custa.
 - **Em área**, paga-se uma vez, não por alvo.
-- **Reação mágica** segue a mesma conta: anular 5 Níveis custa 5.
+- **Uma Forma de Magia que sirva para reagir** (F2-00) segue a mesma conta: anular 5 Níveis custa 5.
 - **Curar com magia** também: tirar 4 Níveis de um ferimento custa 4 de Espírito.
 - **Itens que reforçam**, como um cajado, somam de graça, mas no máximo o mesmo tanto de Poder gasto *(proposta)*. Sem isso, gastar 1 ponto com um bom cajado seria sempre a melhor magia.
-- **Um Aspecto mágico que só apoia** uma ação comum não gasta Mana.
+- **Um Aspecto mágico que soma numa ação de outro grupo**, como Raízes ao bloquear, não gasta Mana.
 - **Gastar tudo é possível.** Se o Espírito chegar a 0, vem a Rolagem de Morte. O jogo pede confirmação antes.
 - Inimigos pagam igual. Os que usam magia têm o Espírito mais alto, escrito nos dados.
 

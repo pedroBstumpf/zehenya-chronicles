@@ -11,7 +11,8 @@ Uma Cena de combate acontece no mapa da exploração, numa **grade dinâmica** (
 | **Você começa**, a não ser que tenha sido surpreendido. Surpreendido, fica `Pego de Surpresa 2` na primeira rodada | livro |
 | **Você escolhe qual personagem age** em cada vez, e pode passar | livro |
 | Cada um age **uma vez por rodada** | livro |
-| No turno, **duas ações**: andar até 10 quadrados, atacar, usar item, interagir, esconder-se, perceber. Pode repetir | Pedro |
+| No turno, **duas ações**, de qualquer grupo: Itens, Combate, Magia, Movimento ou Interação ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Pode repetir | Pedro |
+| **Ação Extra**: uma vez por rodada, uma Magia marcada nos dados, além das duas | Pedro |
 | **Reagir não gasta ação** | livro |
 | Uma rodada vale **20 segundos** do relógio | Pedro |
 
@@ -40,7 +41,7 @@ Quadrados de 75 cm, que só aparecem no combate.
 ```
 
 - **Todo ataque atinge uma área de quadrados**, que o jogador posiciona antes de confirmar. Quem tiver **qualquer** quadrado dentro dela é atingido, aliados inclusive.
-- Formas: quadrado, linha, cone em degraus e anel em volta de si.
+- Formatos: quadrado, linha, cone em degraus e anel em volta de si.
 - Criatura maior é mais fácil de acertar com áreas e ocupa mais passagem; em troca, tem mais alcance e força.
 - A diagonal custa 1. Aliados se atravessam, mas não param no mesmo espaço; inimigos bloqueiam.
 
@@ -52,11 +53,11 @@ Quadrados de 75 cm, que só aparecem no combate.
 | Cobertura, flanco, altura | uma Vantagem ou Desvantagem (docs/06 §2) |
 | Todo o alvo fora da linha | sem ataque |
 | Entre andares | só à distância, com a linha passando por uma abertura. Cada andar soma 4 quadrados |
-| **Empurrar para baixo** | o Deslocar precisa sobrar com **6 de Poder ou mais** depois da Reação |
+| **Empurrar para baixo** | o Empurrar precisa sobrar com **6 de Poder ou mais** depois da Reação |
 | Queda | Ameaça de 4 de Poder por andar, e o alvo perde 1 ação ([docs/14 §3](14-mapas-andares-e-visao.md#3-andares)) |
 
 ## Ataque
-1. Escolher ação, área e o par de Aspectos. A prévia mostra chance, Poder e cada tag que vai reagir.
+1. Escolher o ataque que a arma permite (cortar, perfurar, esmagar ou disparar), a área e o par de Aspectos. A prévia mostra chance, Poder e cada tag que vai reagir.
 2. Rolar 2d12 + Poder e aplicar a tabela do docs/06 §2.
 3. Somar os itens que reforçam: é o **Poder final** da **Ameaça**.
 4. Cada alvo **reage**.
@@ -67,20 +68,19 @@ Quadrados de 75 cm, que só aparecem no combate.
 É a conta que o Pedro definiu para o jogo, e é a do livro (p. 43).
 
 - **Um lançamento por ação.** Na área, cada alvo reage por si: é a "forma detalhada" (p. 39).
-- O dano tem **nome e lugar**: `Corte no Braço 3`. O nome sai de uma tabela por tipo de golpe e parte do corpo, sorteada. O lugar tem tag: `perna` pesa para andar, `braço` para golpear.
+- O dano tem **nome e lugar**: `Corte no Braço 3`. O nome sai de uma tabela por tipo de ataque e parte do corpo, sorteada. O lugar tem tag: `perna` pesa para andar, `braço` para golpear.
 
 ## Reação
-**Todo alvo pode reagir, sempre**, mesmo fora do turno (p. 43). É uma Rolagem de Poder comum: cada ponto anula 1 Nível da Ameaça.
+**Todo alvo pode reagir, sempre**, mesmo fora do turno (p. 43). É uma Rolagem de Poder comum: cada ponto anula 1 Nível da Ameaça. Os três jeitos são **os mesmos para todos** (Pedro, 17/12/2026); os Aspectos só somam.
 
 | Jeito de reagir | Soma na rolagem | Soma no Poder final | Se anular tudo |
 |-----------------|-----------------|---------------------|----------------|
 | **Resistir** | não rola | armadura | — |
-| **Bloquear** | Aspectos que apoiam bloquear; **escudo** | armadura | fica onde está |
-| **Esquivar** | Aspectos que apoiam esquivar; Tamanho menor | nada | **sai da área**, até 3 quadrados, e escapa do empurrão |
-| **Reação de Aspecto** | aquele Aspecto e um apoio | armadura, se for bloqueio | como bloquear ou esquivar, conforme o tipo |
+| **Bloquear** | Aspectos que somam ao bloquear; **escudo** | armadura | fica onde está |
+| **Esquivar** | Aspectos que somam ao esquivar; Tamanho menor | nada | **sai da área**, até 3 quadrados, e escapa do empurrão |
 
 - **Armadura reforça** (`Resistente` soma no Poder final). **Escudo ajuda a conseguir** (soma na rolagem). É a separação do livro (p. 37).
-- Contra ataques à **Mente** e ao **Espírito**, valem os Aspectos que apoiam *resistir*; a armadura não.
+- Contra ataques à **Mente** e ao **Espírito**, valem os Aspectos que somam ao *resistir*; a armadura não.
 - **Falha Crítica**: não anula nada e ainda recebe uma Condição.
 - **Esquivar precisa de saída.** Sem espaço livre fora da área, a Reação vale só como bloqueio sem armadura.
 - Se a armadura já segura tudo, o jogo resolve sozinho.
@@ -142,7 +142,7 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 
 | Como | Efeito |
 |------|--------|
-| Aspecto de tratar, ou Primeiros socorros | Poder final contra a Condição |
+| Usar um Kit, ou uma Forma de Magia que trate, somando os Aspectos de tratar | Poder final contra a Condição |
 | Poção e remédio | a Carta de Item diz o Poder: `Cura 4` tira 4, sem rolar |
 | Curandeiro da vila | trata por Pratas: 10 por Nível |
 | Comer | acaba com a `Fome` |

@@ -10,7 +10,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-# As 14 situações em que um Rótulo pode pesar (docs/06 §2, "O segundo Aspecto").
+# As 14 situações em que um Rótulo pode pesar (docs/06 §2, "Os dois Aspectos").
 Situation = Literal[
     "strike",
     "shoot",
