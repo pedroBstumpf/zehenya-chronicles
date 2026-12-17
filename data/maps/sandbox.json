@@ -35,6 +35,10 @@
         {"prop": "bush", "at": [28, 6], "scale": 1.4},
         {"prop": "bush", "at": [46, 34], "rotation": 30},
         {"prop": "bush", "at": [56, 5], "scale": 0.8}
+      ],
+      "props": [
+        {"id": "p1", "prop": "campfire", "at": [10, 28]},
+        {"id": "p2", "prop": "barrel", "at": [12.5, 26.5], "rotation": 20}
       ]
     },
     {

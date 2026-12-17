@@ -21,6 +21,8 @@ DATA = ROOT / "data"
 ASSETS = ROOT / "assets"
 PLACEHOLDER = "placeholder"
 EXTENSION = ".png"
+# Os animados são WebP: o PNG animado não é aceito (docs/14 §11).
+ANIMATED_EXTENSION = ".webp"
 
 # Pastas de assets/game/ (docs/05, "Pastas e nomes"). Um texto de data/ com esse
 # começo, como "portraits/forest_wolf", é um id de asset.
@@ -71,7 +73,14 @@ HINTS: dict[str, RGB] = {
     "wood": (140, 100, 60),
     "bush": (60, 105, 55),
     "water": (60, 100, 140),
+    "barrel": (130, 90, 55),
+    "fire": (215, 110, 40),
 }
+
+# Props que se mexem pelo nome: o provisório sai animado, com tremulação.
+ANIMATED_HINTS = ("campfire", "torch", "flag")
+ANIMATED_FRAMES = 8
+FRAME_MS = 120
 
 
 def referenced_ids(data: Path = DATA) -> set[str]:
@@ -110,8 +119,32 @@ class Shapes:
                     self.masks[paint["mask"]] = (mask_size, len(paint["textures"]))
 
 
+def is_animated(asset_id: str) -> bool:
+    name = asset_id.rsplit("/", 1)[-1]
+    return asset_id.startswith("props/") and any(word in name for word in ANIMATED_HINTS)
+
+
+def extension(asset_id: str) -> str:
+    return ANIMATED_EXTENSION if is_animated(asset_id) else EXTENSION
+
+
 def make(asset_id: str, colors: dict[str, RGB], shapes: Shapes | None = None) -> Image.Image:
+    """O primeiro quadro, para os animados. Os quadros todos: `frames`."""
+    return frames(asset_id, colors, shapes)[0]
+
+
+def frames(
+    asset_id: str, colors: dict[str, RGB], shapes: Shapes | None = None
+) -> list[Image.Image]:
+    """Os quadros do provisório: um só, salvo os props animados (`ANIMATED_HINTS`)."""
     shapes = shapes or Shapes()
+    if is_animated(asset_id):
+        size = shapes.props.get(asset_id, SIZES["props"])
+        return [animated_prop(asset_id, size, frame) for frame in range(ANIMATED_FRAMES)]
+    return [_still(asset_id, colors, shapes)]
+
+
+def _still(asset_id: str, colors: dict[str, RGB], shapes: Shapes) -> Image.Image:
     recipe = RECIPES.get(asset_id)
     if recipe:
         return recipe(colors)
@@ -197,6 +230,20 @@ def prop(asset_id: str, size: tuple[int, int]) -> Image.Image:
     return image
 
 
+def animated_prop(asset_id: str, size: tuple[int, int], frame: int) -> Image.Image:
+    """Um quadro do prop animado: o mesmo prop, com um miolo claro que pulsa."""
+    image = prop(asset_id, size)
+    draw = ImageDraw.Draw(image)
+    pulse = 0.5 + 0.5 * np.sin(2 * np.pi * frame / ANIMATED_FRAMES)
+    radius = min(size) * (0.15 + 0.12 * pulse)
+    center = (size[0] / 2, size[1] / 2)
+    draw.ellipse(
+        (center[0] - radius, center[1] - radius, center[0] + radius, center[1] + radius),
+        fill=(255, 220, 120, 255),
+    )
+    return image
+
+
 def floor_illustration(asset_id: str, size: tuple[int, int], number: int) -> Image.Image:
     """Andar com grade de 1 m, que mostra a escala e a paralaxe. Acima do 0, só uma faixa."""
     width, height = size
@@ -238,14 +285,20 @@ def generate(data: Path = DATA, assets: Path = ASSETS) -> list[str]:
     ids = sorted(referenced_ids(data))
     colors = palette(data)
     shapes = Shapes(data)
-    wanted = {out / f"{asset_id}{EXTENSION}" for asset_id in ids}
+    wanted = {out / f"{asset_id}{extension(asset_id)}" for asset_id in ids}
     for old in out.rglob("*") if out.is_dir() else ():
         if old.is_file() and old not in wanted:
             old.unlink()
     for asset_id in ids:
-        path = out / f"{asset_id}{EXTENSION}"
+        path = out / f"{asset_id}{extension(asset_id)}"
         path.parent.mkdir(parents=True, exist_ok=True)
-        make(asset_id, colors, shapes).save(path)
+        first, *rest = frames(asset_id, colors, shapes)
+        if rest:
+            first.save(
+                path, save_all=True, append_images=rest, duration=FRAME_MS, loop=0, lossless=True
+            )
+        else:
+            first.save(path)
     return ids
 
 

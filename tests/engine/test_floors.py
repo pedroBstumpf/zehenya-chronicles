@@ -8,7 +8,14 @@ from PIL import Image
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.camera import Camera
 from zehenya.engine.canvas import Canvas
-from zehenya.engine.floors import FloorBaker, FloorLook, FloorRecipe, FloorRenderer, StampRecipe
+from zehenya.engine.floors import (
+    FloorBaker,
+    FloorLook,
+    FloorRecipe,
+    FloorRenderer,
+    Sprite,
+    StampRecipe,
+)
 
 GREEN = (0, 200, 0)
 RED = (200, 0, 0)
@@ -133,3 +140,21 @@ def test_floors_are_drawn_with_the_look_of_their_distance_to_the_focus(canvas: C
     canvas.clear((0, 0, 0))
     FloorRenderer(looks).draw(canvas, camera, floors, focus=0, size=(2, 1))
     assert canvas.snapshot().get_at((48, 24))[:3] == (0, 0, 0)  # distância +1: sem aparência
+
+
+def test_live_objects_follow_their_floor_look(canvas: Canvas) -> None:
+    black = pygame.Surface((96, 48))
+    red = pygame.Surface((4, 4))
+    red.fill((255, 0, 0))
+    floors = [canvas.load(black), canvas.load(black)]
+    sprite = Sprite(canvas.load(red), center=(0.5, 0.5), size=(0.5, 0.5))
+    camera = Camera((96, 48), (2, 1))
+    looks = {-1: FloorLook(scale=0.5, tint=(128, 128, 128)), 0: FloorLook(alpha=0)}
+
+    canvas.clear((0, 0, 0))
+    FloorRenderer(looks).draw(canvas, camera, floors, focus=1, size=(2, 1), sprites=[[sprite], []])
+    shot = canvas.snapshot()
+
+    # No andar de baixo, metade do tamanho em torno do centro e mais escuro.
+    assert shot.get_at((36, 24))[:3] == (128, 0, 0)
+    assert shot.get_at((24, 24))[:3] == (0, 0, 0)
