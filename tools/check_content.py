@@ -2,15 +2,22 @@
 
 Uso: `uv run python tools/check_content.py` (sai com erro se algo falhar).
 
-Hoje confere os itens 1 a 3: formato, ids citados e chaves de texto; as chaves sem
-uso saem como aviso. Os outros dependem de dados e regras que ainda não existem
-(diálogos, missões, colisão nos mapas, a lista completa de tags) e entram com eles.
+Confere os itens 1 a 3: formato, ids citados e chaves de texto; as chaves sem uso saem
+como aviso. Nos mapas, entradas e pontas de ligação num ponto livre e todas alcançáveis
+a partir da primeira entrada; um vão mais estreito que um token no caminho aparece aqui
+como lugar inalcançável. Para saber onde há chão, funde os andares, como o jogo ao
+abrir o mapa, sem mostrar janela. Os outros itens dependem de dados que ainda não existem
+(diálogos, missões, a lista completa de tags) e entram com eles.
 """
 
+import os
 import sys
 from pathlib import Path
 
-from zehenya.content.loader import ContentError, load, unused_texts
+from zehenya.content.loader import ContentError, ContentRepository, load, unused_texts
+from zehenya.domain.maps import MapDef, Place
+from zehenya.domain.movement import MovementRules
+from zehenya.domain.navigation import Navigator
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,7 +28,58 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
         content = load(root / "data")
     except ContentError as error:
         return list(error.problems), []
-    return [], [f"chave de texto sem uso: {key}" for key in unused_texts(content)]
+    warnings = [f"chave de texto sem uso: {key}" for key in unused_texts(content)]
+    return check_maps(content, root / "assets"), warnings
+
+
+def check_maps(content: ContentRepository, assets_root: Path) -> list[str]:
+    """Entradas e ligações num ponto livre e alcançáveis (docs/07, itens dos mapas)."""
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+    # Só aqui: o resto da ferramenta não precisa do Pygame.
+    from zehenya.engine.assets import AssetStore
+    from zehenya.engine.canvas import Canvas
+    from zehenya.engine.floors import FloorBaker
+    from zehenya.presentation.map_view import floor_recipe, map_grounds
+
+    rules = MovementRules.model_validate(content.document("rules/movement"))
+    canvas = Canvas("check_content", (64, 64))
+    try:
+        assets = AssetStore(assets_root, content.document("config/assets")["layers"], canvas)
+        baker = FloorBaker(assets, canvas)
+        problems = []
+        for game_map in content.maps.values():
+            recipes = [floor_recipe(f, game_map.size, content.props) for f in game_map.floors]
+            grounds = map_grounds(recipes, game_map.size, baker)
+            navigator = Navigator(game_map, content.props, grounds, rules.token_radius)
+            problems += _map_problems(game_map, navigator)
+        return problems
+    finally:
+        canvas.close()
+
+
+def _map_problems(game_map: MapDef, navigator: Navigator) -> list[str]:
+    places = [(f"a entrada '{name}'", place) for name, place in game_map.entries.items()]
+    places += [
+        (f"a ponta '{end}' da ligação '{link.id}'", place)
+        for link in game_map.links
+        for end, place in (("from", link.from_), ("to", link.to))
+    ]
+    owner = f"maps '{game_map.id}'"
+    problems = [
+        f"{owner}: {name} não está num ponto livre (andar {place.floor + 1}, {place.at})"
+        for name, place in places
+        if not navigator.is_free(place.floor, place.at)
+    ]
+    if problems or not game_map.entries:
+        return problems
+    first = next(iter(game_map.entries.values()))
+    seen = navigator.reachable(Place(floor=first.floor, at=first.at))
+    return [
+        f"{owner}: {name} não se alcança a partir da primeira entrada"
+        for name, place in places
+        if navigator.cell_of(place) not in seen
+    ]
 
 
 def main() -> int:

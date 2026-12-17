@@ -1,6 +1,8 @@
 import json
 import shutil
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import check_content
 
@@ -33,3 +35,38 @@ def test_unused_text_is_only_a_warning(tmp_path: Path) -> None:
     path.write_text(json.dumps({**texts, "tag.ice.name": "Gelo"}), encoding="utf-8")
 
     assert check_content.check(root) == ([], ["chave de texto sem uso: tag.ice.name"])
+
+
+def edit_sandbox(root: Path, change: Callable[[dict[str, Any]], None]) -> None:
+    path = root / "data" / "maps" / "sandbox.json"
+    game_map = json.loads(path.read_text(encoding="utf-8"))
+    change(game_map)
+    path.write_text(json.dumps(game_map), encoding="utf-8")
+
+
+def test_entry_inside_a_wall_fails(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    edit_sandbox(root, lambda m: m["entries"].update(start={"floor": 0, "at": [14, 8]}))
+
+    errors, _ = check_content.check(root)
+
+    assert errors == [
+        "maps 'sandbox': a entrada 'start' não está num ponto livre (andar 1, (14.0, 8.0))"
+    ]
+
+
+def test_link_that_cannot_be_reached_fails(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+
+    def wall_in(game_map: dict[str, Any]) -> None:
+        # Uma parede fechada em volta do pé da escada.
+        square = [[5, 17.5], [9, 17.5], [9, 21.5], [5, 21.5], [5, 17.5]]
+        game_map["floors"][0]["walls"].append(
+            {"id": "w9", "kind": "wall", "shape": "line", "points": square}
+        )
+
+    edit_sandbox(root, wall_in)
+
+    errors, _ = check_content.check(root)
+
+    assert "maps 'sandbox': a ponta 'from' da ligação 'l1' não se alcança" in errors[0]
