@@ -64,8 +64,8 @@ CONDITIONS = {
             duration="growing",
             growth={"every": "period", "amount": 1},
         ),
-        condition("wet", duration="fades"),
-        condition("frozen", limit="body", duration="fades"),
+        condition("wet", limit="body", affects_bar=False, duration="fades"),
+        condition("frozen", limit="body", affects_bar=False, duration="fades"),
         condition("blessed", positive=True, limit="spirit", duration="fades"),
         condition("cursed", limit="spirit", tags=["wound"], duration="treat"),
     )

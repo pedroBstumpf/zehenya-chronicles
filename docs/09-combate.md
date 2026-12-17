@@ -117,12 +117,13 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 
 - O teto muda por Espécie, item, pelas três Habilidades de Limite e pelos **2 pontos de cada Nível** (docs/06 §5).
 - Condição positiva ligada a um Limite, como `Abençoado`, aumenta o teto enquanto dura.
+- Condição que não fere fica fora da barra, embora seja do Limite: `Molhado` e `Congelado` são do Corpo e não ocupam nada dele (Pedro, 17/12/2026). Em dados, `affects_bar: false`.
 - **Na tela**, a barra mostra **quanto ainda resta**: começa em 12 e desce. Com 8 Níveis de Condição, restam 4. Passar o cursor lista cada Condição pelo nome.
 - **Chegar a 0** é o mesmo que o livro chama de alcançar o Limite: leva à Rolagem de Morte (docs/06 §15).
 
 **Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. **Todas as que pesam somam**, positivas e negativas, e as opostas se anulam na conta: `Corajoso 3` e `Amedrontado 2` dão +1 (Pedro, 16/12/2026). A mesma Condição recebida de novo é outra, à parte: dois cortes no braço, de 3 e de 2, tiram 5.
 
-**Nível e duração** (Pedro, 17/12/2026): uma Condição vai do **Nível 1 ao 12**; Poder acima de 12 aplica 12. O tipo de cada uma fica em dados:
+**Nível e duração** (p. 41, onde fica subentendido; confirmado por Pedro em 17/12/2026): uma Condição vai do **Nível 1 ao 12**; Poder acima de 12 aplica 12. O tipo de cada uma fica em dados:
 
 | Tipo | Como muda | Exemplos |
 |------|-----------|----------|

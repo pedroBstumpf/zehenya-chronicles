@@ -59,11 +59,15 @@ class Growth(Definition):
 
 
 class ConditionDef(Entry):
-    """Uma Condição: de que Limite ocupa, que tags tem e quanto dura."""
+    """Uma Condição: de que Limite é, que tags tem e quanto dura.
+
+    `affects_bar` falso: é do Limite, mas não ocupa a barra, como `Molhado`, que não fere.
+    """
 
     name_key: str
     positive: bool = False
     limit: LimitName | None = None
+    affects_bar: bool = True
     tags: tuple[str, ...] = ()
     duration: Duration
     growth: Growth | None = None

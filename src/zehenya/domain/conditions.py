@@ -13,7 +13,7 @@ from zehenya.domain.labels import Condition, ConditionDef, LimitName
 Conditions = tuple[Condition, ...]
 Defs = Mapping[str, ConditionDef]
 
-# Uma Condição vai do Nível 1 ao 12 (Pedro, 17/12/2026; docs/09).
+# Uma Condição vai do Nível 1 ao 12 (livro, p. 41, subentendido; docs/09).
 MAX_LEVEL = 12
 
 
@@ -78,7 +78,7 @@ def limit_bar(limit: LimitName, base: int, conditions: Conditions, defs: Defs) -
     cap, used = base, 0
     for condition in conditions:
         definition = defs[condition.definition]
-        if definition.limit != limit:
+        if definition.limit != limit or not definition.affects_bar:
             continue
         if definition.positive:
             cap += condition.level
