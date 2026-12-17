@@ -81,15 +81,15 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 ### Motor (`engine/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
-| `Canvas` | Única porta de desenho: abre a janela; desenha imagens com recorte, escala, cor, transparência e multiplicação (névoa) pela placa de vídeo | Todas | F0-03 | ✓ |
+| `Canvas` | Única porta de desenho: abre a janela; desenha imagens com recorte, escala, giro, espelho, cor, transparência e multiplicação (névoa) pela placa de vídeo; linhas e retângulos, como as paredes e alças do editor | Todas | F0-03 | ✓ |
 | `SceneManager`, `Scene` | Pilha de cenas, pedidas pelo nome | Todas | F0-04 | ✓ |
 | `InputMap` | Tecla, clique e roda → ação; o movimento do mouse vira `point`; `held` diz se a tecla da ação está apertada | Todas | F0-04 | ✓ |
 | `Viewport` | 1920×1080 → janela, com bordas. É a opção `logical_size` do `Canvas` | Todas | F0-04 | ✓ |
-| `AssetStore` | Acha imagem e fonte pelo id, nas camadas `game` e `placeholder`; guarda; libera o mapa anterior (`forget`). O tamanho na tela é dado no desenho | Todas | F0-04 | ✓ |
+| `AssetStore` | Acha imagem, animação e fonte pelo id, nas camadas `game` e `placeholder`; guarda; libera o mapa anterior (`forget`). O tamanho na tela é dado no desenho | Todas | F0-04 | ✓ |
 | `Camera` | Segue, zoom, limites e conversão tela ↔ mapa por andar. O tremor entra com o `Tween` | Exploração, mapa-múndi, editor | F1-01 | ✓ |
 | `FloorRenderer` | Andares com paralaxe, cor e transparência por distância ao foco (`data/rules/floors.json`) | Exploração, editor | F1-01 | ✓ |
 | `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem, pela CPU, ao abrir o mapa | Abrir mapa, editor | F1-01 | ✓ |
-| `AnimatedImage` | WebP animado, tocado por `dt` | Objetos vivos, efeitos | F1-02 | |
+| `AnimatedImage` | WebP animado, tocado por `dt`; imagem parada é uma animação de um quadro | Objetos vivos, efeitos | F1-02 | ✓ |
 | `TokenSprite` | Retrato, borda, sombra, anel, barra, ícones | Mapa, ordem de turno, ficha, diálogo | F1-03 | |
 | `Tween` | Interpola valores: investida, tremor, queda | Tokens, interface, câmera | F1-03 | |
 | `FogRenderer` | Névoa e memória de cada andar | Exploração, editor | F1-04 | |

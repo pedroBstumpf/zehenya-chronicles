@@ -137,3 +137,55 @@ def test_close_shuts_pygame_down() -> None:
     Canvas("Teste", (40, 20)).close()
 
     assert not pygame.get_init()
+
+
+def test_update_at_a_point_replaces_only_that_part(canvas: Canvas) -> None:
+    image = canvas.load(solid(RED, (8, 4)))
+
+    canvas.update(image, solid(GREEN, (4, 4)), at=(4, 0))
+    canvas.draw(image, (0, 0, 8, 4))
+
+    assert pixel(canvas, 1, 1) == RED
+    assert pixel(canvas, 6, 1) == GREEN
+
+
+def test_replace_keeps_the_object_and_takes_any_size(canvas: Canvas) -> None:
+    image = canvas.load(solid(RED))
+
+    canvas.replace(image, solid(GREEN, (6, 2)))
+    canvas.draw(image, (0, 0, 6, 2))
+
+    assert image.size == (6, 2)
+    assert pixel(canvas, 1, 1) == GREEN
+
+
+def test_angle_turns_clockwise_and_flip_mirrors(canvas: Canvas) -> None:
+    halves = solid(RED, (2, 2))
+    halves.fill(GREEN, (1, 0, 1, 2))  # metade direita verde
+    image = canvas.load(halves)
+
+    canvas.draw(image, (0, 0, 10, 10), angle=90)  # a direita vai para baixo
+    canvas.draw(image, (20, 0, 10, 10), flip=True)  # a direita vai para a esquerda
+
+    assert pixel(canvas, 5, 1) == RED
+    assert pixel(canvas, 5, 8) == GREEN
+    assert pixel(canvas, 21, 5) == GREEN
+    assert pixel(canvas, 28, 5) == RED
+
+
+def test_lines_have_thickness_and_can_close(canvas: Canvas) -> None:
+    canvas.lines([(2, 2), (30, 2), (30, 15)], RED, width=3, closed=True)
+
+    assert pixel(canvas, 15, 2) == RED
+    assert pixel(canvas, 15, 1) == RED
+    assert pixel(canvas, 30, 10) == RED
+    assert pixel(canvas, 16, 8) == RED  # a volta, na diagonal
+    assert pixel(canvas, 25, 5) == BLUE
+
+
+def test_fill_rect_can_be_translucent(canvas: Canvas) -> None:
+    canvas.fill_rect((0, 0, 4, 4), RED)
+    canvas.fill_rect((10, 0, 4, 4), RED, alpha=128)
+
+    assert pixel(canvas, 1, 1) == RED
+    assert close_to(pixel(canvas, 11, 1), (128, 0, 127))
