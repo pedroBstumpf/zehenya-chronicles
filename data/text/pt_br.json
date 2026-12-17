@@ -8,5 +8,13 @@
   "title.load.unavailable": "Ainda não há saves: eles chegam na Fase 1.",
   "title.options": "Opções",
   "title.options.unavailable": "As opções chegam na Fase 5.",
-  "title.quit": "Sair"
+  "title.quit": "Sair",
+  "tag.fire.name": "Fogo",
+  "tag.water.name": "Água",
+  "tag.flammable.name": "Inflamável",
+  "tag.burning.name": "Em Chamas",
+  "tag.wound.name": "Ferimento",
+  "condition.burning.name": "Em Chamas",
+  "combination.fire_ignites_flammable": "O fogo pega no que é inflamável.",
+  "combination.water_douses_burning": "A água apaga as chamas."
 }

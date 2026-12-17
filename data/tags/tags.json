@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "entries": [
+    { "id": "fire", "name_key": "tag.fire.name" },
+    { "id": "water", "name_key": "tag.water.name" },
+    { "id": "flammable", "name_key": "tag.flammable.name" },
+    { "id": "burning", "name_key": "tag.burning.name" },
+    { "id": "wound", "name_key": "tag.wound.name" }
+  ]
+}

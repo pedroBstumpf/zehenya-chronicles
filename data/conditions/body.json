@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "burning",
+      "name_key": "condition.burning.name",
+      "limit": "body",
+      "tags": ["burning", "wound"],
+      "duration": "growing",
+      "growth": { "every": "round", "amount": 2 },
+      "treated_by": ["water"]
+    }
+  ]
+}
