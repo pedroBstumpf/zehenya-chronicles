@@ -118,6 +118,15 @@ def test_a_positive_condition_tied_to_a_limit_raises_its_cap() -> None:
     assert (spirit.cap, spirit.remaining) == (14, 9)
 
 
+def test_wet_and_frozen_are_of_the_body_but_stay_off_its_bar() -> None:
+    conditions = (Condition("wet", 3), Condition("frozen", 2), Condition("cut_wound", 4))
+
+    body = limit_bar("body", 12, conditions, CONDITIONS)
+
+    assert (body.cap, body.used) == (12, 4)
+    assert CONDITIONS["wet"].limit == CONDITIONS["frozen"].limit == "body"
+
+
 def test_reaching_zero_is_reaching_the_limit() -> None:
     bar = limit_bar("body", 12, (Condition("cut_wound", 9), Condition("cut_wound", 5)), CONDITIONS)
 
