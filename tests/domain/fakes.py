@@ -48,12 +48,12 @@ CONDITIONS = {
     c.id: c
     for c in (
         condition("cut_wound", limit="body", tags=["wound"], duration="treat"),
-        condition("scared", limit="mind", tags=["fear"], duration="rounds"),
-        condition("brave", positive=True, tags=["brave"], duration="scene"),
-        condition("inspired", positive=True, tags=["inspired"], duration="scene"),
-        condition("aiming", positive=True, tags=["aiming"], duration="rounds"),
-        condition("blinded", limit="body", duration="rounds"),
-        condition("tired", limit="body", tags=["wound"], duration="rest"),
+        condition("scared", limit="mind", tags=["fear"], duration="fades"),
+        condition("brave", positive=True, tags=["brave"], duration="fades"),
+        condition("inspired", positive=True, tags=["inspired"], duration="fades"),
+        condition("aiming", positive=True, tags=["aiming"], duration="fades"),
+        condition("blinded", limit="body", duration="fades"),
+        condition("tired", limit="body", tags=["wound"], duration="fades"),
         condition(
             "burning", limit="body", duration="growing", growth={"every": "round", "amount": 2}
         ),
@@ -64,9 +64,9 @@ CONDITIONS = {
             duration="growing",
             growth={"every": "period", "amount": 1},
         ),
-        condition("wet", duration="scene"),
-        condition("frozen", limit="body", duration="rounds"),
-        condition("blessed", positive=True, limit="spirit", duration="scene"),
+        condition("wet", duration="fades"),
+        condition("frozen", limit="body", duration="fades"),
+        condition("blessed", positive=True, limit="spirit", duration="fades"),
         condition("cursed", limit="spirit", tags=["wound"], duration="treat"),
     )
 }

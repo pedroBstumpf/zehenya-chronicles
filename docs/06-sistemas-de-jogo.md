@@ -10,15 +10,15 @@
 O que era papel do Narrador e quem faz agora, as regras que ficam para depois e as dúvidas do próprio livro estão no [docs/16](16-estoria-sem-narrador.md). **Números que não são do livro** moram em `data/rules/` e são ajustados com o simulador.
 
 ## 1. Rótulos e tags
-Tudo é **Rótulo**: uma palavra que diz o que é verdade, quase sempre com Nível de 1 a 6 (p. 17). Se ajuda na ação, soma; se atrapalha, subtrai. Condições e cenário podem passar de 6; Desafios vão de 4 a 24.
+Tudo é **Rótulo**: uma palavra que diz o que é verdade, quase sempre com Nível de 1 a 6 (p. 17). Se ajuda na ação, soma; se atrapalha, subtrai. Condições vão até 12 ([docs/09](09-combate.md#limites-e-condições)), cenário pode passar de 6 e Desafios vão de 4 a 24.
 
 Para o programa entender uma palavra, cada Rótulo tem por baixo uma ou mais **tags**: `Corte no Braço 3` é uma Condição com as tags `ferimento` e `braço`. **É a tag que decide quando o Rótulo entra numa rolagem.** No livro, quem decide é o Narrador.
 
 | Tipo | Cor no livro e no jogo | Nível |
 |------|------------------------|-------|
 | Aspecto, Defeito, Espécie | azul | 1 a 6; Espécie vale sempre ±2 |
-| Condição positiva | amarelo | 1 a 6, ou mais |
-| Condição negativa | laranja | 1 a 6, ou mais |
+| Condição positiva | amarelo | 1 a 12 |
+| Condição negativa | laranja | 1 a 12 |
 | Dano | vermelho | soma no Limite |
 | Item | verde | óbvio = 1; Carta de Item, 1 a 6 |
 | Renome, Título e Laço | roxo | −6 a +6 |

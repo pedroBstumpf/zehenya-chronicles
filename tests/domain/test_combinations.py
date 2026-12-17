@@ -78,17 +78,17 @@ def test_lightning_adds_the_level_of_wet() -> None:
 def test_ice_freezes_at_the_level_of_wet() -> None:
     result = hit({"ice"}, conditions=(Condition("wet", 3),))
 
-    assert result.conditions == (Condition("wet", 3), Condition("frozen", 3, rounds_left=3))
+    assert result.conditions == (Condition("wet", 3), Condition("frozen", 3))
 
 
 def test_impact_adds_frozen_and_breaks_it() -> None:
-    result = hit({"impact"}, conditions=(Condition("frozen", 2, rounds_left=2),))
+    result = hit({"impact"}, conditions=(Condition("frozen", 2),))
 
     assert (result.power_bonus, result.conditions) == (2, ())
 
 
 def test_fire_melts_frozen_into_wet() -> None:
-    result = hit({"fire"}, conditions=(Condition("frozen", 2, rounds_left=2),))
+    result = hit({"fire"}, conditions=(Condition("frozen", 2),))
 
     assert result.conditions == (Condition("wet", 2),)
 

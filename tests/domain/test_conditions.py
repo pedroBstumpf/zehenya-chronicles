@@ -2,12 +2,11 @@ import pytest
 from fakes import CONDITIONS
 
 from zehenya.domain.conditions import (
+    MAX_LEVEL,
     afflict,
     end_period,
     end_round,
-    end_scene,
     limit_bar,
-    rest,
     split_power,
     treat,
 )
@@ -42,6 +41,11 @@ def test_a_repeated_condition_is_a_second_one() -> None:
     )
 
 
+def test_a_condition_never_goes_above_level_twelve() -> None:
+    assert MAX_LEVEL == 12
+    assert afflict((), "cut_wound", 15, CONDITIONS) == (Condition("cut_wound", 12),)
+
+
 def test_no_power_applies_nothing() -> None:
     assert afflict((), "cut_wound", 0, CONDITIONS) == ()
 
@@ -53,22 +57,32 @@ def test_the_place_of_the_wound_rides_along() -> None:
 
 
 def test_treating_removes_one_level_per_point() -> None:
-    wounds = (Condition("cut_wound", 3), Condition("scared", 2, rounds_left=2))
+    wounds = (Condition("cut_wound", 3), Condition("scared", 2))
 
-    assert treat(wounds, 0, 2) == (
-        Condition("cut_wound", 1),
-        Condition("scared", 2, rounds_left=2),
-    )
-    assert treat(wounds, 0, 5) == (Condition("scared", 2, rounds_left=2),)
+    assert treat(wounds, 0, 2) == (Condition("cut_wound", 1), Condition("scared", 2))
+    assert treat(wounds, 0, 5) == (Condition("scared", 2),)
 
 
-def test_a_round_condition_lasts_as_many_rounds_as_its_level() -> None:
-    conditions = afflict((), "scared", 2, CONDITIONS)
+def test_a_fading_condition_loses_one_level_per_round_until_it_is_gone() -> None:
+    conditions = (Condition("scared", 2), Condition("brave", 1))
 
     conditions = end_round(conditions, CONDITIONS)
-    assert conditions == (Condition("scared", 2, rounds_left=1),)
+    assert conditions == (Condition("scared", 1),)
 
     assert end_round(conditions, CONDITIONS) == ()
+
+
+def test_out_of_combat_each_period_counts_as_a_round() -> None:
+    conditions = (Condition("tired", 3), Condition("inspired", 1))
+
+    assert end_period(conditions, CONDITIONS) == (Condition("tired", 2),)
+
+
+def test_wounds_and_curses_wait_for_treatment() -> None:
+    conditions = (Condition("cut_wound", 4), Condition("cursed", 2))
+
+    assert end_round(conditions, CONDITIONS) == conditions
+    assert end_period(conditions, CONDITIONS) == conditions
 
 
 def test_a_growing_condition_worsens_on_its_own_clock() -> None:
@@ -83,21 +97,8 @@ def test_a_growing_condition_worsens_on_its_own_clock() -> None:
     )
 
 
-def test_the_end_of_the_scene_and_rest_clear_what_they_should() -> None:
-    conditions = (
-        Condition("scared", 3, rounds_left=3),
-        Condition("brave", 2),
-        Condition("tired", 2),
-        Condition("cut_wound", 4),
-        Condition("burning", 2),
-    )
-
-    assert end_scene(conditions, CONDITIONS) == (
-        Condition("tired", 2),
-        Condition("cut_wound", 4),
-        Condition("burning", 2),
-    )
-    assert rest(conditions, CONDITIONS) == (Condition("cut_wound", 4), Condition("burning", 2))
+def test_a_growing_condition_stops_at_level_twelve() -> None:
+    assert end_round((Condition("burning", 11),), CONDITIONS) == (Condition("burning", 12),)
 
 
 def test_the_bar_shows_what_is_left_of_the_limit() -> None:
