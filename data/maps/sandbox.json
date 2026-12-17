@@ -38,7 +38,8 @@
       ],
       "props": [
         {"id": "p1", "prop": "campfire", "at": [10, 28]},
-        {"id": "p2", "prop": "barrel", "at": [12.5, 26.5], "rotation": 20}
+        {"id": "p2", "prop": "barrel", "at": [12.5, 26.5], "rotation": 20},
+        {"id": "p3", "prop": "canopy", "at": [18, 31]}
       ]
     },
     {
@@ -66,6 +67,7 @@
         {"prop": "wood_planks", "at": [39, 19.5]},
         {"prop": "wood_planks", "at": [41, 19.5]},
         {"prop": "wood_planks", "at": [43, 19.5]},
+        {"prop": "wood_planks", "at": [45, 19.5]},
         {"prop": "wood_planks", "at": [45, 15], "rotation": 90},
         {"prop": "wood_planks", "at": [45, 17], "rotation": 90},
         {"prop": "wood_planks", "at": [43, 9.5]},

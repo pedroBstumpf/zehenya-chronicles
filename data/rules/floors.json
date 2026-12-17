@@ -4,5 +4,7 @@
     "-1": {"scale": 0.93, "tint": [160, 170, 190]},
     "0": {"scale": 1.0},
     "1": {"scale": 1.07, "alpha": 84}
-  }
+  },
+  "cover_alpha": 43,
+  "cover_fade_seconds": 0.25
 }

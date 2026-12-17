@@ -118,7 +118,7 @@ class Party:
         start: Place,
     ) -> None:
         """O primeiro id é o líder. Todos começam em `start`, no ponto livre mais perto."""
-        self._nav = navigator
+        self.navigator = navigator
         self._rules = rules
         at = navigator.nearest_free(start.floor, start.at) or start.at
         self.members = [Member(member_id, start.floor, at) for member_id in ids]
@@ -156,7 +156,7 @@ class Party:
     def go_to(self, goal: Place) -> bool:
         """O líder vai até `goal` pelo caminho mais curto. False se não há caminho."""
         leader = self.leader
-        path = self._nav.path(leader.place, goal)
+        path = self.navigator.path(leader.place, goal)
         if path is None:
             return False
         self._route = deque(_crumbs(path))
@@ -236,10 +236,10 @@ class Party:
     def _move(self, member: Member, delta: Point) -> bool:
         """Anda, devagar sobre mureta. Devolve se parou na borda de uma abertura."""
         obstacles = self._obstacles(member.floor)
-        if on_low_wall(member.at, self._nav.radius, obstacles):
+        if on_low_wall(member.at, self.navigator.radius, obstacles):
             delta = (delta[0] * self._rules.low_wall_speed, delta[1] * self._rules.low_wall_speed)
         result = move(
-            member.at, delta, self._nav.radius, obstacles, self._nav.grounds[member.floor]
+            member.at, delta, self.navigator.radius, obstacles, self.navigator.grounds[member.floor]
         )
         member.walked += math.dist(member.at, result.at)
         member.at = result.at
@@ -308,7 +308,7 @@ class Party:
     def _reroute(self, follower: Member) -> None:
         """Caminho novo até o líder, pelo A*: na troca de líder ou quando empaca."""
         follower.stuck = 0.0
-        path = self._nav.path(follower.place, self.leader.place)
+        path = self.navigator.path(follower.place, self.leader.place)
         follower.trail = deque(_crumbs(path or []))
 
     # Ligações e queda.
@@ -353,9 +353,9 @@ class Party:
 
     def _fall(self, member: Member, direction: Direction) -> Fell:
         """Cai pela abertura à frente: no primeiro andar de baixo com chão ali."""
-        reach = self._nav.radius + 2 * CELL
+        reach = self.navigator.radius + 2 * CELL
         probe = (member.at[0] + direction[0] * reach, member.at[1] + direction[1] * reach)
-        landing = self._nav.landing(member.floor, probe)
+        landing = self.navigator.landing(member.floor, probe)
         floors = max(1, member.floor - landing.floor)
         member.fall = Fall(member.place, floors, self._rules.fall_seconds)
         member.floor, member.at = landing.floor, landing.at
@@ -366,16 +366,16 @@ class Party:
         reach = self._rules.link_reach
         return frozenset(
             (link.id, name)
-            for link in self._nav.map.links
+            for link in self.navigator.map.links
             for name, end in (("from", link.from_), ("to", link.to))
             if end.floor == member.floor and math.dist(end.at, member.at) <= reach
         )
 
     def _link(self, link_id: str) -> Link:
-        return next(link for link in self._nav.map.links if link.id == link_id)
+        return next(link for link in self.navigator.map.links if link.id == link_id)
 
     def _obstacles(self, floor: int) -> Sequence[Obstacle]:
-        return self._nav.obstacles[floor]
+        return self.navigator.obstacles[floor]
 
 
 def _crumbs(path: Iterable[Waypoint]) -> list[Crumb]:

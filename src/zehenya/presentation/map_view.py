@@ -1,17 +1,20 @@
 """MapView: o mapa do domínio vira andares fundidos, desenhados pela câmera (docs/14 §11).
 
 Os objetos vivos (`props` do andar) não entram na fusão: são desenhados a cada quadro,
-parados ou animados, porque mudam de estado.
+parados ou animados, porque mudam de estado. Sobre cada andar vão, nesta ordem, os
+objetos vivos, os tokens e as coberturas (copas, telhados). Uma cobertura cai para 17%
+quando alguém do grupo está embaixo dela.
 
 Aqui só se fala em metros e ids. Quem conhece pixels e arquivos é o motor.
 """
 
 import dataclasses
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from zehenya.content.loader import ContentRepository
-from zehenya.domain.maps import Floor, MapDef, PlacedProp, PropDef
+from zehenya.domain.maps import Floor, MapDef, Place, PlacedProp, PropDef
+from zehenya.domain.movement import CELL, Ground, inside_box
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.camera import Camera, Point
 from zehenya.engine.canvas import Canvas, Color, Image
@@ -23,6 +26,7 @@ from zehenya.engine.floors import (
     Sprite,
     StampRecipe,
 )
+from zehenya.engine.tween import Tween
 
 
 class MapView:
@@ -34,7 +38,11 @@ class MapView:
         self._canvas = canvas
         self._assets = assets
         self._props = content.props
-        self._renderer = FloorRenderer(floor_looks(content.document("rules/floors")))
+        rules = content.document("rules/floors")
+        self._renderer = FloorRenderer(floor_looks(rules))
+        self._cover_alpha: int = rules["cover_alpha"]
+        self._cover_fade: float = rules["cover_fade_seconds"]
+        self._fades: dict[str, Tween] = {}
         self._generation = assets.generation
         self._time = 0.0
         self._recipes: list[FloorRecipe] = []
@@ -71,19 +79,55 @@ class MapView:
             return
         self._baker.refresh(self._floors[floor], recipe, area)
 
-    def update(self, dt: float) -> None:
+    def grounds(self) -> list[Ground]:
+        """Onde cada andar tem chão, para o movimento (`map_grounds`)."""
+        return map_grounds(self._recipes, self.size, self._baker)
+
+    def update(self, dt: float, watchers: Sequence[Place] = ()) -> None:
         """O tempo das animações anda com o jogo, nunca por quadro.
 
+        `watchers`: onde está o grupo; a cobertura sobre algum deles some aos poucos.
         Se a arte mudou no disco (`--watch-assets`), funde os andares de novo.
         """
         self._time += dt
+        for number, floor in enumerate(self._map.floors):
+            for placed in floor.props:
+                prop = self._props[placed.prop]
+                if not prop.cover:
+                    continue
+                under = any(
+                    w.floor == number and inside_box(w.at, placed.at, prop.size, placed.rotation)
+                    for w in watchers
+                )
+                target = self._cover_alpha if under else 255
+                fade = self._fades.setdefault(placed.id, Tween(255, 255, 0))
+                if fade.end != target:
+                    fade.retarget(target, self._cover_fade)
+                fade.update(dt)
         if self._assets.generation != self._generation:
             self._generation = self._assets.generation
             self._baker.forget()
             self._floors = [self._baker.bake(recipe) for recipe in self._recipes]
 
-    def draw(self, canvas: Canvas, camera: Camera, focus: int) -> None:
-        sprites = [[self._sprite(placed) for placed in floor.props] for floor in self._map.floors]
+    def draw(
+        self,
+        canvas: Canvas,
+        camera: Camera,
+        focus: int,
+        tokens: Sequence[Sequence[Sprite]] = (),
+    ) -> None:
+        """`tokens[i]`: os tokens do andar `i`, entre os objetos vivos e as coberturas."""
+        sprites: list[list[Sprite]] = []
+        for number, layer in enumerate(self._map.floors):
+            live = [p for p in layer.props if not self._props[p.prop].cover]
+            covers = [p for p in layer.props if self._props[p.prop].cover]
+            sprites.append(
+                [
+                    *(self._sprite(placed) for placed in live),
+                    *(tokens[number] if number < len(tokens) else ()),
+                    *(self._sprite(placed, self._cover(placed)) for placed in covers),
+                ]
+            )
         if self._lifted is not None:
             floor, index = self._lifted
             stamp = floor_recipe(self._map.floors[floor], self.size, self._props).stamps[index]
@@ -100,10 +144,28 @@ class MapView:
             recipe = dataclasses.replace(recipe, stamps=stamps)
         return recipe
 
-    def _sprite(self, placed: PlacedProp) -> Sprite:
+    def _sprite(self, placed: PlacedProp, alpha: int = 255) -> Sprite:
         prop = self._props[placed.prop]
         image = self._assets.animation(prop.image).at(self._time)
-        return Sprite(image, placed.at, prop.size, placed.rotation)
+        return Sprite(image, placed.at, prop.size, placed.rotation, alpha=alpha)
+
+    def _cover(self, placed: PlacedProp) -> int:
+        fade = self._fades.get(placed.id)
+        return 255 if fade is None else round(fade.value)
+
+
+def map_grounds(recipes: Sequence[FloorRecipe], size: Point, baker: FloorBaker) -> list[Ground]:
+    """Onde cada andar tem chão (docs/14 §1, "Abertura").
+
+    Vem da transparência do andar fundido, então segue a arte: trocar a imagem da tábua
+    muda a ponte. O andar 0 e os de textura são chão em toda parte.
+    """
+    return [
+        Ground(size)
+        if index == 0 or recipe.base_texture is not None
+        else Ground(size, baker.opaque_cells(recipe, CELL))
+        for index, recipe in enumerate(recipes)
+    ]
 
 
 def floor_recipe(floor: Floor, size: Point, props: Mapping[str, PropDef]) -> FloorRecipe:

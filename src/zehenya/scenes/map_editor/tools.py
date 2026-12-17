@@ -561,12 +561,13 @@ class AssetTool(Tool):
         if not self.prop:
             return
         e = self.editor
+        live = self._live()
         fields: dict[str, Any] = {"prop": self.prop, "at": [round(at[0], 2), round(at[1], 2)]}
         if self.rotation:
             fields["rotation"] = self.rotation
-        if not self.live:
+        if not live:
             fields |= {"scale": self.scale, "flip": self.flip}
-        game_map, target = edit.added(e.map, e.focus, "props" if self.live else "stamps", fields)
+        game_map, target = edit.added(e.map, e.focus, "props" if live else "stamps", fields)
         e.selected = target
         e.commit(game_map)
 
@@ -574,9 +575,14 @@ class AssetTool(Tool):
         if self.cursor is None or not self.prop:
             return None
         prop = self.editor.props[self.prop]
-        scale = 1.0 if self.live else self.scale
+        live = self._live()
+        scale = 1.0 if live else self.scale
         size = (prop.size[0] * scale, prop.size[1] * scale)
-        return Ghost(prop.image, self.cursor, size, self.rotation, self.flip and not self.live)
+        return Ghost(prop.image, self.cursor, size, self.rotation, self.flip and not live)
+
+    def _live(self) -> bool:
+        """Cobertura é sempre objeto vivo: fundida no andar, ficaria sob os tokens."""
+        return self.live or self.editor.props[self.prop].cover
 
 
 class LinkTool(Tool):

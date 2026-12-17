@@ -216,3 +216,11 @@ def test_unused_texts_only_look_at_the_namespaces_of_data(data: Path) -> None:
     write(data, "text/pt_br.json", {**TEXTS, "tag.ice.name": "Gelo", "title.quit": "Sair"})
 
     assert unused_texts(load(data)) == ["tag.ice.name"]
+
+
+def test_a_cover_cannot_be_a_fixed_asset(with_map: Path) -> None:
+    write(with_map, "props/forest.json", entries([{**PROPS[0], "cover": True}]))
+
+    assert problems(with_map) == (
+        "maps 'ravine': a cobertura 'rock' precisa ser objeto vivo, não asset fixo",
+    )

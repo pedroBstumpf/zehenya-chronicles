@@ -148,7 +148,19 @@ def test_zone_with_tags_and_point_and_live_asset(session: Session) -> None:
     assert floor.zones[-1].tags == ("water",)
     assert (floor.points[0].id, floor.points[0].at) == ("bed_1", (40, 30))
     assert floor.props[-1].prop == "campfire"
-    assert floor.props[-1].id == "p3"
+    assert floor.props[-1].id == "p4"
+
+
+def test_a_cover_is_always_placed_as_live_object(session: Session) -> None:
+    session.key("a")
+    session.editor.tool.choose("mode:stamp")
+    session.editor.tool.choose("prop:canopy")
+    stamps = len(session.editor.map.floors[0].stamps)
+    session.click((42, 30))
+
+    floor = session.editor.map.floors[0]
+    assert len(floor.stamps) == stamps
+    assert floor.props[-1].prop == "canopy"
 
 
 def test_link_joins_two_floors(session: Session) -> None:
