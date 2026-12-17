@@ -37,10 +37,15 @@ class Definition(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class TagDef(Definition):
-    """Uma tag. `situations` diz em que rolagens pesa o Rótulo que a carrega."""
+class Entry(Definition):
+    """Uma entrada de um arquivo de `data/`: o `id` é único no seu tipo (docs/07)."""
 
     id: str
+
+
+class TagDef(Entry):
+    """Uma tag. `situations` diz em que rolagens pesa o Rótulo que a carrega."""
+
     name_key: str
     situations: tuple[Situation, ...] = ()
 
@@ -52,10 +57,9 @@ class Growth(Definition):
     amount: int
 
 
-class ConditionDef(Definition):
+class ConditionDef(Entry):
     """Uma Condição: de que Limite ocupa, que tags tem e quanto dura."""
 
-    id: str
     name_key: str
     positive: bool = False
     limit: LimitName | None = None

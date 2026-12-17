@@ -1,0 +1,146 @@
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from zehenya.content.loader import ContentError, load, unused_texts
+
+TAGS = [
+    {"id": "fire", "name_key": "tag.fire.name"},
+    {"id": "flammable", "name_key": "tag.flammable.name"},
+    {"id": "burning", "name_key": "tag.burning.name"},
+]
+CONDITIONS = [
+    {
+        "id": "burning",
+        "name_key": "condition.burning.name",
+        "limit": "body",
+        "tags": ["burning"],
+        "duration": "growing",
+        "growth": {"every": "round", "amount": 2},
+    }
+]
+COMBINATIONS = [
+    {
+        "id": "fire_ignites_flammable",
+        "incoming": "fire",
+        "present": "flammable",
+        "effects": [{"type": "apply_condition", "condition": "burning", "level": 2}],
+        "reason_key": "combination.fire_ignites_flammable",
+    }
+]
+TEXTS = {
+    "game.name": "Zehenya Chronicles",
+    "tag.fire.name": "Fogo",
+    "tag.flammable.name": "Inflamável",
+    "tag.burning.name": "Em Chamas",
+    "condition.burning.name": "Em Chamas",
+    "combination.fire_ignites_flammable": "O fogo pega.",
+}
+
+
+def write(data: Path, relative: str, content: Any) -> None:
+    path = data / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
+
+
+def entries(items: list[dict[str, Any]]) -> dict[str, Any]:
+    return {"schema": 1, "entries": items}
+
+
+@pytest.fixture
+def data(tmp_path: Path) -> Path:
+    write(tmp_path, "tags/tags.json", entries(TAGS))
+    write(tmp_path, "tags/combinations.json", entries(COMBINATIONS))
+    write(tmp_path, "conditions/body.json", entries(CONDITIONS))
+    write(tmp_path, "text/pt_br.json", TEXTS)
+    write(tmp_path, "config/palette.json", {"gold_400": "#D9B25F"})
+    write(tmp_path, "ui/title.json", {"background": "ui/title_background"})
+    return tmp_path
+
+
+def problems(data: Path) -> tuple[str, ...]:
+    with pytest.raises(ContentError) as error:
+        load(data)
+    return error.value.problems
+
+
+def test_loads_definitions_texts_and_documents(data: Path) -> None:
+    content = load(data)
+
+    assert set(content.tags) == {"fire", "flammable", "burning"}
+    assert content.conditions["burning"].growth is not None
+    assert [c.id for c in content.combinations] == ["fire_ignites_flammable"]
+    assert content.texts["tag.fire.name"] == "Fogo"
+    assert content.document("config/palette") == {"gold_400": "#D9B25F"}
+    assert content.document("ui/title")["background"] == "ui/title_background"
+
+
+def test_files_of_the_same_folder_are_joined(data: Path) -> None:
+    write(data, "conditions/mind.json", entries([{**CONDITIONS[0], "id": "scared"}]))
+
+    assert set(load(data).conditions) == {"burning", "scared"}
+
+
+def test_unknown_field_says_file_entry_and_field(data: Path) -> None:
+    write(data, "tags/tags.json", entries([*TAGS, {"id": "ice", "name_key": "x", "colour": 1}]))
+
+    found = problems(data)
+
+    assert len(found) == 1
+    assert found[0].startswith("tags/tags.json: entries[3].colour:")
+
+
+def test_file_without_schema_or_entries_is_an_error(data: Path) -> None:
+    write(data, "tags/tags.json", TAGS)
+
+    assert problems(data) == ('tags/tags.json: precisa de "schema": 1 e de "entries"',)
+
+
+def test_broken_json_is_an_error(data: Path) -> None:
+    (data / "tags" / "combinations.json").write_text("{", encoding="utf-8")
+
+    (found,) = problems(data)
+    assert found.startswith("tags/combinations.json: JSON inválido")
+
+
+def test_repeated_id_in_the_same_kind_is_an_error(data: Path) -> None:
+    write(data, "conditions/mind.json", entries(CONDITIONS))
+
+    assert problems(data) == ("conditions/mind.json: id 'burning' repetido",)
+
+
+def test_cited_ids_must_exist(data: Path) -> None:
+    write(data, "conditions/body.json", entries([{**CONDITIONS[0], "treated_by": ["water"]}]))
+    combination = {
+        **COMBINATIONS[0],
+        "incoming": "lightning",
+        "effects": [{"type": "remove_condition", "condition": "frozen"}],
+    }
+    write(data, "tags/combinations.json", entries([combination]))
+
+    assert problems(data) == (
+        "conditions 'burning': a tag 'water' não existe",
+        "combinations 'fire_ignites_flammable': a tag 'lightning' não existe",
+        "combinations 'fire_ignites_flammable': a Condição 'frozen' não existe",
+    )
+
+
+def test_text_keys_must_exist(data: Path) -> None:
+    write(data, "text/pt_br.json", {k: v for k, v in TEXTS.items() if k != "tag.fire.name"})
+
+    assert problems(data) == ("tags 'fire': a chave de texto 'tag.fire.name' não existe",)
+
+
+def test_json_nobody_reads_is_an_error(data: Path) -> None:
+    write(data, "tag/tags.json", entries(TAGS))
+
+    assert problems(data) == ("tag/tags.json: nenhum leitor para este arquivo",)
+
+
+def test_unused_texts_only_look_at_the_namespaces_of_data(data: Path) -> None:
+    write(data, "text/pt_br.json", {**TEXTS, "tag.ice.name": "Gelo", "title.quit": "Sair"})
+
+    assert unused_texts(load(data)) == ["tag.ice.name"]

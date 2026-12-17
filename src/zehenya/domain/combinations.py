@@ -11,7 +11,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from zehenya.domain.conditions import afflict
-from zehenya.domain.labels import Condition, ConditionDef, Definition
+from zehenya.domain.labels import Condition, ConditionDef, Definition, Entry
 
 
 class ApplyCondition(Definition):
@@ -44,10 +44,9 @@ Effect = Annotated[
 ]
 
 
-class Combination(Definition):
+class Combination(Entry):
     """`incoming` vem da ação; `present` está no alvo. Sem `present`, vale para qualquer um."""
 
-    id: str
     incoming: str
     present: str | None = None
     priority: int = 0

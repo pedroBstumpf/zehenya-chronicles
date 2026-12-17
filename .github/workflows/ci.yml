@@ -31,6 +31,7 @@ jobs:
       - run: uv run mypy
       - run: uv run lint-imports
       - run: uv run python tools/check_assets.py
+      - run: uv run python tools/check_content.py
       - name: Mensagens de commit da PR
         if: github.event_name == 'pull_request'
         env:

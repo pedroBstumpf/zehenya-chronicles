@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "fire_ignites_flammable",
+      "incoming": "fire",
+      "present": "flammable",
+      "priority": 10,
+      "spreads": true,
+      "effects": [{ "type": "apply_condition", "condition": "burning", "level": 2 }],
+      "reason_key": "combination.fire_ignites_flammable"
+    },
+    {
+      "id": "water_douses_burning",
+      "incoming": "water",
+      "present": "burning",
+      "effects": [{ "type": "remove_condition", "condition": "burning" }],
+      "reason_key": "combination.water_douses_burning"
+    }
+  ]
+}

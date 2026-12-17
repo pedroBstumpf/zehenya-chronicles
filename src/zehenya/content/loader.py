@@ -1,0 +1,193 @@
+"""Leitor de `data/` (docs/07): valida tudo ao abrir o jogo e para no primeiro erro de conteúdo.
+
+Os arquivos de definições têm `"schema": 1` e uma lista `"entries"`, validada pelos
+modelos do domínio. Os de `config/` e `ui/` são lidos como estão: quem os usa valida.
+"""
+
+import json
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from pydantic import TypeAdapter, ValidationError
+
+from zehenya.domain.combinations import ApplyCondition, Combination, RemoveCondition
+from zehenya.domain.labels import ConditionDef, Entry, TagDef
+
+SCHEMA = 1
+TEXTS = "text/pt_br.json"
+DOCUMENT_FOLDERS = ("config", "ui")
+
+
+class ContentError(Exception):
+    """`content_invalid` (docs/02): cada problema diz o arquivo, ou o id, e o campo."""
+
+    def __init__(self, problems: Sequence[str]) -> None:
+        super().__init__("content_invalid:\n" + "\n".join(problems))
+        self.problems = tuple(problems)
+
+
+@dataclass(frozen=True)
+class ContentRepository:
+    """Tudo o que foi lido de `data/`. Não muda durante o jogo."""
+
+    tags: Mapping[str, TagDef]
+    conditions: Mapping[str, ConditionDef]
+    combinations: tuple[Combination, ...]
+    texts: Mapping[str, str]
+    documents: Mapping[str, Any]
+
+    def document(self, name: str) -> Any:  # noqa: ANN401  (JSON livre, validado por quem usa)
+        """Um arquivo de `config/` ou `ui/`, pelo caminho sem extensão: `"config/palette"`."""
+        return self.documents[name]
+
+    def definitions(self) -> Iterator[tuple[str, Entry]]:
+        """Toda definição, com o nome do seu tipo."""
+        for kind, entries in (
+            ("tags", self.tags.values()),
+            ("conditions", self.conditions.values()),
+            ("combinations", self.combinations),
+        ):
+            for entry in entries:
+                yield kind, entry
+
+
+def load(data: Path) -> ContentRepository:
+    """Lê e confere `data/`. Com qualquer problema, levanta `ContentError` com todos."""
+    reader = _Reader(data)
+    content = ContentRepository(
+        tags=reader.definitions("tags/tags.json", TagDef),
+        conditions=reader.definitions("conditions/*.json", ConditionDef),
+        combinations=tuple(reader.definitions("tags/combinations.json", Combination).values()),
+        texts=reader.texts(),
+        documents=reader.documents(),
+    )
+    # Ids só se conferem com o formato certo: um arquivo ilegível faria cada citação dele
+    # parecer órfã.
+    problems = [*reader.problems, *reader.unread()] or _missing_ids(content)
+    if problems:
+        raise ContentError(problems)
+    return content
+
+
+def text_keys(content: ContentRepository) -> set[str]:
+    """As chaves de texto citadas pelas definições: todo campo terminado em `_key`."""
+    return {key for _, entry in content.definitions() for key in _keys(entry.model_dump())}
+
+
+def unused_texts(content: ContentRepository) -> list[str]:
+    """Chaves que ninguém cita, só nos espaços de nomes dos dados (`tag.`, `condition.`…).
+
+    Os textos da interface (`title.`) são pedidos pelo código e ficam de fora.
+    """
+    used = text_keys(content)
+    spaces = {key.split(".")[0] for key in used}
+    return sorted(k for k in content.texts if k.split(".")[0] in spaces and k not in used)
+
+
+class _Reader:
+    def __init__(self, data: Path) -> None:
+        self.data = data
+        self.problems: list[str] = []
+        self._read: set[Path] = set()
+
+    def definitions[M: Entry](self, pattern: str, model: type[M]) -> dict[str, M]:
+        result: dict[str, M] = {}
+        for path in sorted(self.data.glob(pattern)):
+            raw = self._json(path)
+            if raw is None:
+                continue
+            where = self._name(path)
+            if not (
+                isinstance(raw, dict)
+                and raw.keys() == {"schema", "entries"}
+                and raw["schema"] == SCHEMA
+                and isinstance(raw["entries"], list)
+            ):
+                self.problems.append(f'{where}: precisa de "schema": {SCHEMA} e de "entries"')
+                continue
+            for index, item in enumerate(raw["entries"]):
+                try:
+                    entry = model.model_validate(item)
+                except ValidationError as error:
+                    for e in error.errors():
+                        field = ".".join(str(part) for part in e["loc"])
+                        self.problems.append(f"{where}: entries[{index}].{field}: {e['msg']}")
+                    continue
+                if entry.id in result:
+                    self.problems.append(f"{where}: id '{entry.id}' repetido")
+                result[entry.id] = entry
+        return result
+
+    def texts(self) -> dict[str, str]:
+        raw = self._json(self.data / TEXTS)
+        try:
+            return TypeAdapter(dict[str, str]).validate_python(raw)
+        except ValidationError:
+            self.problems.append(f"{TEXTS}: precisa ser um objeto de chave e texto")
+            return {}
+
+    def documents(self) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for folder in DOCUMENT_FOLDERS:
+            for path in sorted((self.data / folder).glob("*.json")):
+                result[self._name(path).removesuffix(".json")] = self._json(path)
+        return result
+
+    def unread(self) -> list[str]:
+        """JSON fora de qualquer leitor: uma pasta com nome errado, por exemplo."""
+        stray = sorted(set(self.data.rglob("*.json")) - self._read)
+        return [f"{self._name(path)}: nenhum leitor para este arquivo" for path in stray]
+
+    def _json(self, path: Path) -> Any:  # noqa: ANN401  (fronteira com o JSON)
+        self._read.add(path)
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            self.problems.append(f"{self._name(path)}: JSON inválido ({error})")
+            return None
+
+    def _name(self, path: Path) -> str:
+        return path.relative_to(self.data).as_posix()
+
+
+def _missing_ids(content: ContentRepository) -> list[str]:
+    """Ids e chaves de texto citados que não existem (docs/07, itens 2 e 3)."""
+    problems = []
+    for kind, entry in content.definitions():
+        tags: tuple[str | None, ...] = ()
+        conditions: tuple[str, ...] = ()
+        if isinstance(entry, ConditionDef):
+            tags = (*entry.tags, *entry.treated_by)
+        elif isinstance(entry, Combination):
+            tags = (entry.incoming, entry.present)
+            effects = (e for e in entry.effects if isinstance(e, ApplyCondition | RemoveCondition))
+            conditions = tuple(e.condition for e in effects)
+        owner = f"{kind} '{entry.id}'"
+        problems += [
+            f"{owner}: a tag '{t}' não existe" for t in tags if t and t not in content.tags
+        ]
+        problems += [
+            f"{owner}: a Condição '{c}' não existe"
+            for c in conditions
+            if c not in content.conditions
+        ]
+        problems += [
+            f"{owner}: a chave de texto '{k}' não existe"
+            for k in sorted(_keys(entry.model_dump()))
+            if k not in content.texts
+        ]
+    return problems
+
+
+def _keys(value: object) -> Iterator[str]:
+    if isinstance(value, dict):
+        for name, item in value.items():
+            if isinstance(name, str) and name.endswith("_key") and isinstance(item, str):
+                yield item
+            else:
+                yield from _keys(item)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _keys(item)
