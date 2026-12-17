@@ -74,17 +74,20 @@ class LimitBar:
 
 
 def limit_bar(limit: LimitName, base: int, conditions: Conditions, defs: Defs) -> LimitBar:
-    """As negativas do Limite enchem a barra; as positivas ligadas a ele aumentam o teto."""
-    cap, used = base, 0
+    """As negativas que danificam o Limite enchem a barra; a maior positiva aumenta o teto.
+
+    As positivas não se somam: só a de Nível mais alto passa o teto do máximo.
+    """
+    boost, used = 0, 0
     for condition in conditions:
         definition = defs[condition.definition]
         if definition.limit != limit or not definition.affects_bar:
             continue
         if definition.positive:
-            cap += condition.level
+            boost = max(boost, condition.level)
         else:
             used += condition.level
-    return LimitBar(cap, used)
+    return LimitBar(base + boost, used)
 
 
 def _tick(conditions: Conditions, defs: Defs, clock: Literal["round", "period"]) -> Conditions:

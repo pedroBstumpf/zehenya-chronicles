@@ -107,7 +107,7 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 - O tempo nunca pressiona a **escolha**, só o teste. Código no [ADR-0014](decisoes.md#adr-0014).
 
 ## Limites e Condições
-**Não há pontos de vida** (p. 30). Cada personagem tem três **Limites**, e as Condições negativas se acumulam **de zero até o teto**:
+**Não há pontos de vida** (p. 30). Cada personagem tem três **Limites**, e as Condições que **danificam** um deles se acumulam **de zero até o teto**:
 
 | Limite | Base | O que soma |
 |--------|:---:|------------|
@@ -116,8 +116,9 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 | **Espírito** | 12 | maldições, corrupção, `Drenado` (a Mana gasta) |
 
 - O teto muda por Espécie, item, pelas três Habilidades de Limite e pelos **2 pontos de cada Nível** (docs/06 §5).
-- Condição positiva ligada a um Limite, como `Abençoado`, aumenta o teto enquanto dura.
-- Condição que não fere fica fora da barra, embora seja do Limite: `Molhado` e `Congelado` são do Corpo e não ocupam nada dele (Pedro, 17/12/2026). Em dados, `affects_bar: false`.
+- **Só ocupa a barra a Condição que danifica aquele Limite**: um ferimento tira saúde do Corpo; o medo, da Mente. As outras só descrevem o personagem: `Molhado` e `Congelado` são do Corpo e não ocupam nada dele (Pedro, 17/12/2026). Em dados, `affects_bar: false`.
+- Condição positiva ligada a um Limite, como `Abençoado`, aumenta o teto enquanto dura, mesmo além do máximo. **Só a maior conta**: as positivas não se somam (Pedro, 17/12/2026).
+- Uma Condição positiva sobrepõe e **elimina** a negativa quando faz sentido (Pedro, 17/12/2026). Quais eliminam quais fica em dados, com a lista de Condições (F2-01).
 - **Na tela**, a barra mostra **quanto ainda resta**: começa em 12 e desce. Com 8 Níveis de Condição, restam 4. Passar o cursor lista cada Condição pelo nome.
 - **Chegar a 0** é o mesmo que o livro chama de alcançar o Limite: leva à Rolagem de Morte (docs/06 §15).
 
