@@ -1,11 +1,12 @@
 """Pilha de cenas (docs/04): `push` abre por cima, `pop` volta, `replace` troca.
 
-As cenas são pedidas pelo nome. Quem sabe criar cada uma é o `app`, que as
-registra; assim nenhuma cena importa outra.
+As cenas são pedidas pelo nome, com argumentos se for o caso: o editor pede
+`push("exploration", mapa)` para testar o mapa da memória. Quem sabe criar cada uma
+é o `app`, que as registra; assim nenhuma cena importa outra.
 """
 
 from collections.abc import Callable
-from typing import Protocol
+from typing import Any, Protocol
 
 from zehenya.engine.canvas import Canvas
 from zehenya.engine.input import Action
@@ -24,11 +25,11 @@ class Scene(Protocol):
 
 class SceneManager:
     def __init__(self) -> None:
-        self._factories: dict[str, Callable[[], Scene]] = {}
+        self._factories: dict[str, Callable[..., Scene]] = {}
         self._stack: list[Scene] = []
         self._running = True
 
-    def register(self, name: str, factory: Callable[[], Scene]) -> None:
+    def register(self, name: str, factory: Callable[..., Scene]) -> None:
         self._factories[name] = factory
 
     @property
@@ -39,14 +40,14 @@ class SceneManager:
     def top(self) -> Scene:
         return self._stack[-1]
 
-    def push(self, name: str) -> None:
-        self._stack.append(self._factories[name]())
+    def push(self, name: str, *args: Any) -> None:  # noqa: ANN401  (cada cena pede os seus)
+        self._stack.append(self._factories[name](*args))
 
     def pop(self) -> None:
         self._stack.pop()
 
-    def replace(self, name: str) -> None:
-        scene = self._factories[name]()
+    def replace(self, name: str, *args: Any) -> None:  # noqa: ANN401
+        scene = self._factories[name](*args)
         self._stack[-1:] = [scene]
 
     def quit(self) -> None:

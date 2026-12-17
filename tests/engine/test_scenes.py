@@ -71,3 +71,22 @@ def test_stops_running_on_quit_or_when_empty() -> None:
     scenes.quit()
 
     assert not scenes.running
+
+
+def test_push_and_replace_pass_arguments_to_the_factory() -> None:
+    scenes = SceneManager()
+    made: list[tuple[object, ...]] = []
+
+    class Probe:
+        def __init__(self, *args: object) -> None:
+            made.append(args)
+
+        def handle(self, action: object) -> None: ...
+        def update(self, dt: float) -> None: ...
+        def draw(self, canvas: object) -> None: ...
+
+    scenes.register("probe", Probe)
+    scenes.push("probe", "sandbox", 2)
+    scenes.replace("probe")
+
+    assert made == [("sandbox", 2), ()]

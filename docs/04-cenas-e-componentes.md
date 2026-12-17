@@ -20,7 +20,7 @@
 O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
 
 ## Controles padrão
-O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções.
+O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)).
 
 | Ação | Teclado | Mouse |
 |------|---------|-------|
@@ -82,8 +82,8 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
 | `Canvas` | Única porta de desenho: abre a janela; desenha imagens com recorte, escala, giro, espelho, cor, transparência e multiplicação (névoa) pela placa de vídeo; linhas e retângulos, como as paredes e alças do editor | Todas | F0-03 | ✓ |
-| `SceneManager`, `Scene` | Pilha de cenas, pedidas pelo nome | Todas | F0-04 | ✓ |
-| `InputMap` | Tecla, clique e roda → ação; o movimento do mouse vira `point`; `held` diz se a tecla da ação está apertada | Todas | F0-04 | ✓ |
+| `SceneManager`, `Scene` | Pilha de cenas, pedidas pelo nome, com argumentos se for o caso | Todas | F0-04 | ✓ |
+| `InputMap` | Tecla, clique e roda → ação, por seção (jogo e editor); `ctrl+` só com Ctrl; o movimento do mouse vira `point` e o botão solto, `release`; `held` diz se a tecla da ação está apertada | Todas | F0-04 | ✓ |
 | `Viewport` | 1920×1080 → janela, com bordas. É a opção `logical_size` do `Canvas` | Todas | F0-04 | ✓ |
 | `AssetStore` | Acha imagem, animação e fonte pelo id, nas camadas `game` e `placeholder`; guarda; libera o mapa anterior (`forget`); recarrega o que mudou no disco (`--watch-assets`). O tamanho na tela é dado no desenho | Todas | F0-04 | ✓ |
 | `Camera` | Segue, zoom, limites e conversão tela ↔ mapa por andar. O tremor entra com o `Tween` | Exploração, mapa-múndi, editor | F1-01 | ✓ |

@@ -39,8 +39,7 @@ def run(
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
-            action = inputs.translate(event)
-            if action is not None:
+            for action in inputs.translate(event):
                 scenes.handle(action)
         scenes.update(dt)
         canvas.clear(background)
