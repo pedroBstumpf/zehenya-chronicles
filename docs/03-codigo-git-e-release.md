@@ -83,7 +83,7 @@ Sem meta de cobertura. **Risco decide**: domínio e saves têm testes fortes; te
 ```mermaid
 flowchart LR
   P[push na main ou PR] --> L[lint, tipos,<br/>camadas e commits]
-  P --> T[testes + smoke<br/>Windows e Linux]
+  P --> T[testes + smoke<br/>Windows]
   P --> C[conteúdo e assets]
   R[tag vX.Y.Z] --> B[build para Windows]
 ```

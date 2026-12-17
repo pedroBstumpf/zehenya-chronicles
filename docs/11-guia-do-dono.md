@@ -34,7 +34,7 @@ Depois da F0-02, em *Rules › Rulesets › New branch ruleset*:
 | Restrict deletions | ligado |
 | Block force pushes | ligado |
 | Require a pull request before merging | ligado, com 0 aprovações |
-| Require status checks to pass | `qualidade`, `testes (windows-latest)`, `testes (ubuntu-latest)` |
+| Require status checks to pass | `qualidade`, `testes (windows-latest)` |
 
 O GitHub muda nomes de tela às vezes. Se não achar um campo, procure pelo nome na busca das configurações. As regras podem não ser aplicadas em repositório privado no plano gratuito.
 
