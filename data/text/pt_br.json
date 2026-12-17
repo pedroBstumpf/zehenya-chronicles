@@ -18,7 +18,10 @@
   "combination.fire_ignites_flammable": "O fogo pega no que é inflamável.",
   "combination.water_douses_burning": "A água apaga as chamas.",
   "exploration.floor": "{name} · andar {number} de {count}",
-  "exploration.help": "WASD move a câmera · + e − ou a roda dão zoom · PageUp e PageDown trocam o andar · Esc volta",
+  "exploration.help": "WASD ou clique movem o grupo · Shift corre · clique num token para liderar · + e − dão zoom · PageUp e PageDown mostram outro andar · Esc volta",
+  "exploration.jump": "Pular para o andar de baixo? Enter pula · Esc fica",
+  "exploration.fell": "{name} caiu {floors} andar(es): Ameaça de {threat} de Poder",
+  "exploration.no_path": "Não há caminho até lá.",
   "map.sandbox.ravine": "Ravina",
   "map.sandbox.bridge": "Ponte",
   "map.sandbox.tower": "Alto da torre",
@@ -82,5 +85,8 @@
   "editor.new_floor": "Andar {number}",
   "editor.link_start": "Agora troque de andar e clique na outra ponta.",
   "editor.link_same_floor": "As duas pontas estão no mesmo andar: troque de andar antes.",
-  "editor.nothing_selected": "Nada escolhido."
+  "editor.nothing_selected": "Nada escolhido.",
+  "test_party.test_1": "Primeiro",
+  "test_party.test_2": "Segundo",
+  "test_party.test_3": "Terceiro"
 }

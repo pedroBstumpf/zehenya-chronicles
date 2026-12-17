@@ -4,6 +4,7 @@ import pygame
 import pytest
 
 from zehenya.app import main as app
+from zehenya.domain.maps import Place
 from zehenya.engine.input import Action
 from zehenya.scenes.exploration.scene import ExplorationScene
 from zehenya.scenes.title.scene import TitleScene
@@ -19,7 +20,9 @@ def game() -> Iterator[app.Game]:
         canvas.close()
 
 
-def scene(game: app.Game) -> ExplorationScene:
+def scene(game: app.Game, start: Place | None = None) -> ExplorationScene:
+    if start is not None:
+        game.scenes.push("exploration", game.context.content.maps["sandbox"], start)
     top = game.scenes.top
     assert isinstance(top, ExplorationScene)
     return top
@@ -34,6 +37,7 @@ def test_map_opens_at_its_entry_over_the_title(game: app.Game) -> None:
     exploration = scene(game)
 
     assert exploration.focus == 0
+    assert exploration.party.leader.at == (6, 30)
     assert exploration.camera.center == (20, 28.75)  # a entrada (6, 30), sem sair do mapa
 
 
@@ -58,16 +62,107 @@ def test_zoom_has_the_limits_of_the_rules(game: app.Game) -> None:
     assert exploration.camera.zoom == 0.7
 
 
-def test_held_keys_move_the_camera_by_time(game: app.Game) -> None:
+def test_held_keys_move_the_leader_by_time_and_the_camera_follows(game: app.Game) -> None:
+    exploration = scene(game, start=Place(floor=0, at=(30, 12)))
+    leader = exploration.party.leader
+
+    press(game, "s")
+    game.scenes.update(0.5)
+    press(game, "s", pygame.KEYUP)
+    game.scenes.update(0.5)
+
+    assert leader.at == pytest.approx((30, 12 + 5.25 * 0.5), abs=0.01)
+    assert exploration.camera.center == pytest.approx(leader.at)
+
+
+def test_shift_runs(game: app.Game) -> None:
     exploration = scene(game)
-    start_x = exploration.camera.center[0]
+    leader = exploration.party.leader
 
-    press(game, "d")
-    game.scenes.update(0.5)
-    press(game, "d", pygame.KEYUP)
-    game.scenes.update(0.5)
+    press(game, "left shift")
+    press(game, "s")
+    game.scenes.update(0.4)
 
-    assert exploration.camera.center[0] == pytest.approx(start_x + 15 * 0.5)
+    assert leader.at[1] == pytest.approx(30 + 9.375 * 0.4, abs=0.01)
+
+
+def test_click_on_the_ground_walks_there(game: app.Game) -> None:
+    exploration = scene(game)
+    target = exploration.camera.to_screen((6, 36))
+
+    exploration.handle(Action("confirm", (round(target[0]), round(target[1]))))
+    for _ in range(120):
+        game.scenes.update(1 / 60)
+
+    assert exploration.party.leader.at == pytest.approx((6, 36), abs=0.3)
+
+
+def test_click_on_a_follower_makes_it_the_leader(game: app.Game) -> None:
+    exploration = scene(game)
+    for _ in range(60):
+        exploration.party.update(1 / 60, (1, 0))
+    for _ in range(60):
+        exploration.party.update(1 / 60)
+    follower = exploration.party.followers[0]
+    pos = exploration.camera.to_screen(follower.at)
+
+    exploration.handle(Action("confirm", (round(pos[0]), round(pos[1]))))
+
+    assert exploration.party.leader is follower
+
+
+def test_the_canopy_fades_with_the_party_under_it(game: app.Game) -> None:
+    exploration = scene(game)
+    view = exploration._view
+    canopy = game.context.content.maps["sandbox"].floors[0].props[2]
+
+    exploration.party.go_to(Place(floor=0, at=canopy.at))
+    for _ in range(240):
+        game.scenes.update(1 / 60)
+
+    assert view._cover(canopy) == 43  # 17% de 255
+
+
+def test_the_ladder_takes_the_leader_up_and_the_focus_follows(game: app.Game) -> None:
+    exploration = scene(game)
+
+    assert exploration.party.go_to(Place(floor=1, at=(20, 19.5)))
+    for _ in range(60 * 20):
+        game.scenes.update(1 / 60)
+
+    assert exploration.party.leader.floor == 1
+    assert exploration.focus == 1
+
+
+def test_pushing_the_bridge_edge_asks_and_enter_jumps(game: app.Game) -> None:
+    # A plataforma sob a torre não tem parapeito: a borda norte fica em y = 8.
+    exploration = scene(game, start=Place(floor=1, at=(45, 10.5)))
+
+    press(game, "w")
+    for _ in range(60):
+        game.scenes.update(1 / 60)
+    press(game, "w", pygame.KEYUP)
+    assert exploration.party.jump_offer is not None
+
+    press(game, "return")
+    for _ in range(60):
+        game.scenes.update(1 / 60)
+
+    assert exploration.party.leader.floor == 0
+    assert exploration.focus == 0
+
+
+def test_escape_declines_the_jump_before_leaving(game: app.Game) -> None:
+    exploration = scene(game, start=Place(floor=1, at=(45, 10.5)))
+    press(game, "w")
+    for _ in range(60):
+        game.scenes.update(1 / 60)
+    press(game, "w", pygame.KEYUP)
+
+    press(game, "escape")
+
+    assert exploration.party.jump_offer is None
+    assert game.scenes.top is exploration
 
 
 def test_every_floor_draws_and_cancel_goes_back_to_the_title(game: app.Game) -> None:

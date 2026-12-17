@@ -222,6 +222,13 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             for p in dict.fromkeys(props)
             if p not in content.props
         ]
+        if isinstance(entry, MapDef):
+            problems += [
+                f"{owner}: a cobertura '{stamp.prop}' precisa ser objeto vivo, não asset fixo"
+                for f in entry.floors
+                for stamp in f.stamps
+                if stamp.prop in content.props and content.props[stamp.prop].cover
+            ]
         problems += [
             f"{owner}: a chave de texto '{k}' não existe"
             for k in sorted(_keys(entry.model_dump()))

@@ -1,3 +1,9 @@
 {
-  "panel": { "image": "ui/panel", "slice": 0.25, "border": 16 }
+  "panel": { "image": "ui/panel", "slice": 0.25, "border": 16 },
+  "token": {
+    "colors": { "ally": "parchment_50", "enemy": "seal", "neutral": "parchment_400", "ring": "gold_300" },
+    "bob_degrees": 4,
+    "bob_meters": 1.2
+  },
+  "message_seconds": 3
 }

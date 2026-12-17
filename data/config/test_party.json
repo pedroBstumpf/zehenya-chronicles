@@ -1,0 +1,7 @@
+{
+  "members": [
+    {"id": "test_1", "name_key": "test_party.test_1", "portrait": "portraits/test/test_1"},
+    {"id": "test_2", "name_key": "test_party.test_2", "portrait": "portraits/test/test_2"},
+    {"id": "test_3", "name_key": "test_party.test_3", "portrait": "portraits/test/test_3"}
+  ]
+}

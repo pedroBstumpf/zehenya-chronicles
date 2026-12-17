@@ -72,6 +72,7 @@ HINTS: dict[str, RGB] = {
     "log": (110, 78, 50),
     "wood": (140, 100, 60),
     "bush": (60, 105, 55),
+    "canopy": (45, 90, 45),
     "water": (60, 100, 140),
     "barrel": (130, 90, 55),
     "fire": (215, 110, 40),
@@ -219,6 +220,15 @@ def prop(asset_id: str, size: tuple[int, int]) -> Image.Image:
     color = _color(asset_id)
     image = Image.new("RGBA", size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
+    if "canopy" in asset_id:
+        # Copa: redonda, com a borda em tufos, para se ver que fica por cima de tudo.
+        draw.ellipse((0, 0, width - 1, height - 1), fill=(*color, 255))
+        draw.ellipse(
+            (width // 6, height // 6, width * 5 // 6, height * 5 // 6),
+            fill=tuple(min(255, c + 25) for c in color),
+        )
+        _initials(draw, asset_id, size)
+        return image
     draw.rounded_rectangle(
         (0, 0, width - 1, height - 1),
         radius=min(width, height) // 4,

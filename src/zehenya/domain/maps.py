@@ -31,12 +31,15 @@ class PropDef(Entry):
     """Peça reutilizável (`data/props/`): imagem, tamanho no mapa, parede e tags.
 
     O tamanho em metros é o que vale: a imagem pode ter qualquer resolução.
+    `cover`: copa ou telhado, desenhada acima dos tokens; some com alguém embaixo.
+    Cobertura é sempre objeto vivo: fundida no andar, ficaria embaixo dos tokens.
     """
 
     image: str
     size: tuple[Meters, Meters]
     wall: WallKind | None = None
     tags: tuple[str, ...] = ()
+    cover: bool = False
 
 
 class Base(Definition):
