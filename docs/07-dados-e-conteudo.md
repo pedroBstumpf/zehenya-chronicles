@@ -221,7 +221,8 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
       ],
       "zones": [{ "id": "z2", "shape": "circle", "center": [10, 30], "radius": 5, "tags": ["flammable", "organic"] }],
       "stamps": [{ "prop": "rock_large", "at": [12, 8], "rotation": 40, "scale": 1.2, "flip": false, "tint": "#C8C0B0" }],
-      "props": [{ "id": "p2", "prop": "campfire", "at": [14, 22] }]
+      "props": [{ "id": "p2", "prop": "campfire", "at": [14, 22] }],
+      "points": [{ "id": "bed_1", "kind": "bed", "at": [6, 12] }]
     }
   ],
   "links": [{ "id": "l1", "kind": "ladder", "from": { "floor": 1, "at": [24, 24] }, "to": { "floor": 0, "at": [25, 24] } }],
@@ -230,6 +231,7 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 ```
 
 - `base`, `paint` e `stamps` são fundidos numa imagem ao abrir o mapa; `props` são os objetos vivos ([docs/14 §11](14-mapas-andares-e-visao.md#11-como-um-andar-é-montado)).
+- `points` são os lugares da rotina dos NPCs ([docs/15](15-mundo-vivo-e-npcs.md)): `bed`, `work`, `tavern`, `temple`, `square` ou `patrol`. O morador cita o id.
 - `base` é uma ilustração (`image`) ou uma textura repetida (`texture`). Sem `base`, o andar só existe onde há pincelada ou carimbo; o resto é abertura.
 - Na máscara de `paint`, cada canal (R, G, B, A) é o peso de uma das até 4 `textures`, na ordem.
 - O tamanho de um carimbo vem do prop, vezes `scale`; `tint` multiplica as cores.

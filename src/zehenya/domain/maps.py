@@ -23,6 +23,8 @@ HexColor = Annotated[str, Field(pattern=r"^#[0-9A-Fa-f]{6}$")]
 WallKind = Literal["wall", "window", "foliage", "low", "door"]
 # Meios de trocar de andar (docs/14 §3).
 LinkKind = Literal["stairs", "ramp", "ladder", "rope", "climb", "trapdoor"]
+# Pontos da rotina dos NPCs: cama, trabalho, taverna, templo, praça e ronda (docs/15).
+PointKind = Literal["bed", "work", "tavern", "temple", "square", "patrol"]
 
 
 class PropDef(Entry):
@@ -112,6 +114,14 @@ class PlacedProp(Definition):
     rotation: float = 0
 
 
+class MapPoint(Definition):
+    """Lugar que um NPC usa na rotina: o morador diz quais são os seus, pelo id (docs/15)."""
+
+    id: str
+    kind: PointKind
+    at: Point
+
+
 class Floor(Definition):
     """Um andar. Sem `base`, é aberto onde nada foi pintado nem carimbado."""
 
@@ -122,6 +132,7 @@ class Floor(Definition):
     zones: tuple[Zone, ...] = ()
     stamps: tuple[Stamp, ...] = ()
     props: tuple[PlacedProp, ...] = ()
+    points: tuple[MapPoint, ...] = ()
 
 
 class Place(Definition):
@@ -158,23 +169,30 @@ class MapDef(Entry):
                 for end in (link.from_, link.to)
             ),
         ]
+        places += [
+            (f"ponto '{point.id}'", Place(floor=number, at=point.at))
+            for number, floor in enumerate(self.floors)
+            for point in floor.points
+        ]
         for owner, place in places:
             if place.floor >= len(self.floors):
                 raise ValueError(f"{owner}: o andar {place.floor} não existe")
             if not (0 <= place.at[0] <= self.size[0] and 0 <= place.at[1] <= self.size[1]):
                 raise ValueError(f"{owner}: o ponto {place.at} está fora do mapa")
         seen: set[str] = set()
-        for item_id in self._ids():
+        for item_id in self.ids():
             if item_id in seen:
                 raise ValueError(f"id '{item_id}' repetido no mapa")
             seen.add(item_id)
         return self
 
-    def _ids(self) -> Iterator[str]:
+    def ids(self) -> Iterator[str]:
+        """Os ids de paredes, zonas, objetos vivos, pontos e ligações: únicos no mapa."""
         for floor in self.floors:
             yield from (wall.id for wall in floor.walls)
             yield from (zone.id for zone in floor.zones)
             yield from (prop.id for prop in floor.props)
+            yield from (point.id for point in floor.points)
         yield from (link.id for link in self.links)
 
 
