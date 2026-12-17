@@ -101,6 +101,11 @@ def test_a_floor_without_base_is_open_where_nothing_is_painted() -> None:
         ),
         ({"entries": {"road": {"floor": 0, "at": [61, 2]}}}, "fora do mapa"),
         (
+            {"floors": [floor(points=[{"id": "bed_1", "kind": "bed", "at": [2, 41]}])]},
+            "ponto 'bed_1'.*fora do mapa",
+        ),
+        ({"floors": [floor(points=[{"id": "x", "kind": "inn", "at": [2, 2]}])]}, "bed"),
+        (
             {
                 "floors": [
                     floor(walls=[{"id": "w", "kind": "wall", "shape": "line", "points": [[1, 1]]}])
