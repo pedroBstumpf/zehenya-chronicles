@@ -21,7 +21,7 @@ Resumo para pessoas e assistentes de IA. Os detalhes estão em `docs/`.
 - **Saves são JSON com `format_version`.** Nunca `pickle`. Mudou o formato: migração e teste com um save antigo.
 - **Reutilize antes de criar**: consulte o catálogo do `docs/04`. Componente novo entra no catálogo no mesmo commit.
 - **Textos da interface ficam em `data/text/pt_br.json`**, nunca no código.
-- **Só `engine/canvas.py` desenha** com o Pygame (ADR-0011).
+- **Só `engine/canvas.py` desenha na tela** (ADR-0011). Montar uma imagem fora dela, como a fusão dos andares no `engine/floors.py`, é feito uma vez, ao abrir o mapa.
 - **Exploração em metros, combate em quadrados de 75 cm**; pixels só existem no motor. Conversão entre tela e mapa só em `engine/camera.py`.
 - **Mapas são dados**: nenhum script dentro deles, e todo arquivo de fora passa por validação.
 - **A grade só existe no combate** (ADR-0003). A malha de 25 cm é interna e nunca aparece.

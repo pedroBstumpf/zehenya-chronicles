@@ -79,6 +79,8 @@ Três andares em 1080p levaram 25,2 ms pela CPU; o limite é 16,7 ms. Todo desen
 
 Sem placa de vídeo, o próprio SDL desenha pela CPU, com o mesmo código: 19,4 ms em 720p, abaixo de 60 fps. Aceito, porque quase todo PC com Windows tem uma placa que serve.
 
+Montar imagens fora da tela não é um segundo caminho de desenho: a fusão dos andares ([ADR-0012](#adr-0012)) cola, gira e escala peças pela CPU, uma vez ao abrir o mapa, em `engine/floors.py`, e entrega ao `Canvas` uma imagem por andar.
+
 *Descartado*: dois códigos de desenho, um para a placa e outro para a CPU (dobra os testes, e o da CPU guardava cópias de cada andar, 449 MB); moderngl com shaders (desnecessário).
 
 ## ADR-0012
