@@ -118,11 +118,11 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 - O teto muda por Espécie, item, pelas três Habilidades de Limite e pelos **2 pontos de cada Nível** (docs/06 §5).
 - **Só ocupa a barra a Condição que danifica aquele Limite**: um ferimento tira saúde do Corpo; o medo, da Mente. As outras só descrevem o personagem: `Molhado` e `Congelado` são do Corpo e não ocupam nada dele (Pedro, 17/12/2026). Em dados, `affects_bar: false`.
 - Condição positiva ligada a um Limite, como `Abençoado`, aumenta o teto enquanto dura, mesmo além do máximo. **Só a maior conta**: as positivas não se somam (Pedro, 17/12/2026).
-- Uma Condição positiva sobrepõe e **elimina** a negativa quando faz sentido (Pedro, 17/12/2026). Quais eliminam quais fica em dados, com a lista de Condições (F2-01).
+- **Condições opostas se consomem** ao chegar (Pedro, 17/12/2026): os Níveis da menor saem da maior, e só a sobra fica. `Corajoso 3` e `Amedrontado 2` viram `Corajoso 1`; `Amedrontado 3` e `Corajoso 2` viram `Amedrontado 1`. Assim a lista sobre o personagem e a conta da rolagem ficam curtas. Os pares opostos ficam em dados, com a lista de Condições (F2-01).
 - **Na tela**, a barra mostra **quanto ainda resta**: começa em 12 e desce. Com 8 Níveis de Condição, restam 4. Passar o cursor lista cada Condição pelo nome.
 - **Chegar a 0** é o mesmo que o livro chama de alcançar o Limite: leva à Rolagem de Morte (docs/06 §15).
 
-**Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. **Todas as que pesam somam**, positivas e negativas, e as opostas se anulam na conta: `Corajoso 3` e `Amedrontado 2` dão +1 (Pedro, 16/12/2026). A mesma Condição recebida de novo é outra, à parte: dois cortes no braço, de 3 e de 2, tiram 5.
+**Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. **Todas as que pesam somam**, positivas e negativas (Pedro, 16/12/2026). As opostas já se consumiram ao chegar: `Corajoso 3` e `Amedrontado 2` entram na rolagem como `Corajoso 1`, +1. A mesma Condição recebida de novo é outra, à parte: dois cortes no braço, de 3 e de 2, tiram 5.
 
 **Nível e duração** (p. 41, onde fica subentendido; confirmado por Pedro em 17/12/2026): uma Condição vai do **Nível 1 ao 12**; Poder acima de 12 aplica 12. O tipo de cada uma fica em dados:
 
