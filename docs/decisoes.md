@@ -131,3 +131,10 @@ Cada edição gera um mapa novo, validado, e o histórico guarda até 50 fotos, 
 O jogo sai só para Windows, e toda falha da CI deve se repetir no PC do Pedro. A conferência de lint, tipos e dados (`qualidade`) continua no Linux, que não depende do sistema.
 
 *Descartado*: Testes também no Linux (pegam erros de memória que o Windows esconde, como o do `Canvas.close` na F1-02, mas dão falhas que não se repetem no Windows).
+
+## ADR-0019
+**Aberturas calculadas ao abrir o mapa** (Pedro · Claude: método)
+
+Onde um andar tem chão sai da transparência do andar fundido, numa grade de células de 25 cm, quando o mapa abre ([docs/14 §4](14-mapas-andares-e-visao.md#4-movimento)). O domínio recebe essa grade pronta e nunca abre imagens. O mapa não ganha arquivo; o F5 do editor vale para o mapa não gravado; trocar a arte muda as aberturas junto. O `check_content.py` funde os andares sem janela para conferir os mapas.
+
+*Descartado*: máscara gravada pelo editor no Ctrl+S (fica velha quando a arte muda, até alguém gravar o mapa de novo).
