@@ -46,7 +46,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 ### Fase 2 — Luta e ficha
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
-| [ ] | F2-00 | `feat/f2-00-magic` | Magia: o que é uma Forma de Magia, a lista completa e o efeito de cada uma; os Aspectos mágicos que as ensinam, como Conjurar e Companheiro animal; como se aprendem, quanto custam e quais servem de **Ação Extra**, uma vez por rodada. São as ações do grupo Magia. Regra no docs/06 §14, Formas em dados, teste de domínio. **Antes: o Pedro define as Formas de Magia** | 06 §3, §4, §14, 12 |
+| [ ] | F2-00 | `feat/f2-00-magic` | Magia: o que é uma Forma de Magia, a lista completa e o efeito de cada uma; os Aspectos mágicos que as ensinam, como Conjurador e Domador; como se aprendem, quanto custam e quais servem de **Ação Extra**, uma vez por rodada. São as ações do grupo Magia. Regra no docs/06 §14, Formas em dados, teste de domínio. **Antes: o Pedro define as Formas de Magia** | 06 §3, §4, §14, 12 |
 | [ ] | F2-01 | `feat/f2-01-combat-core` | Combate no domínio, sem tela: grade, turnos alternados, áreas, cobertura, flanco, andares, as ações fixas dos cinco grupos e os ataques que cada arma permite, Ação Extra, Reações, magia, IA, chefe com Fases e **simulador** | 06 §1–2, §4, §14, 09 |
 | [ ] | F2-02 | `feat/f2-02-combat-scene` | Combate no mapa: grade, prévia, painel de Reação, teste de tempo, efeitos por tag; grama queima, barril explode, empurrão derruba | 04, 05, 09 |
 | [ ] | F2-03 | `feat/f2-03-characters` | Criação, ficha, 72 Aspectos e 30 Defeitos em dados, Cartas de Item, companheiro criado. **Antes: o Pedro revisa as listas e escreve os Backgrounds** | 04, 06 §3, §7, §12, 07, 12 |

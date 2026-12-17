@@ -118,13 +118,13 @@ Cada ponto de Poder final vira **1 Nível de Rótulo**, ou tira 1 Nível de uma 
 - Com dois Aspectos, o golpe inicial já tem de 5 a 7 de Poder.
 
 ### Os dois Aspectos
-Cada Aspecto diz, em dados, em que situações **soma**. A ação é Cortar com uma espada: Espadas soma, Comando não, Fúria sim. O jogo já marca o melhor par, e a prévia mostra a conta. O jogador troca com um clique.
+Cada Aspecto diz, em dados, em que situações **soma**. A ação é Cortar com uma espada: Espadachim soma, Comandante não, Colérico sim. O jogo já marca o melhor par, e a prévia mostra a conta. O jogador troca com um clique.
 
 São 14 situações: golpear, atirar, magia, bloquear, esquivar, resistir, andar, esconder, perceber, falar, negociar, tratar, criar e estudar. Cada ação cai numa delas (§4). A arma (`com espada`), `feras` e `oculto` filtram. A coluna "Soma em" do [docs/12](12-aspectos-e-defeitos.md) diz quais.
 
 ### Dividir o Poder
 No livro, o jogador reparte o Poder entre vários Rótulos e alvos. O próprio livro avisa que fazer isso a todo golpe arrasta a cena (p. 39). Por isso:
-- Cada ação tem uma **divisão padrão** em dados, e cada Aspecto usado acrescenta as Condições dele. Cortar com Venenos: metade em ferimento, metade em `Envenenado`.
+- Cada ação tem uma **divisão padrão** em dados, e cada Aspecto usado acrescenta as Condições dele. Cortar com Envenenador: metade em ferimento, metade em `Envenenado`.
 - Ações com dois efeitos têm três escolhas rápidas antes da rolagem: **tudo no primeiro, metade e metade, tudo no segundo**.
 - Num **Sucesso Crítico**, o jogo abre a divisão livre, ponto a ponto, entre os efeitos e alvos que a ação permite.
 - Só aparecem Rótulos que combinam com a ação: sem lâmina, não há corte.
@@ -155,9 +155,9 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 | **Objetivo** | 1, com 6 marcos de Avanço e 6 de Abandono (§5) | 1 |
 | **Treinos** | 2 espaços | 2 |
 
-**Aspecto** é o que ele sabe, faz ou tem. O jogador **escolhe de uma lista**, porque o programa precisa saber o que cada um faz. O nome do Tema é livre, e o tipo dele (p. 22) serve de inspiração na tela: Capacidade, Conhecimento, Classe, Povo, Devoção, História, Missão, Social, Personalidade, Natureza, Serviço ou Mistério.
+**Aspecto** é o que ele é ou sabe fazer, e **o nome diz isso**: Espadachim, Herbalista, Acrobata (Pedro, 17/12/2026). O jogador **escolhe de uma lista**, porque o programa precisa saber o que cada um faz. O nome do Tema é livre, e o tipo dele (p. 22) serve de inspiração na tela: Capacidade, Conhecimento, Classe, Povo, Devoção, História, Missão, Social, Personalidade, Natureza, Serviço ou Mistério.
 
-**Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. **As ações são as mesmas para todos** (§4): `Espadas 2` soma +2 ao cortar com uma espada, e quem não tem o Aspecto corta sem esse bônus. Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras. Efeitos específicos de magia vêm das **Formas de Magia** (§14).
+**Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. **As ações são as mesmas para todos** (§4): `Espadachim 2` soma +2 ao cortar com uma espada, e quem não tem o Aspecto corta sem esse bônus. Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras. Efeitos específicos de magia vêm das **Formas de Magia** (§14).
 
 | Nível | 1 | 2 | 3 | 4 | 5 | 6 |
 |-------|---|---|---|---|---|---|
@@ -602,7 +602,7 @@ A moeda é a **Prata** (p. 20), no lugar do Eiro.
 
 > **Pratas = Níveis dos Rótulos positivos × 30 − Níveis dos negativos × 10**
 
-Uma espada `Afiada 2`, `Flamejante 2` e `Lascada 2` custa 100. Postura, Laço com o lojista, estoque e *Barganha* mudam o valor final.
+Uma espada `Afiada 2`, `Flamejante 2` e `Lascada 2` custa 100. Postura, Laço com o lojista, estoque e *Negociante* mudam o valor final.
 
 | Compra | Para que serve |
 |--------|----------------|
@@ -618,10 +618,10 @@ Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
 
 | Tipo | Como funciona | No jogo |
 |------|---------------|---------|
-| Com nome de **Forma** (`Magia de Fogo`) | mais fundo, uma coisa só | **é como os nossos funcionam**: Fogo, Raio, Cura… |
+| Com nome de **Forma** (`Magia de Fogo`) | mais fundo, uma coisa só | **é como os nossos funcionam**: Piromante, Eletromante, Curandeiro… |
 | Com nome de **Escola** (`Elementarista`) | uma Forma nova a cada Nível | depois da v1.0.0 |
 
-**Formas de Magia** (Pedro, 16/12/2026): alguns Aspectos mágicos, como Conjurar e Companheiro animal, permitem **aprender Formas de Magia**, e é a Forma que produz um efeito específico. As Formas que o personagem conhece são o grupo **Magia** das ações (§4). A lista completa, como se aprendem, o que cada uma faz, quanto custa e quais servem de Ação Extra: tarefa **F2-00** do [docs/10](10-plano.md).
+**Formas de Magia** (Pedro, 16/12/2026): alguns Aspectos mágicos, como Conjurador e Domador, permitem **aprender Formas de Magia**, e é a Forma que produz um efeito específico. As Formas que o personagem conhece são o grupo **Magia** das ações (§4). A lista completa, como se aprendem, o que cada uma faz, quanto custa e quais servem de Ação Extra: tarefa **F2-00** do [docs/10](10-plano.md).
 
 **Os quatro Métodos da Mana** (p. 63) dizem como a Forma chega ao mapa:
 
@@ -636,12 +636,12 @@ Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
 
 | Escola | Aspectos do jogo, proposta |
 |--------|----------------------------|
-| Elementarística | Fogo, Raio, Gelo, Vento, Chuva |
-| Ilusão | Ilusão, Sombra |
-| Taumaturgia | Cura, Luz, Bênção, Exorcismo, Santuário, Barreira, Runas |
-| Conjuração | Conjurar, Companheiro animal, Passo |
-| Arcanismo | Arcano, Telecinese, Tempo, Drenar |
-| Druidas, fora das Escolas | Raízes, Ervas, Espinhos, Enxame, Forma de fera |
+| Elementarística | Piromante, Eletromante, Criomante, Aeromante, Chamador da chuva |
+| Ilusão | Ilusionista, Sombrio |
+| Taumaturgia | Curandeiro, Iluminado, Abençoador, Exorcista, Protetor, Abjurador, Runista |
+| Conjuração | Conjurador, Domador, Teleportador |
+| Arcanismo | Arcanista, Telecinético, Cronomante, Drenador |
+| Druidas, fora das Escolas | Enraizador, Herbalista, Semeador, Enxameador, Metamorfo |
 
 ### Custo da magia
 **A magia custa o Poder que você põe nela** (Pedro, 16/12/2026). Cada ponto de Poder gasto vira 1 Nível de `Drenado`, que desconta do Espírito.
@@ -662,11 +662,11 @@ Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
 - **Uma Forma de Magia que sirva para reagir** (F2-00) segue a mesma conta: anular 5 Níveis custa 5.
 - **Curar com magia** também: tirar 4 Níveis de um ferimento custa 4 de Espírito.
 - **Itens que reforçam**, como um cajado, somam de graça, mas no máximo o mesmo tanto de Poder gasto *(proposta)*. Sem isso, gastar 1 ponto com um bom cajado seria sempre a melhor magia.
-- **Um Aspecto mágico que soma numa ação de outro grupo**, como Raízes ao bloquear, não gasta Mana.
+- **Um Aspecto mágico que soma numa ação de outro grupo**, como Enraizador ao bloquear, não gasta Mana.
 - **Gastar tudo é possível.** Se o Espírito chegar a 0, vem a Rolagem de Morte. O jogo pede confirmação antes.
 - Inimigos pagam igual. Os que usam magia têm o Espírito mais alto, escrito nos dados.
 
-Com 12 de Espírito, isso dá de 2 a 3 magias cheias por luta, ou várias pequenas. Subir o Espírito ao passar de Nível, *Guarnecido*, *Maestria*, *Meditação* e *Drenar* são os jeitos de durar mais.
+Com 12 de Espírito, isso dá de 2 a 3 magias cheias por luta, ou várias pequenas. Subir o Espírito ao passar de Nível, *Guarnecido*, *Maestria*, *Asceta* e *Drenador* são os jeitos de durar mais.
 
 - Em troca do custo, magia tem **+2 no Poder disponível** e **altera o terreno** (Pedro): a área vira zona com a tag do elemento por 2 rodadas.
 - **Falha Crítica**: a magia volta em quem a fez, como no card do Fogo.

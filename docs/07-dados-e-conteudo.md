@@ -86,9 +86,9 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
 **Aspecto** (`data/aspects/sorcerer.json`)
 ```json
 {
-  "id": "fire",
+  "id": "pyromancer",
   "archetype": "sorcerer",
-  "name_key": "aspect.fire.name",
+  "name_key": "aspect.pyromancer.name",
   "tags": ["fire"],
   "magic": true,
   "school": "elementalism",
@@ -98,7 +98,7 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
   "learn_needs": ["teacher", "grimoire", "bond"]
 }
 ```
-`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)), e pode filtrar pela arma: Espadas tem `{ "situation": "strike", "weapon": "sword" }`. `applies` são as Condições que ele acrescenta à divisão do Poder. `abilities` são as que o jogo oferece nos Níveis 3 e 6.
+`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)), e pode filtrar pela arma: Espadachim tem `{ "situation": "strike", "weapon": "sword" }`. `applies` são as Condições que ele acrescenta à divisão do Poder. `abilities` são as que o jogo oferece nos Níveis 3 e 6.
 
 **Condição** (`data/conditions/body.json`)
 ```json
