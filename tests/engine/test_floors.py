@@ -158,3 +158,26 @@ def test_live_objects_follow_their_floor_look(canvas: Canvas) -> None:
     # No andar de baixo, metade do tamanho em torno do centro e mais escuro.
     assert shot.get_at((36, 24))[:3] == (128, 0, 0)
     assert shot.get_at((24, 24))[:3] == (0, 0, 0)
+
+
+def test_a_piece_of_the_floor_matches_the_same_piece_of_the_whole(
+    tmp_path: Path, baker: FloorBaker
+) -> None:
+    noise = Image.effect_noise((40, 40), 60).convert("RGB")
+    art(tmp_path, "textures/grass", noise)
+    art(tmp_path, "textures/dirt", Image.new("RGB", (32, 32), RED))
+    mask = Image.radial_gradient("L").resize((30, 15)).convert("RGBA")
+    art(tmp_path, "maps/test/paint_0", mask)
+    art(tmp_path, "props/rock", Image.new("RGBA", (10, 10), BLUE))
+    recipe = FloorRecipe(
+        (2.5, 1.25),
+        base_texture="textures/grass",
+        paint_mask="maps/test/paint_0",
+        paint_textures=("textures/dirt",),
+        stamps=(StampRecipe("props/rock", (1.2, 0.6), (0.5, 0.5), rotation=30),),
+    )
+
+    whole = pygame.surfarray.array3d(baker.fuse(recipe)).astype(int)
+    piece = pygame.surfarray.array3d(baker.fuse(recipe, (37, 11, 30, 25))).astype(int)
+
+    assert abs(piece - whole[37:67, 11:36]).max() <= 3
