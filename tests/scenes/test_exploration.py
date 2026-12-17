@@ -26,8 +26,7 @@ def scene(game: app.Game) -> ExplorationScene:
 
 
 def press(game: app.Game, name: str, kind: int = pygame.KEYDOWN) -> None:
-    action = game.inputs.translate(pygame.event.Event(kind, key=pygame.key.key_code(name)))
-    if action is not None:
+    for action in game.inputs.translate(pygame.event.Event(kind, key=pygame.key.key_code(name))):
         game.scenes.handle(action)
 
 

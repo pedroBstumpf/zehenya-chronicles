@@ -15,7 +15,7 @@ from zehenya.content.loader import ContentRepository, load
 from zehenya.engine import loop
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.canvas import Canvas, Color
-from zehenya.engine.input import InputMap
+from zehenya.engine.input import Bindings, InputMap
 from zehenya.engine.scenes import SceneManager
 from zehenya.presentation.context import GameContext
 from zehenya.scenes.exploration.scene import ExplorationScene
@@ -63,7 +63,8 @@ def build_game(
     fonts = {role: FontRole(**spec) for role, spec in content.document("config/fonts").items()}
     theme = Theme(canvas, assets, content.document("config/palette"), fonts)
     keys = content.document("config/input")
-    inputs = InputMap(keys["keys"], keys["mouse"])
+    editor = Bindings(keys["editor"]["keys"], keys["editor"]["mouse"])
+    inputs = InputMap(keys["keys"], keys["mouse"], [editor])
     context = GameContext(content, SceneManager(), theme, inputs)
     context.scenes.register("title", lambda: TitleScene(context))
     context.scenes.push("title")

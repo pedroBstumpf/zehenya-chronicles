@@ -24,5 +24,30 @@
     "cancel": "right",
     "zoom_in": "wheel_up",
     "zoom_out": "wheel_down"
+  },
+  "editor": {
+    "keys": {
+      "editor_select": ["v"],
+      "editor_pan": ["m"],
+      "editor_wall": ["w"],
+      "editor_zone": ["z"],
+      "editor_base": ["g"],
+      "editor_brush": ["b"],
+      "editor_asset": ["a"],
+      "editor_link": ["l"],
+      "editor_point": ["p"],
+      "editor_add_floor": ["ctrl+n"],
+      "editor_undo": ["ctrl+z"],
+      "editor_redo": ["ctrl+y"],
+      "editor_save": ["ctrl+s"],
+      "editor_test": ["f5"],
+      "editor_delete": ["delete", "backspace"],
+      "editor_rotate_left": [","],
+      "editor_rotate_right": ["."],
+      "editor_smaller": ["["],
+      "editor_bigger": ["]"],
+      "editor_flip": ["h"]
+    },
+    "mouse": {"editor_pan": "middle"}
   }
 }
