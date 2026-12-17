@@ -47,8 +47,8 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 │     quadrados alcançáveis pintados e a área do golpe     │
 │                                                          │
 │                                  ┌─────────────────────┐ │
-│                                  │ Esmagar · maça      │ │
-│                                  │ Martelo 3 · [Fúria]▾│ │
+│                                  │ Esmagar · Cruzado 3 │ │
+│                                  │ com [Colérico 2] ▾  │ │
 │                                  │ +2 um andar acima   │ │
 │                                  │ Poder 7 · Parc.+ 93%│ │
 │                                  │ ! Congelado quebra  │ │

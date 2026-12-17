@@ -191,7 +191,7 @@ As missões aparecem na mesma tela, separadas das suas metas.
 ## Diálogo
 - Falas de até 30 palavras; até 4 escolhas.
 - Escolha que exige rolagem mostra os Aspectos que entram, o Laço, a Postura e a chance.
-- Escolha indisponível aparece só quando ensina algo ("Precisa de alguém com Runas").
+- Escolha indisponível aparece só quando ensina algo ("Precisa de alguém que seja Runista").
 - Todo NPC com nome quer alguma coisa.
 - A fala muda com a hora, a estação e os rumores, por condições, sem diálogo próprio para cada caso.
 

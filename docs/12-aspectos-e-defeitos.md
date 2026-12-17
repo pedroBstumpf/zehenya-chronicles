@@ -8,109 +8,109 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 ### Guerreiro
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Espadas** | golpear e bloquear, com espada | — |
-| **Machados** | golpear com machado | — |
-| **Lanças** | golpear e esquivar, com lança | — |
-| **Escudos** | golpear e bloquear, com escudo | — |
-| **Armadura** | bloquear e resistir, com armadura | — |
-| **Sobrevivência** | tratar, perceber | — |
-| **Comando** | falar, resistir | `Inspirado`, nos aliados em volta |
-| **Fúria** | golpear, resistir | `Furioso`, em si: soma ao atacar e subtrai ao reagir |
+| **Espadachim** | golpear e bloquear, com espada | — |
+| **Machadeiro** | golpear com machado | — |
+| **Lanceiro** | golpear e esquivar, com lança | — |
+| **Escudeiro** | golpear e bloquear, com escudo | — |
+| **Blindado** | bloquear e resistir, com armadura | — |
+| **Sobrevivente** | tratar, perceber | — |
+| **Comandante** | falar, resistir | `Inspirado`, nos aliados em volta |
+| **Colérico** | golpear, resistir | `Furioso`, em si: soma ao atacar e subtrai ao reagir |
 
 ### Ladrão
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Adagas** | golpear e esquivar, com adaga | — |
-| **Venenos** | golpear, atirar, criar | `Envenenado`: Condição Crescente, +1 Nível por rodada até ser tratada |
-| **Acrobacia** | esquivar, andar | — |
-| **Furtar** | esconder | — |
-| **Furtividade** | esconder, golpear oculto | — |
-| **Lábia** | falar | `Distraído`, que pesa na Mente |
-| **Armadilhas** | criar, perceber | `Preso`, em quem cai na armadilha |
-| **Disfarce** | esconder, falar | — |
+| **Apunhalador** | golpear e esquivar, com adaga | — |
+| **Envenenador** | golpear, atirar, criar | `Envenenado`: Condição Crescente, +1 Nível por rodada até ser tratada |
+| **Acrobata** | esquivar, andar | — |
+| **Gatuno** | esconder | — |
+| **Sorrateiro** | esconder, golpear oculto | — |
+| **Trapaceiro** | falar | `Distraído`, que pesa na Mente |
+| **Armadilheiro** | criar, perceber | `Preso`, em quem cai na armadilha |
+| **Impostor** | esconder, falar | — |
 
 ### Arqueiro
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Arco** | atirar com arco | — |
-| **Besta** | atirar com besta | — |
-| **Arremesso** | atirar, ao arremessar | — |
-| **Mira** | atirar, perceber | — |
-| **Falcoaria** | perceber, feras | `Cego`: o falcão ataca os olhos |
-| **Flecha incendiária** | atirar | tag `fogo`, sem gastar Mana |
-| **Rastreio** | perceber, feras | — |
-| **Emboscada** | golpear oculto, atirar oculto | — |
+| **Flecheiro** | atirar com arco | — |
+| **Besteiro** | atirar com besta | — |
+| **Arremessador** | atirar, ao arremessar | — |
+| **Certeiro** | atirar, perceber | — |
+| **Falcoeiro** | perceber, feras | `Cego`: o falcão ataca os olhos |
+| **Incendiário** | atirar | tag `fogo`, sem gastar Mana |
+| **Batedor** | perceber, feras | — |
+| **Emboscador** | golpear oculto, atirar oculto | — |
 
 ### Druida
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Raízes** ✦ | magia, bloquear | `Preso`: não anda até vencer o Nível |
-| **Ervas** ✦ | tratar, criar | — |
-| **Espinhos** ✦ | magia | chão com espinhos, que fere quem termina o turno nele |
-| **Chuva** ✦ | magia | `Molhado`, numa área; apaga o fogo |
-| **Enxame** ✦ | magia | `Cego`; atinge a Mente |
-| **Companheiro animal** ✦ | feras | ensina Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)) |
-| **Forma de fera** ✦ | magia, golpear, andar | `Transformado`, em si: soma ao golpear e ao andar |
-| **Voz das feras** | falar, feras | — |
+| **Enraizador** ✦ | magia, bloquear | `Preso`: não anda até vencer o Nível |
+| **Herbalista** ✦ | tratar, criar | — |
+| **Semeador** ✦ | magia | chão com espinhos, que fere quem termina o turno nele |
+| **Chamador da chuva** ✦ | magia | `Molhado`, numa área; apaga o fogo |
+| **Enxameador** ✦ | magia | `Cego`; atinge a Mente |
+| **Domador** ✦ | feras | ensina Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)) |
+| **Metamorfo** ✦ | magia, golpear, andar | `Transformado`, em si: soma ao golpear e ao andar |
+| **Amigo das feras** | falar, feras | — |
 
 ### Clérigo
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Cura** ✦ | tratar, magia | — |
-| **Luz** ✦ | magia, perceber | `Cego` |
-| **Bênção** ✦ | magia, resistir | `Abençoado`, nos aliados |
-| **Exorcismo** ✦ | magia, resistir | atinge o Espírito |
-| **Martelo sagrado** | golpear com martelo ou maça | tag `luz` |
-| **Santuário** ✦ | magia, bloquear | `Protegido`, numa área |
-| **Consolo** | tratar a Mente, falar | — |
-| **Fé** | resistir, magia | — |
+| **Curandeiro** ✦ | tratar, magia | — |
+| **Iluminado** ✦ | magia, perceber | `Cego` |
+| **Abençoador** ✦ | magia, resistir | `Abençoado`, nos aliados |
+| **Exorcista** ✦ | magia, resistir | atinge o Espírito |
+| **Cruzado** | golpear com martelo ou maça | tag `luz` |
+| **Protetor** ✦ | magia, bloquear | `Protegido`, numa área |
+| **Confessor** | tratar a Mente, falar | — |
+| **Devoto** | resistir, magia | — |
 
 ### Mago
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Arcano** ✦ | magia | — |
-| **Telecinese** ✦ | magia, esquivar | — |
-| **Barreira** ✦ | magia, bloquear | `Protegido`, num aliado |
-| **Tempo** ✦ | magia | `Acelerado`, num aliado: soma ao andar e ao esquivar |
-| **Passo** ✦ | magia, esquivar | — |
-| **Runas** ✦ | magia, criar | — |
-| **Drenar** | magia | atinge o Espírito; parte do Poder pode tratar o seu `Drenado` |
-| **Erudição** | estudar, perceber | — |
+| **Arcanista** ✦ | magia | — |
+| **Telecinético** ✦ | magia, esquivar | — |
+| **Abjurador** ✦ | magia, bloquear | `Protegido`, num aliado |
+| **Cronomante** ✦ | magia | `Acelerado`, num aliado: soma ao andar e ao esquivar |
+| **Teleportador** ✦ | magia, esquivar | — |
+| **Runista** ✦ | magia, criar | — |
+| **Drenador** | magia | atinge o Espírito; parte do Poder pode tratar o seu `Drenado` |
+| **Erudito** | estudar, perceber | — |
 
 ### Feiticeiro
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Raio** ✦ | magia | tag `raio` |
-| **Fogo** ✦ | magia | `Queimadura`; tag `fogo` |
-| **Gelo** ✦ | magia, bloquear | `Congelado`, em quem está `Molhado` |
-| **Vento** ✦ | magia, esquivar | — |
-| **Ilusão** ✦ | magia, esconder | `Amedrontado`, que pesa na Mente |
-| **Conjurar** ✦ | magia | ensina Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)) |
-| **Sombra** ✦ | magia, esconder | `Cego`; atinge o Espírito |
+| **Eletromante** ✦ | magia | tag `raio` |
+| **Piromante** ✦ | magia | `Queimadura`; tag `fogo` |
+| **Criomante** ✦ | magia, bloquear | `Congelado`, em quem está `Molhado` |
+| **Aeromante** ✦ | magia, esquivar | — |
+| **Ilusionista** ✦ | magia, esconder | `Amedrontado`, que pesa na Mente |
+| **Conjurador** ✦ | magia | ensina Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)) |
+| **Sombrio** ✦ | magia, esconder | `Cego`; atinge o Espírito |
 | **Alquimista** | criar, estudar | — |
 
 ### Monge
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Punhos** | golpear e bloquear, sem arma | — |
-| **Chute voador** | golpear sem arma, andar | — |
-| **Ponto vital** | golpear sem arma | `Atordoado` |
-| **Esquiva** | esquivar | — |
-| **Meditação** | resistir | trata o seu `Drenado` |
-| **Fôlego** | resistir, andar | trata o seu `Cansado` |
-| **Corrida** | andar, esquivar | — |
-| **Serenidade** | resistir, tratar a Mente | — |
+| **Pugilista** | golpear e bloquear, sem arma | — |
+| **Chutador** | golpear sem arma, andar | — |
+| **Anatomista** | golpear sem arma | `Atordoado` |
+| **Esquivo** | esquivar | — |
+| **Asceta** | resistir | trata o seu `Drenado` |
+| **Incansável** | resistir, andar | trata o seu `Cansado` |
+| **Corredor** | andar, esquivar | — |
+| **Sereno** | resistir, tratar a Mente | — |
 
 ### Aventureiro
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Improviso** | golpear, bloquear e criar, com o que houver na Cena | — |
-| **Chicote** | golpear com chicote | — |
-| **Bombas** | atirar bombas, criar | tag `fogo` |
-| **Primeiros socorros** | tratar | — |
-| **Histórias** | falar, tratar a Mente | — |
-| **Exploração** | andar, perceber, em Desafios de viagem | — |
-| **Barganha** | negociar | — |
+| **Improvisador** | golpear, bloquear e criar, com o que houver na Cena | — |
+| **Chicoteiro** | golpear com chicote | — |
+| **Granadeiro** | atirar bombas, criar | tag `fogo` |
+| **Socorrista** | tratar | — |
+| **Contador de histórias** | falar, tratar a Mente | — |
+| **Explorador** | andar, perceber, em Desafios de viagem | — |
+| **Negociante** | negociar | — |
 | **Sortudo** | bloquear, esquivar, resistir, Desafios do cenário, como pular um penhasco ou escapar de um perigo. Nunca ao atacar | — |
 
 ## Lista de Defeitos

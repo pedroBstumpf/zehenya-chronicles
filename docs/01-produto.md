@@ -75,7 +75,7 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | Termo | Significado |
 |-------|-------------|
 | Tag | Palavra com efeito em regra: `fogo`, `inflamável`, `molhado` |
-| Aspecto | O que um personagem sabe, faz ou tem. Vem de uma lista. Nível de 1 a 6. Até dois entram em cada rolagem |
+| Aspecto | O que um personagem é ou sabe fazer, e o nome diz isso: Espadachim, Herbalista. Vem de uma lista. Nível de 1 a 6. Até dois entram em cada rolagem |
 | Defeito | Aspecto negativo de um Tema. Começa no Nível 2 e subtrai sozinho quando a situação o chama |
 | Costume | Tag só de NPC que define o que ele faz em cada hora e estação |
 | Grupo | Caravana, rebanho, matilha, bando ou patrulha: um token que viaja pelo mundo |
