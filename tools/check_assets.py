@@ -3,8 +3,7 @@
 Uso: `uv run python tools/check_assets.py` (sai com erro se algo falhar) ou
 `uv run python tools/check_assets.py --missing` (lista o que ainda é provisório).
 
-Conferências que dependem de tipos de asset ainda inexistentes (texturas sem emenda,
-animados, ilustrações de mapa, `--fix`) entram com eles; veja o docs/05.
+Os animados e o `--fix` entram na F1-02; veja o docs/05.
 """
 
 import csv
@@ -13,14 +12,19 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
-from make_placeholder import ASSET_ID, PLACEHOLDER, ROOT, referenced_ids
+from make_placeholder import ASSET_ID, PLACEHOLDER, ROOT, TEXTURE_SIZE, referenced_ids
 
 IMAGE_EXTENSIONS = (".png", ".webp")
 FONT_EXTENSIONS = (".ttf", ".otf")
 MAX_BYTES = 5 * 1024 * 1024
 ASPECT_TOLERANCE = 0.01
+# Emenda visível: a diferença entre bordas opostas passa de 3x a diferença média entre
+# pixels vizinhos, mais 4 tons de cinza de folga.
+SEAM_FACTOR = 3
+SEAM_MARGIN = 4.0
 # Ordem de troca da F5-03: interface e título, retratos, kits, eventos e mapa-múndi.
 SWAP_ORDER = (
     "ui",
@@ -63,6 +67,8 @@ def check(root: Path = ROOT) -> list[str]:
             errors.append(f"asset_missing: {asset_id} (rode tools/make_placeholder.py)")
     for layer in names:
         errors += _check_layer(root, layer)
+    errors += _check_textures(root, ids, names)
+    errors += _check_map_illustrations(root, names)
     errors += _check_fonts(root)
     errors += _check_paths_in_code(root)
     return errors
@@ -111,6 +117,59 @@ def _check_layer(root: Path, layer: str) -> list[str]:
                     f"({p_width} x {p_height})"
                 )
     return errors
+
+
+def _check_textures(root: Path, ids: set[str], names: list[str]) -> list[str]:
+    """Texturas de pincel: 512 x 512 px e sem emenda ao se repetirem (docs/14 §11)."""
+    errors = []
+    for asset_id in sorted(i for i in ids if i.startswith("textures/")):
+        path = _resolve(root, names, asset_id)
+        if path is None:
+            continue
+        relative = path.relative_to(root / "assets").as_posix()
+        with Image.open(path) as image:
+            gray = np.asarray(image.convert("L"), dtype=np.float32)
+        if gray.shape != (TEXTURE_SIZE, TEXTURE_SIZE):
+            height, width = gray.shape
+            errors.append(f"{relative}: textura precisa ter 512 x 512 px ({width} x {height})")
+            continue
+        for axis, edges in ((1, "esquerda e direita"), (0, "de cima e de baixo")):
+            inner = float(np.abs(np.diff(gray, axis=axis)).mean())
+            edge = float(np.abs(np.take(gray, 0, axis=axis) - np.take(gray, -1, axis=axis)).mean())
+            if edge > SEAM_FACTOR * inner + SEAM_MARGIN:
+                errors.append(f"{relative}: emenda visível entre as bordas {edges}")
+    return errors
+
+
+def _check_map_illustrations(root: Path, names: list[str]) -> list[str]:
+    """As ilustrações de andar de um mapa: o mesmo tamanho e a proporção do mapa."""
+    errors = []
+    for path in sorted((root / "data" / "maps").glob("*.json")):
+        game_map = json.loads(path.read_text(encoding="utf-8"))
+        images = [
+            f["base"]["image"] for f in game_map["floors"] if "image" in (f.get("base") or {})
+        ]
+        sizes = {}
+        for asset_id in images:
+            found = _resolve(root, names, asset_id)
+            if found is not None:
+                sizes[asset_id] = _size(found)
+        if len(set(sizes.values())) > 1:
+            listed = ", ".join(f"{i} ({w} x {h})" for i, (w, h) in sizes.items())
+            errors.append(f"mapa '{game_map['id']}': ilustrações com tamanhos diferentes: {listed}")
+        map_ratio = game_map["size"][0] / game_map["size"][1]
+        for asset_id, (width, height) in sizes.items():
+            if abs(width / height - map_ratio) > ASPECT_TOLERANCE * map_ratio:
+                errors.append(
+                    f"mapa '{game_map['id']}': {asset_id} ({width} x {height}) não tem a "
+                    f"proporção do mapa ({game_map['size'][0]} x {game_map['size'][1]} m)"
+                )
+    return errors
+
+
+def _resolve(root: Path, names: list[str], asset_id: str) -> Path | None:
+    """O arquivo que o jogo vai usar: o da primeira camada que tiver o id."""
+    return next((p for layer in names if (p := find(root, layer, asset_id))), None)
 
 
 def _check_fonts(root: Path) -> list[str]:

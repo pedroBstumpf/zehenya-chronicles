@@ -110,4 +110,52 @@ def test_asset_paths_in_code_or_data_fail(root: Path) -> None:
 def test_missing_lists_what_is_still_placeholder(root: Path) -> None:
     add_art(root, "ui/panel", (96, 96))
 
-    assert check_assets.missing(root) == ["ui/title_background  (1920 x 1080 px)"]
+    lines = check_assets.missing(root)
+
+    assert lines[0] == "ui/title_background  (1920 x 1080 px)"
+    assert not any(line.startswith("ui/panel") for line in lines)
+
+
+def test_placeholder_textures_repeat_without_a_seam(root: Path) -> None:
+    texture = make_placeholder.texture("textures/forest/grass")
+
+    assert texture.size == (512, 512)
+    assert check_assets.check(root) == []
+
+
+def test_texture_with_a_seam_or_the_wrong_size_fails(root: Path) -> None:
+    add_art(root, "textures/forest/grass", (512, 512))
+    gradient = Image.linear_gradient("L").resize((512, 512)).rotate(90)  # clareia para a direita
+    gradient.convert("RGB").save(root / "assets" / "game" / "textures" / "forest" / "grass.webp")
+    add_art(root, "textures/forest/dirt", (256, 256))
+
+    errors = check_assets.check(root)
+
+    assert (
+        "game/textures/forest/grass.webp: emenda visível entre as bordas esquerda e direita"
+        in errors
+    )
+    assert "game/textures/forest/dirt.webp: textura precisa ter 512 x 512 px (256 x 256)" in errors
+
+
+def test_illustrations_of_a_map_have_its_size(root: Path) -> None:
+    game_map = json.loads((root / "data" / "maps" / "sandbox.json").read_text(encoding="utf-8"))
+    for number in (0, 1):
+        game_map["floors"][number]["base"] = {"image": f"maps/sandbox/floor_{number}"}
+    (root / "data" / "maps" / "sandbox.json").write_text(json.dumps(game_map), encoding="utf-8")
+    make_placeholder.generate(root / "data", root / "assets")
+
+    with Image.open(root / "assets" / "placeholder" / "maps" / "sandbox" / "floor_1.png") as upper:
+        assert upper.size == (60 * 48, 40 * 48)
+        assert upper.getpixel((0, 0))[3] == 0  # acima do andar 0, aberto fora da faixa
+    assert check_assets.check(root) == []
+
+    add_art(root, "maps/sandbox/floor_1", (300, 300))
+
+    assert any("ilustrações com tamanhos diferentes" in error for error in check_assets.check(root))
+
+
+def test_props_placeholders_have_the_size_of_the_data(root: Path) -> None:
+    with Image.open(root / "assets" / "placeholder" / "props" / "forest" / "log.png") as log:
+        assert log.size == (3 * 48, round(0.8 * 48))
+        assert log.mode == "RGBA"

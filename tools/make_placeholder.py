@@ -11,6 +11,7 @@ import re
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -51,8 +52,26 @@ SIZES = {
     "ui": (256, 256),
 }
 
+# Escala dos mapas (docs/14 §1) e da máscara de pincelada (um ponto a cada 4 px).
+PIXELS_PER_METER = 48
+MASK_STEP = 4
+TEXTURE_SIZE = 512
+
 RGB = tuple[int, int, int]
 Recipe = Callable[[dict[str, RGB]], Image.Image]
+
+# Cor do provisório pelo nome: grama verde, terra marrom. O resto sai do id.
+HINTS: dict[str, RGB] = {
+    "grass": (86, 125, 62),
+    "dirt": (120, 92, 60),
+    "leaves": (150, 105, 45),
+    "rock": (125, 122, 115),
+    "stone": (140, 138, 130),
+    "log": (110, 78, 50),
+    "wood": (140, 100, 60),
+    "bush": (60, 105, 55),
+    "water": (60, 100, 140),
+}
 
 
 def referenced_ids(data: Path = DATA) -> set[str]:
@@ -70,9 +89,41 @@ def palette(data: Path = DATA) -> dict[str, RGB]:
     return {name: _rgb(value) for name, value in raw.items()}
 
 
-def make(asset_id: str, colors: dict[str, RGB]) -> Image.Image:
+class Shapes:
+    """O que data/ diz sobre o tamanho de cada asset de mapa, em pixels."""
+
+    def __init__(self, data: Path = DATA) -> None:
+        self.props: dict[str, tuple[int, int]] = {}
+        self.floors: dict[str, tuple[tuple[int, int], int]] = {}  # tamanho e número do andar
+        self.masks: dict[str, tuple[tuple[int, int], int]] = {}  # tamanho e número de texturas
+        for path in sorted((data / "props").glob("*.json")):
+            for prop in _read(path)["entries"]:
+                self.props[prop["image"]] = _meters_to_pixels(prop["size"])
+        for path in sorted((data / "maps").glob("*.json")):
+            game_map = _read(path)
+            size = _meters_to_pixels(game_map["size"])
+            for number, floor in enumerate(game_map["floors"]):
+                if (base := floor.get("base")) and "image" in base:
+                    self.floors[base["image"]] = (size, number)
+                if paint := floor.get("paint"):
+                    mask_size = (-(-size[0] // MASK_STEP), -(-size[1] // MASK_STEP))
+                    self.masks[paint["mask"]] = (mask_size, len(paint["textures"]))
+
+
+def make(asset_id: str, colors: dict[str, RGB], shapes: Shapes | None = None) -> Image.Image:
+    shapes = shapes or Shapes()
     recipe = RECIPES.get(asset_id)
-    return recipe(colors) if recipe else generic(asset_id)
+    if recipe:
+        return recipe(colors)
+    if asset_id.startswith("textures/"):
+        return texture(asset_id)
+    if asset_id in shapes.props:
+        return prop(asset_id, shapes.props[asset_id])
+    if asset_id in shapes.floors:
+        return floor_illustration(asset_id, *shapes.floors[asset_id])
+    if asset_id in shapes.masks:
+        return paint_mask(asset_id, *shapes.masks[asset_id])
+    return generic(asset_id)
 
 
 def panel(colors: dict[str, RGB]) -> Image.Image:
@@ -115,11 +166,64 @@ def generic(asset_id: str) -> Image.Image:
     draw.rectangle(
         (0, 0, width - 1, height - 1), outline=(20, 20, 20, 255), width=max(1, width // 64)
     )
-    name = asset_id.rsplit("/", 1)[-1]
-    initials = "".join(part[0] for part in name.split("_") if part)[:3].upper()
-    font = ImageFont.load_default(size=min(width, height) // 3)
-    draw.text((width / 2, height / 2), initials, fill=(245, 240, 230, 255), font=font, anchor="mm")
+    _initials(draw, asset_id, (width, height))
     return image
+
+
+def texture(asset_id: str) -> Image.Image:
+    """Manchas largas e grão fino, que se repetem sem emenda: o ruído é periódico."""
+    rng = _rng(asset_id)
+    size = TEXTURE_SIZE
+    shade = 0.8 + 0.35 * (_periodic_noise(rng, size, 8) - 0.5)
+    shade += 0.2 * (_periodic_noise(rng, size, 64) - 0.5) + 0.06 * (rng.random((size, size)) - 0.5)
+    pixels = np.array(_color(asset_id), dtype=np.float32) * shade[..., None]
+    return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8), "RGB")
+
+
+def prop(asset_id: str, size: tuple[int, int]) -> Image.Image:
+    """Peça com fundo transparente, no tamanho que os dados pedem (metros x 48 px)."""
+    width, height = size
+    color = _color(asset_id)
+    image = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle(
+        (0, 0, width - 1, height - 1),
+        radius=min(width, height) // 4,
+        fill=(*color, 255),
+        outline=tuple(c // 2 for c in color),
+        width=max(2, min(width, height) // 24),
+    )
+    _initials(draw, asset_id, size)
+    return image
+
+
+def floor_illustration(asset_id: str, size: tuple[int, int], number: int) -> Image.Image:
+    """Andar com grade de 1 m, que mostra a escala e a paralaxe. Acima do 0, só uma faixa."""
+    width, height = size
+    color = _color(asset_id)
+    image = Image.new("RGBA", size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    top, bottom = (0, height) if number == 0 else (int(height * 0.4), int(height * 0.6))
+    draw.rectangle((0, top, width - 1, bottom - 1), fill=(*color, 255))
+    for meters, x in enumerate(range(0, width, PIXELS_PER_METER)):
+        line = (0, 0, 0, 90 if meters % 5 == 0 else 35)
+        draw.line((x, top, x, bottom - 1), fill=line)
+    for meters, y in enumerate(range(0, height, PIXELS_PER_METER)):
+        if top <= y < bottom:
+            draw.line((0, y, width - 1, y), fill=(0, 0, 0, 90 if meters % 5 == 0 else 35))
+    return image
+
+
+def paint_mask(asset_id: str, size: tuple[int, int], textures: int) -> Image.Image:
+    """Manchas suaves, um canal por textura (R, G, B, A); canal sem textura fica vazio."""
+    rng = _rng(asset_id)
+    width, height = size
+    channels = np.zeros((height, width, 4), dtype=np.uint8)
+    for channel in range(textures):
+        cells = rng.random((max(2, height // 40), max(2, width // 40))).astype(np.float32)
+        noise = np.asarray(Image.fromarray(cells, "F").resize(size, Image.Resampling.BICUBIC))
+        channels[..., channel] = (np.clip((noise - 0.6) * 5, 0, 1) * 255).astype(np.uint8)
+    return Image.fromarray(channels, "RGBA")
 
 
 RECIPES: dict[str, Recipe] = {
@@ -133,6 +237,7 @@ def generate(data: Path = DATA, assets: Path = ASSETS) -> list[str]:
     out = assets / PLACEHOLDER
     ids = sorted(referenced_ids(data))
     colors = palette(data)
+    shapes = Shapes(data)
     wanted = {out / f"{asset_id}{EXTENSION}" for asset_id in ids}
     for old in out.rglob("*") if out.is_dir() else ():
         if old.is_file() and old not in wanted:
@@ -140,7 +245,7 @@ def generate(data: Path = DATA, assets: Path = ASSETS) -> list[str]:
     for asset_id in ids:
         path = out / f"{asset_id}{EXTENSION}"
         path.parent.mkdir(parents=True, exist_ok=True)
-        make(asset_id, colors).save(path)
+        make(asset_id, colors, shapes).save(path)
     return ids
 
 
@@ -153,6 +258,44 @@ def _strings(value: object) -> Iterator[str]:
     elif isinstance(value, list):
         for item in value:
             yield from _strings(item)
+
+
+def _read(path: Path) -> Any:  # noqa: ANN401  (JSON de data/, já conferido pelo check_content)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _meters_to_pixels(size: list[float]) -> tuple[int, int]:
+    return max(1, round(size[0] * PIXELS_PER_METER)), max(1, round(size[1] * PIXELS_PER_METER))
+
+
+def _rng(asset_id: str) -> np.random.Generator:
+    """Sorte com semente no id: o mesmo id dá sempre a mesma imagem."""
+    return np.random.default_rng(int.from_bytes(hashlib.sha256(asset_id.encode()).digest()[:8]))
+
+
+def _color(asset_id: str) -> RGB:
+    name = asset_id.rsplit("/", 1)[-1]
+    for word, color in HINTS.items():
+        if word in name:
+            return color
+    digest = hashlib.sha256(asset_id.encode()).digest()
+    return 60 + digest[0] % 120, 60 + digest[1] % 120, 60 + digest[2] % 120
+
+
+def _periodic_noise(rng: np.random.Generator, size: int, cells: int) -> np.ndarray:
+    """Ruído suave de `size` px que se repete: a grade sorteada é ampliada já repetida."""
+    grid = np.tile(rng.random((cells, cells)).astype(np.float32), (3, 3))
+    big = Image.fromarray(grid, "F").resize((3 * size, 3 * size), Image.Resampling.BICUBIC)
+    return np.asarray(big)[size : 2 * size, size : 2 * size]
+
+
+def _initials(draw: ImageDraw.ImageDraw, asset_id: str, size: tuple[int, int]) -> None:
+    name = asset_id.rsplit("/", 1)[-1]
+    initials = "".join(part[0] for part in name.split("_") if part)[:3].upper()
+    font = ImageFont.load_default(size=max(8, min(size) // 3))
+    draw.text(
+        (size[0] / 2, size[1] / 2), initials, fill=(245, 240, 230, 255), font=font, anchor="mm"
+    )
 
 
 def _rgb(value: str) -> RGB:
