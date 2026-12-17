@@ -47,17 +47,18 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 │     quadrados alcançáveis pintados e a área do golpe     │
 │                                                          │
 │                                  ┌─────────────────────┐ │
-│                                  │ Fogo 3 · Projetar   │ │
-│                                  │ com [Arcano 2] ▾    │ │
+│                                  │ Esmagar · maça      │ │
+│                                  │ Martelo 3 · [Fúria]▾│ │
 │                                  │ +2 um andar acima   │ │
 │                                  │ Poder 7 · Parc.+ 93%│ │
-│                                  │ ! grama vai queimar │ │
-│ Pedro C 9/12 M 12/12 E 8/12 ◆ ◆ └─────────────────────┘ │
+│                                  │ ! Congelado quebra  │ │
+│ Pedro C 9/12 M 12/12 E 8/12 ◆ ◆  └─────────────────────┘ │
+│ [Itens] [Combate] [Magia] [Movimento] [Interação]        │
 └──────────────────────────────────────────────────────────┘
 ```
 **Regra de ouro**: antes de confirmar, o jogador vê a chance, o Poder e **cada tag que vai reagir**, com o motivo. É assim que ele aprende o sistema. A tela também mostra **distância, alcance, cobertura e andar**, sempre antes do clique. O movimento pode ser desfeito até a próxima ação.
 
-**Os dois Aspectos**: a ação traz o primeiro; o segundo já vem escolhido, e o `▾` troca entre os que apoiam. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu.
+**Ações**: as mesmas para todos, nos cinco grupos da barra de baixo ([docs/06 §4](06-sistemas-de-jogo.md#ações)); em Combate, só os ataques que a arma permite. **Os dois Aspectos**: o par que mais soma já vem escolhido, e o `▾` troca entre os que cabem. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu.
 
 ### Painel de Reação
 Abre quando um personagem do jogador é alvo. O jogo espera o tempo que for preciso pela escolha.
@@ -67,12 +68,11 @@ Abre quando um personagem do jogador é alvo. O jogo espera o tempo que for prec
 │ Iara reage (2ª na rodada: −2). Mordida: 5      │
 │ [1 Resistir]   [2 Bloquear]     [3 Esquivar]   │
 │  recebe 4       recebe 3/2/0/0   35% ilesa     │
-│ [4 Aparar]                                     │
-│  recebe 3/1/0/0        Teste de tempo: normal  │
+│                        Teste de tempo: normal  │
 └────────────────────────────────────────────────┘
         ▒▒▒▒▒▒▒▒▒▒▒▒░░░░██░░░░▒▒▒▒▒▒▒▒▒▒   ← depois da escolha
 ```
-- Teclas `1` a `9` escolhem; `Espaço` repete a última Reação e também para o marcador.
+- As três Reações são as mesmas para todos. Teclas `1` a `3` escolhem; `Espaço` repete a última Reação e também para o marcador.
 - Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e já conta o cansaço da Reação. O resultado do tempo aparece em palavras e em número, não só em cor.
 
 ## Catálogo de componentes
@@ -117,7 +117,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F2-03 | |
 | `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F2-03 | |
 | `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F2-03 | |
-| `TabBar` | Abas com filete dourado na ativa | Ficha, opções | F2-03 | |
+| `TabBar` | Abas com filete dourado na ativa | Grupos de ações no combate, ficha, opções | F2-02 | |
 | `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F2-02 | |
 | `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | |
 | `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F2-02 | |

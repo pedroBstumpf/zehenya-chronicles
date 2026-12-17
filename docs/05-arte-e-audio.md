@@ -129,7 +129,7 @@ Tudo por código, igual para todos:
 | Bordas trocáveis | Elite, chefe e corrompido sem nova arte |
 | Matiz ajustado por código | Segunda variação de cada família de inimigos |
 | Assets por bioma | Um conjunto serve a todos os mapas da região; girar, espelhar e mudar a cor multiplica |
-| Efeitos por tag | Toda forma de ação usa os mesmos |
+| Efeitos por tag | Toda ação usa os mesmos |
 
 Na criação, o jogador escolhe entre **12 retratos**, uma borda e uma cor.
 

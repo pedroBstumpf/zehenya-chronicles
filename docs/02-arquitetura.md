@@ -42,7 +42,7 @@ sequenceDiagram
   participant C as Cena de exploração
   participant D as domain.combat
   participant V as Animador de eventos
-  J->>C: escolhe Projetar + Fogo no alvo
+  J->>C: escolhe Cortar + Espadas no alvo
   C->>D: preview(estado, comando)
   D-->>C: chance, Poder, tags que reagem
   J->>C: confirma

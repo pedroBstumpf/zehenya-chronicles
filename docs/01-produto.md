@@ -42,7 +42,7 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | Mapas de encontro | 6 modelos | 2 por região aberta, com variação de objetos, inimigos e clima |
 | Companheiros prontos | 4 | NPCs com Nível, história e Questline próprios. O jogador também pode **criar** os seus. Grupo de 2 a 5, contando o protagonista |
 | Aspectos | 72, oito por arquétipo | Lista no [docs/06 §3](12-aspectos-e-defeitos.md#lista-de-aspectos); mais 30 Defeitos |
-| Formas de ação | 8 | Genéricas: mudam conforme o Aspecto |
+| Grupos de ações | 5 | Itens, Combate, Magia, Movimento e Interação, iguais para todos; o Aspecto só muda o Modificador |
 | Habilidades | 15 | Das 29 do livro; as outras na `v1.2.0` ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)) |
 | Inimigos | 12 | 4 por região aberta. A tag `corrompido` cria as versões do fim do jogo |
 | Chefes | 4, e 1 menor | 3 tenentes com 2 Fases, o final com 3, e o Minotauro |
@@ -107,7 +107,8 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | Desafio | Obstáculo de Nível 4 a 24, vencido pela soma do Poder do grupo |
 | Rolagem de Sorte | 3d6, cada um valendo −2, 0 ou +2. Para o que depende do acaso |
 | Cicatriz | Marca de quem quase morreu: um preço, uma força e 1 PE |
-| Forma de ação | Como um Aspecto age no mapa: golpear, projetar, espalhar… |
+| Ação | O que qualquer personagem pode fazer, em cinco grupos fixos: Itens, Combate, Magia, Movimento e Interação |
+| Forma de Magia | Magia que o personagem aprendeu e que produz um efeito específico. São as ações do grupo Magia |
 | Habilidade | Talento do livro ligado a um Aspecto nos Níveis 3 e 6: Rapidez, Precisão, Contra-Ataque… |
 | Vantagem | +2 por passo de diferença; Desvantagem, −2 |
 | Região | Grupo de hexágonos com um bioma |
