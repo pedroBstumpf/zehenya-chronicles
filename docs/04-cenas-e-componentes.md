@@ -6,7 +6,7 @@
 | `title` | Novo jogo, continuar, carregar, opções | F0-04 |
 | `map_editor` | Ferramenta de produção, aberta com `--editor` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
 | `character_creation` | Cartão, Histórico, 3 Temas, pontos, mochila e ponto de partida | F2-03 |
-| `exploration` | Mapa local, com os modos explorar, diálogo e combate | F1-03 |
+| `exploration` | Mapa local, com os modos explorar, diálogo e combate. Até haver novo jogo, abre com `--map <id>`, por cima do título | F1-01 |
 | `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | F2-03 |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
@@ -83,12 +83,12 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 |------------|-----|----------------|--------|---|
 | `Canvas` | Única porta de desenho: abre a janela; desenha imagens com recorte, escala, cor, transparência e multiplicação (névoa) pela placa de vídeo | Todas | F0-03 | ✓ |
 | `SceneManager`, `Scene` | Pilha de cenas, pedidas pelo nome | Todas | F0-04 | ✓ |
-| `InputMap` | Tecla e clique → ação; o movimento do mouse vira `point` | Todas | F0-04 | ✓ |
+| `InputMap` | Tecla, clique e roda → ação; o movimento do mouse vira `point`; `held` diz se a tecla da ação está apertada | Todas | F0-04 | ✓ |
 | `Viewport` | 1920×1080 → janela, com bordas. É a opção `logical_size` do `Canvas` | Todas | F0-04 | ✓ |
 | `AssetStore` | Acha imagem e fonte pelo id, nas camadas `game` e `placeholder`; guarda; libera o mapa anterior (`forget`). O tamanho na tela é dado no desenho | Todas | F0-04 | ✓ |
-| `Camera` | Segue, zoom, limites, tremor e conversão tela ↔ mapa por andar | Exploração, mapa-múndi, editor | F1-01 | |
-| `FloorRenderer` | Andares com paralaxe e brilho | Exploração, editor | F1-01 | |
-| `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem | Abrir mapa, editor | F1-01 | |
+| `Camera` | Segue, zoom, limites e conversão tela ↔ mapa por andar. O tremor entra com o `Tween` | Exploração, mapa-múndi, editor | F1-01 | ✓ |
+| `FloorRenderer` | Andares com paralaxe, cor e transparência por distância ao foco (`data/rules/floors.json`) | Exploração, editor | F1-01 | ✓ |
+| `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem, pela CPU, ao abrir o mapa | Abrir mapa, editor | F1-01 | ✓ |
 | `AnimatedImage` | WebP animado, tocado por `dt` | Objetos vivos, efeitos | F1-02 | |
 | `TokenSprite` | Retrato, borda, sombra, anel, barra, ícones | Mapa, ordem de turno, ficha, diálogo | F1-03 | |
 | `Tween` | Interpola valores: investida, tremor, queda | Tokens, interface, câmera | F1-03 | |
@@ -127,9 +127,9 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 ### Apresentação (`presentation/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
-| `GameContext` | Estado, portas e serviços entregues à cena | Todas | F0-06 | ✓ |
+| `GameContext` | Estado, portas e serviços entregues à cena, com o `InputMap` | Todas | F0-06 | ✓ |
 | `CharacterView` | Personagem do domínio → `TokenSprite` | Exploração, ficha, criação, loja | F1-03 | |
-| `MapView` | Mapa do domínio → andares, objetos e névoa | Exploração, editor | F1-01 | |
+| `MapView` | Mapa do domínio → andares; objetos e névoa nas F1-04 e F1-05 | Exploração, editor | F1-01 | ✓ |
 | `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |
 | `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F2-02 | |
 
