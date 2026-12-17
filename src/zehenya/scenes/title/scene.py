@@ -1,14 +1,11 @@
 """Tela de título: o nome do jogo e o menu principal."""
 
-from collections.abc import Mapping
-
 from zehenya.engine.canvas import Area, Canvas
 from zehenya.engine.input import Action
-from zehenya.engine.scenes import SceneManager
+from zehenya.presentation.context import GameContext
 from zehenya.ui.label import Label
 from zehenya.ui.menu_list import MenuItem, MenuList
 from zehenya.ui.panel import Panel
-from zehenya.ui.theme import Theme
 
 OPTIONS = ("new_game", "continue", "load", "options", "quit")
 # O que já funciona. As outras opções aparecem apagadas, com o motivo.
@@ -22,23 +19,19 @@ LINE_HEIGHT = 64
 
 
 class TitleScene:
-    def __init__(
-        self,
-        scenes: SceneManager,
-        theme: Theme,
-        texts: Mapping[str, str],
-        background: str,
-        panel: Panel,
-    ) -> None:
-        self._scenes = scenes
-        self._background = theme.assets.image(background)
-        self._panel = panel
-        self._title = Label(theme, texts["game.name"], role="title", color="gold_400")
+    def __init__(self, context: GameContext) -> None:
+        self._scenes = context.scenes
+        theme = context.theme
+        layout = context.content.document("ui/title")
+        frame = layout["panel"]
+        self._background = theme.assets.image(layout["background"])
+        self._panel = Panel(theme.assets.image(frame["image"]), frame["slice"], frame["border"])
+        self._title = Label(theme, context.text("game.name"), role="title", color="gold_400")
         items = [
             MenuItem(
                 key,
-                texts[f"title.{key}"],
-                None if key in READY else texts[f"title.{key}.unavailable"],
+                context.text(f"title.{key}"),
+                None if key in READY else context.text(f"title.{key}.unavailable"),
             )
             for key in OPTIONS
         ]

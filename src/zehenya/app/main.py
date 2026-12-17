@@ -1,18 +1,17 @@
-"""Ponto de entrada do jogo: `uv run zehenya`. Lê a configuração, monta as peças e roda."""
+"""Ponto de entrada do jogo: `uv run zehenya`. Lê `data/`, monta as peças e roda."""
 
-import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
+from zehenya.content.loader import ContentRepository, load
 from zehenya.engine import loop
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.canvas import Canvas, Color
 from zehenya.engine.input import InputMap
-from zehenya.engine.scenes import Scene, SceneManager
+from zehenya.engine.scenes import SceneManager
+from zehenya.presentation.context import GameContext
 from zehenya.scenes.title.scene import TitleScene
-from zehenya.ui.panel import Panel
 from zehenya.ui.theme import FontRole, Theme
 
 # No .zip, o PyInstaller põe data/ e assets/ em _internal/, para onde sys._MEIPASS aponta.
@@ -24,54 +23,43 @@ SCREEN_SIZE = (1920, 1080)
 
 @dataclass(frozen=True)
 class Game:
-    scenes: SceneManager
+    context: GameContext
     inputs: InputMap
     background: Color
 
-
-def read_json(path: Path) -> dict[str, Any]:
-    # O leitor de data/ com validação chega na F0-06; até lá, JSON simples.
-    result: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return result
+    @property
+    def scenes(self) -> SceneManager:
+        return self.context.scenes
 
 
-def texts(root: Path = ROOT) -> dict[str, str]:
-    result: dict[str, str] = read_json(root / "data" / "text" / "pt_br.json")
-    return result
+def load_content(root: Path = ROOT) -> ContentRepository:
+    """Lê e confere `data/`. Com conteúdo inválido, para com o arquivo e o campo."""
+    return load(root / "data")
 
 
-def open_canvas(root: Path = ROOT) -> Canvas:
-    return Canvas(texts(root)["game.name"], WINDOW_SIZE, logical_size=SCREEN_SIZE, resizable=True)
+def open_canvas(content: ContentRepository) -> Canvas:
+    return Canvas(content.texts["game.name"], WINDOW_SIZE, logical_size=SCREEN_SIZE, resizable=True)
 
 
-def build_game(canvas: Canvas, root: Path = ROOT, assets_root: Path | None = None) -> Game:
+def build_game(
+    canvas: Canvas, content: ContentRepository, assets_root: Path = ROOT / "assets"
+) -> Game:
     """Cria as peças e abre a tela de título. `assets_root` troca a pasta assets/ nos testes."""
-    data = root / "data"
-    config = data / "config"
-    assets = AssetStore(
-        assets_root or root / "assets", read_json(config / "assets.json")["layers"], canvas
-    )
-    fonts = {role: FontRole(**spec) for role, spec in read_json(config / "fonts.json").items()}
-    theme = Theme(canvas, assets, read_json(config / "palette.json"), fonts)
-    title = read_json(data / "ui" / "title.json")
-    words = texts(root)
-    scenes = SceneManager()
-
-    def title_scene() -> Scene:
-        frame = title["panel"]
-        panel = Panel(assets.image(frame["image"]), frame["slice"], frame["border"])
-        return TitleScene(scenes, theme, words, title["background"], panel)
-
-    scenes.register("title", title_scene)
-    scenes.push("title")
-    keys = read_json(config / "input.json")
-    return Game(scenes, InputMap(keys["keys"], keys["mouse"]), theme.color("leather_950"))
+    assets = AssetStore(assets_root, content.document("config/assets")["layers"], canvas)
+    fonts = {role: FontRole(**spec) for role, spec in content.document("config/fonts").items()}
+    theme = Theme(canvas, assets, content.document("config/palette"), fonts)
+    context = GameContext(content, SceneManager(), theme)
+    context.scenes.register("title", lambda: TitleScene(context))
+    context.scenes.push("title")
+    keys = content.document("config/input")
+    return Game(context, InputMap(keys["keys"], keys["mouse"]), theme.color("leather_950"))
 
 
 def main() -> None:
-    canvas = open_canvas()
+    content = load_content()
+    canvas = open_canvas(content)
     try:
-        game = build_game(canvas)
+        game = build_game(canvas, content)
         loop.run(canvas, game.scenes, game.inputs, game.background)
     finally:
         # Mesmo se algo quebrar, o Pygame é encerrado e a janela não fica presa na tela.
