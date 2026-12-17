@@ -58,3 +58,28 @@ def test_unknown_key_name_is_an_error() -> None:
 def test_same_key_in_two_actions_is_an_error() -> None:
     with pytest.raises(ValueError, match="'e'"):
         InputMap({"confirm": ["e"], "inspect": ["e"]})
+
+
+def test_held_follows_press_and_release_of_any_key_of_the_action(inputs: InputMap) -> None:
+    assert not inputs.held("move_up")
+
+    assert inputs.translate(key("w")) == Action("move_up")
+    inputs.translate(key("up"))
+    assert inputs.held("move_up")
+
+    assert inputs.translate(pygame.event.Event(pygame.KEYUP, key=pygame.key.key_code("w"))) is None
+    assert inputs.held("move_up")  # a seta ainda está apertada
+    inputs.translate(pygame.event.Event(pygame.KEYUP, key=pygame.key.key_code("up")))
+    assert not inputs.held("move_up")
+    assert not inputs.held("unknown_action")
+
+
+def test_mouse_wheel_becomes_an_action() -> None:
+    inputs = InputMap({}, {"zoom_in": "wheel_up", "zoom_out": "wheel_down"})
+
+    def wheel(y: int) -> pygame.event.Event:
+        return pygame.event.Event(pygame.MOUSEWHEEL, x=0, y=y)
+
+    assert inputs.translate(wheel(1)) == Action("zoom_in")
+    assert inputs.translate(wheel(-2)) == Action("zoom_out")
+    assert inputs.translate(wheel(0)) is None

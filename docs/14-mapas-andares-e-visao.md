@@ -184,7 +184,7 @@ O limite para 60 fps é 16,7 ms. A névoa é a parte mais cara: 60% do quadro co
 | Pergunta | Recomendação | Decidir até |
 |----------|--------------|-------------|
 | Placa de vídeo ou CPU? | Placa de vídeo; sem ela, a CPU do SDL ([ADR-0011](decisoes.md#adr-0011)) | decidido |
-| Quanto a câmera vê de uma vez? | 40 × 22 m, com zoom de 70% a 150% | F1-01 |
+| Quanto a câmera vê de uma vez? | 40 × 22,5 m, com zoom de 70% a 150% (`data/rules/camera.json`) | decidido |
 | A visão soma o grupo ou só o selecionado? | Soma; é mais gentil e igual ao VTT | F1-04 |
 | O andar de cima aparece para quem está embaixo? | Sim, translúcido e sem tokens, salvo os vistos pela abertura | F1-04 |
 | Empurrar alguém de um andar mata? | Em geral não: uma Ameaça de 4 de Poder por andar, e só com 6 de Poder sobrando | decidido |
@@ -210,7 +210,7 @@ Motivos e comparação: [ADR-0012](decisoes.md#adr-0012).
 | 1.500 assets | 23,0 ms | 1,0 ms | 66 ms |
 
 ### Pincéis
-- A pincelada não grava pixels do mapa: grava **onde** cada textura aparece, numa máscara pequena (um ponto a cada 4 px). Trocar a textura de grama atualiza todos os mapas.
+- A pincelada não grava pixels do mapa: grava **onde** cada textura aparece, numa máscara pequena (um ponto a cada 4 px), com um canal (R, G, B, A) por textura. Trocar a textura de grama atualiza todos os mapas.
 - Texturas de 512 × 512 px que se repetem sem emenda.
 - Formatos: redondo suave, redondo duro, irregular e borracha. Tamanho e força ajustáveis.
 

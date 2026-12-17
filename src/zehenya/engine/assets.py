@@ -37,14 +37,19 @@ class AssetStore:
     def image(self, asset_id: str) -> Image:
         """A imagem do id, da primeira camada que a tiver. Sem nenhuma: o quadriculado magenta."""
         if asset_id not in self._images:
-            path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
-            if path is None:
-                log.warning("asset_missing: %s", asset_id)
-                surface = _missing_image()
-            else:
-                surface = pygame.image.load(path)
-            self._images[asset_id] = self._canvas.load(surface)
+            self._images[asset_id] = self._canvas.load(self._read(asset_id))
         return self._images[asset_id]
+
+    def surface(self, asset_id: str) -> pygame.Surface:
+        """A imagem do id ainda fora da placa de vídeo, em RGBA, para montar outra.
+
+        Não fica guardada: serve à fusão dos andares, feita uma vez ao abrir o mapa.
+        """
+        loaded = self._read(asset_id)
+        # Qualquer formato vira RGBA de 32 bits, o único que todas as operações aceitam.
+        surface = pygame.Surface(loaded.get_size(), pygame.SRCALPHA)
+        surface.blit(loaded, (0, 0))
+        return surface
 
     def font(self, font_id: str, size: int) -> pygame.font.Font:
         """A fonte do id no tamanho pedido. Sem arquivo: a fonte padrão do Pygame."""
@@ -59,6 +64,13 @@ class AssetStore:
     def forget(self) -> None:
         """Libera as imagens guardadas, como as do mapa anterior. Voltam ao serem pedidas."""
         self._images.clear()
+
+    def _read(self, asset_id: str) -> pygame.Surface:
+        path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
+        if path is None:
+            log.warning("asset_missing: %s", asset_id)
+            return _missing_image()
+        return pygame.image.load(path)
 
     def _find(
         self, asset_id: str, folders: Sequence[str], extensions: Sequence[str]
