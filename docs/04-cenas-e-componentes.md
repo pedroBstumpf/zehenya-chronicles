@@ -88,11 +88,11 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `AssetStore` | Acha imagem, animação e fonte pelo id, nas camadas `game` e `placeholder`; guarda; libera o mapa anterior (`forget`); recarrega o que mudou no disco (`--watch-assets`). Grava a máscara que o editor pintou, com a linha no `CREDITS.csv` O tamanho na tela é dado no desenho | Todas | F0-04 | ✓ |
 | `Camera` | Segue, zoom, limites e conversão tela ↔ mapa por andar. O tremor entra com o `Tween` | Exploração, mapa-múndi, editor | F1-01 | ✓ |
 | `FloorRenderer` | Andares com paralaxe, cor e transparência por distância ao foco (`data/rules/floors.json`) | Exploração, editor | F1-01 | ✓ |
-| `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem, pela CPU, ao abrir o mapa; no editor, só o pedaço que mudou | Abrir mapa, editor | F1-01 | ✓ |
+| `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem, pela CPU, ao abrir o mapa; no editor, só o pedaço que mudou; diz que células de 25 cm são opacas | Abrir mapa, editor, `check_content` | F1-01 | ✓ |
 | `brush` | Pinta pesos na máscara de pincelada: redondo suave, redondo duro, irregular e borracha | Editor | F1-02 | ✓ |
 | `AnimatedImage` | WebP animado, tocado por `dt`; imagem parada é uma animação de um quadro | Objetos vivos, efeitos | F1-02 | ✓ |
-| `TokenSprite` | Retrato, borda, sombra, anel, barra, ícones | Mapa, ordem de turno, ficha, diálogo | F1-03 | |
-| `Tween` | Interpola valores: investida, tremor, queda | Tokens, interface, câmera | F1-03 | |
+| `TokenSprite` | Retrato num círculo, sombra, borda lisa ou dentada, anel de selecionado; barra, ícones e selo ▲ ▼ na F2-02 | Mapa, ordem de turno, ficha, diálogo | F1-03 | ✓ |
+| `Tween` | Interpola valores com `dt` e uma curva; muda de destino sem salto | Coberturas, balanço do token; investida e tremor no combate | F1-03 | ✓ |
 | `FogRenderer` | Névoa e memória de cada andar | Exploração, editor | F1-04 | |
 | `GridOverlay` | Grade dinâmica, quadrados alcançáveis, bloqueados e área do ataque | Combate, editor | F2-02 | |
 | `ShapePainter` | Zonas, caminho e área de visão | Combate, editor | F2-02 | |
@@ -129,8 +129,8 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
 | `GameContext` | Estado, portas e serviços entregues à cena, com o `InputMap` | Todas | F0-06 | ✓ |
-| `CharacterView` | Personagem do domínio → `TokenSprite` | Exploração, ficha, criação, loja | F1-03 | |
-| `MapView` | Mapa do domínio → andares fundidos e objetos vivos, parados ou animados, desenhados a cada quadro; névoa na F1-04 | Exploração, editor | F1-01 | ✓ |
+| `CharacterView` | Personagem do domínio → `TokenSprite`, com o balanço do passo e a queda | Exploração, ficha, criação, loja | F1-03 | ✓ |
+| `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, objetos vivos, tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento; névoa na F1-04 | Exploração, editor | F1-01 | ✓ |
 | `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |
 | `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F2-02 | |
 

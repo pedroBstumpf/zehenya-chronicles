@@ -18,7 +18,7 @@ As imagens vêm de um experimento em pygame-ce, com arte provisória gerada por 
 | **Parede** | Linha, círculo ou porta, invisível para o jogador |
 | **Asset fixo** | Imagem parada que faz parte do cenário: pedra, tapete, tronco |
 | **Objeto vivo** | Imagem que se move, anima ou reage: baú, barril, fogueira, porta |
-| **Cobertura** | Imagem acima dos tokens do mesmo andar: copa, telhado. Some quando alguém do grupo está embaixo |
+| **Cobertura** | Imagem acima dos tokens do mesmo andar: copa, telhado. Cai para 17% quando alguém do grupo está embaixo (`data/rules/floors.json`). É um prop com `cover`, sempre objeto vivo |
 | **Zona** | Área com tags ou gatilho: água, grama seca, armadilha, saída |
 | **Ligação** | Passagem entre andares: escada, corda, alçapão |
 
@@ -32,7 +32,7 @@ As imagens vêm de um experimento em pygame-ce, com arte provisória gerada por 
 | `wall` | sim | sim | parede, rocha, tronco |
 | `window` | sim | não | janela, grade, abismo protegido |
 | `foliage` | não | sim | mato alto, cortina, fumaça |
-| `low` | custa 2 m a mais | não | mureta, cerca, mesa virada; dá cobertura |
+| `low` | custa 2 m a mais no combate; na exploração, atravessa-se à meia velocidade | não | mureta, cerca, mesa virada; dá cobertura |
 | `door` | fechada | fechada | porta; aberta, não bloqueia nada |
 
 O VTT tem linha, círculo e porta, e toda parede bloqueia tudo. Os tipos `window`, `foliage` e `low` são acréscimos nossos.
@@ -63,22 +63,27 @@ A diferença de tamanho em torno da câmera cria **paralaxe**: ao andar, o fundo
 |------|-------|
 | Escada, rampa | anda-se por cima; o foco muda no meio da passagem |
 | Corda, parede de escalada | ação de exploração; no combate, gasta todo o movimento |
-| Pular por uma abertura | permitido, com confirmação; ver queda |
+| Pular por uma abertura | permitido, com confirmação: na exploração, empurrar a borda por meio segundo pergunta se quer pular; ver queda |
 | Ser empurrado | a ação Empurrar joga alguém numa abertura se sobrar **6 de Poder ou mais** depois da Reação |
 
 **Queda**: uma Ameaça de 4 de Poder por andar, e o alvo perde 1 ação. Quem cai pode reagir com Aspectos de *esquivar* ou *andar*. Quem pula de propósito reage com uma Vantagem.
 
 **Trocar o andar mostrado** (tecla `V` ou botão) não move ninguém: serve para mirar e planejar. Com o foco em cima, apontar para uma abertura já mira o andar de baixo.
 
-Ninguém cai por acidente: andar não entra em abertura, o personagem para na borda.
+Ninguém cai por acidente: andar não entra em abertura, o personagem para na borda. Quem pula cai no primeiro andar de baixo com chão naquele ponto.
+
+Na exploração, entrar andando na ponta de uma ligação faz a travessia até a outra ponta, mais devagar em escada de mão, corda e escalada. Clicar num ponto de outro andar leva até lá pelas ligações.
 
 ## 4. Movimento
-- **Exploração**: livre, com WASD ou clique no destino. Os companheiros seguem o líder e contornam obstáculos.
-- **Colisão**: o token é um círculo. Ao encostar numa parede, desliza ao longo dela.
+- **Exploração**: livre, com WASD ou clique no destino. Clicar num token do grupo o torna líder. Os companheiros andam pelo rastro do líder, a 1,6 m um do outro: contornam o que ele contornou, sobem as mesmas escadas e pulam onde ele pulou. Quem empaca refaz o caminho até o líder.
+- **Colisão**: o token é um círculo. Toda peça que bloqueia é uma cápsula (segmento com raio): linha, círculo, porta ou a peça de `data/props/` com `wall`. Ao encostar, o token desliza ao longo dela.
+- **Chão**: num andar de cima, o centro do token só pisa onde o andar fundido é opaco ([ADR-0019](decisoes.md#adr-0019)). O andar 0 e os de textura são chão em toda parte.
 - **Correr**: segurar `Shift` leva de 7 para 12,5 quadrados por segundo. Correr faz barulho e encerra o modo furtivo. No combate, `Shift` só acelera a animação; a distância por ação é a mesma.
 - **Combate**: aparece a **grade dinâmica**, com quadrados de 75 cm. O token comum ocupa 2 × 2. Regras em [docs/09](09-combate.md).
 
-**Malha interna**: ao carregar, o mapa é dividido em células de 25 cm, que o jogador nunca vê. Serve para achar caminhos e para montar a grade: cada quadrado do combate são 3 × 3 células e fica bloqueado se a maior parte delas estiver em parede ou abertura.
+**Malha interna**: ao carregar, o mapa é dividido em células de 25 cm, que o jogador nunca vê. Uma célula é livre se tem chão e nenhuma parede a menos de um raio de token; mureta custa o dobro. Serve para achar caminhos (A*, que também atravessa as ligações) e para montar a grade: cada quadrado do combate são 3 × 3 células e fica bloqueado se a maior parte delas estiver em parede ou abertura.
+
+Velocidades, raio do token, distância entre os seguidores, tempo de empurrar a borda e duração da queda estão em `data/rules/movement.json`.
 
 **A grade é de todos os andares ao mesmo tempo**, alinhada entre eles. Na tela, só aparece no andar em foco, e mais forte perto de quem está agindo.
 

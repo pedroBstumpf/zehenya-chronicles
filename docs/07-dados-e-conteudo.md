@@ -12,8 +12,8 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ## Pastas
 ```text
 data/
-├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json
+├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; test_party.json, o grupo da exploração até a F2-03
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
@@ -235,7 +235,7 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 - `base` é uma ilustração (`image`) ou uma textura repetida (`texture`). Sem `base`, o andar só existe onde há pincelada ou carimbo; o resto é abertura.
 - Na máscara de `paint`, cada canal (R, G, B, A) é o peso de uma das até 4 `textures`, na ordem.
 - O tamanho de um carimbo vem do prop, vezes `scale`; `tint` multiplica as cores.
-- As aberturas vêm da transparência do andar fundido. A partir da F1-03, ao gravar, o editor guarda uma máscara pequena delas, para o domínio calcular movimento e visão sem abrir imagens.
+- As aberturas vêm da transparência do andar fundido, calculadas ao abrir o mapa ([ADR-0019](decisoes.md#adr-0019)). O mapa não guarda máscara delas.
 - O estado que muda (porta aberta, barril destruído, névoa explorada) fica no save, não no mapa.
 - As formas são próximas das do VTT do Pedro, o que permite escrever um importador, se um dia fizer falta.
 
@@ -243,7 +243,7 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 ```json
 { "id": "log", "image": "props/forest/log", "size": [3, 0.8], "wall": "low", "tags": ["flammable"] }
 ```
-`size` em metros é o tamanho no mapa, qualquer que seja a resolução da imagem. `wall` é o tipo de parede da peça ([docs/14 §2](14-mapas-andares-e-visao.md#2-paredes)); sem ele, não bloqueia nada.
+`size` em metros é o tamanho no mapa, qualquer que seja a resolução da imagem. `wall` é o tipo de parede da peça ([docs/14 §2](14-mapas-andares-e-visao.md#2-paredes)); sem ele, não bloqueia nada. A colisão é uma cápsula ao longo do lado maior, com a metade do lado menor de raio. `"cover": true` faz da peça uma cobertura ([docs/14 §1](14-mapas-andares-e-visao.md#1-peças-de-um-mapa)), que só entra no mapa como objeto vivo.
 
 **Mapas de encontro**: `data/maps/templates/` guarda os 6. Eles marcam **pontos de variação**, e a semente escolhe objetos, inimigos e tesouros a cada visita. O mesmo chão serve a vários.
 
@@ -276,10 +276,11 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 1. Todo arquivo entra no modelo, sem campo desconhecido, e nenhum JSON fica sem leitor.
 2. Todo id citado existe e nenhum se repete no seu tipo. As imagens, quem confere é o `check_assets.py`.
 3. Toda chave de texto existe; as sem uso saem como aviso.
+4. Nos mapas, entradas e pontas de ligação caem num ponto livre e se alcançam a partir da primeira entrada. Um vão mais estreito que um token no caminho aparece como lugar inalcançável. Cobertura não é asset fixo.
 
 Entram com os dados que conferem:
 - nós de diálogo com saída e alcançáveis (F1-05);
-- transições e ligações de andar num ponto livre, lugares obrigatórios alcançáveis e vãos menores que um token (F1-03, com a máscara das aberturas). Hoje, o modelo do mapa já confere que entradas e ligações caem dentro do mapa e num andar que existe;
+- transições para outros mapas num ponto livre (F3-03);
 - missões que podem ser concluídas e têm resultado para a falha (F3-05);
 - toda tag com ao menos duas combinações (F2-00, com a lista completa de tags);
 - quantidades comparadas com o teto do `docs/01` (F4-01).
