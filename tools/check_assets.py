@@ -1,15 +1,17 @@
 """Confere os assets (docs/05, "O que o check_assets.py confere").
 
-Uso: `uv run python tools/check_assets.py` (sai com erro se algo falhar) ou
-`uv run python tools/check_assets.py --missing` (lista o que ainda é provisório).
-
-Os animados e o `--fix` entram na F1-02; veja o docs/05.
+Uso: `uv run python tools/check_assets.py` (sai com erro se algo falhar),
+`uv run python tools/check_assets.py --missing` (lista o que ainda é provisório) ou
+`uv run python tools/check_assets.py --fix` (converte para WebP e pede as linhas do
+`CREDITS.csv` que faltam; depois confere tudo).
 """
 
 import csv
+import datetime
 import json
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +23,14 @@ IMAGE_EXTENSIONS = (".png", ".webp")
 FONT_EXTENSIONS = (".ttf", ".otf")
 MAX_BYTES = 5 * 1024 * 1024
 ASPECT_TOLERANCE = 0.01
+# Animados (docs/14 §11 e docs/05, "Dimensões").
+MAX_FRAMES = 24
+MAX_ANIMATED_SIDE = 256
+MAX_ANIMATED_PER_MAP = 60
+# --fix: qualidade do WebP com perda. Máscaras de pincel (maps/) vão sem perda.
+WEBP_QUALITY = 90
+CREDITS_FIELDS = ("file", "origin", "author_or_tool", "date", "license", "notes")
+ORIGINS = ("hand", "ai", "ai_edited", "third_party")
 # Emenda visível: a diferença entre bordas opostas passa de 3x a diferença média entre
 # pixels vizinhos, mais 4 tons de cinza de folga.
 SEAM_FACTOR = 3
@@ -69,6 +79,7 @@ def check(root: Path = ROOT) -> list[str]:
         errors += _check_layer(root, layer)
     errors += _check_textures(root, ids, names)
     errors += _check_map_illustrations(root, names)
+    errors += _check_animated_per_map(root, names)
     errors += _check_fonts(root)
     errors += _check_paths_in_code(root)
     return errors
@@ -102,6 +113,7 @@ def _check_layer(root: Path, layer: str) -> list[str]:
         if not ASSET_ID.fullmatch(asset_id):
             errors.append(f"{relative}: nome fora do padrão (pasta conhecida e snake_case)")
         width, height = _size(path)
+        errors += _check_frames(path, relative)
         if asset_id.startswith("portraits/") and width != height:
             errors.append(f"{relative}: retrato precisa ser quadrado ({width} x {height})")
         if layer == PLACEHOLDER:
@@ -167,6 +179,115 @@ def _check_map_illustrations(root: Path, names: list[str]) -> list[str]:
     return errors
 
 
+def _check_frames(path: Path, relative: str) -> list[str]:
+    """Animado: só WebP, até 24 quadros e 256 px de lado. O GIF perde as bordas suaves."""
+    frames = _frames(path)
+    if frames == 1:
+        return []
+    if path.suffix != ".webp":
+        return [f"{relative}: animado só em WebP"]
+    errors = []
+    if frames > MAX_FRAMES:
+        errors.append(f"{relative}: {frames} quadros (até {MAX_FRAMES})")
+    width, height = _size(path)
+    if max(width, height) > MAX_ANIMATED_SIDE:
+        errors.append(f"{relative}: animado com {width} x {height} px (até {MAX_ANIMATED_SIDE})")
+    return errors
+
+
+def _check_animated_per_map(root: Path, names: list[str]) -> list[str]:
+    """Até 60 objetos vivos animados por mapa: cada um custa a cada quadro."""
+    images = {}
+    for path in sorted((root / "data" / "props").glob("*.json")):
+        for prop in json.loads(path.read_text(encoding="utf-8"))["entries"]:
+            images[prop["id"]] = prop["image"]
+    animated = {
+        prop
+        for prop, asset_id in images.items()
+        if (found := _resolve(root, names, asset_id)) and _frames(found) > 1
+    }
+    errors = []
+    for path in sorted((root / "data" / "maps").glob("*.json")):
+        game_map = json.loads(path.read_text(encoding="utf-8"))
+        placed = [p for f in game_map["floors"] for p in f.get("props", ())]
+        count = sum(1 for p in placed if p["prop"] in animated)
+        if count > MAX_ANIMATED_PER_MAP:
+            errors.append(
+                f"mapa '{game_map['id']}': {count} objetos animados (até {MAX_ANIMATED_PER_MAP})"
+            )
+    return errors
+
+
+def fix(root: Path = ROOT, ask: Callable[[str], str] = input) -> list[str]:
+    """Converte os PNG de assets/game/ para WebP e pede as linhas que faltam no CREDITS.csv.
+
+    `ask` faz as perguntas; nos testes, responde sozinho. Devolve o que foi feito.
+    """
+    done = []
+    folder = root / "assets" / "game"
+    credits_path = root / "assets" / "CREDITS.csv"
+    rows = _credit_rows(credits_path)
+    for png in sorted(folder.rglob("*.png")) if folder.is_dir() else []:
+        webp = png.with_suffix(".webp")
+        asset_id = png.relative_to(folder).with_suffix("").as_posix()
+        _to_webp(png, webp, lossless=asset_id.startswith("maps/"))
+        png.unlink()
+        old, new = (p.relative_to(root / "assets").as_posix() for p in (png, webp))
+        rows = [{**row, "file": new} if row["file"] == old else row for row in rows]
+        done.append(f"{old} -> {new}")
+    known = {row["file"] for row in rows}
+    for path in sorted(p for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []:
+        relative = path.relative_to(root / "assets").as_posix()
+        if relative in known or path.suffix not in IMAGE_EXTENSIONS:
+            continue
+        rows.append(_ask_credit(relative, ask))
+        done.append(f"{relative}: linha no CREDITS.csv")
+    if done:
+        with credits_path.open("w", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, CREDITS_FIELDS, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+    return done
+
+
+def _to_webp(source: Path, target: Path, *, lossless: bool) -> None:
+    # `exact` guarda a cor sob a transparência: nas máscaras, cada canal é um peso.
+    options = {"lossless": True, "exact": True} if lossless else {"quality": WEBP_QUALITY}
+    with Image.open(source) as image:
+        frames = getattr(image, "n_frames", 1)
+        if frames > 1:
+            image.save(target, save_all=True, loop=0, **options)
+        else:
+            image.save(target, **options)
+
+
+def _ask_credit(relative: str, ask: Callable[[str], str]) -> dict[str, str]:
+    print(f"\n{relative} não tem linha no CREDITS.csv.")
+    origin = ""
+    while origin not in ORIGINS:
+        origin = ask(f"  Origem ({', '.join(ORIGINS)}): ").strip()
+    return {
+        "file": relative,
+        "origin": origin,
+        "author_or_tool": ask("  Autor ou ferramenta: ").strip(),
+        "date": datetime.date.today().isoformat(),
+        "license": ask("  Licença: ").strip(),
+        "notes": ask("  Notas (Enter para nenhuma): ").strip(),
+    }
+
+
+def _credit_rows(path: Path) -> list[dict[str, str]]:
+    if not path.is_file():
+        return []
+    with path.open(encoding="utf-8", newline="") as file:
+        return [dict(row) for row in csv.DictReader(file)]
+
+
+def _frames(path: Path) -> int:
+    with Image.open(path) as image:
+        return int(getattr(image, "n_frames", 1))
+
+
 def _resolve(root: Path, names: list[str], asset_id: str) -> Path | None:
     """O arquivo que o jogo vai usar: o da primeira camada que tiver o id."""
     return next((p for layer in names if (p := find(root, layer, asset_id))), None)
@@ -217,6 +338,9 @@ def _swap_key(asset_id: str) -> tuple[int, str]:
 
 
 def main() -> int:
+    if "--fix" in sys.argv[1:]:
+        for line in fix():
+            print(line)
     if "--missing" in sys.argv[1:]:
         lines = missing()
         print("\n".join(lines) if lines else "Nenhum provisório: toda a arte é definitiva.")

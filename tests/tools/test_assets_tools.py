@@ -169,3 +169,59 @@ def test_props_that_move_get_an_animated_webp_placeholder(root: Path) -> None:
         assert fire.size == (round(1.2 * 48), round(1.2 * 48))
     assert not (folder / "campfire.png").exists()
     assert (folder / "barrel.png").is_file()
+
+
+def save_frames(path: Path, count: int, size: tuple[int, int]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frames = [Image.new("RGBA", size, (10 * i, 0, 0, 255)) for i in range(count)]
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=100, loop=0)
+
+
+def test_animated_art_is_webp_with_few_frames_and_small(root: Path) -> None:
+    folder = root / "assets" / "placeholder" / "props" / "forest"
+    save_frames(folder / "campfire.webp", 25, (300, 300))
+    save_frames(root / "assets" / "placeholder" / "ui" / "extra.png", 2, (8, 8))
+
+    errors = check_assets.check(root)
+
+    assert "placeholder/props/forest/campfire.webp: 25 quadros (até 24)" in errors
+    assert "placeholder/props/forest/campfire.webp: animado com 300 x 300 px (até 256)" in errors
+    assert "placeholder/ui/extra.png: animado só em WebP" in errors
+
+
+def test_animated_live_objects_have_a_ceiling_per_map(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(check_assets, "MAX_ANIMATED_PER_MAP", 1)
+    path = root / "data" / "maps" / "sandbox.json"
+    game_map = json.loads(path.read_text(encoding="utf-8"))
+    game_map["floors"][1]["props"] = [{"id": "p9", "prop": "campfire", "at": [20, 19]}]
+    path.write_text(json.dumps(game_map), encoding="utf-8")
+
+    assert check_assets.check(root) == ["mapa 'sandbox': 2 objetos animados (até 1)"]
+
+
+def test_fix_converts_to_webp_and_asks_for_the_missing_credits(root: Path) -> None:
+    game = root / "assets" / "game"
+    (game / "ui").mkdir(parents=True)
+    Image.new("RGB", (480, 480)).save(game / "ui" / "panel.png")
+    (game / "maps" / "sandbox").mkdir(parents=True)
+    Image.new("RGBA", (180, 120), (255, 0, 0, 0)).save(game / "maps" / "sandbox" / "paint_0.png")
+    (root / "assets" / "CREDITS.csv").write_text(
+        "file,origin,author_or_tool,date,license,notes\n"
+        "game/ui/panel.png,hand,Pedro,2026-12-17,própria,\n",
+        encoding="utf-8",
+    )
+    answers = iter(["robot", "hand", "map_editor", "própria", ""])
+
+    done = check_assets.fix(root, ask=lambda _: next(answers))
+
+    assert (game / "ui" / "panel.webp").is_file()
+    assert not (game / "ui" / "panel.png").exists()
+    assert "game/maps/sandbox/paint_0.webp: linha no CREDITS.csv" in done
+    with Image.open(game / "maps" / "sandbox" / "paint_0.webp") as mask:
+        assert mask.getpixel((0, 0)) == (255, 0, 0, 0)  # sem perda, nem sob a transparência
+    credits = (root / "assets" / "CREDITS.csv").read_text(encoding="utf-8")
+    assert "game/ui/panel.webp,hand,Pedro" in credits
+    assert "game/maps/sandbox/paint_0.webp,hand,map_editor," in credits
+    assert check_assets.check(root) == []

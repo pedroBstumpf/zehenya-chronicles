@@ -29,7 +29,7 @@ A ordem fica em `data/config/assets.json` (`"layers": ["game", "placeholder"]`).
 ### Passo a passo
 1. `uv run python tools/check_assets.py --missing` lista o que ainda é provisório, do mais visto ao menos visto, com id, proporção e tamanho sugerido.
 2. Faça a imagem, em PNG ou WebP, e salve em `assets/game/<id>`.
-3. `uv run python tools/check_assets.py --fix` converte para WebP, confere a proporção e pede a origem para o `CREDITS.csv`. *Chega na F1-02; até lá, escreva a linha à mão.*
+3. `uv run python tools/check_assets.py --fix` converte para WebP (sem perda nas máscaras de `maps/`), pede origem, autor e licença para o `CREDITS.csv` e confere tudo, a proporção também.
 4. Abra o jogo com `--watch-assets`: ele recarrega a imagem a cada vez que você salva. *Chega na F1-02; até lá, reabra o jogo.*
 5. Não gostou? Apague o arquivo: o provisório volta.
 
@@ -241,9 +241,9 @@ Roda no job `qualidade` do CI.
 - Texturas com 512 × 512 px, sem emenda visível ao se repetirem.
 - Ilustrações de andar do mesmo mapa com o mesmo tamanho e a proporção do mapa.
 - Cada fonte do `fonts.json` existe em `assets/fonts/`.
+- Animados só em WebP, com até 24 quadros e 256 px de lado; até 60 objetos vivos animados por mapa.
 - Com `--missing`, a lista do que ainda é provisório, na ordem de troca da F5-03.
-
-Entram na F1-02: animados com até 24 quadros e o `--fix`.
+- Com `--fix`, o passo 3 de [Passo a passo](#passo-a-passo), antes de conferir.
 
 ## Áudio
 Instrumentos medievais com a sensação de uma história moderna e acolhedora. *Kingdom Hearts* e *The Legend of Zelda* são referência de emoção, não de melodia.
