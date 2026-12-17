@@ -260,16 +260,18 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 - Salva-se na exploração e no mapa-múndi. Em combate, não: o automático ocorre logo antes.
 
 ## O que o `check_content.py` confere
-1. Todo arquivo entra no modelo, sem campo desconhecido.
-2. Todo id citado existe: tags, itens, mapas, diálogos e imagens.
-3. Toda chave de texto existe; chaves sem uso são listadas.
-4. Todo nó de diálogo tem saída e pode ser alcançado.
-5. Toda missão pode ser concluída e tem resultado para a falha.
-6. Toda transição e toda ligação de andar chega a um ponto livre, fora de paredes e aberturas.
-7. Todo lugar obrigatório do mapa pode ser alcançado a partir da entrada.
-8. Paredes fechadas onde deveriam: avisa sobre vãos menores que um token.
-9. Toda tag tem ao menos duas combinações.
-10. As quantidades são comparadas com o teto do `docs/01`.
+Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
+
+1. Todo arquivo entra no modelo, sem campo desconhecido, e nenhum JSON fica sem leitor.
+2. Todo id citado existe e nenhum se repete no seu tipo. As imagens, quem confere é o `check_assets.py`.
+3. Toda chave de texto existe; as sem uso saem como aviso.
+
+Entram com os dados que conferem:
+- nós de diálogo com saída e alcançáveis (F1-05);
+- transições e ligações de andar num ponto livre, lugares obrigatórios alcançáveis e vãos menores que um token (F1-01, F1-02);
+- missões que podem ser concluídas e têm resultado para a falha (F3-05);
+- toda tag com ao menos duas combinações (F2-00, com a lista completa de tags);
+- quantidades comparadas com o teto do `docs/01` (F4-01).
 
 ## Receita: criar um inimigo
 1. Escreva a entrada em `data/creatures/` e os textos em `pt_br.json`.

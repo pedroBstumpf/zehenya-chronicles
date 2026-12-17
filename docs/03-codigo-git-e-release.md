@@ -18,9 +18,9 @@ zehenya-chronicles/
 │   │   ├── events/     # eventos escritos
 │   │   ├── quests/
 │   │   ├── dialogue/
-│   │   └── ports.py    # ContentRepository, SaveRepository
+│   │   └── ports.py    # SaveRepository
 │   ├── engine/         # janela, canvas, entrada, assets, câmera, andares, som
-│   ├── content/        # leitores de JSON e mapas, saves e migrações
+│   ├── content/        # leitores de JSON e mapas (ContentRepository), saves e migrações
 │   ├── ui/             # componentes de interface
 │   ├── presentation/   # GameContext, personagem → token, animador de eventos
 │   └── scenes/         # title/, exploration/, world_map/, map_editor/…

@@ -127,7 +127,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 ### Apresentação (`presentation/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
-| `GameContext` | Estado, portas e serviços entregues à cena | Todas | F0-06 | |
+| `GameContext` | Estado, portas e serviços entregues à cena | Todas | F0-06 | ✓ |
 | `CharacterView` | Personagem do domínio → `TokenSprite` | Exploração, ficha, criação, loja | F1-03 | |
 | `MapView` | Mapa do domínio → andares, objetos e névoa | Exploração, editor | F1-01 | |
 | `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |

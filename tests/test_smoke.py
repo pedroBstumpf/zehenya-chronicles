@@ -28,9 +28,10 @@ def bigger_art(root: Path) -> Path:
 
 def title_journey(assets_root: Path) -> Area:
     """Abre o jogo, desce até "Sair" e escolhe. Devolve onde ficou o painel do menu."""
-    canvas = app.open_canvas()
+    content = app.load_content()
+    canvas = app.open_canvas(content)
     try:
-        game = app.build_game(canvas, assets_root=assets_root)
+        game = app.build_game(canvas, content, assets_root)
         for key in ("down", "down", "down", "down", "return"):
             pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.key.key_code(key)))
         loop.run(canvas, game.scenes, game.inputs, game.background)
