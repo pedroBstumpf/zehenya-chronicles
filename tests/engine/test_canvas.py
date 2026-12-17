@@ -1,7 +1,9 @@
+import gc
 from collections.abc import Iterator
 
 import pygame
 import pytest
+from pygame._sdl2 import video
 
 from zehenya.engine.canvas import Canvas
 
@@ -137,6 +139,26 @@ def test_close_shuts_pygame_down() -> None:
     Canvas("Teste", (40, 20)).close()
 
     assert not pygame.get_init()
+
+
+def live_textures() -> int:
+    gc.collect()
+    return sum(isinstance(item, video.Texture) for item in gc.get_objects())
+
+
+def test_close_frees_the_images_before_the_window() -> None:
+    # Fechar a janela apaga as texturas no SDL, mas o objeto do Python guarda o endereço.
+    # Se ele fosse apagado depois, liberaria esse endereço, que pode já ser de outra textura.
+    before = live_textures()
+    canvas = Canvas("Teste", (40, 20))
+    image = canvas.load(solid(RED))
+    canvas.replace(image, solid(GREEN))
+    assert live_textures() == before + 1
+
+    canvas.close()
+
+    assert live_textures() == before
+    del image
 
 
 def test_update_at_a_point_replaces_only_that_part(canvas: Canvas) -> None:
