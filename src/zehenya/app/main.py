@@ -1,7 +1,8 @@
 """Ponto de entrada do jogo: `uv run zehenya`. Lê `data/`, monta as peças e roda.
 
 `uv run zehenya --map <id>` abre um mapa direto, por cima da tela de título: é a porta
-de desenvolvimento enquanto não há novo jogo.
+de desenvolvimento enquanto não há novo jogo. `--watch-assets` recarrega a arte a cada
+vez que um arquivo de assets/ é salvo.
 """
 
 import argparse
@@ -75,6 +76,9 @@ def build_game(
 def parse_args(argv: Sequence[str], content: ContentRepository) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="zehenya")
     parser.add_argument("--map", choices=sorted(content.maps), help="abre este mapa direto")
+    parser.add_argument(
+        "--watch-assets", action="store_true", help="recarrega a arte quando o arquivo muda"
+    )
     return parser.parse_args(argv)
 
 
@@ -84,7 +88,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     canvas = open_canvas(content)
     try:
         game = build_game(canvas, content, start_map=args.map)
-        loop.run(canvas, game.scenes, game.inputs, game.background)
+        watch = game.context.theme.assets if args.watch_assets else None
+        loop.run(canvas, game.scenes, game.inputs, game.background, watch)
     finally:
         # Mesmo se algo quebrar, o Pygame é encerrado e a janela não fica presa na tela.
         canvas.close()

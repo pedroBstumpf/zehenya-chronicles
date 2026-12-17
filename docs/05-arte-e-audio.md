@@ -30,7 +30,7 @@ A ordem fica em `data/config/assets.json` (`"layers": ["game", "placeholder"]`).
 1. `uv run python tools/check_assets.py --missing` lista o que ainda é provisório, do mais visto ao menos visto, com id, proporção e tamanho sugerido.
 2. Faça a imagem, em PNG ou WebP, e salve em `assets/game/<id>`.
 3. `uv run python tools/check_assets.py --fix` converte para WebP (sem perda nas máscaras de `maps/`), pede origem, autor e licença para o `CREDITS.csv` e confere tudo, a proporção também.
-4. Abra o jogo com `--watch-assets`: ele recarrega a imagem a cada vez que você salva. *Chega na F1-02; até lá, reabra o jogo.*
+4. Abra o jogo com `uv run zehenya --map <id> --watch-assets`: ele recarrega a imagem meio segundo depois de cada vez que você salva, e refaz os andares que a usam.
 5. Não gostou? Apague o arquivo: o provisório volta.
 
 ### Os provisórios

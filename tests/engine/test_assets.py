@@ -1,3 +1,4 @@
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -71,3 +72,35 @@ def test_missing_font_falls_back_to_the_default(
 
     assert font.get_height() > 0
     assert "asset_missing: fonts/nonexistent" in caplog.text
+
+
+def test_reload_changed_swaps_the_image_in_place(tmp_path: Path, canvas: Canvas) -> None:
+    save(tmp_path / "placeholder" / "ui" / "panel.png", (8, 8))
+    save(tmp_path / "placeholder" / "ui" / "frame.png", (4, 4))
+    assets = AssetStore(tmp_path, ["game", "placeholder"], canvas)
+    panel, frame = assets.image("ui/panel"), assets.animation("ui/frame")
+
+    assert not assets.reload_changed()
+    save(tmp_path / "game" / "ui" / "panel.webp", (16, 16))  # a arte nova aparece
+    later = tmp_path / "placeholder" / "ui" / "frame.png"
+    save(later, (6, 6))
+    os.utime(later, (later.stat().st_atime, later.stat().st_mtime + 10))
+
+    assert assets.reload_changed()
+    assert assets.image("ui/panel") is panel
+    assert panel.size == (16, 16)
+    assert frame.size == (6, 6)
+    assert assets.generation == 1
+    assert not assets.reload_changed()
+
+
+def test_surfaces_used_in_a_bake_are_watched_too(tmp_path: Path, canvas: Canvas) -> None:
+    path = tmp_path / "game" / "textures" / "grass.png"
+    save(path, (8, 8))
+    assets = AssetStore(tmp_path, ["game"], canvas)
+    assets.surface("textures/grass")
+
+    path.unlink()
+
+    assert assets.reload_changed()
+    assert assets.generation == 1

@@ -35,6 +35,10 @@ class AssetStore:
         self._images: dict[str, Image] = {}
         self._animations: dict[str, AnimatedImage] = {}
         self._fonts: dict[tuple[str, int], pygame.font.Font] = {}
+        # Arquivo e data de cada id entregue, para o `--watch-assets` ver o que mudou.
+        self._served: dict[str, tuple[Path | None, float]] = {}
+        self.generation = 0
+        """Sobe a cada recarga: quem montou imagens com os assets (andares) refaz."""
 
     def image(self, asset_id: str) -> Image:
         """A imagem do id, da primeira camada que a tiver. Sem nenhuma: o quadriculado magenta."""
@@ -69,13 +73,36 @@ class AssetStore:
             self._fonts[key] = pygame.font.Font(path, size)
         return self._fonts[key]
 
+    def reload_changed(self) -> bool:
+        """Recarrega os ids cujo arquivo mudou, apareceu ou sumiu desde que foram entregues.
+
+        As imagens trocam de conteúdo sem trocar de objeto: quem as guarda vê a nova.
+        Devolve se algo mudou; nesse caso, `generation` sobe.
+        """
+        changed = [
+            asset_id
+            for asset_id, served in self._served.items()
+            if self._stamp(self._find(asset_id, self._layers, IMAGE_EXTENSIONS)) != served
+        ]
+        for asset_id in changed:
+            log.info("asset_reloaded: %s", asset_id)
+            if asset_id in self._images:
+                self._canvas.replace(self._images[asset_id], self._read(asset_id))
+            if asset_id in self._animations:
+                self._animations[asset_id].set_frames(self._frames(asset_id))
+            if asset_id not in self._images and asset_id not in self._animations:
+                self._locate(asset_id)  # só fundido num andar: basta anotar a nova data
+        if changed:
+            self.generation += 1
+        return bool(changed)
+
     def forget(self) -> None:
         """Libera as imagens guardadas, como as do mapa anterior. Voltam ao serem pedidas."""
         self._images.clear()
         self._animations.clear()
 
     def _frames(self, asset_id: str) -> list[tuple[Image, float]]:
-        path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
+        path = self._locate(asset_id)
         if path is None:
             log.warning("asset_missing: %s", asset_id)
             return [(self._canvas.load(_missing_image()), 0.0)]
@@ -85,11 +112,20 @@ class AssetStore:
         ]
 
     def _read(self, asset_id: str) -> pygame.Surface:
-        path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
+        path = self._locate(asset_id)
         if path is None:
             log.warning("asset_missing: %s", asset_id)
             return _missing_image()
         return pygame.image.load(path)
+
+    def _locate(self, asset_id: str) -> Path | None:
+        path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
+        self._served[asset_id] = self._stamp(path)
+        return path
+
+    @staticmethod
+    def _stamp(path: Path | None) -> tuple[Path | None, float]:
+        return path, path.stat().st_mtime if path is not None else 0.0
 
     def _find(
         self, asset_id: str, folders: Sequence[str], extensions: Sequence[str]

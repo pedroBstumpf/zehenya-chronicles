@@ -13,7 +13,7 @@ from zehenya.content.loader import ContentRepository
 from zehenya.domain.maps import Floor, MapDef, PlacedProp, PropDef
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.camera import Camera, Point
-from zehenya.engine.canvas import Canvas, Color
+from zehenya.engine.canvas import Canvas, Color, Image
 from zehenya.engine.floors import (
     FloorBaker,
     FloorLook,
@@ -29,14 +29,13 @@ class MapView:
         self, game_map: MapDef, content: ContentRepository, assets: AssetStore, canvas: Canvas
     ) -> None:
         """Funde os andares agora, ao abrir o mapa: custa uma vez, não a cada quadro."""
-        baker = FloorBaker(assets, canvas)
+        self._baker = FloorBaker(assets, canvas)
         self.size: Point = game_map.size
         self._assets = assets
         self._props = content.props
-        self._floors = [
-            baker.bake(floor_recipe(floor, game_map.size, content.props))
-            for floor in game_map.floors
-        ]
+        self._map = game_map
+        self._floors = [self._bake(floor) for floor in game_map.floors]
+        self._generation = assets.generation
         self._live = [list(floor.props) for floor in game_map.floors]
         self._renderer = FloorRenderer(floor_looks(content.document("rules/floors")))
         self._time = 0.0
@@ -46,8 +45,17 @@ class MapView:
         return len(self._floors)
 
     def update(self, dt: float) -> None:
-        """O tempo das animações anda com o jogo, nunca por quadro."""
+        """O tempo das animações anda com o jogo, nunca por quadro.
+
+        Se a arte mudou no disco (`--watch-assets`), funde os andares de novo.
+        """
         self._time += dt
+        if self._assets.generation != self._generation:
+            self._generation = self._assets.generation
+            self._floors = [self._bake(floor) for floor in self._map.floors]
+
+    def _bake(self, floor: Floor) -> Image:
+        return self._baker.bake(floor_recipe(floor, self._map.size, self._props))
 
     def draw(self, canvas: Canvas, camera: Camera, focus: int) -> None:
         sprites = [[self._sprite(placed) for placed in floor] for floor in self._live]

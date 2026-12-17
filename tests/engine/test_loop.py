@@ -78,3 +78,33 @@ def test_a_long_freeze_advances_at_most_50_ms(
     loop.run(canvas, scenes, InputMap({}), (0, 0, 0))
 
     assert recorder.dts == [loop.MAX_DT]
+
+
+def test_watch_looks_at_the_asset_files_every_half_second(
+    canvas: Canvas, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scenes, _ = start(canvas)
+    frames = iter([300, 300, 300, 300])
+
+    class Clock:
+        def tick(self, fps: int) -> int:
+            ms = next(frames, None)
+            if ms is None:
+                scenes.quit()
+                return 0
+            return ms
+
+    class Watched:
+        calls = 0
+
+        def reload_changed(self) -> bool:
+            self.calls += 1
+            return False
+
+    monkeypatch.setattr(pygame.time, "Clock", Clock)
+    monkeypatch.setattr(loop, "MAX_DT", 1.0)
+    watched = Watched()
+
+    loop.run(canvas, scenes, InputMap({}), (0, 0, 0), watched)  # type: ignore[arg-type]
+
+    assert watched.calls == 2  # aos 0,6 s e aos 1,2 s

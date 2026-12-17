@@ -24,6 +24,8 @@ def test_map_option_only_accepts_maps_of_data(capsys: pytest.CaptureFixture[str]
 
     assert app_main.parse_args(["--map", "sandbox"], content).map == "sandbox"
     assert app_main.parse_args([], content).map is None
+    assert not app_main.parse_args([], content).watch_assets
+    assert app_main.parse_args(["--watch-assets"], content).watch_assets
     with pytest.raises(SystemExit):
         app_main.parse_args(["--map", "nowhere"], content)
     assert "sandbox" in capsys.readouterr().err
