@@ -8,6 +8,7 @@ ao abrir o mapa. Não desenha na tela: monta a imagem que o `Canvas` vai desenha
 distância até o andar em foco, e por cima dele os seus objetos vivos, com a mesma aparência.
 """
 
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
@@ -17,6 +18,8 @@ import pygame
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.camera import PIXELS_PER_METER, Camera, Point
 from zehenya.engine.canvas import WHITE, Canvas, Color, Image
+
+PixelArea = tuple[int, int, int, int]
 
 
 @dataclass(frozen=True)
@@ -48,33 +51,52 @@ class FloorRecipe:
 
 class FloorBaker:
     def __init__(self, assets: AssetStore, canvas: Canvas) -> None:
+        """Guarda as imagens lidas enquanto vive: o editor funde pedaços a cada pincelada."""
         self._assets = assets
         self._canvas = canvas
+        self._cache: dict[str, pygame.Surface] = {}
+        self._scaled: dict[tuple[str, tuple[int, int]], pygame.Surface] = {}
 
     def bake(self, recipe: FloorRecipe) -> Image:
         """A imagem do andar, já na placa de vídeo."""
         return self._canvas.load(self.fuse(recipe))
 
-    def fuse(self, recipe: FloorRecipe) -> pygame.Surface:
-        """A imagem do andar na memória. Transparente onde nada foi posto: é a abertura."""
-        cache: dict[str, pygame.Surface] = {}
+    def forget(self) -> None:
+        """Esquece as imagens lidas, como quando a arte muda no disco."""
+        self._cache.clear()
+        self._scaled.clear()
 
-        def get(asset_id: str) -> pygame.Surface:
-            if asset_id not in cache:
-                cache[asset_id] = self._assets.surface(asset_id)
-            return cache[asset_id]
+    def fuse(self, recipe: FloorRecipe, area: PixelArea | None = None) -> pygame.Surface:
+        """A imagem do andar na memória. Transparente onde nada foi posto: é a abertura.
 
-        size = (_pixels(recipe.size[0]), _pixels(recipe.size[1]))
-        floor = pygame.Surface(size, pygame.SRCALPHA)
+        Com `area` (x, y, largura, altura, em pixels do andar), só esse pedaço: é o que
+        o editor refaz a cada pincelada.
+        """
+        full = (_pixels(recipe.size[0]), _pixels(recipe.size[1]))
+        x, y, width, height = area or (0, 0, *full)
+        floor = pygame.Surface((width, height), pygame.SRCALPHA)
         if recipe.base_texture is not None:
-            floor.blit(_tiled(get(recipe.base_texture), size), (0, 0))
+            floor.blit(_tiled(self._get(recipe.base_texture), (width, height), (x, y)), (0, 0))
         if recipe.base_image is not None:
-            floor.blit(pygame.transform.smoothscale(get(recipe.base_image), size), (0, 0))
+            floor.blit(self._fitted(recipe.base_image, full), (-x, -y))
         if recipe.paint_mask is not None:
-            _paint(floor, get(recipe.paint_mask), [get(t) for t in recipe.paint_textures])
+            # A máscara não fica guardada: no editor, ela muda a cada pincelada.
+            mask = self._assets.surface(recipe.paint_mask)
+            _paint(floor, mask, [self._get(t) for t in recipe.paint_textures], full, (x, y))
         for stamp in recipe.stamps:
-            _stamp(floor, get(stamp.image), stamp)
+            _stamp(floor, self._get(stamp.image), stamp, (x, y))
         return floor
+
+    def _get(self, asset_id: str) -> pygame.Surface:
+        if asset_id not in self._cache:
+            self._cache[asset_id] = self._assets.surface(asset_id)
+        return self._cache[asset_id]
+
+    def _fitted(self, asset_id: str, size: tuple[int, int]) -> pygame.Surface:
+        key = (asset_id, size)
+        if key not in self._scaled:
+            self._scaled[key] = pygame.transform.smoothscale(self._get(asset_id), size)
+        return self._scaled[key]
 
 
 @dataclass(frozen=True)
@@ -141,30 +163,63 @@ def _pixels(meters: float) -> int:
     return max(1, round(meters * PIXELS_PER_METER))
 
 
-def _tiled(texture: pygame.Surface, size: tuple[int, int]) -> pygame.Surface:
-    """A textura repetida até cobrir `size`, a partir do canto superior esquerdo."""
+def _tiled(
+    texture: pygame.Surface, size: tuple[int, int], origin: tuple[int, int] = (0, 0)
+) -> pygame.Surface:
+    """A textura repetida a partir do canto do andar, no pedaço que começa em `origin`."""
     layer = pygame.Surface(size, pygame.SRCALPHA)
     tile_w, tile_h = texture.get_size()
-    for y in range(0, size[1], tile_h):
-        for x in range(0, size[0], tile_w):
+    for y in range(-(origin[1] % tile_h), size[1], tile_h):
+        for x in range(-(origin[0] % tile_w), size[0], tile_w):
             layer.blit(texture, (x, y))
     return layer
 
 
-def _paint(floor: pygame.Surface, mask: pygame.Surface, textures: list[pygame.Surface]) -> None:
-    """Cada textura entra com a transparência do seu canal da máscara, esticada e suave."""
-    mask = pygame.transform.smoothscale(mask, floor.get_size())
-    colors = pygame.surfarray.array3d(mask)
-    weights = [colors[..., 0], colors[..., 1], colors[..., 2], pygame.surfarray.array_alpha(mask)]
+def _paint(
+    floor: pygame.Surface,
+    mask: pygame.Surface,
+    textures: list[pygame.Surface],
+    full: tuple[int, int],
+    origin: tuple[int, int],
+) -> None:
+    """Cada textura entra com a transparência do seu canal da máscara, esticada e suave.
+
+    Só o pedaço da máscara sob `floor` é esticado, com folga de 2 pontos de cada lado
+    para a suavização da borda sair igual à da máscara inteira.
+    """
+    width, height = floor.get_size()
+    kx, ky = mask.get_width() / full[0], mask.get_height() / full[1]
+    left, top = max(0, int(origin[0] * kx) - 2), max(0, int(origin[1] * ky) - 2)
+    right = min(mask.get_width(), math.ceil((origin[0] + width) * kx) + 2)
+    bottom = min(mask.get_height(), math.ceil((origin[1] + height) * ky) + 2)
+    part = mask.subsurface((left, top, right - left, bottom - top))
+    stretched = pygame.transform.smoothscale(
+        part, (round((right - left) / kx), round((bottom - top) / ky))
+    )
+    region = pygame.Surface((width, height), pygame.SRCALPHA)
+    region.blit(stretched, (round(left / kx) - origin[0], round(top / ky) - origin[1]))
+    colors = pygame.surfarray.array3d(region)
+    weights = [colors[..., 0], colors[..., 1], colors[..., 2], pygame.surfarray.array_alpha(region)]
     for texture, weight in zip(textures, weights, strict=False):
-        layer = _tiled(texture, floor.get_size())
+        layer = _tiled(texture, floor.get_size(), origin)
         alpha = pygame.surfarray.pixels_alpha(layer)  # trava a imagem até o `del`
         alpha[...] = alpha.astype(np.uint16) * weight // 255
         del alpha
         floor.blit(layer, (0, 0))
 
 
-def _stamp(floor: pygame.Surface, image: pygame.Surface, stamp: StampRecipe) -> None:
+def _stamp(
+    floor: pygame.Surface, image: pygame.Surface, stamp: StampRecipe, origin: tuple[int, int]
+) -> None:
+    center = (
+        stamp.center[0] * PIXELS_PER_METER - origin[0],
+        stamp.center[1] * PIXELS_PER_METER - origin[1],
+    )
+    reach = math.hypot(*stamp.size) / 2 * PIXELS_PER_METER + 2  # girado, cabe neste raio
+    if not floor.get_rect().colliderect(
+        (center[0] - reach, center[1] - reach, 2 * reach, 2 * reach)
+    ):
+        return
     piece = pygame.transform.smoothscale(image, (_pixels(stamp.size[0]), _pixels(stamp.size[1])))
     if stamp.flip:
         piece = pygame.transform.flip(piece, True, False)
@@ -173,5 +228,4 @@ def _stamp(floor: pygame.Surface, image: pygame.Surface, stamp: StampRecipe) -> 
     if stamp.rotation:
         # O Pygame gira no sentido anti-horário; no mapa, o ângulo cresce no do relógio.
         piece = pygame.transform.rotozoom(piece, -stamp.rotation, 1)
-    center = (stamp.center[0] * PIXELS_PER_METER, stamp.center[1] * PIXELS_PER_METER)
     floor.blit(piece, piece.get_rect(center=center))

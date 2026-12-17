@@ -2,6 +2,7 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 
+import pygame
 import pytest
 from PIL import Image
 
@@ -104,3 +105,41 @@ def test_surfaces_used_in_a_bake_are_watched_too(tmp_path: Path, canvas: Canvas)
 
     assert assets.reload_changed()
     assert assets.generation == 1
+
+
+def test_edited_image_is_used_until_saved_in_the_first_layer(
+    tmp_path: Path, canvas: Canvas
+) -> None:
+    save(tmp_path / "game" / "maps" / "test" / "paint_0.webp", (4, 4))
+    save(tmp_path / "placeholder" / "maps" / "test" / "paint_0.png", (4, 4))
+    (tmp_path / "CREDITS.csv").write_text(
+        "file,origin,author_or_tool,date,license,notes\n"
+        "game/maps/test/paint_0.webp,hand,Pedro,2026-12-01,própria,\n"
+        "game/ui/panel.webp,ai,x,2026-12-01,própria,\n",
+        encoding="utf-8",
+    )
+    assets = AssetStore(tmp_path, ["game", "placeholder"], canvas)
+    mask = pygame.Surface((4, 4), pygame.SRCALPHA)
+    mask.fill((255, 0, 0, 0))
+
+    assets.put("maps/test/paint_0", mask)
+    assert assets.surface("maps/test/paint_0") is mask
+    assets.save("maps/test/paint_0")
+
+    folder = tmp_path / "game" / "maps" / "test"
+    assert [p.name for p in folder.iterdir()] == ["paint_0.png"]
+    assert pygame.image.load(folder / "paint_0.png").get_at((0, 0)) == (255, 0, 0, 0)
+    credits = (tmp_path / "CREDITS.csv").read_text(encoding="utf-8").splitlines()
+    assert credits[1] == "game/ui/panel.webp,ai,x,2026-12-01,própria,"
+    assert credits[2].startswith("game/maps/test/paint_0.png,hand,map_editor,")
+    assert len(credits) == 3
+
+
+def test_available_lists_ids_of_a_folder_in_every_layer(tmp_path: Path, canvas: Canvas) -> None:
+    save(tmp_path / "game" / "textures" / "forest" / "moss.webp", (4, 4))
+    save(tmp_path / "placeholder" / "textures" / "forest" / "grass.png", (4, 4))
+    save(tmp_path / "placeholder" / "textures" / "forest" / "moss.png", (4, 4))
+    save(tmp_path / "placeholder" / "props" / "rock.png", (4, 4))
+    assets = AssetStore(tmp_path, ["game", "placeholder"], canvas)
+
+    assert assets.available("textures") == ["textures/forest/grass", "textures/forest/moss"]

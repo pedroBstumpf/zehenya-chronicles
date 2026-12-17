@@ -2,8 +2,13 @@
 
 É o único lugar do jogo que conhece pastas e extensões. O resto pede
 `portraits/forest_wolf` e recebe uma imagem; o tamanho na tela vem dos dados.
+
+O editor também grava por aqui a máscara que pintou (`save`): ela vai para a primeira
+camada, `game`, com a linha no `CREDITS.csv`, porque é arte feita à mão.
 """
 
+import csv
+import datetime
 import logging
 import re
 from collections.abc import Sequence
@@ -22,6 +27,11 @@ FONTS_FOLDER = "fonts"
 # Id: pastas e nome em snake_case, sem extensão. Nada de "..": um id nunca sai de assets/.
 ASSET_ID = re.compile(r"[a-z0-9_]+(/[a-z0-9_]+)*")
 
+# Linha do CREDITS.csv para o que o editor grava (docs/05, "Pastas e nomes").
+CREDITS = "CREDITS.csv"
+CREDITS_FIELDS = ("file", "origin", "author_or_tool", "date", "license", "notes")
+EDITOR_CREDIT = {"origin": "hand", "author_or_tool": "map_editor", "license": "própria"}
+
 _MISSING_SIZE = 64
 _MISSING_SQUARE = 16
 
@@ -39,6 +49,8 @@ class AssetStore:
         self._served: dict[str, tuple[Path | None, float]] = {}
         self.generation = 0
         """Sobe a cada recarga: quem montou imagens com os assets (andares) refaz."""
+        # Imagens em edição, ainda não gravadas, como a máscara que o editor pinta.
+        self._edited: dict[str, pygame.Surface] = {}
 
     def image(self, asset_id: str) -> Image:
         """A imagem do id, da primeira camada que a tiver. Sem nenhuma: o quadriculado magenta."""
@@ -56,7 +68,10 @@ class AssetStore:
         """A imagem do id ainda fora da placa de vídeo, em RGBA, para montar outra.
 
         Não fica guardada: serve à fusão dos andares, feita uma vez ao abrir o mapa.
+        Em edição (`put`), devolve a própria imagem editada, sem cópia.
         """
+        if asset_id in self._edited:
+            return self._edited[asset_id]
         loaded = self._read(asset_id)
         # Qualquer formato vira RGBA de 32 bits, o único que todas as operações aceitam.
         surface = pygame.Surface(loaded.get_size(), pygame.SRCALPHA)
@@ -72,6 +87,42 @@ class AssetStore:
                 log.warning("asset_missing: %s/%s", FONTS_FOLDER, font_id)
             self._fonts[key] = pygame.font.Font(path, size)
         return self._fonts[key]
+
+    def put(self, asset_id: str, surface: pygame.Surface) -> None:
+        """Usa `surface` no lugar do arquivo até `save`, como a máscara que o editor pinta."""
+        self._find(asset_id, (), IMAGE_EXTENSIONS)  # confere o id
+        self._edited[asset_id] = surface
+
+    def edited(self, asset_id: str) -> pygame.Surface | None:
+        return self._edited.get(asset_id)
+
+    def save(self, asset_id: str) -> None:
+        """Grava a imagem em edição na primeira camada, em PNG, com a linha no CREDITS.csv.
+
+        Apaga a outra extensão do mesmo id nessa camada, para não haver dois arquivos.
+        """
+        layer = self._root / self._layers[0]
+        path = layer / f"{asset_id}.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pygame.image.save(self._edited[asset_id], path)
+        for extension in IMAGE_EXTENSIONS:
+            other = path.with_suffix(extension)
+            if other != path and other.is_file():
+                other.unlink()
+        self._served.pop(asset_id, None)
+        self._credit(path.relative_to(self._root).as_posix())
+
+    def available(self, folder: str) -> list[str]:
+        """Os ids de imagem que existem em alguma camada dentro de `folder`, como `textures`."""
+        found = set()
+        for layer in self._layers:
+            base = self._root / layer
+            for path in (base / folder).rglob("*") if (base / folder).is_dir() else ():
+                if path.suffix in IMAGE_EXTENSIONS:
+                    asset_id = path.relative_to(base).with_suffix("").as_posix()
+                    if ASSET_ID.fullmatch(asset_id):
+                        found.add(asset_id)
+        return sorted(found)
 
     def reload_changed(self) -> bool:
         """Recarrega os ids cujo arquivo mudou, apareceu ou sumiu desde que foram entregues.
@@ -122,6 +173,21 @@ class AssetStore:
         path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
         self._served[asset_id] = self._stamp(path)
         return path
+
+    def _credit(self, relative: str) -> None:
+        path = self._root / CREDITS
+        rows = []
+        if path.is_file():
+            with path.open(encoding="utf-8", newline="") as file:
+                rows = list(csv.DictReader(file))
+        stem = relative.rsplit(".", 1)[0]
+        rows = [row for row in rows if row["file"].rsplit(".", 1)[0] != stem]
+        today = datetime.date.today().isoformat()
+        rows.append({"file": relative, **EDITOR_CREDIT, "date": today, "notes": ""})
+        with path.open("w", encoding="utf-8", newline="") as file:
+            writer = csv.DictWriter(file, CREDITS_FIELDS, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
 
     @staticmethod
     def _stamp(path: Path | None) -> tuple[Path | None, float]:
