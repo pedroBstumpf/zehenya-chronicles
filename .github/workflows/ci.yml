@@ -40,12 +40,8 @@ jobs:
         run: uv run python tools/git/check_commit_msg.py --range "$BASE..$HEAD"
 
   tests:
-    name: testes (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
+    name: testes (windows-latest) # o nome é o da regra da main (docs/11)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2

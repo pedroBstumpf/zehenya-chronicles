@@ -124,3 +124,10 @@ O código e os dados pedem um **id**, nunca um arquivo, extensão ou tamanho em 
 Cada edição gera um mapa novo, validado, e o histórico guarda até 50 fotos, com as máscaras pintadas. Desfazer é voltar uma foto ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)). A borracha só apaga pincelada: o fundo (`base`) cobre o andar inteiro, e a abertura vem de andar sem fundo ou de ilustração com transparência. Assim o andar 0 nunca fura por engano.
 
 *Descartado*: Comandos com "desfazer" próprio (cada um pode errar a volta); máscara de buracos sobre o fundo (mais uma imagem por andar, e fura sem querer).
+
+## ADR-0018
+**Testes da CI só no Windows** (Pedro) · substitui a CI em Linux da ADR-0008
+
+O jogo sai só para Windows, e toda falha da CI deve se repetir no PC do Pedro. A conferência de lint, tipos e dados (`qualidade`) continua no Linux, que não depende do sistema.
+
+*Descartado*: Testes também no Linux (pegam erros de memória que o Windows esconde, como o do `Canvas.close` na F1-02, mas dão falhas que não se repetem no Windows).
