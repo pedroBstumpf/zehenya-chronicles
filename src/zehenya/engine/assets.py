@@ -96,6 +96,19 @@ class AssetStore:
     def edited(self, asset_id: str) -> pygame.Surface | None:
         return self._edited.get(asset_id)
 
+    def discard(self, asset_id: str) -> None:
+        """Esquece a edição: volta a valer o arquivo."""
+        self._edited.pop(asset_id, None)
+
+    def freeze(self, asset_id: str) -> bytes:
+        """Uma cópia da imagem em edição, para desfazer depois com `thaw`."""
+        return pygame.image.tobytes(self._edited[asset_id], "RGBA")
+
+    def thaw(self, asset_id: str, frozen: bytes) -> None:
+        """Volta a imagem em edição à cópia feita por `freeze`."""
+        size = self._edited[asset_id].get_size()
+        self._edited[asset_id] = pygame.image.frombytes(frozen, size, "RGBA")
+
     def save(self, asset_id: str) -> None:
         """Grava a imagem em edição na primeira camada, em PNG, com a linha no CREDITS.csv.
 

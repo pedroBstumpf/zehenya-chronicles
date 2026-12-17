@@ -6,6 +6,7 @@ parados ou animados, porque mudam de estado.
 Aqui só se fala em metros e ids. Quem conhece pixels e arquivos é o motor.
 """
 
+import dataclasses
 from collections.abc import Mapping
 from typing import Any
 
@@ -30,19 +31,45 @@ class MapView:
     ) -> None:
         """Funde os andares agora, ao abrir o mapa: custa uma vez, não a cada quadro."""
         self._baker = FloorBaker(assets, canvas)
-        self.size: Point = game_map.size
+        self._canvas = canvas
         self._assets = assets
         self._props = content.props
-        self._map = game_map
-        self._floors = [self._bake(floor) for floor in game_map.floors]
-        self._generation = assets.generation
-        self._live = [list(floor.props) for floor in game_map.floors]
         self._renderer = FloorRenderer(floor_looks(content.document("rules/floors")))
+        self._generation = assets.generation
         self._time = 0.0
+        self._recipes: list[FloorRecipe] = []
+        self._floors: list[Image] = []
+        self.set_map(game_map)
 
     @property
     def floor_count(self) -> int:
         return len(self._floors)
+
+    def set_map(self, game_map: MapDef, lifted: tuple[int, int] | None = None) -> None:
+        """Troca o mapa, como a cada edição. Só funde de novo os andares que mudaram.
+
+        `lifted`: (andar, índice) de um asset fixo que o editor está arrastando. Ele sai
+        da fusão e é desenhado solto, para o andar não ser refundido a cada passo do mouse.
+        """
+        self._map = game_map
+        self.size: Point = game_map.size
+        self._lifted = lifted
+        recipes = [self._recipe(index, floor) for index, floor in enumerate(game_map.floors)]
+        self._floors = [
+            self._floors[index]
+            if index < len(self._recipes) and recipe == self._recipes[index]
+            else self._baker.bake(recipe)
+            for index, recipe in enumerate(recipes)
+        ]
+        self._recipes = recipes
+
+    def refresh(self, floor: int, area: tuple[float, float, float, float] | None = None) -> None:
+        """Funde de novo um andar cuja pincelada mudou; com `area` (metros), só esse pedaço."""
+        recipe = self._recipes[floor]
+        if area is None:
+            self._floors[floor] = self._baker.bake(recipe)
+            return
+        self._baker.refresh(self._floors[floor], recipe, area)
 
     def update(self, dt: float) -> None:
         """O tempo das animações anda com o jogo, nunca por quadro.
@@ -52,14 +79,26 @@ class MapView:
         self._time += dt
         if self._assets.generation != self._generation:
             self._generation = self._assets.generation
-            self._floors = [self._bake(floor) for floor in self._map.floors]
-
-    def _bake(self, floor: Floor) -> Image:
-        return self._baker.bake(floor_recipe(floor, self._map.size, self._props))
+            self._baker.forget()
+            self._floors = [self._baker.bake(recipe) for recipe in self._recipes]
 
     def draw(self, canvas: Canvas, camera: Camera, focus: int) -> None:
-        sprites = [[self._sprite(placed) for placed in floor] for floor in self._live]
+        sprites = [[self._sprite(placed) for placed in floor.props] for floor in self._map.floors]
+        if self._lifted is not None:
+            floor, index = self._lifted
+            stamp = floor_recipe(self._map.floors[floor], self.size, self._props).stamps[index]
+            image = self._assets.animation(stamp.image).at(0)
+            sprites[floor].insert(
+                0, Sprite(image, stamp.center, stamp.size, stamp.rotation, stamp.flip)
+            )
         self._renderer.draw(canvas, camera, self._floors, focus, self.size, sprites)
+
+    def _recipe(self, index: int, floor: Floor) -> FloorRecipe:
+        recipe = floor_recipe(floor, self.size, self._props)
+        if self._lifted is not None and self._lifted[0] == index:
+            stamps = recipe.stamps[: self._lifted[1]] + recipe.stamps[self._lifted[1] + 1 :]
+            recipe = dataclasses.replace(recipe, stamps=stamps)
+        return recipe
 
     def _sprite(self, placed: PlacedProp) -> Sprite:
         prop = self._props[placed.prop]

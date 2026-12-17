@@ -4,9 +4,9 @@
 | Cena | Mostra | Tarefa |
 |------|--------|:----:|
 | `title` | Novo jogo, continuar, carregar, opções | F0-04 |
-| `map_editor` | Ferramenta de produção, aberta com `--editor` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
+| `map_editor` | Ferramenta de produção, aberta com `--editor <id>` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
 | `character_creation` | Cartão, Histórico, 3 Temas, pontos, mochila e ponto de partida | F2-03 |
-| `exploration` | Mapa local, com os modos explorar, diálogo e combate. Até haver novo jogo, abre com `--map <id>`, por cima do título | F1-01 |
+| `exploration` | Mapa local, com os modos explorar, diálogo e combate. Até haver novo jogo, abre com `--map <id>`, por cima do título, ou pelo F5 do editor | F1-01 |
 | `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | F2-03 |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
@@ -106,7 +106,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `Theme` | Cores da paleta e fontes por papel (`title`, `ui`, `reading`…) | Todos | F0-04 | ✓ |
 | `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | ✓ |
 | `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | ✓ |
-| `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo | Título, diálogo, itens, loja | F0-04 | ✓ |
+| `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; fonte por papel | Título, diálogo, itens, loja, editor | F0-04 | ✓ |
 | `DialogueBox` | Retrato, nome, texto e escolhas | Diálogo, eventos | F1-05 | |
 | `LimitBar` | Corpo, Mente e Espírito: quanto resta; lista as Condições sob o cursor | Combate, ficha | F2-02 | |
 | `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | |

@@ -11,9 +11,13 @@ from typing import Literal
 import numpy as np
 import pygame
 
+from zehenya.engine.camera import PIXELS_PER_METER, Point
+
 Shape = Literal["soft", "hard", "rough", "eraser"]
 SHAPES: tuple[Shape, ...] = ("soft", "hard", "rough", "eraser")
 CHANNELS = 4
+# A máscara tem um ponto a cada 4 px do andar (docs/14 §11).
+MASK_STEP = 4
 
 
 def dab(
@@ -72,6 +76,49 @@ def stroke(
         if area.w:
             changed = changed.union(area) if changed.w else area
     return changed
+
+
+def paint_on_map(
+    mask: pygame.Surface,
+    map_size: Point,
+    start: Point,
+    end: Point,
+    radius: float,
+    *,
+    channel: int,
+    strength: float,
+    shape: Shape,
+) -> tuple[float, float, float, float] | None:
+    """Pinceladas de `start` a `end`, em metros do mapa. Devolve a área que mudou, em metros."""
+    kx, ky = mask.get_width() / map_size[0], mask.get_height() / map_size[1]
+    changed = stroke(
+        mask,
+        (start[0] * kx, start[1] * ky),
+        (end[0] * kx, end[1] * ky),
+        radius * kx,
+        channel=channel,
+        strength=strength,
+        shape=shape,
+    )
+    if not changed.w:
+        return None
+    # Um ponto de folga: a suavização da máscara esticada passa um pouco da borda.
+    return (
+        (changed.x - 1) / kx,
+        (changed.y - 1) / ky,
+        (changed.w + 2) / kx,
+        (changed.h + 2) / ky,
+    )
+
+
+def mask_for(map_size: Point) -> pygame.Surface:
+    """Máscara vazia para um mapa deste tamanho, em metros: um ponto a cada 4 px."""
+    return empty_mask(
+        (
+            math.ceil(map_size[0] * PIXELS_PER_METER / MASK_STEP),
+            math.ceil(map_size[1] * PIXELS_PER_METER / MASK_STEP),
+        )
+    )
 
 
 def empty_mask(size: tuple[int, int]) -> pygame.Surface:

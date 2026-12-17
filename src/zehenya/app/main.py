@@ -1,17 +1,20 @@
 """Ponto de entrada do jogo: `uv run zehenya`. Lê `data/`, monta as peças e roda.
 
 `uv run zehenya --map <id>` abre um mapa direto, por cima da tela de título: é a porta
-de desenvolvimento enquanto não há novo jogo. `--watch-assets` recarrega a arte a cada
-vez que um arquivo de assets/ é salvo.
+de desenvolvimento enquanto não há novo jogo. `--editor <id>` abre o editor de mapas
+com esse mapa, ou com um novo. `--watch-assets` recarrega a arte a cada vez que um
+arquivo de assets/ é salvo.
 """
 
 import argparse
+import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from zehenya.content.loader import ContentRepository, load
+from zehenya.domain.maps import MapDef, Place
 from zehenya.engine import loop
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.canvas import Canvas, Color
@@ -19,6 +22,7 @@ from zehenya.engine.input import Bindings, InputMap
 from zehenya.engine.scenes import SceneManager
 from zehenya.presentation.context import GameContext
 from zehenya.scenes.exploration.scene import ExplorationScene
+from zehenya.scenes.map_editor.scene import MapEditorScene
 from zehenya.scenes.title.scene import TitleScene
 from zehenya.ui.theme import FontRole, Theme
 
@@ -27,6 +31,8 @@ ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[3]))
 WINDOW_SIZE = (1280, 720)
 # O jogo desenha sempre nesta área, que se ajusta à janela (docs/02, "Loop principal").
 SCREEN_SIZE = (1920, 1080)
+# Id de mapa novo: vira nome de arquivo, então só minúsculas, números e _.
+MAP_ID = re.compile(r"[a-z0-9_]+")
 
 
 @dataclass(frozen=True)
@@ -54,10 +60,13 @@ def build_game(
     content: ContentRepository,
     assets_root: Path = ROOT / "assets",
     start_map: str | None = None,
+    editor_map: str | None = None,
+    data_root: Path = ROOT / "data",
 ) -> Game:
-    """Cria as peças e abre a tela de título; com `start_map`, abre o mapa por cima dela.
+    """Cria as peças e abre a tela de título; com `start_map`, abre o mapa por cima dela;
+    com `editor_map`, o editor.
 
-    `assets_root` troca a pasta assets/ nos testes.
+    `assets_root` e `data_root` trocam as pastas nos testes; o editor grava em `data_root`.
     """
     assets = AssetStore(assets_root, content.document("config/assets")["layers"], canvas)
     fonts = {role: FontRole(**spec) for role, spec in content.document("config/fonts").items()}
@@ -66,17 +75,28 @@ def build_game(
     editor = Bindings(keys["editor"]["keys"], keys["editor"]["mouse"])
     inputs = InputMap(keys["keys"], keys["mouse"], [editor])
     context = GameContext(content, SceneManager(), theme, inputs)
-    context.scenes.register("title", lambda: TitleScene(context))
-    context.scenes.push("title")
+    scenes = context.scenes
+    scenes.register("title", lambda: TitleScene(context))
+
+    def exploration(game_map: MapDef, start: Place | None = None) -> ExplorationScene:
+        return ExplorationScene(context, game_map, start)
+
+    scenes.register("exploration", exploration)
+    scenes.register("map_editor", lambda map_id: MapEditorScene(context, map_id, data_root))
+    scenes.push("title")
     if start_map is not None:
-        context.scenes.register("exploration", lambda: ExplorationScene(context, start_map))
-        context.scenes.push("exploration")
+        scenes.push("exploration", content.maps[start_map])
+    if editor_map is not None:
+        scenes.push("map_editor", editor_map)
     return Game(context, inputs, theme.color("leather_950"))
 
 
 def parse_args(argv: Sequence[str], content: ContentRepository) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="zehenya")
     parser.add_argument("--map", choices=sorted(content.maps), help="abre este mapa direto")
+    parser.add_argument(
+        "--editor", metavar="ID", type=_map_id, help="abre o editor com este mapa, ou um novo"
+    )
     parser.add_argument(
         "--watch-assets", action="store_true", help="recarrega a arte quando o arquivo muda"
     )
@@ -88,9 +108,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     args = parse_args(sys.argv[1:] if argv is None else argv, content)
     canvas = open_canvas(content)
     try:
-        game = build_game(canvas, content, start_map=args.map)
+        game = build_game(canvas, content, start_map=args.map, editor_map=args.editor)
         watch = game.context.theme.assets if args.watch_assets else None
         loop.run(canvas, game.scenes, game.inputs, game.background, watch)
     finally:
         # Mesmo se algo quebrar, o Pygame é encerrado e a janela não fica presa na tela.
         canvas.close()
+
+
+def _map_id(value: str) -> str:
+    if not MAP_ID.fullmatch(value):
+        raise argparse.ArgumentTypeError("use minúsculas, números e _, como forest_village")
+    return value
