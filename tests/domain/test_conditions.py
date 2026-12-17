@@ -118,6 +118,12 @@ def test_a_positive_condition_tied_to_a_limit_raises_its_cap() -> None:
     assert (spirit.cap, spirit.remaining) == (14, 9)
 
 
+def test_only_the_highest_positive_condition_raises_the_cap() -> None:
+    conditions = (Condition("blessed", 2), Condition("hopeful", 3), Condition("blessed", 1))
+
+    assert limit_bar("spirit", 12, conditions, CONDITIONS).cap == 15
+
+
 def test_wet_and_frozen_are_of_the_body_but_stay_off_its_bar() -> None:
     conditions = (Condition("wet", 3), Condition("frozen", 2), Condition("cut_wound", 4))
 
