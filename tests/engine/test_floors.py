@@ -181,3 +181,30 @@ def test_a_piece_of_the_floor_matches_the_same_piece_of_the_whole(
     piece = pygame.surfarray.array3d(baker.fuse(recipe, (37, 11, 30, 25))).astype(int)
 
     assert abs(piece - whole[37:67, 11:36]).max() <= 3
+
+
+def test_sprite_alpha_adds_to_the_floor_look(canvas: Canvas) -> None:
+    black = pygame.Surface((96, 48))
+    white = pygame.Surface((4, 4))
+    white.fill((255, 255, 255))
+    sprite = Sprite(canvas.load(white), center=(1, 0.5), size=(1, 1), alpha=128)
+    camera = Camera((96, 48), (2, 1))
+
+    canvas.clear((0, 0, 0))
+    FloorRenderer({0: FloorLook()}).draw(
+        canvas, camera, [canvas.load(black)], focus=0, size=(2, 1), sprites=[[sprite]]
+    )
+
+    assert canvas.snapshot().get_at((48, 24))[0] == pytest.approx(128, abs=2)
+
+
+def test_opaque_cells_say_where_the_floor_has_ground(tmp_path: Path, baker: FloorBaker) -> None:
+    plank = Image.new("RGBA", (48, 48), (*RED, 255))
+    art(tmp_path, "props/plank", plank)
+    recipe = FloorRecipe((2, 1), stamps=(StampRecipe("props/plank", (0.5, 0.5), (1, 1)),))
+
+    cells = baker.opaque_cells(recipe, 0.25)
+
+    assert cells.shape == (4, 8)  # linhas, colunas
+    assert cells[:, :4].all()  # a tábua cobre o metro da esquerda
+    assert not cells[:, 4:].any()  # o resto é abertura
