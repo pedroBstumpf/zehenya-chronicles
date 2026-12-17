@@ -3,8 +3,8 @@
 Uso: `uv run python tools/check_content.py` (sai com erro se algo falhar).
 
 Hoje confere os itens 1 a 3: formato, ids citados e chaves de texto; as chaves sem
-uso saem como aviso. Os outros dependem de dados que ainda não existem (diálogos,
-missões, mapas, a lista completa de tags) e entram com eles.
+uso saem como aviso. Os outros dependem de dados e regras que ainda não existem
+(diálogos, missões, colisão nos mapas, a lista completa de tags) e entram com eles.
 """
 
 import sys
