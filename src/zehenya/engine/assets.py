@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pygame
 
+from zehenya.engine.animation import AnimatedImage
 from zehenya.engine.canvas import Canvas, Image
 
 log = logging.getLogger(__name__)
@@ -32,6 +33,7 @@ class AssetStore:
         self._layers = tuple(layers)
         self._canvas = canvas
         self._images: dict[str, Image] = {}
+        self._animations: dict[str, AnimatedImage] = {}
         self._fonts: dict[tuple[str, int], pygame.font.Font] = {}
 
     def image(self, asset_id: str) -> Image:
@@ -39,6 +41,12 @@ class AssetStore:
         if asset_id not in self._images:
             self._images[asset_id] = self._canvas.load(self._read(asset_id))
         return self._images[asset_id]
+
+    def animation(self, asset_id: str) -> AnimatedImage:
+        """Os quadros do id, parado ou WebP animado. Parado: uma animação de um quadro."""
+        if asset_id not in self._animations:
+            self._animations[asset_id] = AnimatedImage(self._frames(asset_id))
+        return self._animations[asset_id]
 
     def surface(self, asset_id: str) -> pygame.Surface:
         """A imagem do id ainda fora da placa de vídeo, em RGBA, para montar outra.
@@ -64,6 +72,17 @@ class AssetStore:
     def forget(self) -> None:
         """Libera as imagens guardadas, como as do mapa anterior. Voltam ao serem pedidas."""
         self._images.clear()
+        self._animations.clear()
+
+    def _frames(self, asset_id: str) -> list[tuple[Image, float]]:
+        path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
+        if path is None:
+            log.warning("asset_missing: %s", asset_id)
+            return [(self._canvas.load(_missing_image()), 0.0)]
+        # O Pygame dá a duração de cada quadro em milissegundos.
+        return [
+            (self._canvas.load(frame), ms / 1000) for frame, ms in pygame.image.load_animation(path)
+        ]
 
     def _read(self, asset_id: str) -> pygame.Surface:
         path = self._find(asset_id, self._layers, IMAGE_EXTENSIONS)
