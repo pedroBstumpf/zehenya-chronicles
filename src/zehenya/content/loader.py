@@ -1,7 +1,8 @@
 """Leitor de `data/` (docs/07): valida tudo ao abrir o jogo e para no primeiro erro de conteúdo.
 
 Os arquivos de definições têm `"schema": 1` e uma lista `"entries"`, validada pelos
-modelos do domínio. Os de `config/` e `ui/` são lidos como estão: quem os usa valida.
+modelos do domínio. Um mapa é um arquivo só, com `"schema": 1` e o nome igual ao id.
+Os de `config/`, `rules/` e `ui/` são lidos como estão: quem os usa valida.
 """
 
 import json
@@ -14,10 +15,11 @@ from pydantic import TypeAdapter, ValidationError
 
 from zehenya.domain.combinations import ApplyCondition, Combination, RemoveCondition
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
+from zehenya.domain.maps import MapDef, PropDef
 
 SCHEMA = 1
 TEXTS = "text/pt_br.json"
-DOCUMENT_FOLDERS = ("config", "ui")
+DOCUMENT_FOLDERS = ("config", "rules", "ui")
 
 
 class ContentError(Exception):
@@ -35,6 +37,8 @@ class ContentRepository:
     tags: Mapping[str, TagDef]
     conditions: Mapping[str, ConditionDef]
     combinations: tuple[Combination, ...]
+    props: Mapping[str, PropDef]
+    maps: Mapping[str, MapDef]
     texts: Mapping[str, str]
     documents: Mapping[str, Any]
 
@@ -48,6 +52,8 @@ class ContentRepository:
             ("tags", self.tags.values()),
             ("conditions", self.conditions.values()),
             ("combinations", self.combinations),
+            ("props", self.props.values()),
+            ("maps", self.maps.values()),
         ):
             for entry in entries:
                 yield kind, entry
@@ -60,6 +66,8 @@ def load(data: Path) -> ContentRepository:
         tags=reader.definitions("tags/tags.json", TagDef),
         conditions=reader.definitions("conditions/*.json", ConditionDef),
         combinations=tuple(reader.definitions("tags/combinations.json", Combination).values()),
+        props=reader.definitions("props/*.json", PropDef),
+        maps=reader.maps("maps/*.json"),
         texts=reader.texts(),
         documents=reader.documents(),
     )
@@ -108,16 +116,33 @@ class _Reader:
                 self.problems.append(f'{where}: precisa de "schema": {SCHEMA} e de "entries"')
                 continue
             for index, item in enumerate(raw["entries"]):
-                try:
-                    entry = model.model_validate(item)
-                except ValidationError as error:
-                    for e in error.errors():
-                        field = ".".join(str(part) for part in e["loc"])
-                        self.problems.append(f"{where}: entries[{index}].{field}: {e['msg']}")
+                entry = self._validate(model, item, f"{where}: entries[{index}].")
+                if entry is None:
                     continue
                 if entry.id in result:
                     self.problems.append(f"{where}: id '{entry.id}' repetido")
                 result[entry.id] = entry
+        return result
+
+    def maps(self, pattern: str) -> dict[str, MapDef]:
+        """Um mapa por arquivo: o nome do arquivo é o id, então nenhum se repete."""
+        result: dict[str, MapDef] = {}
+        for path in sorted(self.data.glob(pattern)):
+            raw = self._json(path)
+            if raw is None:
+                continue
+            where = self._name(path)
+            if not (isinstance(raw, dict) and raw.get("schema") == SCHEMA):
+                self.problems.append(f'{where}: precisa de "schema": {SCHEMA}')
+                continue
+            fields = {key: value for key, value in raw.items() if key != "schema"}
+            parsed = self._validate(MapDef, fields, f"{where}: ")
+            if parsed is None:
+                continue
+            if parsed.id != path.stem:
+                self.problems.append(f"{where}: o nome do arquivo precisa ser o id ('{parsed.id}')")
+                continue
+            result[parsed.id] = parsed
         return result
 
     def texts(self) -> dict[str, str]:
@@ -140,6 +165,15 @@ class _Reader:
         stray = sorted(set(self.data.rglob("*.json")) - self._read)
         return [f"{self._name(path)}: nenhum leitor para este arquivo" for path in stray]
 
+    def _validate[M: Entry](self, model: type[M], item: object, prefix: str) -> M | None:
+        try:
+            return model.model_validate(item)
+        except ValidationError as error:
+            for e in error.errors():
+                field = ".".join(str(part) for part in e["loc"])
+                self.problems.append(f"{prefix}{field}: {e['msg']}")
+            return None
+
     def _json(self, path: Path) -> Any:  # noqa: ANN401  (fronteira com o JSON)
         self._read.add(path)
         try:
@@ -158,12 +192,22 @@ def _missing_ids(content: ContentRepository) -> list[str]:
     for kind, entry in content.definitions():
         tags: tuple[str | None, ...] = ()
         conditions: tuple[str, ...] = ()
+        props: tuple[str, ...] = ()
         if isinstance(entry, ConditionDef):
             tags = (*entry.tags, *entry.treated_by)
         elif isinstance(entry, Combination):
             tags = (entry.incoming, entry.present)
             effects = (e for e in entry.effects if isinstance(e, ApplyCondition | RemoveCondition))
             conditions = tuple(e.condition for e in effects)
+        elif isinstance(entry, PropDef):
+            tags = entry.tags
+        elif isinstance(entry, MapDef):
+            tags = tuple(tag for f in entry.floors for zone in f.zones for tag in zone.tags)
+            props = tuple(
+                prop
+                for f in entry.floors
+                for prop in (*(s.prop for s in f.stamps), *(p.prop for p in f.props))
+            )
         owner = f"{kind} '{entry.id}'"
         problems += [
             f"{owner}: a tag '{t}' não existe" for t in tags if t and t not in content.tags
@@ -172,6 +216,11 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             f"{owner}: a Condição '{c}' não existe"
             for c in conditions
             if c not in content.conditions
+        ]
+        problems += [
+            f"{owner}: o prop '{p}' não existe"
+            for p in dict.fromkeys(props)
+            if p not in content.props
         ]
         problems += [
             f"{owner}: a chave de texto '{k}' não existe"

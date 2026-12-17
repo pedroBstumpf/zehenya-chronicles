@@ -140,6 +140,78 @@ def test_json_nobody_reads_is_an_error(data: Path) -> None:
     assert problems(data) == ("tag/tags.json: nenhum leitor para este arquivo",)
 
 
+PROPS = [{"id": "rock", "image": "props/forest/rock", "size": [1.5, 1.2], "tags": ["flammable"]}]
+MAP = {
+    "schema": 1,
+    "id": "ravine",
+    "size": [60, 40],
+    "floors": [
+        {
+            "name_key": "map.ravine.ground",
+            "base": {"texture": "textures/forest/grass"},
+            "zones": [
+                {"id": "z1", "shape": "circle", "center": [5, 5], "radius": 2, "tags": ["fire"]}
+            ],
+            "stamps": [{"prop": "rock", "at": [12, 8]}],
+        }
+    ],
+}
+
+
+@pytest.fixture
+def with_map(data: Path) -> Path:
+    write(data, "props/forest.json", entries(PROPS))
+    write(data, "maps/ravine.json", MAP)
+    write(data, "rules/floors.json", {"depths": {}})
+    write(data, "text/pt_br.json", {**TEXTS, "map.ravine.ground": "Chão"})
+    return data
+
+
+def test_loads_props_maps_and_rules(with_map: Path) -> None:
+    content = load(with_map)
+
+    assert content.props["rock"].size == (1.5, 1.2)
+    assert content.maps["ravine"].floors[0].stamps[0].prop == "rock"
+    assert content.document("rules/floors") == {"depths": {}}
+
+
+def test_map_file_needs_schema_and_its_name_is_the_id(with_map: Path) -> None:
+    write(with_map, "maps/other.json", {k: v for k, v in MAP.items() if k != "schema"})
+    write(with_map, "maps/cave.json", MAP)
+
+    assert problems(with_map) == (
+        "maps/cave.json: o nome do arquivo precisa ser o id ('ravine')",
+        'maps/other.json: precisa de "schema": 1',
+    )
+
+
+def test_invalid_map_says_file_and_field(with_map: Path) -> None:
+    write(with_map, "maps/ravine.json", {**MAP, "size": [60]})
+
+    (found,) = problems(with_map)
+    assert found == "maps/ravine.json: size.1: Field required"
+
+
+def test_map_cites_props_tags_and_texts_that_exist(with_map: Path) -> None:
+    floor = {
+        **MAP["floors"][0],
+        "name_key": "map.ravine.cave",
+        "stamps": [{"prop": "boulder", "at": [1, 1]}],
+        "props": [{"id": "p1", "prop": "barrel", "at": [2, 2]}],
+        "zones": [{"id": "z1", "shape": "circle", "center": [5, 5], "radius": 2, "tags": ["ice"]}],
+    }
+    write(with_map, "maps/ravine.json", {**MAP, "floors": [floor]})
+    write(with_map, "props/forest.json", entries([{**PROPS[0], "tags": ["stone"]}]))
+
+    assert problems(with_map) == (
+        "props 'rock': a tag 'stone' não existe",
+        "maps 'ravine': a tag 'ice' não existe",
+        "maps 'ravine': o prop 'boulder' não existe",
+        "maps 'ravine': o prop 'barrel' não existe",
+        "maps 'ravine': a chave de texto 'map.ravine.cave' não existe",
+    )
+
+
 def test_unused_texts_only_look_at_the_namespaces_of_data(data: Path) -> None:
     write(data, "text/pt_br.json", {**TEXTS, "tag.ice.name": "Gelo", "title.quit": "Sair"})
 

@@ -13,7 +13,7 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ```text
 data/
 ├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
@@ -195,7 +195,7 @@ Costumes de NPCs, Defeitos, eventos, diálogos, missões, mapas e itens usam **o
 Tipo novo só quando duas peças de conteúdo precisarem dele. Cada um tem teste.
 
 ## Mapas
-Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)). Posições em metros, a partir do canto superior esquerdo.
+Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)). Um arquivo por mapa, com `"schema": 1` e o nome igual ao `id`. Posições em metros, a partir do canto superior esquerdo; ângulos em graus, no sentido do relógio.
 
 ```json
 {
@@ -213,14 +213,14 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
     },
     {
       "name_key": "map.forest_village.clearing",
-      "base": { "texture": "forest/grass" },
-      "paint": { "mask": "maps/forest_village/paint_1", "textures": ["forest/dirt", "forest/leaves"] },
+      "base": { "texture": "textures/forest/grass" },
+      "paint": { "mask": "maps/forest_village/paint_1", "textures": ["textures/forest/dirt", "textures/forest/leaves"] },
       "walls": [
         { "id": "w2", "kind": "wall", "shape": "circle", "center": [17, 14.6], "radius": 0.4 },
         { "id": "d1", "kind": "door", "shape": "line", "points": [[41.2, 17.9], [41.2, 20]], "open": false }
       ],
       "zones": [{ "id": "z2", "shape": "circle", "center": [10, 30], "radius": 5, "tags": ["flammable", "organic"] }],
-      "stamps": [{ "prop": "rock_large", "at": [12, 8], "rotation": 40, "scale": 1.2, "flip": false, "tint": null }],
+      "stamps": [{ "prop": "rock_large", "at": [12, 8], "rotation": 40, "scale": 1.2, "flip": false, "tint": "#C8C0B0" }],
       "props": [{ "id": "p2", "prop": "campfire", "at": [14, 22] }]
     }
   ],
@@ -230,9 +230,18 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 ```
 
 - `base`, `paint` e `stamps` são fundidos numa imagem ao abrir o mapa; `props` são os objetos vivos ([docs/14 §11](14-mapas-andares-e-visao.md#11-como-um-andar-é-montado)).
+- `base` é uma ilustração (`image`) ou uma textura repetida (`texture`). Sem `base`, o andar só existe onde há pincelada ou carimbo; o resto é abertura.
+- Na máscara de `paint`, cada canal (R, G, B, A) é o peso de uma das até 4 `textures`, na ordem.
+- O tamanho de um carimbo vem do prop, vezes `scale`; `tint` multiplica as cores.
 - As aberturas vêm da transparência do andar fundido. Ao gravar, o editor guarda uma máscara pequena delas, para o domínio calcular visão sem abrir imagens.
 - O estado que muda (porta aberta, barril destruído, névoa explorada) fica no save, não no mapa.
 - As formas são próximas das do VTT do Pedro, o que permite escrever um importador, se um dia fizer falta.
+
+**Prop** (`data/props/forest.json`)
+```json
+{ "id": "log", "image": "props/forest/log", "size": [3, 0.8], "wall": "low", "tags": ["flammable"] }
+```
+`size` em metros é o tamanho no mapa, qualquer que seja a resolução da imagem. `wall` é o tipo de parede da peça ([docs/14 §2](14-mapas-andares-e-visao.md#2-paredes)); sem ele, não bloqueia nada.
 
 **Mapas de encontro**: `data/maps/templates/` guarda os 6. Eles marcam **pontos de variação**, e a semente escolhe objetos, inimigos e tesouros a cada visita. O mesmo chão serve a vários.
 
@@ -268,7 +277,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 
 Entram com os dados que conferem:
 - nós de diálogo com saída e alcançáveis (F1-05);
-- transições e ligações de andar num ponto livre, lugares obrigatórios alcançáveis e vãos menores que um token (F1-01, F1-02);
+- transições e ligações de andar num ponto livre, lugares obrigatórios alcançáveis e vãos menores que um token (F1-02, F1-03). Hoje, o modelo do mapa já confere que entradas e ligações caem dentro do mapa e num andar que existe;
 - missões que podem ser concluídas e têm resultado para a falha (F3-05);
 - toda tag com ao menos duas combinações (F2-00, com a lista completa de tags);
 - quantidades comparadas com o teto do `docs/01` (F4-01).
