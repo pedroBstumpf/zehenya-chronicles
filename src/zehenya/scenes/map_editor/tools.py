@@ -209,6 +209,13 @@ class SelectTool(Tool):
             ]
             if wall.kind == "door":
                 lines.append(Option("open", _check(e.text("editor.door.open"), wall.open)))
+                lines.append(Option("locked", _check(e.text("editor.door.locked"), wall.locked)))
+                # Ligar a uma alavanca é dividir a flag dela (domain/interaction.py).
+                for placed in (p for f in e.map.floors for p in f.props):
+                    if e.props[placed.prop].use == "toggle":
+                        flag = f"{e.map.id}.{placed.id}"
+                        text = e.text("editor.door.lever").format(id=placed.id)
+                        lines.append(Option(f"flag:{flag}", _check(text, wall.flag == flag)))
             return lines
         if selected.layer == "zones":
             zone = e.map.floors[selected.floor].zones[selected.index]
@@ -235,10 +242,16 @@ class SelectTool(Tool):
         name, _, value = key.partition(":")
         fields: dict[str, Any]
         if name == "kind":
-            fields = {"kind": value} if value == "door" else {"kind": value, "open": False}
-        elif name == "open":
+            fields = {"kind": value}
+            if value != "door":
+                fields |= {"open": False, "locked": False, "flag": None}
+        elif name in ("open", "locked"):
             wall = e.map.floors[selected.floor].walls[selected.index]
-            fields = {"open": not wall.open}  # o valor final, nunca "alternar" (docs/14 §7)
+            # O valor final, nunca "alternar" (docs/14 §7).
+            fields = {name: not getattr(wall, name)}
+        elif name == "flag":
+            wall = e.map.floors[selected.floor].walls[selected.index]
+            fields = {"flag": None if wall.flag == value else value}
         elif name == "tag":
             tags = e.map.floors[selected.floor].zones[selected.index].tags
             fields = {"tags": [t for t in tags if t != value] if value in tags else [*tags, value]}
