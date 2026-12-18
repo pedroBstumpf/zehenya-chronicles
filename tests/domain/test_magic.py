@@ -6,12 +6,18 @@ from pydantic import ValidationError
 
 from zehenya.domain.magic import (
     FormDef,
+    Grimoire,
     Infliction,
+    LearnError,
     MagicRules,
     action_tags,
     cast,
     inflictions,
     max_power,
+    options,
+    pending_picks,
+    pick,
+    read_book,
 )
 from zehenya.domain.rolls import Outcome
 
@@ -174,3 +180,109 @@ def test_grade_goes_from_one_to_six() -> None:
 def test_unknown_method_is_rejected() -> None:
     with pytest.raises(ValidationError):
         form("bad", methods={"as": method()})
+
+
+# Grimório
+
+ELEMENTS = ("fire", "earth", "water", "ice", "air", "lightning")
+
+
+def ready(id_: str, grade: int = 1, school: str = "elementalism") -> FormDef:
+    return form(id_, grade, school, methods={"in": method()})
+
+
+FORMS = {
+    f.id: f
+    for f in (
+        *(ready(e) for e in ELEMENTS),
+        ready("lava", 3),
+        ready("crystal", 4),
+        form("emerald_power", 5),
+        ready("light", 1, "arcanism"),
+    )
+}
+
+
+def ids(found: tuple[FormDef, ...]) -> list[str]:
+    return [f.id for f in found]
+
+
+def test_level_one_offers_the_six_elements() -> None:
+    found = options(Grimoire(), "elementalism", 1, FORMS)
+
+    assert sorted(ids(found)) == sorted(ELEMENTS)
+
+
+def test_options_go_up_to_the_level_by_grade_then_id() -> None:
+    found = options(Grimoire(), "elementalism", 3, FORMS)
+
+    assert ids(found) == [*sorted(ELEMENTS), "lava"]
+
+
+def test_each_level_gives_one_pick() -> None:
+    grimoire = Grimoire()
+    assert pending_picks(grimoire, "elementalism", 3, FORMS) == 3
+
+    grimoire = pick(grimoire, FORMS["fire"], 3, FORMS)
+
+    assert pending_picks(grimoire, "elementalism", 3, FORMS) == 2
+    assert (grimoire.forms, grimoire.picks) == (frozenset({"fire"}), frozenset({"fire"}))
+
+
+def test_picks_of_another_school_do_not_count() -> None:
+    grimoire = pick(Grimoire(), FORMS["light"], 1, FORMS)
+
+    assert pending_picks(grimoire, "elementalism", 1, FORMS) == 1
+
+
+def test_picking_twice_without_a_level_fails() -> None:
+    grimoire = pick(Grimoire(), FORMS["fire"], 1, FORMS)
+
+    with pytest.raises(LearnError):
+        pick(grimoire, FORMS["water"], 1, FORMS)
+
+
+def test_known_forms_are_not_offered_again() -> None:
+    grimoire = pick(Grimoire(), FORMS["fire"], 2, FORMS)
+
+    assert "fire" not in ids(options(grimoire, "elementalism", 2, FORMS))
+    with pytest.raises(LearnError):
+        pick(grimoire, FORMS["fire"], 2, FORMS)
+
+
+def test_a_pick_above_the_level_fails() -> None:
+    with pytest.raises(LearnError):
+        pick(Grimoire(), FORMS["lava"], 2, FORMS)
+
+
+def test_unavailable_forms_are_not_offered() -> None:
+    found = options(Grimoire(), "elementalism", 6, FORMS)
+
+    assert "emerald_power" not in ids(found)
+    with pytest.raises(LearnError):
+        pick(Grimoire(), FORMS["emerald_power"], 6, FORMS)
+
+
+def test_book_teaches_without_spending_a_pick() -> None:
+    grimoire = read_book(Grimoire(), FORMS["lava"], 3)
+
+    assert (grimoire.forms, grimoire.picks) == (frozenset({"lava"}), frozenset())
+    assert pending_picks(grimoire, "elementalism", 3, FORMS) == 3
+
+
+def test_book_above_the_level_fails() -> None:
+    with pytest.raises(LearnError):
+        read_book(Grimoire(), FORMS["crystal"], 3)
+
+
+def test_book_of_a_known_or_unavailable_form_fails() -> None:
+    grimoire = read_book(Grimoire(), FORMS["lava"], 3)
+
+    with pytest.raises(LearnError):
+        read_book(grimoire, FORMS["lava"], 3)
+    with pytest.raises(LearnError):
+        read_book(Grimoire(), FORMS["emerald_power"], 6)
+
+
+def test_picks_stop_at_six() -> None:
+    assert pending_picks(Grimoire(), "elementalism", 7, FORMS) == 6

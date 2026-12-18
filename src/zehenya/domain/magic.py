@@ -4,7 +4,8 @@ O Poder se escolhe antes de rolar, até a Escola + outro Aspecto mágico, e se p
 sempre (ADR-0021). O que cada Forma faz por Método vem de `data/magic/`.
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
@@ -18,6 +19,9 @@ School = Literal["elementalism", "illusion", "arcanism", "conjuration", "thaumat
 # En: em si ou na arma; Po: à distância; In: ao toque (o jogo usa três, ADR-0021).
 Method = Literal["en", "po", "in"]
 Reach = Literal["self", "touch", "ranged"]
+
+# Uma Escola ensina uma Forma por Nível, até o 6 (docs/06 §14, "Grimório").
+MAX_SCHOOL_LEVEL = 6
 
 # A soma das partes da divisão aceita esta folga, por causa dos decimais.
 _SPLIT_TOLERANCE = 1e-6
@@ -133,3 +137,55 @@ def inflictions(form: FormDef, method: Method, power: int) -> tuple[Infliction, 
 def action_tags(form: FormDef, method: Method) -> frozenset[str]:
     """As tags que a magia leva ao alvo: as da Forma e as do Método."""
     return frozenset(form.tags) | frozenset(form.methods[method].tags)
+
+
+@dataclass(frozen=True)
+class Grimoire:
+    """As Formas que o personagem conhece. `picks`: as que vieram de uma escolha de Nível."""
+
+    forms: frozenset[str] = field(default_factory=frozenset)
+    picks: frozenset[str] = field(default_factory=frozenset)
+
+
+class LearnError(ValueError):
+    """A Forma não pode ser aprendida agora."""
+
+
+def pending_picks(
+    grimoire: Grimoire, school: School, level: int, forms: Mapping[str, FormDef]
+) -> int:
+    """Quantas escolhas de Nível faltam nessa Escola: uma por Nível, até o 6."""
+    used = sum(1 for form_id in grimoire.picks if forms[form_id].school == school)
+    return max(min(level, MAX_SCHOOL_LEVEL) - used, 0)
+
+
+def options(
+    grimoire: Grimoire, school: School, level: int, forms: Mapping[str, FormDef]
+) -> tuple[FormDef, ...]:
+    """As Formas que se pode escolher: da Escola, até o Nível, prontas e ainda não conhecidas."""
+    found = (
+        form
+        for form in forms.values()
+        if form.school == school and _learnable(grimoire, form, level)
+    )
+    return tuple(sorted(found, key=lambda form: (form.grade, form.id)))
+
+
+def pick(grimoire: Grimoire, form: FormDef, level: int, forms: Mapping[str, FormDef]) -> Grimoire:
+    """Aprende uma Forma com a escolha de um Nível da Escola."""
+    if pending_picks(grimoire, form.school, level, forms) == 0:
+        raise LearnError(f"nenhuma escolha de Nível sobrando em {form.school}")
+    if not _learnable(grimoire, form, level):
+        raise LearnError(f"a Forma '{form.id}' não pode ser escolhida no Nível {level}")
+    return Grimoire(grimoire.forms | {form.id}, grimoire.picks | {form.id})
+
+
+def read_book(grimoire: Grimoire, form: FormDef, level: int) -> Grimoire:
+    """Aprende uma Forma lendo um grimório, sem gastar a escolha do Nível."""
+    if not _learnable(grimoire, form, level):
+        raise LearnError(f"o grimório de '{form.id}' não ensina no Nível {level}")
+    return Grimoire(grimoire.forms | {form.id}, grimoire.picks)
+
+
+def _learnable(grimoire: Grimoire, form: FormDef, level: int) -> bool:
+    return form.available and form.grade <= level and form.id not in grimoire.forms
