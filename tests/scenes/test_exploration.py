@@ -205,3 +205,99 @@ def test_the_closed_door_of_the_hut_hides_inside_and_the_window_shows(game: app.
 
     at_window = scene(game, start=Place(floor=0, at=(26, 16)))
     assert known(at_window, 26, 25.5)
+
+
+def run(game: app.Game, seconds: float) -> None:
+    for _ in range(round(seconds * 60)):
+        game.scenes.update(1 / 60)
+
+
+def test_e_opens_the_hut_door_and_the_party_sees_and_walks_inside(game: app.Game) -> None:
+    exploration = scene(game, start=Place(floor=0, at=(26, 29.5)))
+    run(game, 0.1)
+    assert exploration._hint._text == "E · Abrir a porta"
+
+    press(game, "e")
+    run(game, 0.1)
+
+    assert "sandbox.d1" in game.context.state.flags
+    assert known(exploration, 26, 25.5)
+    assert exploration.party.go_to(Place(floor=0, at=(26, 25)))
+    run(game, 2)
+    assert exploration.party.leader.at == pytest.approx((26, 25), abs=0.3)
+
+    press(game, "e")  # dentro, a porta continua ao alcance: fecha
+    assert "sandbox.d1" in game.context.state.flags  # alguém ainda está no vão
+
+
+def test_the_locked_gate_says_so_and_the_lever_opens_it(game: app.Game) -> None:
+    at_gate = scene(game, start=Place(floor=0, at=(41, 23.8)))
+    press(game, "e")
+
+    assert at_gate._message._text == "Trancada. Deve abrir por outro lugar."
+    assert not at_gate.party.go_to(Place(floor=0, at=(41, 28)))
+
+    at_lever = scene(game, start=Place(floor=0, at=(45.5, 22.8)))
+    press(game, "e")
+
+    assert "sandbox.p5" in game.context.state.flags
+    assert at_lever.party.go_to(Place(floor=0, at=(41, 28)))
+
+
+def test_a_click_on_the_chest_walks_there_and_opens_it(game: app.Game) -> None:
+    game.context.state = game.context.state.model_copy(update={"flags": frozenset({"sandbox.p5"})})
+    exploration = scene(game, start=Place(floor=0, at=(41, 22)))
+    chest = exploration.camera.to_screen((41, 29))
+
+    exploration.handle(Action("confirm", (round(chest[0]), round(chest[1]))))
+    run(game, 4)
+
+    assert "sandbox.p4" in game.context.state.flags
+    assert exploration._message._text == "O baú está vazio. Alguém chegou antes."
+    assert "p4" in exploration._view._used
+
+
+def test_talking_to_the_hermit_follows_the_choices_and_sets_flags(game: app.Game) -> None:
+    exploration = scene(game, start=Place(floor=0, at=(12, 32.2)))
+    run(game, 0.1)
+    assert exploration._hint._text == "E · Falar com Odo"
+    assert "hermit" in exploration._visible
+
+    press(game, "e")
+    talk = exploration.talk
+    assert talk is not None
+    assert [c.unavailable_key for c in talk.choices(game.context.state)] == [
+        None,
+        "dialogue.hermit.open_first",
+        None,
+    ]
+    game.scenes.draw(game.context.theme.canvas)
+
+    press(game, "return")  # Como se abre o portão?
+    assert talk.node == "gate"
+    leader = exploration.party.leader.at
+    press(game, "s")  # na conversa, S desce na lista; o grupo não anda
+    run(game, 0.5)
+    press(game, "s", pygame.KEYUP)
+    assert exploration.party.leader.at == leader
+
+    press(game, "return")  # Obrigado.
+
+    assert exploration.talk is None
+    assert "met_hermit" in game.context.state.flags
+
+
+def test_escape_ends_the_talk_before_leaving_the_map(game: app.Game) -> None:
+    exploration = scene(game, start=Place(floor=0, at=(12, 32.2)))
+    press(game, "e")
+
+    press(game, "escape")
+
+    assert exploration.talk is None
+    assert game.scenes.top is exploration
+
+
+def test_a_resident_out_of_sight_is_not_drawn(game: app.Game) -> None:
+    exploration = scene(game, start=Place(floor=0, at=(50, 35)))
+
+    assert exploration._visible == set()

@@ -11,7 +11,7 @@ from typing import Literal
 
 from zehenya.domain.exploration import Member
 from zehenya.engine.assets import AssetStore
-from zehenya.engine.canvas import Canvas, Color
+from zehenya.engine.canvas import Canvas, Color, Image
 from zehenya.engine.floors import Sprite
 from zehenya.engine.token import EXTENT, TokenSprite
 from zehenya.engine.tween import Tween, ease_in, ease_out
@@ -46,6 +46,11 @@ class CharacterView:
         self._bob_meters = bob_meters
         self._swing = Tween(0, 0, 0)
         self._walked: float | None = None
+
+    @property
+    def portrait(self) -> Image:
+        """O token sem anel: é o retrato da caixa de diálogo."""
+        return self._token.image()
 
     def update(self, member: Member, dt: float) -> None:
         moving = self._walked is not None and member.walked != self._walked

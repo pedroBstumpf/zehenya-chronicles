@@ -2,21 +2,25 @@
 
 Os objetos vivos (`props` do andar) não entram na fusão: são desenhados a cada quadro,
 parados ou animados, porque mudam de estado. Sobre cada andar vão, nesta ordem, os
-objetos vivos, os tokens e as coberturas (copas, telhados). Uma cobertura cai para 17%
-quando alguém do grupo está embaixo dela. Por cima de tudo, a névoa (docs/14 §5), só
-no andar em foco e nos de baixo: o de cima aparece translúcido inteiro.
+portas e objetos vivos, os tokens e as coberturas (copas, telhados). Uma cobertura cai
+para 17% quando alguém do grupo está embaixo dela. A porta é uma tábua ao longo da
+linha dela; aberta, gira 90° na dobradiça, a primeira ponta. O objeto usado (baú aberto,
+alavanca puxada) mostra a `used_image` do prop. Por cima de tudo, a névoa (docs/14 §5),
+só no andar em foco e nos de baixo: o de cima aparece translúcido inteiro. Sob a névoa
+do explorado, as portas continuam desenhadas.
 
 Aqui só se fala em metros e ids. Quem conhece pixels e arquivos é o motor.
 """
 
 import dataclasses
-from collections.abc import Mapping, Sequence
+import math
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
 
 from zehenya.content.loader import ContentRepository
-from zehenya.domain.maps import Floor, MapDef, Place, PlacedProp, PropDef
+from zehenya.domain.maps import Floor, MapDef, Place, PlacedProp, PropDef, Wall
 from zehenya.domain.movement import CELL, Ground, inside_box
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.camera import Camera, Point
@@ -58,6 +62,10 @@ class MapView:
             CELL,
             fog["soften"],
         )
+        door = content.document("rules/interaction")["door"]
+        self._door_image: str = door["image"]
+        self._door_thickness: float = door["thickness"]
+        self._used: frozenset[str] = frozenset()
         self._opaque: dict[FloorRecipe, np.ndarray] = {}
         self._generation = assets.generation
         self._time = 0.0
@@ -101,6 +109,10 @@ class MapView:
         Guardado por andar: depois de uma edição, só o andar que mudou é lido de novo.
         """
         return map_grounds(self._recipes, self.size, self._baker, self._opaque)
+
+    def set_used(self, used: Iterable[str]) -> None:
+        """Os ids dos objetos vivos que já foram usados: mostram a `used_image`."""
+        self._used = frozenset(used)
 
     def set_fog(
         self,
@@ -166,6 +178,11 @@ class MapView:
             covers = [p for p in layer.props if self._props[p.prop].cover]
             sprites.append(
                 [
+                    *(
+                        self._door(wall)
+                        for wall in layer.walls
+                        if wall.kind == "door" and len(wall.points) >= 2
+                    ),
                     *(self._sprite(placed) for placed in live),
                     *(tokens[number] if number < len(tokens) else ()),
                     *(self._sprite(placed, self._cover(placed)) for placed in covers),
@@ -192,8 +209,21 @@ class MapView:
 
     def _sprite(self, placed: PlacedProp, alpha: int = 255) -> Sprite:
         prop = self._props[placed.prop]
-        image = self._assets.animation(prop.image).at(self._time)
+        image_id = prop.image
+        if placed.id in self._used and prop.used_image is not None:
+            image_id = prop.used_image
+        image = self._assets.animation(image_id).at(self._time)
         return Sprite(image, placed.at, prop.size, placed.rotation, alpha=alpha)
+
+    def _door(self, wall: Wall) -> Sprite:
+        """A tábua da porta, da primeira à última ponta; aberta, girada na primeira."""
+        (ax, ay), (bx, by) = wall.points[0], wall.points[-1]
+        length = math.hypot(bx - ax, by - ay)
+        angle = math.degrees(math.atan2(by - ay, bx - ax)) + (90 if wall.open else 0)
+        turn = math.radians(angle)
+        center = (ax + math.cos(turn) * length / 2, ay + math.sin(turn) * length / 2)
+        image = self._assets.animation(self._door_image).at(0)
+        return Sprite(image, center, (length, self._door_thickness), angle)
 
     def _cover(self, placed: PlacedProp) -> int:
         fade = self._fades.get(placed.id)
