@@ -1,9 +1,12 @@
 """Rolagem de Poder e Rolagem de Sorte (docs/06 §2 e §9)."""
 
 import math
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cache
+from itertools import product
 from typing import Literal
 
 from zehenya.domain.labels import Condition, ConditionDef, Situation, TagDef
@@ -11,6 +14,9 @@ from zehenya.domain.rng import Rng
 
 # Poder abaixo disto conta como isto (Pedro, 16/12/2026; docs/06 §2).
 MIN_POWER = 2
+# Somam-se sempre dois dados; o chefe rola mais e fica com os maiores (docs/09, "Chefes").
+KEPT_DICE = 2
+SIDES = 12
 
 
 class Outcome(StrEnum):
@@ -66,12 +72,34 @@ class PowerRoll:
     result: int
 
 
-def roll_power(power: int, rng: Rng) -> PowerRoll:
-    """2d12 + Poder."""
-    dice = rng.roll(2, 12)
-    total = sum(dice) + power
+def kept_sum(dice: Sequence[int]) -> int:
+    """A soma dos dois maiores dados."""
+    return sum(sorted(dice)[-KEPT_DICE:])
+
+
+def roll_power(power: int, rng: Rng, dice: int = KEPT_DICE) -> PowerRoll:
+    """2d12 + Poder. Com `dice` maior, rola mais d12 e soma os dois maiores."""
+    faces = rng.roll(dice, SIDES)
+    total = kept_sum(faces) + power
     outcome = outcome_of(total)
-    return PowerRoll(dice, power, total, outcome, power_result(outcome, power))
+    return PowerRoll(faces, power, total, outcome, power_result(outcome, power))
+
+
+@cache
+def sum_odds(dice: int = KEPT_DICE) -> tuple[tuple[int, float], ...]:
+    """A chance de cada soma dos dois maiores de `dice` d12, em ordem."""
+    counts = Counter(kept_sum(faces) for faces in product(range(1, SIDES + 1), repeat=dice))
+    whole = SIDES**dice
+    return tuple((total, counts[total] / whole) for total in sorted(counts))
+
+
+@cache
+def outcome_odds(modifier: int, dice: int = KEPT_DICE) -> tuple[tuple[Outcome, float], ...]:
+    """A chance de cada grau com `modifier` somado aos dados: a prévia e a IA usam."""
+    chances = dict.fromkeys(Outcome, 0.0)
+    for total, chance in sum_odds(dice):
+        chances[outcome_of(total + modifier)] += chance
+    return tuple((outcome, chance) for outcome, chance in chances.items() if chance)
 
 
 def advantage_bonus(steps: int, *, cap: int, size_steps: int = 0) -> int:
@@ -115,7 +143,7 @@ def build_power(
 
     - `aspects`: no máximo dois.
     - Condições: todas as que pesam nesta situação, pelas tags. Positivas somam,
-      negativas subtraem; opostas se anulam na conta.
+      negativas subtraem; as opostas já se consumiram ao chegar.
     - `flaws`: os Defeitos que cabem na Cena ou na ação, com o Nível positivo. Todos subtraem.
     - `others`: item que ajuda, Laço, Espécie e Título, já com o sinal.
     """
