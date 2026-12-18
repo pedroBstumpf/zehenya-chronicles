@@ -67,10 +67,13 @@ O que não está aqui é igual ao livro; o [docs/06](06-sistemas-de-jogo.md) e o
 | Nível e XP | "ninguém sobe de nível" (p. 44) | barra de Nível × 10 (Pedro) | calibra regiões, chefes e companheiros |
 | Limites | fixos em 12 (p. 30) | +2 pontos por Nível; a tela mostra o que resta (Pedro) | sensação de crescer; o Chefe Lendário ganhou uma ação para acompanhar |
 | Reação | só dados | com teste de tempo (Pedro) | o turno do inimigo vira jogo |
-| Aspectos | escritos pelo jogador (p. 23) | lista de 72 | o computador não julga texto |
+| Aspectos | escritos pelo jogador (p. 23) | lista de 74 | o computador não julga texto |
 | Ações | o jogador descreve, o Narrador interpreta | cinco grupos fixos, iguais para todos (Pedro) | o computador precisa de uma lista; o mapa tem alcance e área |
 | Dividir o Poder | livre (p. 38) | padrão por ação; livre no Crítico e na magia | ritmo da luta |
-| Custo da magia | só no Long Shot (p. 59) | o Poder usado, em toda luta, escolhido depois de rolar (Pedro) | o livro deixa em aberto (p. 68) |
+| Custo da magia | só no Long Shot (p. 59) | o Poder escolhido antes de rolar, até a Escola + outro Aspecto mágico, em toda luta (Pedro) | o livro deixa em aberto (p. 68) |
+| Aspectos mágicos | com nome de Forma ou de Escola (p. 65) | as 5 Escolas ensinam as Formas, uma por Nível; os outros Aspectos mágicos só somam (Pedro) | o jogo precisa de uma lista de Formas |
+| Métodos da Mana | quatro (p. 63) | três: En, Po e In; Assimilar entra no En (Pedro) | simplicidade |
+| Nível na criação | até 6 (p. 19) | até 4 (Pedro) | os Níveis 5 e 6 chegam jogando |
 | Poder Crescente | o Narrador decide (p. 39) | tabela de combinações de tags | — |
 | Objetivos | livres (p. 24) | 7 modelos que o jogo acompanha | — |
 | Alinhamento | por sessão (p. 20) | por dia. *Na v1.2.0* | não há sessão |
@@ -89,7 +92,7 @@ O que não está aqui é igual ao livro; o [docs/06](06-sistemas-de-jogo.md) e o
 | Long Shot | 58–59 | é outro modo de jogar, sem dados |
 | Agouro | 18, 49 | depende do capítulo do Mundo |
 | Outras Espécies | 18 | o capítulo 4 não veio no PDF |
-| Aspecto com nome de Escola e Círculos | 65–67 | o custo e as listas ainda não estão no livro |
+| Círculos | 65–67 | o custo e as listas ainda não estão no livro |
 | Aspecto, Defeito ou Rótulo escrito à mão | 23 | o computador não julga |
 
 ## 4. Trechos do livro que não batem entre si

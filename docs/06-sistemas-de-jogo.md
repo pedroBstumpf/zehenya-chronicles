@@ -163,7 +163,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 |-------|---|---|---|---|---|---|
 | Grau | Novato | Aprendiz | Adepto | Especialista | Mestre | Grão-Mestre |
 
-**Na criação, todo Aspecto começa no Nível 1.** Depois, distribuem-se os **Pontos de Aspecto da Idade** (p. 19), até o máximo de 6 num mesmo Aspecto:
+**Na criação, todo Aspecto começa no Nível 1.** Depois, distribuem-se os **Pontos de Aspecto da Idade** (p. 19). **Na criação, nenhum Aspecto passa do Nível 4** (Pedro, 18/12/2026); os Níveis 5 e 6 só chegam jogando (§5).
 
 | Idade | Pontos | Defeitos a mais | No jogo |
 |-------|:---:|:---:|---------|
@@ -174,7 +174,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 | Ancião | 10 | 2 | sim |
 | Ancestral | 12 | 3 | só NPCs |
 
-**Arquétipo** é só como a lista se organiza: 9 arquétipos, 8 Aspectos cada. Não é classe, que o livro evita de propósito (p. 10).
+**Arquétipo** é só como a lista se organiza: 9 arquétipos e as 5 Escolas de Magia (§14). Não é classe, que o livro evita de propósito (p. 10).
 
 ### Defeitos
 Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **subtrai** da rolagem. Quem percebe é o jogo, por condições em dados, e a prévia mostra o motivo. Se vários combinam, **todos subtraem** (Pedro, 16/12/2026).
@@ -214,7 +214,7 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 | | Preparar defesa | em si ou num aliado a até 2 quadrados: `Protegido`, que soma nas Reações | bloquear |
 | | Mirar | `Mirando`: soma no próximo ataque | perceber |
 | | Empurrar | empurra quem está colado, até 5 quadrados | golpear |
-| **Magia** | uma Forma de Magia que o personagem conhece | o que a Forma diz (§14) | magia |
+| **Magia** | uma Forma do Grimório, por um dos Métodos dela | o que a Forma diz (§14) | magia |
 | **Movimento** | Andar · Escalar · Nadar · Abaixar | até 10 quadrados, com os custos de terreno do [docs/09](09-combate.md#posição) | andar, quando há risco |
 | | Esconder-se | vira `Furtivo` (§10) | esconder |
 | | Procurar | revela Rótulos, Limites e quem está escondido, num raio de 10 | perceber |
@@ -222,7 +222,7 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 
 **Os ataques vêm da arma.** Os Rótulos `Cortante`, `Perfurante`, `Esmagadora` e `Disparo` dizem quais ela permite, e uma arma pode ter mais de um: a espada corta e perfura. Sem arma, o personagem esmaga com as mãos. O alcance e a área estão nos dados da arma: corpo a corpo, 2 quadrados e área 2 × 2; à distância, 16 quadrados *(proposta)*.
 
-**Ação Extra** (Pedro, 17/12/2026): uma vez por rodada, uma Magia marcada nos dados pode ser lançada como **Ação Extra**, além das duas do turno. Assim dá para lançar a Magia e depois agir com ela em efeito. Quais Magias servem: tarefa **F2-00**.
+**Ação Extra** (Pedro, 17/12/2026): uma vez por rodada, uma Magia marcada nos dados pode ser lançada como **Ação Extra**, além das duas do turno. Assim dá para lançar a Magia e depois agir com ela em efeito. Cada Forma diz nos dados se serve (§14).
 
 As Reações também são as mesmas para todos: Resistir, Bloquear e Esquivar ([docs/09](09-combate.md#reação)). Fora do combate, as mesmas ações servem nos Desafios, e negociar, criar e estudar entram no Acampamento e nas conversas.
 
@@ -614,62 +614,60 @@ Uma espada `Afiada 2`, `Flamejante 2` e `Lascada 2` custa 100. Postura, Laço co
 > **Montarias**: o livro não dá preço. É decisão do Pedro, antes da F3-07. Casas e lojas, na v1.2.0.
 
 ## 14. Magia
-Basta ter um **Aspecto Mágico** (p. 65). O livro permite dois tipos:
+**A magia vem das cinco Escolas** (Pedro, 18/12/2026): Elementarística, Ilusão, Arcanismo, Conjuração e Taumaturgia. Cada Escola é um Aspecto, do Nível 1 ao 6, e cada Nível é um **Grau** dela. Cada Escola tem a sua lista de **Formas de Magia**, ordenadas por Grau, da mais simples à mais complexa: a lista está no [docs/12](12-aspectos-e-defeitos.md#formas-de-magia). É a Forma que produz o efeito, e as que o personagem conhece são o grupo **Magia** das ações (§4).
 
-| Tipo | Como funciona | No jogo |
-|------|---------------|---------|
-| Com nome de **Forma** (`Magia de Fogo`) | mais fundo, uma coisa só | **é como os nossos funcionam**: Piromante, Eletromante, Curandeiro… |
-| Com nome de **Escola** (`Elementarista`) | uma Forma nova a cada Nível | depois da v1.0.0 |
+Os outros Aspectos mágicos (✦ no docs/12), como Piromante e Curandeiro, não ensinam Formas: **somam** nas Formas do seu tema, como qualquer Aspecto (§3). Um druida lança Terra pela Elementarística e soma Enraizador.
 
-**Formas de Magia** (Pedro, 16/12/2026): alguns Aspectos mágicos, como Conjurador e Domador, permitem **aprender Formas de Magia**, e é a Forma que produz um efeito específico. As Formas que o personagem conhece são o grupo **Magia** das ações (§4). A lista completa, como se aprendem, o que cada uma faz, quanto custa e quais servem de Ação Extra: tarefa **F2-00** do [docs/10](10-plano.md).
+### Grimório
+É a lista das Formas que o personagem conhece, na ficha.
 
-**Os quatro Métodos da Mana** (p. 63) dizem como a Forma chega ao mapa:
+- **A cada Nível numa Escola**, inclusive na criação, escolhe-se **uma** Forma dessa Escola, de Grau igual ou menor que o Nível. Com Elementarística 1, um dos seis elementos; no 2, outra Forma de Grau 1 ou 2; e assim por diante. Quem cria o personagem com uma Escola no Nível 3 escolhe três Formas.
+- **Depois do Nível 6**, a Escola ainda ensina:
+  - por **Treino**: a Forma ocupa um espaço de Treino e precisa dos Sucessos para chegar ao Nível do Grau dela, na tabela do §5: 3 no Grau 1, 30 no Grau 6. Contam as rolagens com a Escola *(proposta)*;
+  - por **grimórios** achados no mundo: lido, ensina na hora uma Forma da Escola, se o Nível alcança o Grau dela.
+- Forma que o jogo ainda não tem pronta aparece como **"ainda não disponível"**, e não dá para escolhê-la ([docs/10](10-plano.md)).
 
-| Método | O que é | No mapa |
-|--------|---------|---------|
-| **Assimilar** | a Mana dentro de si | tratar a si, transformar-se |
-| **Envolver** | em volta do corpo | proteger, reagir, arma encantada |
-| **Projetar** | para longe | ataque à distância ou em área |
-| **Injetar** | em outro ser ou objeto | tratar outro, encantar item |
+### Métodos
+O livro tem quatro Métodos da Mana (p. 63); **o jogo usa três** (Pedro, 18/12/2026), para simplificar. Assimilar, a Mana dentro de si, entra no En.
+
+| Método | Onde a magia chega | Com Fogo |
+|--------|--------------------|----------|
+| **En**, envolver | no próprio corpo, ou na arma que ele empunha | envolver-se em chamas; acender a lâmina |
+| **Po**, projetar | num ponto ou alvo do mapa, à distância | uma bola de fogo no cenário ou num alvo |
+| **In**, injetar | num ser ou objeto à distância de toque, a do corpo a corpo | incendiar alguém ou algo; esquentar o corpo de alguém |
+
+Nem toda Forma aceita os três. Os dados de cada Forma dizem quais Métodos ela tem, o efeito de cada um e se serve de **Ação Extra** (§4). A ação Magia, dentro e fora do combate, pede a Forma e depois o Método.
 
 **Injetar num ser vivo sem ele querer é crime** em quase todos os reinos: com testemunha, Postura −2.
 
-| Escola | Aspectos do jogo, proposta |
-|--------|----------------------------|
-| Elementarística | Piromante, Eletromante, Criomante, Aeromante, Chamador da chuva |
-| Ilusão | Ilusionista, Sombrio |
-| Taumaturgia | Curandeiro, Iluminado, Abençoador, Exorcista, Protetor, Abjurador, Runista |
-| Conjuração | Conjurador, Domador, Teleportador |
-| Arcanismo | Arcanista, Telecinético, Cronomante, Drenador |
-| Druidas, fora das Escolas | Enraizador, Herbalista, Semeador, Enxameador, Metamorfo |
-
 ### Custo da magia
-**A magia custa o Poder que você põe nela** (Pedro, 16/12/2026). Cada ponto de Poder gasto vira 1 Nível de `Drenado`, que desconta do Espírito.
+**A magia custa o Poder que você põe nela, e esse Poder se escolhe antes de rolar** (Pedro, 18/12/2026). Cada ponto vira 1 Nível de `Drenado`, que desconta do Espírito.
 
-1. Escolher a magia e rolar, como em qualquer ação. O resultado diz o **Poder disponível**.
-2. **Decidir quanto usar**, de 1 até esse total. Mais Poder: mais Mana, e mais Níveis de Condição para criar.
-3. Dividir esse Poder entre os efeitos e alvos que a magia permite.
+1. Escolher a Forma e o Método.
+2. **Escolher o Poder**, de 1 até o **Nível da Escola + o Nível de outro Aspecto mágico** que combine com a Forma. Esse é o custo, e ele se paga sempre.
+3. Rolar **2d12 + o Poder escolhido**, com as Condições, Vantagens e Defeitos que pesam, como em qualquer rolagem (§2) *(proposta)*.
+4. O resultado diz quanto do Poder escolhido vira efeito: metade no Parcial, inteiro no Sucesso, o dobro no Crítico. Esse Poder final se divide entre os efeitos e alvos que o Método permite.
 
-| Exemplo: 9 de Poder disponível, 10 de Espírito restando | Gasta | Espírito fica em |
-|------------------------------------|:---:|:---:|
-| `Queimadura 9` | 9 | 1 |
-| `Queimadura 4` e `Cego 2` | 6 | 4 |
-| só `Queimadura 3`, para acabar com um ferido | 3 | 7 |
+| Exemplo: Elementarística 3 e Piromante 2, Fogo por Po. Escolhe 4 dos 5 possíveis; tinha 10 de Espírito | Efeito | Espírito fica em |
+|------------------------------------|--------|:---:|
+| Sucesso | `Queimadura 4` | 6 |
+| Sucesso Crítico | `Queimadura 8`, ou `Queimadura 5` e `Cego 3` | 6 |
+| Sucesso Parcial | `Queimadura 2` | 6 |
+| Falha | nada | 6 |
 
-- A escolha vem **depois** da rolagem (Pedro, 16/12/2026): combina com *Multiplicar*, que no livro dobra o Poder e a Mana após a rolagem (p. 27), e ninguém paga por um Poder que não saiu.
-- **Falha**: o resultado é 0, e não há o que gastar. **Crítico**: o dobro fica disponível, mas usá-lo também custa.
+- **Cada magia é uma aposta**: escolher pouco custa menos, mas falha mais, porque a rolagem soma o mesmo Poder que se paga.
+- **O piso de 2 do §2 não vale na magia** *(proposta)*: com 1 escolhido, o Sucesso dá 1. Senão, pagar 1 daria o efeito de 2.
+- **Falha**: a Mana se perde. **Falha Crítica**: a magia volta em quem a fez, como no card do Fogo, e a Mana também se perde. **Crítico**: o dobro do efeito, sem custo a mais.
 - **Em área**, paga-se uma vez, não por alvo.
-- **Uma Forma de Magia que sirva para reagir** (F2-00) segue a mesma conta: anular 5 Níveis custa 5.
-- **Curar com magia** também: tirar 4 Níveis de um ferimento custa 4 de Espírito.
-- **Itens que reforçam**, como um cajado, somam de graça, mas no máximo o mesmo tanto de Poder gasto *(proposta)*. Sem isso, gastar 1 ponto com um bom cajado seria sempre a melhor magia.
+- **Uma Forma que sirva para reagir** segue a mesma conta: escolher 5 para anular custa 5.
+- **Curar com magia** também: escolher 4 para tirar Níveis de um ferimento custa 4.
+- **Itens que reforçam**, como um cajado, somam no Poder final de graça, mas no máximo o mesmo tanto do Poder escolhido *(proposta)*. Sem isso, escolher 1 com um bom cajado seria sempre a melhor magia.
 - **Um Aspecto mágico que soma numa ação de outro grupo**, como Enraizador ao bloquear, não gasta Mana.
 - **Gastar tudo é possível.** Se o Espírito chegar a 0, vem a Rolagem de Morte. O jogo pede confirmação antes.
 - Inimigos pagam igual. Os que usam magia têm o Espírito mais alto, escrito nos dados.
+- Em troca do custo, a magia tem **+2 na rolagem**, que não entra no custo *(proposta)*, e **altera o terreno** (Pedro): a área vira zona com a tag do elemento por 2 rodadas.
 
 Com 12 de Espírito, isso dá de 2 a 3 magias cheias por luta, ou várias pequenas. Subir o Espírito ao passar de Nível, *Guarnecido*, *Maestria*, *Asceta* e *Drenador* são os jeitos de durar mais.
-
-- Em troca do custo, magia tem **+2 no Poder disponível** e **altera o terreno** (Pedro): a área vira zona com a tag do elemento por 2 rodadas.
-- **Falha Crítica**: a magia volta em quem a fez, como no card do Fogo.
 
 ## 15. Morte e Cicatrizes
 **Quando um Limite chega a 0**, o personagem faz a **Rolagem de Morte**, e pode morrer de vez (Pedro, 16/12/2026). É a regra do livro (p. 48): uma Rolagem de Sorte, na frente do jogador.

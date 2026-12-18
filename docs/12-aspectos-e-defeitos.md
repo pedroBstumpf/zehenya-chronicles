@@ -1,9 +1,9 @@
 # 12 — Aspectos e Defeitos
 
-As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, e este arquivo é apagado. As regras estão no [docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos).
+As listas que viram dados: as Formas de Magia na F2-00, os Aspectos e Defeitos em `data/aspects/` na F2-03. Depois disso, **valem os dados**, e cada lista sai daqui. As regras estão no [docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos).
 
 ## Lista de Aspectos
-72 Aspectos. ✦ = mágico (§14). **Nenhum dá ação nem muda regra** ([docs/06 §3–4](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)): as ações são as mesmas para todos. O Aspecto **soma** o Nível nas situações de "Soma em" e pode **aplicar** as Condições de "Além de somar", quando o Poder se divide ([docs/06 §2](06-sistemas-de-jogo.md#dividir-o-poder)). As Reações também somam por "Soma em": bloquear, esquivar e resistir.
+74 Aspectos. ✦ = mágico ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)). "Magia de fogo" quer dizer: nas Formas com a tag `fire` (F2-00). **Nenhum dá ação nem muda regra** ([docs/06 §3–4](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)): as ações são as mesmas para todos. O Aspecto **soma** o Nível nas situações de "Soma em" e pode **aplicar** as Condições de "Além de somar", quando o Poder se divide ([docs/06 §2](06-sistemas-de-jogo.md#dividir-o-poder)). As Reações também somam por "Soma em": bloquear, esquivar e resistir.
 
 ### Guerreiro
 | Aspecto | Soma em | Além de somar |
@@ -44,49 +44,46 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 ### Druida
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Enraizador** ✦ | magia, bloquear | `Preso`: não anda até vencer o Nível |
+| **Enraizador** ✦ | magia de terra e de planta, bloquear | `Preso`: não anda até vencer o Nível |
 | **Herbalista** ✦ | tratar, criar | — |
-| **Semeador** ✦ | magia | chão com espinhos, que fere quem termina o turno nele |
-| **Chamador da chuva** ✦ | magia | `Molhado`, numa área; apaga o fogo |
-| **Enxameador** ✦ | magia | `Cego`; atinge a Mente |
-| **Domador** ✦ | feras | ensina Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)) |
-| **Metamorfo** ✦ | magia, golpear, andar | `Transformado`, em si: soma ao golpear e ao andar |
+| **Semeador** ✦ | magia de terra e de planta | chão com espinhos, que fere quem termina o turno nele |
+| **Chamador da chuva** ✦ | magia de água e de ar | `Molhado`, numa área; apaga o fogo |
+| **Enxameador** ✦ | magia com feras | `Cego`; atinge a Mente |
+| **Domador** ✦ | feras, magia com feras | — |
+| **Metamorfo** ✦ | magia por En, golpear, andar | `Transformado`, em si: soma ao golpear e ao andar |
 | **Amigo das feras** | falar, feras | — |
 
 ### Clérigo
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Curandeiro** ✦ | tratar, magia | — |
-| **Iluminado** ✦ | magia, perceber | `Cego` |
-| **Abençoador** ✦ | magia, resistir | `Abençoado`, nos aliados |
-| **Exorcista** ✦ | magia, resistir | atinge o Espírito |
+| **Curandeiro** ✦ | tratar, magia de cura | — |
+| **Iluminado** ✦ | magia de luz, perceber | `Cego` |
+| **Abençoador** ✦ | Taumaturgia, resistir | `Abençoado`, nos aliados |
+| **Exorcista** ✦ | magia de luz, resistir | atinge o Espírito |
 | **Cruzado** | golpear com martelo ou maça | tag `luz` |
-| **Protetor** ✦ | magia, bloquear | `Protegido`, numa área |
+| **Protetor** ✦ | magia de barreira, bloquear | `Protegido`, numa área |
 | **Confessor** | tratar a Mente, falar | — |
-| **Devoto** | resistir, magia | — |
+| **Devoto** | resistir, Taumaturgia | — |
 
 ### Mago
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Arcanista** ✦ | magia | — |
-| **Telecinético** ✦ | magia, esquivar | — |
-| **Abjurador** ✦ | magia, bloquear | `Protegido`, num aliado |
-| **Cronomante** ✦ | magia | `Acelerado`, num aliado: soma ao andar e ao esquivar |
-| **Teleportador** ✦ | magia, esquivar | — |
-| **Runista** ✦ | magia, criar | — |
-| **Drenador** | magia | atinge o Espírito; parte do Poder pode tratar o seu `Drenado` |
+| **Telecinético** ✦ | magia de telecinese, esquivar | — |
+| **Abjurador** ✦ | magia de barreira, bloquear | `Protegido`, num aliado |
+| **Cronomante** ✦ | magia do tempo | `Acelerado`, num aliado: soma ao andar e ao esquivar |
+| **Teleportador** ✦ | magia do espaço, esquivar | — |
+| **Runista** ✦ | Conjuração, criar | — |
+| **Drenador** | Arcanismo | atinge o Espírito; parte do Poder pode tratar o seu `Drenado` |
 | **Erudito** | estudar, perceber | — |
 
 ### Feiticeiro
 | Aspecto | Soma em | Além de somar |
 |---------|---------|---------------|
-| **Eletromante** ✦ | magia | tag `raio` |
-| **Piromante** ✦ | magia | `Queimadura`; tag `fogo` |
-| **Criomante** ✦ | magia, bloquear | `Congelado`, em quem está `Molhado` |
-| **Aeromante** ✦ | magia, esquivar | — |
-| **Ilusionista** ✦ | magia, esconder | `Amedrontado`, que pesa na Mente |
-| **Conjurador** ✦ | magia | ensina Formas de Magia ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)) |
-| **Sombrio** ✦ | magia, esconder | `Cego`; atinge o Espírito |
+| **Eletromante** ✦ | magia de raio | tag `raio` |
+| **Piromante** ✦ | magia de fogo | `Queimadura`; tag `fogo` |
+| **Criomante** ✦ | magia de gelo, bloquear | `Congelado`, em quem está `Molhado` |
+| **Aeromante** ✦ | magia de ar, esquivar | — |
+| **Sombrio** ✦ | magia de sombra, esconder | `Cego`; atinge o Espírito |
 | **Alquimista** | criar, estudar | — |
 
 ### Monge
@@ -112,6 +109,17 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | **Explorador** | andar, perceber, em Desafios de viagem | — |
 | **Negociante** | negociar | — |
 | **Sortudo** | bloquear, esquivar, resistir, Desafios do cenário, como pular um penhasco ou escapar de um perigo. Nunca ao atacar | — |
+
+### Escolas de Magia
+Ensinam as Formas de Magia, uma por Nível ([docs/06 §14](06-sistemas-de-jogo.md#grimório)). Qualquer arquétipo pode aprendê-las.
+
+| Aspecto | Soma em | Além de somar |
+|---------|---------|---------------|
+| **Elementarística** ✦ | as Formas dela | — |
+| **Ilusão** ✦ | as Formas dela | — |
+| **Arcanismo** ✦ | as Formas dela | — |
+| **Conjuração** ✦ | as Formas dela | — |
+| **Taumaturgia** ✦ | as Formas dela | — |
 
 ## Lista de Defeitos
 30 Defeitos gerais.
@@ -148,3 +156,17 @@ As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, 
 | Desajeitado com metal | com algo metálico equipado |
 | Inseguro sem arma | sem arma equipada |
 | Sensível | com medo, cego ou envenenado |
+
+## Formas de Magia
+Viram dados na F2-00, com nome e Grau. Os Métodos, o efeito e a Ação Extra de cada uma chegam na tarefa da Escola ([docs/10](10-plano.md)). A regra está no [docs/06 §14](06-sistemas-de-jogo.md#14-magia).
+
+| Grau | Elementarística | Ilusão | Arcanismo | Conjuração | Taumaturgia |
+|:---:|-----------------|--------|-----------|------------|-------------|
+| 1 | Fogo, Terra, Água, Gelo, Ar, Raio | Visão, Tato, Olfato, Audição | Luz, Sombras, Telecinese | Portais, Arma Alma | Cura Vital, Cura Material |
+| 2 | outro elemento do Grau 1 | Miragem, Telepatia | Som, Energia Arcana | Contrato, Familiar | Barreira, Alinhamento |
+| 3 | Lava, Vapor, Explosão, Lama, Tempestade | Sonhos, Influência | Silêncio, Torpor, Trevas | Sentinela, Projeção Astral | Presença, Chamado |
+| 4 | Cristal, Sangue, Madeira, Pressão, Laser | Mundo Mental, Marionetismo, Linguística | Necromancia, Alquimia | Elementais, Fortaleza, Dimensão de Bolso | Purificar, Território |
+| 5 | Poder Esmeralda (tempo), Poder Safira (espaço), Poder Rubi (destruição) | Memória, Ordem, Clarividência | Magia Temporal, Magia Espacial | Planos Superiores, Planos Inferiores | Cura Divina, Profecia |
+| 6 | Maestria da Mana Pura: custo menor nesta Escola e rajadas de energia pura | Maestria da Mente e da Ilusionística | Maestria da Magia de Taboo: altera leis da natureza | Maestria da Magia de Domínio | Maestria da Magia de Milagre ou Intervenção |
+
+O Grau 2 da Elementarística não tem Formas próprias: é a vez de aprender um segundo elemento.

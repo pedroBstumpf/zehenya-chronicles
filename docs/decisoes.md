@@ -145,3 +145,10 @@ Onde um andar tem chão sai da transparência do andar fundido, numa grade de c�
 Porta, baú e alavanca guardam o estado numa flag do `GameState`, `"<mapa>.<id>"`; a flag inverte o que o mapa diz ([docs/14 §2](14-mapas-andares-e-visao.md#portas-baús-e-alavancas)). Uma alavanca abre um portão porque os dois citam a mesma flag, e um diálogo pode fazer o mesmo com `set_flag`. Os diálogos leem o que aconteceu com `has_flag`, e o save guarda tudo junto com as outras flags. O caminho do clique não atravessa porta fechada: abrir é sempre um gesto do jogador.
 
 *Descartado*: Estado próprio por objeto, com um tipo de condição novo para lê-lo (mais vocabulário, e a alavanca ainda precisaria apontar para a porta); porta que abre sozinha no caminho (o jogador deixa de pensar nas portas, que vão importar na furtividade).
+
+## ADR-0021
+**A magia vem das cinco Escolas** (Pedro · Claude: divisão das tarefas) · substitui os Aspectos com nome de Forma do docs/06 §14
+
+Elementarística, Ilusão, Arcanismo, Conjuração e Taumaturgia são Aspectos; cada Nível ensina uma Forma de Grau igual ou menor, que entra no Grimório ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)). Os outros Aspectos mágicos só somam nas Formas do seu tema. Três Métodos, En, Po e In. O Poder se escolhe **antes** de rolar, até a Escola + outro Aspecto mágico, e se paga mesmo na Falha: cada magia é uma aposta. Todas as Formas entram nos dados na F2-00; os efeitos, uma Escola por tarefa (F3-09 a F3-13), e as difíceis ficam para a v1.1.0.
+
+*Descartado*: Poder escolhido depois de rolar (decisão de 16/12/2026: mais controle, sem perder Mana, mas sem a aposta); os quatro Métodos do livro (Assimilar repetia o En); as 65 Formas prontas na v1.0.0 (muitas tarefas, risco de magias rasas).
