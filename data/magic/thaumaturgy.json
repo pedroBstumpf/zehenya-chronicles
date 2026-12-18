@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "vital_healing",
+      "school": "thaumaturgy",
+      "grade": 1,
+      "name_key": "form.vital_healing.name"
+    },
+    {
+      "id": "material_healing",
+      "school": "thaumaturgy",
+      "grade": 1,
+      "name_key": "form.material_healing.name"
+    },
+    {
+      "id": "barrier",
+      "school": "thaumaturgy",
+      "grade": 2,
+      "name_key": "form.barrier.name"
+    },
+    {
+      "id": "alignment",
+      "school": "thaumaturgy",
+      "grade": 2,
+      "name_key": "form.alignment.name"
+    },
+    {
+      "id": "presence",
+      "school": "thaumaturgy",
+      "grade": 3,
+      "name_key": "form.presence.name"
+    },
+    {
+      "id": "calling",
+      "school": "thaumaturgy",
+      "grade": 3,
+      "name_key": "form.calling.name"
+    },
+    {
+      "id": "purify",
+      "school": "thaumaturgy",
+      "grade": 4,
+      "name_key": "form.purify.name"
+    },
+    {
+      "id": "territory",
+      "school": "thaumaturgy",
+      "grade": 4,
+      "name_key": "form.territory.name"
+    },
+    {
+      "id": "divine_healing",
+      "school": "thaumaturgy",
+      "grade": 5,
+      "name_key": "form.divine_healing.name"
+    },
+    {
+      "id": "prophecy",
+      "school": "thaumaturgy",
+      "grade": 5,
+      "name_key": "form.prophecy.name"
+    },
+    {
+      "id": "miracle_mastery",
+      "school": "thaumaturgy",
+      "grade": 6,
+      "name_key": "form.miracle_mastery.name"
+    }
+  ]
+}

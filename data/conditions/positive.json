@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "protected",
+      "name_key": "condition.protected.name",
+      "positive": true,
+      "tags": [
+        "protected"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "hastened",
+      "name_key": "condition.hastened.name",
+      "positive": true,
+      "tags": [
+        "hastened"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "imbued",
+      "name_key": "condition.imbued.name",
+      "positive": true,
+      "duration": "fades"
+    }
+  ]
+}

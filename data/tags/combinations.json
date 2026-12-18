@@ -7,15 +7,191 @@
       "present": "flammable",
       "priority": 10,
       "spreads": true,
-      "effects": [{ "type": "apply_condition", "condition": "burning", "level": 2 }],
+      "effects": [
+        {
+          "type": "apply_condition",
+          "condition": "burning",
+          "level": 2
+        }
+      ],
       "reason_key": "combination.fire_ignites_flammable"
+    },
+    {
+      "id": "fire_melts_frozen",
+      "incoming": "fire",
+      "present": "frozen",
+      "effects": [
+        {
+          "type": "remove_condition",
+          "condition": "frozen"
+        },
+        {
+          "type": "apply_condition",
+          "condition": "wet",
+          "level": 2
+        }
+      ],
+      "reason_key": "combination.fire_melts_frozen"
     },
     {
       "id": "water_douses_burning",
       "incoming": "water",
       "present": "burning",
-      "effects": [{ "type": "remove_condition", "condition": "burning" }],
+      "priority": -1,
+      "effects": [
+        {
+          "type": "remove_condition",
+          "condition": "burning"
+        }
+      ],
       "reason_key": "combination.water_douses_burning"
+    },
+    {
+      "id": "water_wets_anyone",
+      "incoming": "water",
+      "effects": [
+        {
+          "type": "apply_condition",
+          "condition": "wet",
+          "level": 2
+        }
+      ],
+      "reason_key": "combination.water_wets_anyone"
+    },
+    {
+      "id": "lightning_on_wet",
+      "incoming": "lightning",
+      "present": "wet",
+      "effects": [
+        {
+          "type": "add_present_level"
+        }
+      ],
+      "reason_key": "combination.lightning_on_wet"
+    },
+    {
+      "id": "lightning_through_metal",
+      "incoming": "lightning",
+      "present": "metallic",
+      "effects": [
+        {
+          "type": "ignore_armor"
+        }
+      ],
+      "reason_key": "combination.lightning_through_metal"
+    },
+    {
+      "id": "ice_freezes_wet",
+      "incoming": "ice",
+      "present": "wet",
+      "effects": [
+        {
+          "type": "apply_condition",
+          "condition": "frozen",
+          "level": "present"
+        }
+      ],
+      "reason_key": "combination.ice_freezes_wet"
+    },
+    {
+      "id": "ice_puts_out_burning",
+      "incoming": "ice",
+      "present": "burning",
+      "effects": [
+        {
+          "type": "remove_condition",
+          "condition": "burning"
+        }
+      ],
+      "reason_key": "combination.ice_puts_out_burning"
+    },
+    {
+      "id": "earth_smothers_burning",
+      "incoming": "earth",
+      "present": "burning",
+      "effects": [
+        {
+          "type": "remove_condition",
+          "condition": "burning"
+        }
+      ],
+      "reason_key": "combination.earth_smothers_burning"
+    },
+    {
+      "id": "earth_mires_wet",
+      "incoming": "earth",
+      "present": "wet",
+      "effects": [
+        {
+          "type": "apply_condition",
+          "condition": "stuck",
+          "level": "present"
+        }
+      ],
+      "reason_key": "combination.earth_mires_wet"
+    },
+    {
+      "id": "air_fans_burning",
+      "incoming": "air",
+      "present": "burning",
+      "effects": [
+        {
+          "type": "apply_condition",
+          "condition": "burning",
+          "level": 2
+        }
+      ],
+      "reason_key": "combination.air_fans_burning"
+    },
+    {
+      "id": "air_dries_wet",
+      "incoming": "air",
+      "present": "wet",
+      "effects": [
+        {
+          "type": "remove_condition",
+          "condition": "wet"
+        }
+      ],
+      "reason_key": "combination.air_dries_wet"
+    },
+    {
+      "id": "impact_shatters_frozen",
+      "incoming": "impact",
+      "present": "frozen",
+      "effects": [
+        {
+          "type": "add_present_level"
+        },
+        {
+          "type": "remove_condition",
+          "condition": "frozen"
+        }
+      ],
+      "reason_key": "combination.impact_shatters_frozen"
+    },
+    {
+      "id": "light_burns_corrupted",
+      "incoming": "light",
+      "present": "corrupted",
+      "effects": [
+        {
+          "type": "advantage",
+          "steps": 1
+        }
+      ],
+      "reason_key": "combination.light_burns_corrupted"
+    },
+    {
+      "id": "slash_dulls_on_stone",
+      "incoming": "slash",
+      "present": "stone",
+      "effects": [
+        {
+          "type": "invert_item"
+        }
+      ],
+      "reason_key": "combination.slash_dulls_on_stone"
     }
   ]
 }

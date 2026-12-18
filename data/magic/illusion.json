@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "sight",
+      "school": "illusion",
+      "grade": 1,
+      "name_key": "form.sight.name"
+    },
+    {
+      "id": "touch",
+      "school": "illusion",
+      "grade": 1,
+      "name_key": "form.touch.name"
+    },
+    {
+      "id": "smell",
+      "school": "illusion",
+      "grade": 1,
+      "name_key": "form.smell.name"
+    },
+    {
+      "id": "hearing",
+      "school": "illusion",
+      "grade": 1,
+      "name_key": "form.hearing.name"
+    },
+    {
+      "id": "mirage",
+      "school": "illusion",
+      "grade": 2,
+      "name_key": "form.mirage.name"
+    },
+    {
+      "id": "telepathy",
+      "school": "illusion",
+      "grade": 2,
+      "name_key": "form.telepathy.name"
+    },
+    {
+      "id": "dreams",
+      "school": "illusion",
+      "grade": 3,
+      "name_key": "form.dreams.name"
+    },
+    {
+      "id": "influence",
+      "school": "illusion",
+      "grade": 3,
+      "name_key": "form.influence.name"
+    },
+    {
+      "id": "mind_world",
+      "school": "illusion",
+      "grade": 4,
+      "name_key": "form.mind_world.name"
+    },
+    {
+      "id": "puppetry",
+      "school": "illusion",
+      "grade": 4,
+      "name_key": "form.puppetry.name"
+    },
+    {
+      "id": "linguistics",
+      "school": "illusion",
+      "grade": 4,
+      "name_key": "form.linguistics.name"
+    },
+    {
+      "id": "memory",
+      "school": "illusion",
+      "grade": 5,
+      "name_key": "form.memory.name"
+    },
+    {
+      "id": "order",
+      "school": "illusion",
+      "grade": 5,
+      "name_key": "form.order.name"
+    },
+    {
+      "id": "clairvoyance",
+      "school": "illusion",
+      "grade": 5,
+      "name_key": "form.clairvoyance.name"
+    },
+    {
+      "id": "mind_mastery",
+      "school": "illusion",
+      "grade": 6,
+      "name_key": "form.mind_mastery.name"
+    }
+  ]
+}

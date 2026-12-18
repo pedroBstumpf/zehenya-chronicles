@@ -1,10 +1,111 @@
 {
   "schema": 1,
   "entries": [
-    { "id": "fire", "name_key": "tag.fire.name" },
-    { "id": "water", "name_key": "tag.water.name" },
-    { "id": "flammable", "name_key": "tag.flammable.name" },
-    { "id": "burning", "name_key": "tag.burning.name" },
-    { "id": "wound", "name_key": "tag.wound.name" }
+    {
+      "id": "fire",
+      "name_key": "tag.fire.name"
+    },
+    {
+      "id": "water",
+      "name_key": "tag.water.name"
+    },
+    {
+      "id": "ice",
+      "name_key": "tag.ice.name"
+    },
+    {
+      "id": "earth",
+      "name_key": "tag.earth.name"
+    },
+    {
+      "id": "air",
+      "name_key": "tag.air.name"
+    },
+    {
+      "id": "lightning",
+      "name_key": "tag.lightning.name"
+    },
+    {
+      "id": "light",
+      "name_key": "tag.light.name"
+    },
+    {
+      "id": "corrupted",
+      "name_key": "tag.corrupted.name"
+    },
+    {
+      "id": "impact",
+      "name_key": "tag.impact.name"
+    },
+    {
+      "id": "slash",
+      "name_key": "tag.slash.name"
+    },
+    {
+      "id": "stone",
+      "name_key": "tag.stone.name"
+    },
+    {
+      "id": "metallic",
+      "name_key": "tag.metallic.name"
+    },
+    {
+      "id": "flammable",
+      "name_key": "tag.flammable.name"
+    },
+    {
+      "id": "burning",
+      "name_key": "tag.burning.name"
+    },
+    {
+      "id": "wet",
+      "name_key": "tag.wet.name"
+    },
+    {
+      "id": "frozen",
+      "name_key": "tag.frozen.name",
+      "situations": [
+        "walk",
+        "dodge"
+      ]
+    },
+    {
+      "id": "wound",
+      "name_key": "tag.wound.name"
+    },
+    {
+      "id": "stuck",
+      "name_key": "tag.stuck.name",
+      "situations": [
+        "walk",
+        "dodge"
+      ]
+    },
+    {
+      "id": "protected",
+      "name_key": "tag.protected.name",
+      "situations": [
+        "block",
+        "dodge",
+        "resist"
+      ]
+    },
+    {
+      "id": "hastened",
+      "name_key": "tag.hastened.name",
+      "situations": [
+        "walk",
+        "dodge"
+      ]
+    },
+    {
+      "id": "tired",
+      "name_key": "tag.tired.name",
+      "situations": [
+        "strike",
+        "walk",
+        "dodge"
+      ]
+    }
   ]
 }

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "portals",
+      "school": "conjuration",
+      "grade": 1,
+      "name_key": "form.portals.name"
+    },
+    {
+      "id": "soul_weapon",
+      "school": "conjuration",
+      "grade": 1,
+      "name_key": "form.soul_weapon.name"
+    },
+    {
+      "id": "contract",
+      "school": "conjuration",
+      "grade": 2,
+      "name_key": "form.contract.name"
+    },
+    {
+      "id": "familiar",
+      "school": "conjuration",
+      "grade": 2,
+      "name_key": "form.familiar.name"
+    },
+    {
+      "id": "sentinel",
+      "school": "conjuration",
+      "grade": 3,
+      "name_key": "form.sentinel.name"
+    },
+    {
+      "id": "astral_projection",
+      "school": "conjuration",
+      "grade": 3,
+      "name_key": "form.astral_projection.name"
+    },
+    {
+      "id": "elementals",
+      "school": "conjuration",
+      "grade": 4,
+      "name_key": "form.elementals.name"
+    },
+    {
+      "id": "fortress",
+      "school": "conjuration",
+      "grade": 4,
+      "name_key": "form.fortress.name"
+    },
+    {
+      "id": "pocket_dimension",
+      "school": "conjuration",
+      "grade": 4,
+      "name_key": "form.pocket_dimension.name"
+    },
+    {
+      "id": "upper_planes",
+      "school": "conjuration",
+      "grade": 5,
+      "name_key": "form.upper_planes.name"
+    },
+    {
+      "id": "lower_planes",
+      "school": "conjuration",
+      "grade": 5,
+      "name_key": "form.lower_planes.name"
+    },
+    {
+      "id": "dominion_mastery",
+      "school": "conjuration",
+      "grade": 6,
+      "name_key": "form.dominion_mastery.name"
+    }
+  ]
+}
