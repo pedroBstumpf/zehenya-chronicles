@@ -211,3 +211,15 @@ def test_fill_rect_can_be_translucent(canvas: Canvas) -> None:
 
     assert pixel(canvas, 1, 1) == RED
     assert close_to(pixel(canvas, 11, 1), (128, 0, 127))
+
+
+def test_smooth_image_blends_its_points_when_stretched(canvas: Canvas) -> None:
+    halves = solid(RED, (2, 1))
+    halves.set_at((1, 0), GREEN)
+
+    canvas.draw(canvas.load(halves), (0, 0, 40, 20))
+    assert pixel(canvas, 20, 10) == GREEN  # sem filtro: blocos
+
+    canvas.draw(canvas.load(halves, smooth=True), (0, 0, 40, 20))
+    red, green, _ = pixel(canvas, 20, 10)
+    assert 100 < red < 160 and 100 < green < 160  # com filtro: a meio caminho

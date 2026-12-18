@@ -56,6 +56,7 @@ class MapView:
             canvas,
             [_rgb(palette[fog["unknown"]]), _rgb(palette[fog["explored"]]), (255, 255, 255)],
             CELL,
+            fog["soften"],
         )
         self._opaque: dict[FloorRecipe, np.ndarray] = {}
         self._generation = assets.generation

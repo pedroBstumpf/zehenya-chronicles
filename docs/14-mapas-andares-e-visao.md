@@ -103,7 +103,7 @@ Velocidades, raio do token, distância entre os seguidores, tempo de empurrar a 
 - Um inimigo aparece quando **qualquer parte** do token entra na visão, como no VTT.
 - Portas vistas continuam desenhadas na memória.
 
-Alcance e altura do olho estão em `data/rules/vision.json`; as cores do explorado e do desconhecido, com nomes da paleta, em `data/rules/floors.json`.
+Alcance e altura do olho estão em `data/rules/vision.json`; as cores do explorado e do desconhecido, com nomes da paleta, e o quanto a borda da névoa se espalha (`soften`, em metros), em `data/rules/floors.json`.
 
 ## 6. O editor de mapas
 Uma cena do próprio jogo, aberta com `uv run zehenya --editor <id>`: abre `data/maps/<id>.json` ou começa um mapa novo de 60 × 40 m com esse id. O mapa é visto **exatamente** como no jogo, e o Tiled deixa de ser necessário. As teclas ficam na seção `editor` do `data/config/input.json`.

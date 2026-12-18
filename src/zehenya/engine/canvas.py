@@ -67,9 +67,18 @@ class Canvas:
         width, height = self._renderer.logical_size
         return (width, height) if width else self._window.size
 
-    def load(self, surface: pygame.Surface) -> Image:
-        """Copia a imagem para a placa de vídeo. Caro: faça ao abrir, não a cada quadro."""
-        image = Image(video.Texture.from_surface(self._renderer, surface))
+    def load(self, surface: pygame.Surface, *, smooth: bool = False) -> Image:
+        """Copia a imagem para a placa de vídeo. Caro: faça ao abrir, não a cada quadro.
+
+        `smooth`: esticada, mistura os pontos vizinhos (filtro linear), como a névoa,
+        que tem um ponto por célula. Sem ele, cada ponto vira um bloco: é o que a arte quer.
+        """
+        if smooth:
+            texture = video.Texture(self._renderer, surface.get_size(), scale_quality=1)
+            texture.update(surface)
+        else:
+            texture = video.Texture.from_surface(self._renderer, surface)
+        image = Image(texture)
         self._images.add(image)
         return image
 
