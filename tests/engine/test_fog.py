@@ -1,3 +1,4 @@
+import itertools
 from collections.abc import Iterator
 
 import numpy as np
@@ -42,7 +43,7 @@ def test_multiply_sprite_darkens_without_the_floor_tint(canvas: Canvas) -> None:
 
 
 def test_fog_covers_the_map_with_the_color_of_each_level(canvas: Canvas) -> None:
-    fog = FogRenderer(canvas, COLORS, cell=0.25)
+    fog = FogRenderer(canvas, COLORS, cell=0.25, soften=0)
     levels = np.full((4, 8), 2, dtype=np.uint8)  # 2 por 1 m em células de 25 cm
     levels[:, :2] = 0  # meio metro da esquerda: desconhecido
     levels[:, 6:] = 1  # meio metro da direita: explorado
@@ -63,7 +64,7 @@ def test_fog_covers_the_map_with_the_color_of_each_level(canvas: Canvas) -> None
 
 
 def test_fog_updates_in_place_and_can_be_turned_off(canvas: Canvas) -> None:
-    fog = FogRenderer(canvas, COLORS, cell=0.25)
+    fog = FogRenderer(canvas, COLORS, cell=0.25, soften=0)
     levels = np.zeros((4, 8), dtype=np.uint8)
     fog.set([levels])
     first = fog.sprite(0)
@@ -74,3 +75,34 @@ def test_fog_updates_in_place_and_can_be_turned_off(canvas: Canvas) -> None:
 
     fog.set(None)
     assert fog.sprite(0) is None
+
+
+def test_softened_fog_turns_the_edge_into_a_gradient(canvas: Canvas) -> None:
+    levels = np.full((4, 16), 2, dtype=np.uint8)  # 4 por 1 m
+    levels[:, :8] = 0  # a metade da esquerda: desconhecida
+
+    def row(soften: float) -> list[int]:
+        fog = FogRenderer(canvas, COLORS, cell=0.25, soften=soften)
+        fog.set([levels])
+        sprite = fog.sprite(0)
+        assert sprite is not None
+        canvas.clear((0, 0, 0))
+        FloorRenderer({0: FloorLook()}).draw(
+            canvas,
+            Camera((96, 48), (4, 1), zoom=0.5, zoom_range=(0.5, 0.5)),
+            floor(canvas),
+            0,
+            (4, 1),
+            [[sprite]],
+        )
+        shot = canvas.snapshot()
+        return [shot.get_at((x, 24))[0] for x in range(0, 96, 4)]
+
+    hard, soft = row(0), row(0.5)
+    assert soft[0] < 40 and soft[-1] > 160  # as pontas não mudam
+    assert steps(soft) > steps(hard)  # a borda vira degradê
+
+
+def steps(values: list[int]) -> int:
+    """Quantas vezes a cor muda de um ponto para o seguinte."""
+    return sum(1 for a, b in itertools.pairwise(values) if a != b)
