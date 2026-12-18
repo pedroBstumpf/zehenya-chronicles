@@ -92,14 +92,14 @@ def test_wall_line_is_added_and_undone(session: Session) -> None:
 
     walls = session.editor.map.floors[0].walls
     assert walls[-1].points == ((30, 30), (34, 30), (34, 34))
-    assert walls[-1].id == "w9"  # o sandbox já tem w1 a w8
+    assert walls[-1].id == "w10"  # o sandbox já tem até o w9
     assert session.editor.dirty
 
     session.key("z", ctrl=True)
-    assert len(session.editor.map.floors[0].walls) == 6
+    assert len(session.editor.map.floors[0].walls) == 8
     assert not session.editor.dirty
     session.key("y", ctrl=True)
-    assert len(session.editor.map.floors[0].walls) == 7
+    assert len(session.editor.map.floors[0].walls) == 9
 
 
 def test_door_ends_on_its_second_point(session: Session) -> None:
@@ -110,6 +110,27 @@ def test_door_ends_on_its_second_point(session: Session) -> None:
 
     door = session.editor.map.floors[0].walls[-1]
     assert (door.kind, door.points, door.open) == ("door", ((30, 30), (31.5, 30)), False)
+
+
+def test_a_selected_door_is_locked_and_tied_to_a_lever(session: Session) -> None:
+    session.key("v")
+    session.press((41, 25))  # o portão do cercado
+    session.release((41, 25))
+    tool = session.editor.tool
+
+    keys = [option.key for option in tool.options()]
+    assert "locked" in keys
+    assert "flag:sandbox.p5" in keys
+
+    tool.choose("locked")
+    tool.choose("flag:sandbox.p5")
+    gate = session.editor.map.floors[0].walls[-1]
+    assert (gate.id, gate.locked, gate.flag) == ("d2", False, None)
+
+    tool.choose("flag:sandbox.p5")
+    tool.choose("kind:wall")
+    gate = session.editor.map.floors[0].walls[-1]
+    assert (gate.kind, gate.locked, gate.flag) == ("wall", False, None)
 
 
 def test_selected_fixed_asset_is_dragged_turned_and_deleted(session: Session) -> None:
@@ -146,9 +167,9 @@ def test_zone_with_tags_and_point_and_live_asset(session: Session) -> None:
     floor = session.editor.map.floors[0]
     assert floor.zones[-1].points == ((30, 30), (33, 30), (33, 33))
     assert floor.zones[-1].tags == ("water",)
-    assert (floor.points[0].id, floor.points[0].at) == ("bed_1", (40, 30))
+    assert (floor.points[-1].id, floor.points[-1].at) == ("bed_1", (40, 30))
     assert floor.props[-1].prop == "campfire"
-    assert floor.props[-1].id == "p4"
+    assert floor.props[-1].id == "p6"
 
 
 def test_a_cover_is_always_placed_as_live_object(session: Session) -> None:

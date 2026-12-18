@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "hermit",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.hermit.hello_after",
+              "when": [{"type": "has_flag", "flag": "sandbox.p4"}]
+            },
+            {
+              "text_key": "dialogue.hermit.hello_again",
+              "when": [{"type": "has_flag", "flag": "met_hermit"}]
+            },
+            {"text_key": "dialogue.hermit.hello"}
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.hermit.ask_gate",
+              "when": [{"type": "not_flag", "flag": "sandbox.p4"}],
+              "effects": [{"type": "set_flag", "flag": "met_hermit"}],
+              "next": "gate"
+            },
+            {
+              "text_key": "dialogue.hermit.tell_empty",
+              "when": [{"type": "has_flag", "flag": "sandbox.p4"}],
+              "unavailable_key": "dialogue.hermit.open_first",
+              "next": "empty"
+            },
+            {
+              "text_key": "dialogue.hermit.bye",
+              "effects": [{"type": "set_flag", "flag": "met_hermit"}]
+            }
+          ]
+        },
+        {
+          "id": "gate",
+          "lines": [{"text_key": "dialogue.hermit.gate"}],
+          "choices": [
+            {"text_key": "dialogue.hermit.ask_chest", "next": "chest"},
+            {"text_key": "dialogue.hermit.thanks"}
+          ]
+        },
+        {
+          "id": "chest",
+          "lines": [{"text_key": "dialogue.hermit.chest"}],
+          "choices": [{"text_key": "dialogue.hermit.will_look"}]
+        },
+        {"id": "empty", "lines": [{"text_key": "dialogue.hermit.empty"}]}
+      ]
+    }
+  ]
+}

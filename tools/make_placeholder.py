@@ -76,7 +76,12 @@ HINTS: dict[str, RGB] = {
     "water": (60, 100, 140),
     "barrel": (130, 90, 55),
     "fire": (215, 110, 40),
+    "chest": (150, 105, 50),
+    "lever": (120, 120, 130),
+    "door": (125, 85, 50),
 }
+# O prop depois de usado (baú aberto, alavanca puxada) ganha um miolo claro.
+USED_SUFFIXES = ("_open", "_on")
 
 # Props que se mexem pelo nome: o provisório sai animado, com tremulação.
 ANIMATED_HINTS = ("campfire", "torch", "flag")
@@ -108,7 +113,13 @@ class Shapes:
         self.masks: dict[str, tuple[tuple[int, int], int]] = {}  # tamanho e número de texturas
         for path in sorted((data / "props").glob("*.json")):
             for prop in _read(path)["entries"]:
-                self.props[prop["image"]] = _meters_to_pixels(prop["size"])
+                for image in (prop["image"], prop.get("used_image")):
+                    if image:
+                        self.props[image] = _meters_to_pixels(prop["size"])
+        interaction = data / "rules" / "interaction.json"
+        if interaction.exists():
+            door = _read(interaction)["door"]
+            self.props[door["image"]] = _meters_to_pixels([1, door["thickness"]])
         for path in sorted((data / "maps").glob("*.json")):
             game_map = _read(path)
             size = _meters_to_pixels(game_map["size"])
@@ -236,6 +247,12 @@ def prop(asset_id: str, size: tuple[int, int]) -> Image.Image:
         outline=tuple(c // 2 for c in color),
         width=max(2, min(width, height) // 24),
     )
+    if asset_id.endswith(USED_SUFFIXES):
+        inset = min(width, height) // 5
+        draw.rectangle(
+            (inset, inset, width - 1 - inset, height - 1 - inset),
+            fill=tuple(min(255, c + 70) for c in color),
+        )
     _initials(draw, asset_id, size)
     return image
 
