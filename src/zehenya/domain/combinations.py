@@ -38,8 +38,20 @@ class GainAdvantage(Definition):
     steps: int
 
 
+class IgnoreArmor(Definition):
+    """A armadura do alvo não soma na Reação, como o raio no metal."""
+
+    type: Literal["ignore_armor"]
+
+
+class InvertItem(Definition):
+    """O Rótulo do item da ação subtrai em vez de somar: ferramenta errada, como corte na pedra."""
+
+    type: Literal["invert_item"]
+
+
 Effect = Annotated[
-    ApplyCondition | RemoveCondition | AddPresentLevel | GainAdvantage,
+    ApplyCondition | RemoveCondition | AddPresentLevel | GainAdvantage | IgnoreArmor | InvertItem,
     Field(discriminator="type"),
 ]
 
@@ -68,12 +80,14 @@ class Combination(Entry):
 
 @dataclass(frozen=True)
 class Reaction:
-    """Como um alvo reagiu a uma ação."""
+    """Como um alvo reagiu a uma ação. O combate lê `ignore_armor` e `item_inverted`."""
 
     fired: tuple[str, ...]
     conditions: tuple[Condition, ...]
     power_bonus: int
     advantage_steps: int
+    ignore_armor: bool = False
+    item_inverted: bool = False
 
 
 def react(
@@ -99,6 +113,7 @@ def react(
     allowed = set(present_tags())
     fired: list[str] = []
     power_bonus = advantage_steps = 0
+    ignore_armor = item_inverted = False
     ordered = sorted(combinations, key=lambda c: (c.priority, c.id))
 
     while True:
@@ -131,7 +146,13 @@ def react(
                     power_bonus += level
                 case GainAdvantage():
                     advantage_steps += effect.steps
+                case IgnoreArmor():
+                    ignore_armor = True
+                case InvertItem():
+                    item_inverted = True
         if combination.spreads:
             allowed |= present_tags() - now
 
-    return Reaction(tuple(fired), current, power_bonus, advantage_steps)
+    return Reaction(
+        tuple(fired), current, power_bonus, advantage_steps, ignore_armor, item_inverted
+    )
