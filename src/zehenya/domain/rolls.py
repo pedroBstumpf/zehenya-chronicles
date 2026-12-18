@@ -34,13 +34,16 @@ def outcome_of(total: int) -> Outcome:
     return Outcome.CRITICAL_SUCCESS
 
 
-def power_result(outcome: Outcome, power: int) -> int:
-    """O que o Poder vira em cada grau. Negativo: quem rolou recebe uma Condição desse Nível."""
+def power_result(outcome: Outcome, power: int, *, minimum: int = MIN_POWER) -> int:
+    """O que o Poder vira em cada grau. Negativo: quem rolou recebe uma Condição desse Nível.
+
+    `minimum` é o piso do Poder; a magia não tem piso (docs/06 §14).
+    """
     if outcome is Outcome.CRITICAL_FAILURE:
-        return -max(abs(power), MIN_POWER)
+        return -max(abs(power), minimum)
     if outcome is Outcome.FAILURE:
         return 0
-    power = max(power, MIN_POWER)
+    power = max(power, minimum)
     if outcome is Outcome.PARTIAL:
         return math.ceil(power / 2)
     if outcome is Outcome.SUCCESS:
