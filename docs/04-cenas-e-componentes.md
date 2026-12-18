@@ -113,7 +113,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `ProgressPips` | Marcos e usos de Kit | Ficha, diário, mochila | F2-03 | |
 | `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F2-02 | |
 | `Tooltip` | Explicação sob foco | Todos | F2-02 | |
-| `ConfirmDialog` | Confirma ação sem volta | Saves, viagem, missões | F1-06 | |
+| `ConfirmDialog` | Pergunta e Sim/Não no meio da tela; foco começa no não, e Esc responde não | Saves, viagem, missões | F1-06 | ✓ |
 | `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F2-03 | |
 | `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F2-03 | |
 | `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F2-03 | |
