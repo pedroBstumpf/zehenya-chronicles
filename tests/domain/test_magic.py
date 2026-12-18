@@ -294,3 +294,19 @@ def test_a_method_may_push_without_conditions() -> None:
     assert air.methods["po"].push is True
     assert inflictions(air, "po", 4) == ()
     assert FIRE.methods["po"].push is False
+
+
+def test_a_method_without_split_or_push_is_rejected() -> None:
+    with pytest.raises(ValidationError, match="split"):
+        form("bad", methods={"in": method("touch", ())})
+
+
+def test_the_area_is_at_least_one_square() -> None:
+    with pytest.raises(ValidationError):
+        form("bad", methods={"po": method("ranged", area=0)})
+
+
+def test_a_negative_boost_never_turns_a_success_into_a_backfire() -> None:
+    result = cast(1, 5, 0, FixedRng(10, 9), RULES, boosts=-3)
+
+    assert (result.outcome, result.power) == (Outcome.SUCCESS, 0)
