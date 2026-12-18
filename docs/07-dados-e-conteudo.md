@@ -13,7 +13,7 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ```text
 data/
 ├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; test_party.json, o grupo da exploração até a F2-03
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
@@ -23,6 +23,7 @@ data/
 ├── challenges/  # Desafios: Nível, prazo, jeitos aceitos e o que vem se falhar
 ├── factions/    # cidades, facções e espécies, com as reações por nível de Postura
 ├── aspects/     # um arquétipo por arquivo, e flaws.json
+├── magic/       # Formas de Magia, um arquivo por Escola
 ├── actions/     # as ações fixas: grupo, situação, alcance, área, divisão padrão
 ├── abilities/   # as 29 Habilidades do livro
 ├── creatures/   # um arquivo por família; bosses.json, com as Fases
@@ -91,14 +92,30 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
   "name_key": "aspect.pyromancer.name",
   "tags": ["fire"],
   "magic": true,
-  "school": "elementalism",
-  "supports": [{ "situation": "magic" }],
+  "supports": [{ "situation": "magic", "tag": "fire" }],
   "applies": ["burn_wound"],
   "abilities": ["precision", "enlarge", "multiply", "mastery", "duration", "powerful"],
   "learn_needs": ["teacher", "grimoire", "bond"]
 }
 ```
-`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)), e pode filtrar pela arma: Espadachim tem `{ "situation": "strike", "weapon": "sword" }`. `applies` são as Condições que ele acrescenta à divisão do Poder. `abilities` são as que o jogo oferece nos Níveis 3 e 6.
+`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)), e pode filtrar pela arma ou pela tag: Espadachim tem `{ "situation": "strike", "weapon": "sword" }`; Piromante soma só nas Formas com `fire`. `applies` são as Condições que ele acrescenta à divisão do Poder. `abilities` são as que o jogo oferece nos Níveis 3 e 6.
+
+**Forma de Magia** (`data/magic/elementalism.json`)
+```json
+{
+  "id": "lightning",
+  "school": "elementalism",
+  "grade": 1,
+  "name_key": "form.lightning.name",
+  "tags": ["lightning"],
+  "methods": {
+    "en": { "text_key": "form.lightning.en.text", "reach": "self", "extra_action": true, "split": [{ "condition": "imbued", "share": 1.0, "carries_tags": true }] },
+    "po": { "text_key": "form.lightning.po.text", "reach": "ranged", "range": 12, "area": 2, "split": [{ "condition": "burn", "share": 1.0 }] },
+    "in": { "text_key": "form.lightning.in.text", "reach": "touch", "split": [{ "condition": "stunned", "share": 0.5 }, { "condition": "burn", "share": 0.5 }] }
+  }
+}
+```
+`methods` tem só os Métodos que a Forma aceita; sem nenhum, ela aparece como "ainda não disponível". `split` é a divisão padrão do Poder final, e `carries_tags` faz a Condição levar as tags da Forma. `range` e `area` em quadrados; `tags` de um Método somam às da Forma; `push` empurra. O bônus da magia e a duração da zona estão em `rules/magic.json` ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)).
 
 **Condição** (`data/conditions/body.json`)
 ```json
@@ -311,11 +328,11 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 3. Toda chave de texto existe; as sem uso saem como aviso.
 4. Nos mapas, entradas e pontas de ligação caem num ponto livre e se alcançam a partir da primeira entrada. Um vão mais estreito que um token no caminho aparece como lugar inalcançável. Cobertura não é asset fixo.
 5. Nos diálogos, todo nó se alcança do começo e chega a um fim. O morador cita um mapa, pontos desse mapa (do tipo certo) e um diálogo que existem.
+6. Toda tag de Forma de Magia chega em ao menos duas combinações.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);
 - missões que podem ser concluídas e têm resultado para a falha (F3-05);
-- toda tag com ao menos duas combinações (F2-00, com a lista completa de tags);
 - quantidades comparadas com o teto do `docs/01` (F4-01).
 
 ## Receita: criar um inimigo
