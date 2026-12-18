@@ -7,6 +7,7 @@ import pytest
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.canvas import Canvas
 from zehenya.engine.input import POINT, Action
+from zehenya.ui.confirm_dialog import ConfirmDialog
 from zehenya.ui.dialogue_box import DialogueBox
 from zehenya.ui.label import Label
 from zehenya.ui.menu_list import MenuItem, MenuList
@@ -145,3 +146,34 @@ def test_the_dialogue_box_puts_the_choices_below_a_long_line(theme: Theme) -> No
     assert long > short
     assert box.handle(Action("move_down")) is None
     assert box.handle(Action("confirm")) == "1"
+
+
+def confirm_dialog(theme: Theme) -> ConfirmDialog:
+    surface = pygame.Surface((4, 4))
+    panel = Panel(theme.canvas.load(surface), 0.25, border=4)
+    question = "Gravar por cima do espaço 1?"
+    return ConfirmDialog(theme, panel, question, yes="Sim", no="Não", width=180, line_height=20)
+
+
+def test_confirm_dialog_starts_on_no(theme: Theme) -> None:
+    dialog = confirm_dialog(theme)
+    dialog.draw()
+
+    assert dialog.handle(Action("confirm")) is False
+
+
+def test_confirm_dialog_says_yes_only_when_chosen(theme: Theme) -> None:
+    dialog = confirm_dialog(theme)
+
+    assert dialog.handle(Action("move_up")) is None
+    assert dialog.handle(Action("confirm")) is True
+
+
+def test_escape_answers_no(theme: Theme) -> None:
+    assert confirm_dialog(theme).handle(Action("cancel")) is False
+
+
+def test_confirm_dialog_stays_in_the_middle_of_the_screen(theme: Theme) -> None:
+    x, y, w, h = confirm_dialog(theme).area
+
+    assert x + w / 2 == pytest.approx(100) and y + h / 2 == pytest.approx(100)
