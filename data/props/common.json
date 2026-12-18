@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "chest",
+      "image": "props/common/chest",
+      "used_image": "props/common/chest_open",
+      "size": [1, 0.7],
+      "wall": "window",
+      "use": "open"
+    },
+    {
+      "id": "lever",
+      "image": "props/common/lever",
+      "used_image": "props/common/lever_on",
+      "size": [0.6, 0.6],
+      "use": "toggle"
+    }
+  ]
+}

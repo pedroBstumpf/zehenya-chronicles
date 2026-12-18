@@ -6,8 +6,9 @@ Confere os itens 1 a 3: formato, ids citados e chaves de texto; as chaves sem us
 como aviso. Nos mapas, entradas e pontas de ligação num ponto livre e todas alcançáveis
 a partir da primeira entrada; um vão mais estreito que um token no caminho aparece aqui
 como lugar inalcançável. Para saber onde há chão, funde os andares, como o jogo ao
-abrir o mapa, sem mostrar janela. Os outros itens dependem de dados que ainda não existem
-(diálogos, missões, a lista completa de tags) e entram com eles.
+abrir o mapa, sem mostrar janela. Nos diálogos, todo nó se alcança do começo e chega a
+um fim. Os outros itens dependem de dados que ainda não existem (missões, a lista
+completa de tags) e entram com eles.
 """
 
 import os
@@ -15,6 +16,7 @@ import sys
 from pathlib import Path
 
 from zehenya.content.loader import ContentError, ContentRepository, load, unused_texts
+from zehenya.domain.dialogue import problems as dialogue_problems
 from zehenya.domain.maps import MapDef, Place
 from zehenya.domain.movement import MovementRules
 from zehenya.domain.navigation import Navigator
@@ -29,7 +31,16 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     except ContentError as error:
         return list(error.problems), []
     warnings = [f"chave de texto sem uso: {key}" for key in unused_texts(content)]
-    return check_maps(content, root / "assets"), warnings
+    return [*check_dialogues(content), *check_maps(content, root / "assets")], warnings
+
+
+def check_dialogues(content: ContentRepository) -> list[str]:
+    """Nós alcançáveis e com saída (docs/07, "nós de diálogo")."""
+    return [
+        f"dialogues '{dialogue.id}': {problem}"
+        for dialogue in content.dialogues.values()
+        for problem in dialogue_problems(dialogue)
+    ]
 
 
 def check_maps(content: ContentRepository, assets_root: Path) -> list[str]:

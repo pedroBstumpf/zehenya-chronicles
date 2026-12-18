@@ -218,6 +218,65 @@ def test_unused_texts_only_look_at_the_namespaces_of_data(data: Path) -> None:
     assert unused_texts(load(data)) == ["tag.ice.name"]
 
 
+NPC = {
+    "id": "hermit",
+    "name_key": "npc.hermit.name",
+    "portrait": "portraits/npc/hermit",
+    "home_map": "ravine",
+    "points": {"work": "work_1"},
+    "dialogue": "hermit",
+}
+DIALOGUE = {
+    "id": "hermit",
+    "start": "hello",
+    "nodes": [{"id": "hello", "lines": [{"text_key": "hermit.hello"}]}],
+}
+
+
+@pytest.fixture
+def with_npc(with_map: Path) -> Path:
+    floor = {**MAP["floors"][0], "points": [{"id": "work_1", "kind": "work", "at": [3, 3]}]}
+    write(with_map, "maps/ravine.json", {**MAP, "floors": [floor]})
+    write(with_map, "npcs/forest.json", entries([NPC]))
+    write(with_map, "dialogues/hermit.json", entries([DIALOGUE]))
+    texts = {**TEXTS, "map.ravine.ground": "Chão", "npc.hermit.name": "Odo", "hermit.hello": "Oi."}
+    write(with_map, "text/pt_br.json", texts)
+    return with_map
+
+
+def test_loads_residents_and_dialogues(with_npc: Path) -> None:
+    content = load(with_npc)
+
+    assert content.npcs["hermit"].points == {"work": "work_1"}
+    assert content.dialogues["hermit"].start == "hello"
+
+
+def test_a_resident_cites_a_map_its_points_and_a_dialogue_that_exist(with_npc: Path) -> None:
+    lost = {**NPC, "id": "lost", "home_map": "cave", "name_key": "npc.hermit.name"}
+    wrong = {**NPC, "id": "wrong", "points": {"work": "bed_1"}, "dialogue": "nobody"}
+    write(with_npc, "npcs/forest.json", entries([NPC, lost, wrong]))
+
+    assert problems(with_npc) == (
+        "npcs 'lost': o mapa 'cave' não existe",
+        "npcs 'wrong': o diálogo 'nobody' não existe",
+        "npcs 'wrong': o mapa 'ravine' não tem o ponto 'bed_1' (work)",
+    )
+
+
+def test_dialogue_texts_must_exist(with_npc: Path) -> None:
+    node = {
+        "id": "hello",
+        "lines": [{"text_key": "hermit.hello"}],
+        "choices": [{"text_key": "hermit.bye", "unavailable_key": "hermit.why", "when": []}],
+    }
+    write(with_npc, "dialogues/hermit.json", entries([{**DIALOGUE, "nodes": [node]}]))
+
+    assert problems(with_npc) == (
+        "dialogues 'hermit': a chave de texto 'hermit.bye' não existe",
+        "dialogues 'hermit': a chave de texto 'hermit.why' não existe",
+    )
+
+
 def test_a_cover_cannot_be_a_fixed_asset(with_map: Path) -> None:
     write(with_map, "props/forest.json", entries([{**PROPS[0], "cover": True}]))
 

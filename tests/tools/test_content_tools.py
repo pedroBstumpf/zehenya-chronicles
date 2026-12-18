@@ -37,6 +37,20 @@ def test_unused_text_is_only_a_warning(tmp_path: Path) -> None:
     assert check_content.check(root) == ([], ["chave de texto sem uso: tag.ice.name"])
 
 
+def test_dialogue_node_out_of_reach_fails(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "dialogues" / "hermit.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["entries"][0]["nodes"].append(
+        {"id": "lost", "lines": [{"text_key": "dialogue.hermit.empty"}]}
+    )
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert errors == ["dialogues 'hermit': o nó 'lost' não se alcança do começo"]
+
+
 def edit_sandbox(root: Path, change: Callable[[dict[str, Any]], None]) -> None:
     path = root / "data" / "maps" / "sandbox.json"
     game_map = json.loads(path.read_text(encoding="utf-8"))
@@ -62,7 +76,7 @@ def test_link_that_cannot_be_reached_fails(tmp_path: Path) -> None:
         # Uma parede fechada em volta do pé da escada.
         square = [[5, 17.5], [9, 17.5], [9, 21.5], [5, 21.5], [5, 17.5]]
         game_map["floors"][0]["walls"].append(
-            {"id": "w9", "kind": "wall", "shape": "line", "points": square}
+            {"id": "w99", "kind": "wall", "shape": "line", "points": square}
         )
 
     edit_sandbox(root, wall_in)

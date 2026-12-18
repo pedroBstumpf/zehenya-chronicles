@@ -26,7 +26,21 @@
           "shape": "line",
           "points": [[27, 23], [30, 23], [30, 28], [27, 28]]
         },
-        {"id": "d1", "kind": "door", "shape": "line", "points": [[27, 28], [25, 28]]}
+        {"id": "d1", "kind": "door", "shape": "line", "points": [[27, 28], [25, 28]]},
+        {
+          "id": "w9",
+          "kind": "window",
+          "shape": "line",
+          "points": [[40, 25], [38, 25], [38, 31], [44, 31], [44, 25], [42, 25]]
+        },
+        {
+          "id": "d2",
+          "kind": "door",
+          "shape": "line",
+          "points": [[40, 25], [42, 25]],
+          "locked": true,
+          "flag": "sandbox.p5"
+        }
       ],
       "zones": [
         {
@@ -53,8 +67,11 @@
       "props": [
         {"id": "p1", "prop": "campfire", "at": [10, 28]},
         {"id": "p2", "prop": "barrel", "at": [12.5, 26.5], "rotation": 20},
-        {"id": "p3", "prop": "canopy", "at": [18, 31]}
-      ]
+        {"id": "p3", "prop": "canopy", "at": [18, 31]},
+        {"id": "p4", "prop": "chest", "at": [41, 29], "text_key": "map.sandbox.chest_empty"},
+        {"id": "p5", "prop": "lever", "at": [45.5, 24]}
+      ],
+      "points": [{"id": "work_1", "kind": "work", "at": [12, 30.5]}]
     },
     {
       "name_key": "map.sandbox.bridge",

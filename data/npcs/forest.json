@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "hermit",
+      "name_key": "npc.hermit.name",
+      "portrait": "portraits/npc/hermit",
+      "home_map": "sandbox",
+      "points": {"work": "work_1"},
+      "dialogue": "hermit"
+    }
+  ]
+}

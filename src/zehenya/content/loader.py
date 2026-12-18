@@ -14,8 +14,10 @@ from typing import Any
 from pydantic import TypeAdapter, ValidationError
 
 from zehenya.domain.combinations import ApplyCondition, Combination, RemoveCondition
+from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
 from zehenya.domain.maps import MapDef, PropDef
+from zehenya.domain.npcs import NpcDef
 
 SCHEMA = 1
 TEXTS = "text/pt_br.json"
@@ -39,6 +41,8 @@ class ContentRepository:
     combinations: tuple[Combination, ...]
     props: Mapping[str, PropDef]
     maps: Mapping[str, MapDef]
+    npcs: Mapping[str, NpcDef]
+    dialogues: Mapping[str, DialogueDef]
     texts: Mapping[str, str]
     documents: Mapping[str, Any]
 
@@ -54,6 +58,8 @@ class ContentRepository:
             ("combinations", self.combinations),
             ("props", self.props.values()),
             ("maps", self.maps.values()),
+            ("npcs", self.npcs.values()),
+            ("dialogues", self.dialogues.values()),
         ):
             for entry in entries:
                 yield kind, entry
@@ -68,6 +74,8 @@ def load(data: Path) -> ContentRepository:
         combinations=tuple(reader.definitions("tags/combinations.json", Combination).values()),
         props=reader.definitions("props/*.json", PropDef),
         maps=reader.maps("maps/*.json"),
+        npcs=reader.definitions("npcs/*.json", NpcDef),
+        dialogues=reader.definitions("dialogues/*.json", DialogueDef),
         texts=reader.texts(),
         documents=reader.documents(),
     )
@@ -229,12 +237,31 @@ def _missing_ids(content: ContentRepository) -> list[str]:
                 for stamp in f.stamps
                 if stamp.prop in content.props and content.props[stamp.prop].cover
             ]
+        if isinstance(entry, NpcDef):
+            problems += _npc_problems(entry, content)
         problems += [
             f"{owner}: a chave de texto '{k}' não existe"
             for k in sorted(_keys(entry.model_dump()))
             if k not in content.texts
         ]
     return problems
+
+
+def _npc_problems(npc: NpcDef, content: ContentRepository) -> list[str]:
+    """O mapa de casa, os pontos dele (do tipo certo) e o diálogo existem."""
+    owner = f"npcs '{npc.id}'"
+    if npc.dialogue is not None and npc.dialogue not in content.dialogues:
+        found = [f"{owner}: o diálogo '{npc.dialogue}' não existe"]
+    else:
+        found = []
+    home = content.maps.get(npc.home_map)
+    if home is None:
+        return [*found, f"{owner}: o mapa '{npc.home_map}' não existe"]
+    kinds = {point.id: point.kind for floor in home.floors for point in floor.points}
+    for kind, point_id in npc.points.items():
+        if kinds.get(point_id) != kind:
+            found.append(f"{owner}: o mapa '{home.id}' não tem o ponto '{point_id}' ({kind})")
+    return found
 
 
 def _keys(value: object) -> Iterator[str]:

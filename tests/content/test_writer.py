@@ -24,8 +24,8 @@ def test_saved_map_and_new_texts_load_back(tmp_path: Path) -> None:
     save_map(data, changed, {"map.sandbox.ravine": "Outro nome", "map.sandbox.cellar": "Porão"})
 
     content = load(data)
-    assert content.maps["sandbox"] == edit.moved(changed, edit.Target(0, "points", 0), (0, 0))
-    assert content.maps["sandbox"].floors[0].points[0].at == (1, 2.5)
+    assert content.maps["sandbox"] == edit.moved(changed, edit.Target(0, "points", 1), (0, 0))
+    assert content.maps["sandbox"].floors[0].points[1].at == (1, 2.5)
     assert content.texts["map.sandbox.ravine"] == "Ravina"  # chave existente fica
     assert content.texts["map.sandbox.cellar"] == "Porão"
     assert not list(data.rglob("*.tmp"))

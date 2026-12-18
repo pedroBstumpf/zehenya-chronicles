@@ -1,0 +1,4 @@
+{
+  "reach": 1.0,
+  "door": {"image": "props/common/door", "thickness": 0.2}
+}
