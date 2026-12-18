@@ -44,7 +44,7 @@ class MethodDef(Definition):
     text_key: str
     reach: Reach
     range: int = 0
-    area: int = 1
+    area: Annotated[int, Field(ge=1)] = 1
     tags: tuple[str, ...] = ()
     split: tuple[Share, ...] = ()
     extra_action: bool = False
@@ -54,6 +54,8 @@ class MethodDef(Definition):
     def _check(self) -> Self:
         if (self.reach == "ranged") != (self.range > 0):
             raise ValueError("range: maior que 0 só, e sempre, no alcance ranged")
+        if not self.split and not self.push:
+            raise ValueError("split: vazio só quando o Método empurra (push)")
         total = sum(share.share for share in self.split)
         if self.split and abs(total - 1) > _SPLIT_TOLERANCE:
             raise ValueError(f"split: as partes somam {total}, e precisam somar 1")
@@ -113,7 +115,8 @@ def cast(
     outcome = outcome_of(total)
     power = power_result(outcome, chosen, minimum=0)
     if power > 0:
-        power += min(boosts, chosen)
+        # Um item que atrapalha (invert_item) tira efeito, mas nunca faz a magia voltar.
+        power = max(power + min(boosts, chosen), 0)
     return Cast(dice, total, outcome, chosen, chosen, power)
 
 
