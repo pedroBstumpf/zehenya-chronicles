@@ -107,7 +107,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | ✓ |
 | `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | ✓ |
 | `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; fonte por papel | Título, diálogo, itens, loja, editor | F0-04 | ✓ |
-| `DialogueBox` | Retrato, nome, texto e escolhas | Diálogo, eventos | F1-05 | |
+| `DialogueBox` | Retrato, nome, fala e escolhas (um `MenuList`), embaixo da tela; recebe o texto pronto e devolve a escolha | Diálogo, eventos | F1-05 | ✓ |
 | `LimitBar` | Corpo, Mente e Espírito: quanto resta; lista as Condições sob o cursor | Combate, ficha | F2-02 | |
 | `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | |
 | `ProgressPips` | Marcos e usos de Kit | Ficha, diário, mochila | F2-03 | |
@@ -129,8 +129,8 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
 |------------|-----|----------------|--------|---|
 | `GameContext` | Estado, portas e serviços entregues à cena, com o `InputMap` | Todas | F0-06 | ✓ |
-| `CharacterView` | Personagem do domínio → `TokenSprite`, com o balanço do passo e a queda | Exploração, ficha, criação, loja | F1-03 | ✓ |
-| `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, objetos vivos, tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento e a visão; a névoa no andar em foco e nos de baixo | Exploração, editor | F1-01 | ✓ |
+| `CharacterView` | Personagem do domínio → `TokenSprite`, com o balanço do passo e a queda; o token sem anel é o retrato do diálogo | Exploração, ficha, criação, loja, diálogo | F1-03 | ✓ |
+| `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, portas, objetos vivos (usados com a outra imagem), tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento e a visão; a névoa no andar em foco e nos de baixo | Exploração, editor | F1-01 | ✓ |
 | `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |
 | `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F2-02 | |
 
@@ -142,9 +142,9 @@ Objetos do mapa são montados com peças, no editor, sem classe nova:
 | `Picture` | imagem, giro, tamanho, andar | tudo que aparece |
 | `Collider` | círculo ou polígono, com tipo de parede | tronco, mesa, pedra |
 | `Cover` | cai para 17% de opacidade com alguém embaixo, aliado ou inimigo à vista | copa, telhado |
-| `Interactable` | ação, texto | baú, placa, porta |
+| `Interactable` | `use` e `used_image` do prop, `text_key` do objeto ([docs/14 §2](14-mapas-andares-e-visao.md#portas-baús-e-alavancas)) | baú, alavanca |
 | `Tagged` | tags | barril `inflamável`, poça `água` |
-| `Dialogue` | id do diálogo | NPC |
+| `Dialogue` | id do diálogo, no morador de `data/npcs/` | NPC |
 | `Container` | tabela de itens | baú, corpo |
 | `Transition` | mapa e ponto de chegada | porta, saída |
 | `FloorLink` | andar e ponto de chegada, custo | escada, corda, alçapão |
