@@ -7,6 +7,7 @@ import pytest
 from zehenya.engine.assets import AssetStore
 from zehenya.engine.canvas import Canvas
 from zehenya.engine.input import POINT, Action
+from zehenya.ui.dialogue_box import DialogueBox
 from zehenya.ui.label import Label
 from zehenya.ui.menu_list import MenuItem, MenuList
 from zehenya.ui.panel import Panel
@@ -17,6 +18,7 @@ PALETTE = {
     "gold_300": "#E8C97A",
     "leather_600": "#6B4A30",
     "parchment_400": "#C9B48E",
+    "parchment_200": "#E9DCC0",
 }
 
 
@@ -120,3 +122,26 @@ def test_draws_every_state_without_error(theme: Theme) -> None:
     for _ in ITEMS:
         menu_list.draw()
         menu_list.handle(Action("move_down"))
+
+
+def dialogue_box(theme: Theme) -> DialogueBox:
+    surface = pygame.Surface((4, 4))
+    surface.fill((40, 30, 20))
+    panel = Panel(theme.canvas.load(surface), 0.25, border=4)
+    return DialogueBox(theme, panel, (0, 0, 200, 200), portrait=40, line_height=20)
+
+
+def test_the_dialogue_box_puts_the_choices_below_a_long_line(theme: Theme) -> None:
+    box = dialogue_box(theme)
+    portrait = theme.canvas.load(pygame.Surface((8, 8)))
+    choices = [MenuItem("0", "Sim"), MenuItem("1", "Não")]
+
+    box.show(portrait, "Odo", "Uma fala curta.", choices)
+    short = box._menu.item_rect(0)[1]
+    box.show(portrait, "Odo", "Uma fala bem mais comprida, que quebra em várias linhas.", choices)
+    long = box._menu.item_rect(0)[1]
+    box.draw()
+
+    assert long > short
+    assert box.handle(Action("move_down")) is None
+    assert box.handle(Action("confirm")) == "1"
