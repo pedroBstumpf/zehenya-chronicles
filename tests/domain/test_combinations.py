@@ -42,6 +42,8 @@ TABLE = [
     combo("ice_freezes_wet", "ice", "wet", apply("frozen", "present")),
     combo("impact_shatters_frozen", "impact", "frozen", ADD_LEVEL, remove("frozen")),
     combo("light_burns_corrupted", "light", "corrupted", {"type": "advantage", "steps": 1}),
+    combo("lightning_through_metal", "lightning", "metallic", {"type": "ignore_armor"}),
+    combo("slash_dulls_on_stone", "slash", "stone", {"type": "invert_item"}),
 ]
 
 
@@ -95,6 +97,20 @@ def test_fire_melts_frozen_into_wet() -> None:
 
 def test_light_against_the_corrupted_is_an_advantage() -> None:
     assert hit({"light"}, {"corrupted"}).advantage_steps == 1
+
+
+def test_lightning_through_metal_ignores_armor() -> None:
+    assert hit({"lightning"}, {"metallic"}).ignore_armor is True
+
+
+def test_slash_on_stone_inverts_the_item() -> None:
+    assert hit({"slash"}, {"stone"}).item_inverted is True
+
+
+def test_armor_and_item_stay_as_they_are_without_a_match() -> None:
+    result = hit({"fire"}, {"metallic", "stone"})
+
+    assert (result.ignore_armor, result.item_inverted) == (False, False)
 
 
 def test_tags_made_now_do_not_trigger_another_combination() -> None:
