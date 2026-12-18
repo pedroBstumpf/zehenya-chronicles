@@ -138,3 +138,10 @@ O jogo sai só para Windows, e toda falha da CI deve se repetir no PC do Pedro. 
 Onde um andar tem chão sai da transparência do andar fundido, numa grade de células de 25 cm, quando o mapa abre ([docs/14 §4](14-mapas-andares-e-visao.md#4-movimento)). O domínio recebe essa grade pronta e nunca abre imagens. O mapa não ganha arquivo; o F5 do editor vale para o mapa não gravado; trocar a arte muda as aberturas junto. O `check_content.py` funde os andares sem janela para conferir os mapas.
 
 *Descartado*: máscara gravada pelo editor no Ctrl+S (fica velha quando a arte muda, até alguém gravar o mapa de novo).
+
+## ADR-0020
+**O estado de portas e objetos do mapa é uma flag** (Pedro: só abre com E ou clique · Claude: método)
+
+Porta, baú e alavanca guardam o estado numa flag do `GameState`, `"<mapa>.<id>"`; a flag inverte o que o mapa diz ([docs/14 §2](14-mapas-andares-e-visao.md#portas-baús-e-alavancas)). Uma alavanca abre um portão porque os dois citam a mesma flag, e um diálogo pode fazer o mesmo com `set_flag`. Os diálogos leem o que aconteceu com `has_flag`, e o save guarda tudo junto com as outras flags. O caminho do clique não atravessa porta fechada: abrir é sempre um gesto do jogador.
+
+*Descartado*: Estado próprio por objeto, com um tipo de condição novo para lê-lo (mais vocabulário, e a alavanca ainda precisaria apontar para a porta); porta que abre sozinha no caminho (o jogador deixa de pensar nas portas, que vão importar na furtividade).

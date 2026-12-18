@@ -37,6 +37,13 @@ As imagens vêm de um experimento em pygame-ce, com arte provisória gerada por 
 
 O VTT tem linha, círculo e porta, e toda parede bloqueia tudo. Os tipos `window`, `foliage` e `low` são acréscimos nossos.
 
+### Portas, baús e alavancas
+- **Usar**: `E` usa o que está ao alcance do líder (1 m da borda do token, `data/rules/interaction.json`), e uma dica embaixo diz o que vai acontecer. Clicar na coisa também usa; longe, o líder vai até lá e usa ao chegar. O caminho do clique não atravessa porta fechada.
+- **Porta**: aparece como uma tábua ao longo da linha; aberta, gira 90° na primeira ponta. Não fecha com alguém no vão. Abrir ou fechar refaz os caminhos e a visão. `locked` não abre com a mão: diz "Trancada" e só abre pela flag dela.
+- **Objeto vivo com `use`**: baú (`open`) abre uma vez; alavanca (`toggle`) vai e volta. Usado, mostra a `used_image` do prop e o `text_key` do objeto, se houver.
+- **Estado**: cada coisa guarda o estado numa flag do `GameState`, `"<mapa>.<id>"`. A flag inverte o que o mapa diz: porta fechada no mapa, com a flag, está aberta. A porta pode citar outra `flag`, como a de uma alavanca: no editor, "Abre com a alavanca pN". Motivo: [ADR-0020](decisoes.md#adr-0020).
+- **Moradores**: ficam parados no ponto `work` até a rotina (F3-01), aparecem só quando o grupo os vê e não bloqueiam a passagem. Usar é conversar ([docs/08](08-mundo-e-narrativa.md#diálogo)); enquanto a caixa de diálogo está aberta, o grupo para.
+
 ## 3. Andares
 ### Como se desenha
 Do andar mais baixo ao mais alto. O **foco** é o andar do personagem selecionado.
@@ -110,7 +117,7 @@ Uma cena do próprio jogo, aberta com `uv run zehenya --editor <id>`: abre `data
 
 | Ferramenta | Tecla | Faz |
 |------------|:---:|-----|
-| Selecionar | V | clica e arrasta objetos, pontos de parede, centro e raio de círculos, pontas de ligação; à direita, troca o tipo da parede, abre a porta, marca as tags da zona |
+| Selecionar | V | clica e arrasta objetos, pontos de parede, centro e raio de círculos, pontas de ligação; à direita, troca o tipo da parede, abre, tranca ou liga a porta a uma alavanca, marca as tags da zona |
 | Mover mapa | M ou botão do meio | desloca a vista |
 | Parede | W | linha ponto a ponto ou círculo; porta, com dois pontos; a barra escolhe o tipo |
 | Zona | Z | polígono ou círculo, com tags |

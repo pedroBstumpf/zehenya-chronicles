@@ -13,7 +13,7 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ```text
 data/
 ├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; test_party.json, o grupo da exploração até a F2-03
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
@@ -236,14 +236,15 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 - Na máscara de `paint`, cada canal (R, G, B, A) é o peso de uma das até 4 `textures`, na ordem.
 - O tamanho de um carimbo vem do prop, vezes `scale`; `tint` multiplica as cores.
 - As aberturas vêm da transparência do andar fundido, calculadas ao abrir o mapa ([ADR-0019](decisoes.md#adr-0019)). O mapa não guarda máscara delas.
-- O estado que muda (porta aberta, barril destruído, névoa explorada) fica no save, não no mapa.
+- O estado que muda (porta aberta, barril destruído, névoa explorada) fica no save, não no mapa. Portas e objetos que se usam guardam o estado em flags ([docs/14 §2](14-mapas-andares-e-visao.md#portas-baús-e-alavancas)).
+- A porta pode ter `"locked": true` (não abre com a mão) e `"flag"` (a de uma alavanca, por exemplo). O objeto vivo pode ter `text_key`, o que aparece quando é usado.
 - As formas são próximas das do VTT do Pedro, o que permite escrever um importador, se um dia fizer falta.
 
 **Prop** (`data/props/forest.json`)
 ```json
 { "id": "log", "image": "props/forest/log", "size": [3, 0.8], "wall": "low", "tags": ["flammable"] }
 ```
-`size` em metros é o tamanho no mapa, qualquer que seja a resolução da imagem. `wall` é o tipo de parede da peça ([docs/14 §2](14-mapas-andares-e-visao.md#2-paredes)); sem ele, não bloqueia nada. A colisão é uma cápsula ao longo do lado maior, com a metade do lado menor de raio. `"cover": true` faz da peça uma cobertura ([docs/14 §1](14-mapas-andares-e-visao.md#1-peças-de-um-mapa)), que só entra no mapa como objeto vivo.
+`size` em metros é o tamanho no mapa, qualquer que seja a resolução da imagem. `wall` é o tipo de parede da peça ([docs/14 §2](14-mapas-andares-e-visao.md#2-paredes)); sem ele, não bloqueia nada. A colisão é uma cápsula ao longo do lado maior, com a metade do lado menor de raio. `"cover": true` faz da peça uma cobertura ([docs/14 §1](14-mapas-andares-e-visao.md#1-peças-de-um-mapa)), que só entra no mapa como objeto vivo. `use` (`open` ou `toggle`) faz dela algo que se usa, e `used_image` é como ela fica depois: `{ "id": "chest", "image": "props/common/chest", "used_image": "props/common/chest_open", "size": [1, 0.7], "wall": "window", "use": "open" }`.
 
 **Mapas de encontro**: `data/maps/templates/` guarda os 6. Eles marcam **pontos de variação**, e a semente escolhe objetos, inimigos e tesouros a cada visita. O mesmo chão serve a vários.
 
@@ -260,6 +261,35 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
   "shop": "bakery"
 }
 ```
+`points` cita os pontos do `home_map`, e `work` é obrigatório: até a rotina, o morador fica parado nele. `habits` e `shop` entram com a F3-01 e a F3-07.
+
+**Diálogo** (`data/dialogues/baker_tonia.json`)
+```json
+{
+  "id": "baker_tonia",
+  "start": "hello",
+  "nodes": [
+    {
+      "id": "hello",
+      "lines": [
+        { "text_key": "dialogue.baker_tonia.hello_again", "when": [{ "type": "has_flag", "flag": "met_tonia" }] },
+        { "text_key": "dialogue.baker_tonia.hello" }
+      ],
+      "choices": [
+        { "text_key": "dialogue.baker_tonia.ask_bread", "next": "bread" },
+        {
+          "text_key": "dialogue.baker_tonia.tell_wolf",
+          "when": [{ "type": "has_flag", "flag": "saw_wolf" }],
+          "unavailable_key": "dialogue.baker_tonia.find_wolf_first"
+        },
+        { "text_key": "dialogue.baker_tonia.bye", "effects": [{ "type": "set_flag", "flag": "met_tonia" }] }
+      ]
+    },
+    { "id": "bread", "lines": [{ "text_key": "dialogue.baker_tonia.bread" }] }
+  ]
+}
+```
+Vale a primeira fala cujo `when` vale; a última não tem condição. Uma escolha aparece se o `when` dela vale; senão some, ou aparece apagada se tiver `unavailable_key`. Escolher aplica os `effects` e vai ao `next`; sem `next`, ou num nó sem escolhas, a conversa acaba. Até 4 escolhas por nó ([docs/08](08-mundo-e-narrativa.md#diálogo)).
 
 ## Saves
 - Local: `%APPDATA%\ZehenyaChronicles\saves\`. Três espaços e um automático.
@@ -277,9 +307,9 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 2. Todo id citado existe e nenhum se repete no seu tipo. As imagens, quem confere é o `check_assets.py`.
 3. Toda chave de texto existe; as sem uso saem como aviso.
 4. Nos mapas, entradas e pontas de ligação caem num ponto livre e se alcançam a partir da primeira entrada. Um vão mais estreito que um token no caminho aparece como lugar inalcançável. Cobertura não é asset fixo.
+5. Nos diálogos, todo nó se alcança do começo e chega a um fim. O morador cita um mapa, pontos desse mapa (do tipo certo) e um diálogo que existem.
 
 Entram com os dados que conferem:
-- nós de diálogo com saída e alcançáveis (F1-05);
 - transições para outros mapas num ponto livre (F3-03);
 - missões que podem ser concluídas e têm resultado para a falha (F3-05);
 - toda tag com ao menos duas combinações (F2-00, com a lista completa de tags);
