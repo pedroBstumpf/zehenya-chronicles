@@ -58,13 +58,6 @@
       "duration": "fades"
     },
     {
-      "id": "stunned",
-      "name_key": "condition.stunned.name",
-      "limit": "body",
-      "affects_bar": false,
-      "duration": "fades"
-    },
-    {
       "id": "tired",
       "name_key": "condition.tired.name",
       "limit": "body",

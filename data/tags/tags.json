@@ -82,6 +82,10 @@
       ]
     },
     {
+      "id": "stunned",
+      "name_key": "tag.stunned.name"
+    },
+    {
       "id": "protected",
       "name_key": "tag.protected.name",
       "situations": [

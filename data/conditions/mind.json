@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "stunned",
+      "name_key": "condition.stunned.name",
+      "limit": "mind",
+      "affects_bar": false,
+      "tags": [
+        "stunned"
+      ],
+      "duration": "fades"
+    }
+  ]
+}
