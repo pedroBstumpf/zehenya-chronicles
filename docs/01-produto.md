@@ -149,7 +149,7 @@ O que já está decidido está em [decisoes.md](decisoes.md) e no documento de c
 
 | Pergunta | Recomendação | Decidir até |
 |----------|--------------|-------------|
-| O que cada Forma de Magia faz, por Método, e quais servem de Ação Extra? A lista está no [docs/12](12-aspectos-e-defeitos.md#formas-de-magia) | O Pedro aprova a proposta do Claude, uma Escola por tarefa | **F3-09 a F3-13** |
+| O que cada Forma de Magia faz, por Método, e quais servem de Ação Extra? A lista está em `data/magic/` | O Pedro aprova a proposta do Claude, uma Escola por tarefa | **F3-09 a F3-13** |
 | Revisar a lista de 74 Aspectos e 30 Defeitos; escrever os Backgrounds | O Pedro. Listas no [docs/12](12-aspectos-e-defeitos.md) | **F2-03** |
 | **Quanto custa uma montaria?** Itens já têm fórmula | O Pedro decide, com a conta de ganho por hora em mãos | **F3-07** |
 | `madrugador` é quem fica acordado até tarde ou quem acorda cedo? | Dois costumes: `notívago` e `madrugador` ([docs/15 §2](15-mundo-vivo-e-npcs.md#2-tags-de-costume)) | F3-01 |

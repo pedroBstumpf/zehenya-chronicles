@@ -1,6 +1,6 @@
 # 12 — Aspectos e Defeitos
 
-As listas que viram dados: as Formas de Magia na F2-00, os Aspectos e Defeitos em `data/aspects/` na F2-03. Depois disso, **valem os dados**, e cada lista sai daqui. As regras estão no [docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos).
+As listas que viram `data/aspects/` na F2-03. Depois disso, **valem os dados**, e este arquivo é apagado. As Formas de Magia já estão em `data/magic/`. As regras estão no [docs/06 §3](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos).
 
 ## Lista de Aspectos
 74 Aspectos. ✦ = mágico ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)). "Magia de fogo" quer dizer: nas Formas com a tag `fire` (F2-00). **Nenhum dá ação nem muda regra** ([docs/06 §3–4](06-sistemas-de-jogo.md#3-aspectos-temas-e-defeitos)): as ações são as mesmas para todos. O Aspecto **soma** o Nível nas situações de "Soma em" e pode **aplicar** as Condições de "Além de somar", quando o Poder se divide ([docs/06 §2](06-sistemas-de-jogo.md#dividir-o-poder)). As Reações também somam por "Soma em": bloquear, esquivar e resistir.
@@ -156,17 +156,3 @@ Ensinam as Formas de Magia, uma por Nível ([docs/06 §14](06-sistemas-de-jogo.m
 | Desajeitado com metal | com algo metálico equipado |
 | Inseguro sem arma | sem arma equipada |
 | Sensível | com medo, cego ou envenenado |
-
-## Formas de Magia
-Viram dados na F2-00, com nome e Grau. Os Métodos, o efeito e a Ação Extra de cada uma chegam na tarefa da Escola ([docs/10](10-plano.md)). A regra está no [docs/06 §14](06-sistemas-de-jogo.md#14-magia).
-
-| Grau | Elementarística | Ilusão | Arcanismo | Conjuração | Taumaturgia |
-|:---:|-----------------|--------|-----------|------------|-------------|
-| 1 | Fogo, Terra, Água, Gelo, Ar, Raio | Visão, Tato, Olfato, Audição | Luz, Sombras, Telecinese | Portais, Arma Alma | Cura Vital, Cura Material |
-| 2 | outro elemento do Grau 1 | Miragem, Telepatia | Som, Energia Arcana | Contrato, Familiar | Barreira, Alinhamento |
-| 3 | Lava, Vapor, Explosão, Lama, Tempestade | Sonhos, Influência | Silêncio, Torpor, Trevas | Sentinela, Projeção Astral | Presença, Chamado |
-| 4 | Cristal, Sangue, Madeira, Pressão, Laser | Mundo Mental, Marionetismo, Linguística | Necromancia, Alquimia | Elementais, Fortaleza, Dimensão de Bolso | Purificar, Território |
-| 5 | Poder Esmeralda (tempo), Poder Safira (espaço), Poder Rubi (destruição) | Memória, Ordem, Clarividência | Magia Temporal, Magia Espacial | Planos Superiores, Planos Inferiores | Cura Divina, Profecia |
-| 6 | Maestria da Mana Pura: custo menor nesta Escola e rajadas de energia pura | Maestria da Mente e da Ilusionística | Maestria da Magia de Taboo: altera leis da natureza | Maestria da Magia de Domínio | Maestria da Magia de Milagre ou Intervenção |
-
-O Grau 2 da Elementarística não tem Formas próprias: é a vez de aprender um segundo elemento.

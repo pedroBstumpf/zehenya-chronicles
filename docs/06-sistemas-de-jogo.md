@@ -44,15 +44,9 @@ Uma combinação é uma linha de dados: **quando** uma tag encontra outra, **aco
 | Chega | Encontra | Efeito |
 |-------|----------|--------|
 | `fogo` | `inflamável` | `Em Chamas 2`, Condição Crescente: +2 por rodada até ser tratada |
-| `fogo` | `Congelado` | derrete: tira o `Congelado`, deixa `Molhado` |
-| `água` | `Em Chamas` | apaga |
-| `água` | qualquer um | `Molhado 2` |
 | `raio` | `Molhado` | **soma o Nível do `Molhado`** e salta para outros molhados a até 4 quadrados, com metade do Poder |
-| `raio` | `metálico` | a armadura não soma na Reação |
-| `gelo` | `Molhado` | `Congelado` do mesmo Nível |
-| `impacto` | `Congelado` | soma o Nível do `Congelado` e o remove |
-| `luz` | `corrompido` | uma Vantagem (+2) |
-| `corte` | `pedra` | ferramenta errada: o Rótulo do item **subtrai**, em vez de somar |
+
+A tabela inteira está em `data/tags/combinations.json`, e o motivo de cada linha, em `pt_br.json`.
 
 É o **Poder Crescente** do livro (p. 39) escrito em dados: a faísca é do jogador; a palha faz o resto.
 
@@ -614,14 +608,14 @@ Uma espada `Afiada 2`, `Flamejante 2` e `Lascada 2` custa 100. Postura, Laço co
 > **Montarias**: o livro não dá preço. É decisão do Pedro, antes da F3-07. Casas e lojas, na v1.2.0.
 
 ## 14. Magia
-**A magia vem das cinco Escolas** (Pedro, 18/12/2026): Elementarística, Ilusão, Arcanismo, Conjuração e Taumaturgia. Cada Escola é um Aspecto, do Nível 1 ao 6, e cada Nível é um **Grau** dela. Cada Escola tem a sua lista de **Formas de Magia**, ordenadas por Grau, da mais simples à mais complexa: a lista está no [docs/12](12-aspectos-e-defeitos.md#formas-de-magia). É a Forma que produz o efeito, e as que o personagem conhece são o grupo **Magia** das ações (§4).
+**A magia vem das cinco Escolas** (Pedro, 18/12/2026): Elementarística, Ilusão, Arcanismo, Conjuração e Taumaturgia. Cada Escola é um Aspecto, do Nível 1 ao 6, e cada Nível é um **Grau** dela. Cada Escola tem a sua lista de **Formas de Magia**, ordenadas por Grau, da mais simples à mais complexa: a lista está em `data/magic/`, um arquivo por Escola. É a Forma que produz o efeito, e as que o personagem conhece são o grupo **Magia** das ações (§4).
 
 Os outros Aspectos mágicos (✦ no docs/12), como Piromante e Curandeiro, não ensinam Formas: **somam** nas Formas do seu tema, como qualquer Aspecto (§3). Um druida lança Terra pela Elementarística e soma Enraizador.
 
 ### Grimório
 É a lista das Formas que o personagem conhece, na ficha.
 
-- **A cada Nível numa Escola**, inclusive na criação, escolhe-se **uma** Forma dessa Escola, de Grau igual ou menor que o Nível. Com Elementarística 1, um dos seis elementos; no 2, outra Forma de Grau 1 ou 2; e assim por diante. Quem cria o personagem com uma Escola no Nível 3 escolhe três Formas.
+- **A cada Nível numa Escola**, inclusive na criação, escolhe-se **uma** Forma dessa Escola, de Grau igual ou menor que o Nível. Com Elementarística 1, um dos seis elementos; no 2, outro elemento, porque o Grau 2 dela não tem Formas próprias; e assim por diante. Quem cria o personagem com uma Escola no Nível 3 escolhe três Formas.
 - **Grimórios** achados no mundo, em qualquer Nível: lido, ensina na hora uma Forma da Escola, se o Nível alcança o Grau dela. Não gasta a escolha do Nível.
 - **Depois do Nível 6**, também por **Treino**: a Forma ocupa um espaço de Treino e precisa dos Sucessos para chegar ao Nível do Grau dela, na tabela do §5: 3 no Grau 1, 30 no Grau 6. Contam as rolagens com a Escola *(proposta)*.
 - Forma que o jogo ainda não tem pronta aparece como **"ainda não disponível"**, e não dá para escolhê-la ([docs/10](10-plano.md)).
@@ -635,7 +629,7 @@ O livro tem quatro Métodos da Mana (p. 63); **o jogo usa três** (Pedro, 18/12/
 | **Po**, projetar | num ponto ou alvo do mapa, à distância | uma bola de fogo no cenário ou num alvo |
 | **In**, injetar | num ser ou objeto à distância de toque, a do corpo a corpo | incendiar alguém ou algo; esquentar o corpo de alguém |
 
-Nem toda Forma aceita os três. Os dados de cada Forma dizem quais Métodos ela tem, o efeito de cada um e se serve de **Ação Extra** (§4). A ação Magia, dentro e fora do combate, pede a Forma e depois o Método.
+Nem toda Forma aceita os três. Os dados de cada Forma (`data/magic/`) dizem quais Métodos ela tem, o efeito de cada um e se serve de **Ação Extra** (§4). O En dos seis elementos é Ação Extra. A ação Magia, dentro e fora do combate, pede a Forma e depois o Método.
 
 **Injetar num ser vivo sem ele querer é crime** em quase todos os reinos: com testemunha, Postura −2.
 
