@@ -48,8 +48,8 @@ CONDITIONS = {
     c.id: c
     for c in (
         condition("cut_wound", limit="body", tags=["wound"], duration="treat"),
-        condition("scared", limit="mind", tags=["fear"], duration="fades"),
-        condition("brave", positive=True, tags=["brave"], duration="fades"),
+        condition("scared", limit="mind", tags=["fear"], duration="fades", opposite="brave"),
+        condition("brave", positive=True, tags=["brave"], duration="fades", opposite="scared"),
         condition("inspired", positive=True, tags=["inspired"], duration="fades"),
         condition("aiming", positive=True, tags=["aiming"], duration="fades"),
         condition("blinded", limit="body", duration="fades"),

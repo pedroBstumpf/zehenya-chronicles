@@ -32,10 +32,32 @@ def afflict(
     defs: Defs,
     extra_tags: frozenset[str] = frozenset(),
 ) -> Conditions:
-    """Cada ponto de Poder vira 1 Nível, até o 12. A mesma Condição de novo é outra, à parte."""
+    """Cada ponto de Poder vira 1 Nível, até o 12. A mesma Condição de novo é outra, à parte.
+
+    Opostas se consomem ao chegar: os Níveis da menor saem da maior, e só a sobra fica
+    (Pedro, 17/12/2026). A que chega gasta as opostas presentes, uma a uma, na ordem.
+    Uma positiva que já está não vira outra: fica a de Nível maior (proposta).
+    """
     if level <= 0:
         return conditions
-    return (*conditions, Condition(definition, min(level, MAX_LEVEL), extra_tags))
+    if defs[definition].positive:
+        for index, present in enumerate(conditions):
+            if present.definition == definition and present.extra_tags == extra_tags:
+                renewed = replace(present, level=min(max(present.level, level), MAX_LEVEL))
+                return (*conditions[:index], renewed, *conditions[index + 1 :])
+    opposite = defs[definition].opposite
+    kept: list[Condition] = []
+    for present in conditions:
+        if level > 0 and present.definition == opposite:
+            spent = min(level, present.level)
+            level -= spent
+            if present.level > spent:
+                kept.append(replace(present, level=present.level - spent))
+        else:
+            kept.append(present)
+    if level > 0:
+        kept.append(Condition(definition, min(level, MAX_LEVEL), extra_tags))
+    return tuple(kept)
 
 
 def treat(conditions: Conditions, index: int, power: int) -> Conditions:

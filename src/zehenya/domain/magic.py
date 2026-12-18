@@ -4,7 +4,7 @@ O Poder se escolhe antes de rolar, até a Escola + outro Aspecto mágico, e se p
 sempre (ADR-0021). O que cada Forma faz por Método vem de `data/magic/`.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Annotated, Literal, Self
 
@@ -13,7 +13,7 @@ from pydantic import Field, model_validator
 from zehenya.domain.conditions import split_power
 from zehenya.domain.labels import Definition, Entry
 from zehenya.domain.rng import Rng
-from zehenya.domain.rolls import Outcome, outcome_of, power_result
+from zehenya.domain.rolls import KEPT_DICE, SIDES, Outcome, kept_sum, outcome_of, power_result
 
 School = Literal["elementalism", "illusion", "arcanism", "conjuration", "thaumaturgy"]
 # En: em si ou na arma; Po: à distância; In: ao toque (o jogo usa três, ADR-0021).
@@ -110,14 +110,26 @@ def cast(
     """
     if not 1 <= chosen <= cap:
         raise ValueError(f"Poder escolhido {chosen} fora de 1 a {cap}")
-    dice = rng.roll(2, 12)
-    total = sum(dice) + chosen + modifiers + rules.roll_bonus
+    return resolve_cast(rng.roll(KEPT_DICE, SIDES), chosen, modifiers, rules, boosts)
+
+
+def resolve_cast(
+    dice: Sequence[int], chosen: int, modifiers: int, rules: MagicRules, boosts: int = 0
+) -> Cast:
+    """A conta do `cast` com dados já rolados: numa área, um lançamento serve a todos os alvos,
+    cada um com as próprias Vantagens em `modifiers` (docs/06 §1, "Ordem de resolução")."""
+    total = kept_sum(dice) + chosen + modifiers + rules.roll_bonus
     outcome = outcome_of(total)
+    return Cast(tuple(dice), total, outcome, chosen, chosen, cast_power(outcome, chosen, boosts))
+
+
+def cast_power(outcome: Outcome, chosen: int, boosts: int = 0) -> int:
+    """Quanto do Poder escolhido vira efeito nesse grau, sem o piso de 2."""
     power = power_result(outcome, chosen, minimum=0)
     if power > 0:
         # Um item que atrapalha (invert_item) tira efeito, mas nunca faz a magia voltar.
         power = max(power + min(boosts, chosen), 0)
-    return Cast(dice, total, outcome, chosen, chosen, power)
+    return power
 
 
 @dataclass(frozen=True)

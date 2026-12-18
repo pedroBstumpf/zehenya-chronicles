@@ -62,6 +62,7 @@ class ConditionDef(Entry):
     """Uma Condição: de que Limite é, que tags tem e quanto dura.
 
     `affects_bar` falso: é do Limite, mas não ocupa a barra, como `Molhado`, que não fere.
+    `opposite`: a Condição oposta; as duas se consomem ao chegar (docs/09).
     """
 
     name_key: str
@@ -72,6 +73,7 @@ class ConditionDef(Entry):
     duration: Duration
     growth: Growth | None = None
     treated_by: tuple[str, ...] = ()
+    opposite: str | None = None
 
     @model_validator(mode="after")
     def _growth_only_when_growing(self) -> Self:

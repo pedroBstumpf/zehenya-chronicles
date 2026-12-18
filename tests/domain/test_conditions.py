@@ -56,6 +56,31 @@ def test_the_place_of_the_wound_rides_along() -> None:
     assert cut.extra_tags == {"arm"}
 
 
+def test_a_positive_condition_received_again_keeps_the_highest_level() -> None:
+    present = (Condition("brave", 3),)
+
+    assert afflict(present, "brave", 2, CONDITIONS) == (Condition("brave", 3),)
+    assert afflict(present, "brave", 5, CONDITIONS) == (Condition("brave", 5),)
+
+
+def test_opposite_conditions_consume_each_other_on_arrival() -> None:
+    # Corajoso 3 e Amedrontado 2 viram Corajoso 1, e o contrário (docs/09).
+    assert afflict((Condition("brave", 3),), "scared", 2, CONDITIONS) == (Condition("brave", 1),)
+    assert afflict((Condition("scared", 3),), "brave", 2, CONDITIONS) == (Condition("scared", 1),)
+
+
+def test_equal_opposites_leave_nothing() -> None:
+    assert afflict((Condition("brave", 2),), "scared", 2, CONDITIONS) == ()
+
+
+def test_an_arrival_consumes_every_opposite_it_can() -> None:
+    present = (Condition("brave", 1), Condition("cut_wound", 2), Condition("brave", 2))
+    assert afflict(present, "scared", 4, CONDITIONS) == (
+        Condition("cut_wound", 2),
+        Condition("scared", 1),
+    )
+
+
 def test_treating_removes_one_level_per_point() -> None:
     wounds = (Condition("cut_wound", 3), Condition("scared", 2))
 

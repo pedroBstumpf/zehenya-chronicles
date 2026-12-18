@@ -12,10 +12,12 @@ from zehenya.domain.rolls import (
     build_power,
     final_power,
     luck_value,
+    outcome_odds,
     outcome_of,
     power_result,
     roll_luck,
     roll_power,
+    sum_odds,
 )
 
 
@@ -66,6 +68,25 @@ def test_a_power_roll_adds_two_d12_to_the_power() -> None:
     assert roll.total == 20
     assert roll.outcome is Outcome.SUCCESS
     assert roll.result == 4
+
+
+def test_a_boss_rolls_more_dice_and_keeps_the_two_highest() -> None:
+    roll = roll_power(4, FixedRng(3, 11, 8), dice=3)
+
+    assert roll.dice == (3, 11, 8)
+    assert roll.total == 23
+
+
+def test_the_odds_match_the_table_in_docs_06() -> None:
+    odds = dict(outcome_odds(6))
+
+    assert round(100 * odds[Outcome.CRITICAL_SUCCESS]) == 19
+    assert sum(odds.values()) == pytest.approx(1)
+
+
+def test_keeping_the_two_highest_of_three_dice_raises_the_odds() -> None:
+    assert dict(sum_odds(3))[24] > dict(sum_odds(2))[24]
+    assert sum(chance for _, chance in sum_odds(4)) == pytest.approx(1)
 
 
 @pytest.mark.parametrize(
