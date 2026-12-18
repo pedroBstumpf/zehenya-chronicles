@@ -171,6 +171,18 @@
       "reason_key": "combination.impact_shatters_frozen"
     },
     {
+      "id": "impact_breaks_guard",
+      "incoming": "impact",
+      "present": "protected",
+      "effects": [
+        {
+          "type": "remove_condition",
+          "condition": "protected"
+        }
+      ],
+      "reason_key": "combination.impact_breaks_guard"
+    },
+    {
       "id": "light_burns_corrupted",
       "incoming": "light",
       "present": "corrupted",
@@ -192,6 +204,19 @@
         }
       ],
       "reason_key": "combination.slash_dulls_on_stone"
+    },
+    {
+      "id": "slash_cuts_organic",
+      "incoming": "slash",
+      "present": "organic",
+      "effects": [
+        {
+          "type": "apply_condition",
+          "condition": "bleeding",
+          "level": 1
+        }
+      ],
+      "reason_key": "combination.slash_cuts_organic"
     }
   ]
 }

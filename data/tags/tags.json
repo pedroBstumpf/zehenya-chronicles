@@ -50,6 +50,10 @@
       "name_key": "tag.metallic.name"
     },
     {
+      "id": "organic",
+      "name_key": "tag.organic.name"
+    },
+    {
       "id": "flammable",
       "name_key": "tag.flammable.name"
     },
