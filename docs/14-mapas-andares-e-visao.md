@@ -57,6 +57,7 @@ A diferença de tamanho em torno da câmera cria **paralaxe**: ao andar, o fundo
 3. **Linha do olho**: um ponto do chão de baixo só é visível se a reta até ele passar por uma abertura. Com olhos a 1,6 m e 3 m entre andares, essa reta cruza o piso a 35% do caminho. Por isso, da ponte, não se vê o que está logo embaixo dela.
 4. A regra é **simétrica**: se A vê B, B vê A. O cálculo sempre parte de quem está em cima.
 5. Dois andares abaixo: a reta precisa passar pelas aberturas dos dois.
+6. Quem está embaixo não revela o andar de cima: ele aparece translúcido inteiro, mas só com os tokens que o grupo enxerga pela abertura.
 
 ### Como se troca de andar
 | Meio | Regra |
@@ -95,10 +96,14 @@ Velocidades, raio do token, distância entre os seguidores, tempo de empurrar a 
 | Desconhecido | couro quase preto | nada |
 
 - A visão é **do grupo**: soma a de todos os personagens, cada um no seu andar.
-- Alcance: 15 m de dia, 6 m em lugar `escuro`, mais com luz.
-- A memória é um bit por célula de 25 cm em cada andar. Num mapa de 60 × 40 m são cerca de 5 kB por andar, e vai para o save.
+- Alcance: 15 m de dia, 6 m em lugar `escuro`, mais com luz. O `escuro` e a luz chegam com o relógio, na F3-01.
+- A visão e a memória usam a malha de 25 cm. A memória é um bit por célula em cada andar: num mapa de 60 × 40 m são cerca de 5 kB por andar, e vai para o save.
+- A visão só é recalculada quando alguém muda de célula ou uma porta muda.
+- A névoa vale para o andar em foco e os de baixo. Numa abertura, quem decide é a névoa do andar de baixo.
 - Um inimigo aparece quando **qualquer parte** do token entra na visão, como no VTT.
 - Portas vistas continuam desenhadas na memória.
+
+Alcance e altura do olho estão em `data/rules/vision.json`; as cores do explorado e do desconhecido, com nomes da paleta, em `data/rules/floors.json`.
 
 ## 6. O editor de mapas
 Uma cena do próprio jogo, aberta com `uv run zehenya --editor <id>`: abre `data/maps/<id>.json` ou começa um mapa novo de 60 × 40 m com esse id. O mapa é visto **exatamente** como no jogo, e o Tiled deixa de ser necessário. As teclas ficam na seção `editor` do `data/config/input.json`.
@@ -116,10 +121,9 @@ Uma cena do próprio jogo, aberta com `uv run zehenya --editor <id>`: abre `data
 | Ponto | P | marca cama, trabalho, taverna, templo, praça e ronda, para a rotina dos NPCs ([docs/15](15-mundo-vivo-e-npcs.md)) |
 | Andar | PageUp / PageDown, Ctrl+N | troca o andar em foco; cria um andar em cima, até 3 |
 | Testar | F5 | joga o mapa da memória, no andar e no ponto que o editor mostra |
+| Ver como jogador | F6 | liga e desliga a visão e a névoa a partir do mouse, no andar em foco, sem memória |
 
 Também: Delete apaga; `,` e `.` giram 15°; `[` e `]` mudam o tamanho; H espelha; Enter ou clique direito termina uma linha; clicar no primeiro ponto a fecha. Ctrl+Z e Ctrl+Y desfazem e refazem. `Ctrl+S` grava o JSON de `data/maps/` ([docs/07](07-dados-e-conteudo.md#mapas)), o nome dos andares novos no `pt_br.json` e a máscara pintada em `assets/game/maps/<id>/`, com a linha no `CREDITS.csv`. Esc com mudanças não gravadas pede um segundo Esc.
-
-**Ver como jogador**, com visão e névoa a partir de um ponto, chega com a visão, na F1-04.
 
 **Como se monta um andar** está no §11, e os mapas dos jogadores, no §12.
 
@@ -128,8 +132,8 @@ São projetos em linguagens diferentes, então nada é copiado direto. Mas as re
 
 | No DiceTag | Vira | Observação |
 |------------|------|------------|
-| `utils/visibility.ts` | `domain/maps/vision.py` | Mesmo algoritmo, com numpy |
-| `utils/fog-memory.ts` | `domain/maps/explored.py` | Mesma ideia de um bit por célula |
+| `utils/visibility.ts` | `domain/vision.py` | Mesmo algoritmo, com numpy, numa grade de células de 25 cm |
+| `utils/fog-memory.ts` | `domain/vision.py` (`Explored`) | Mesma ideia de um bit por célula |
 | `utils/walls.ts` | `domain/maps/walls.py` e editor | Alças, mover parede, distância para clicar |
 | `state/fog.ts` | comandos do editor | Porta recebe o valor final, nunca "alternar" |
 | `state/levels.ts` | estrutura dos andares | Lá são até 5; aqui, 3 |
@@ -191,8 +195,8 @@ O limite para 60 fps é 16,7 ms. A névoa é a parte mais cara: 60% do quadro co
 |----------|--------------|-------------|
 | Placa de vídeo ou CPU? | Placa de vídeo; sem ela, a CPU do SDL ([ADR-0011](decisoes.md#adr-0011)) | decidido |
 | Quanto a câmera vê de uma vez? | 40 × 22,5 m, com zoom de 70% a 150% (`data/rules/camera.json`) | decidido |
-| A visão soma o grupo ou só o selecionado? | Soma; é mais gentil e igual ao VTT | F1-04 |
-| O andar de cima aparece para quem está embaixo? | Sim, translúcido e sem tokens, salvo os vistos pela abertura | F1-04 |
+| A visão soma o grupo ou só o selecionado? | Soma; é mais gentil e igual ao VTT | decidido |
+| O andar de cima aparece para quem está embaixo? | Sim, translúcido inteiro e sem tokens, salvo os vistos pela abertura | decidido |
 | Empurrar alguém de um andar mata? | Em geral não: uma Ameaça de 4 de Poder por andar, e só com 6 de Poder sobrando | decidido |
 
 ## 11. Como um andar é montado

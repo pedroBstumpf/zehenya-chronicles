@@ -13,7 +13,7 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ```text
 data/
 ├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; test_party.json, o grupo da exploração até a F2-03
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono

@@ -93,7 +93,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `AnimatedImage` | WebP animado, tocado por `dt`; imagem parada é uma animação de um quadro | Objetos vivos, efeitos | F1-02 | ✓ |
 | `TokenSprite` | Retrato num círculo, sombra, borda lisa ou dentada, anel de selecionado; barra, ícones e selo ▲ ▼ na F2-02 | Mapa, ordem de turno, ficha, diálogo | F1-03 | ✓ |
 | `Tween` | Interpola valores com `dt` e uma curva; muda de destino sem salto | Coberturas, balanço do token; investida e tremor no combate | F1-03 | ✓ |
-| `FogRenderer` | Névoa e memória de cada andar | Exploração, editor | F1-04 | |
+| `FogRenderer` | Névoa e memória de cada andar: uma imagem pequena por andar, suavizada, que multiplica a tela como um `Sprite` | Exploração, editor | F1-04 | ✓ |
 | `GridOverlay` | Grade dinâmica, quadrados alcançáveis, bloqueados e área do ataque | Combate, editor | F2-02 | |
 | `ShapePainter` | Zonas, caminho e área de visão | Combate, editor | F2-02 | |
 | `EffectPlayer` | Efeitos por tag, montados por dados | Combate, terreno, eventos | F2-02 | |
@@ -130,7 +130,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 |------------|-----|----------------|--------|---|
 | `GameContext` | Estado, portas e serviços entregues à cena, com o `InputMap` | Todas | F0-06 | ✓ |
 | `CharacterView` | Personagem do domínio → `TokenSprite`, com o balanço do passo e a queda | Exploração, ficha, criação, loja | F1-03 | ✓ |
-| `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, objetos vivos, tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento; névoa na F1-04 | Exploração, editor | F1-01 | ✓ |
+| `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, objetos vivos, tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento e a visão; a névoa no andar em foco e nos de baixo | Exploração, editor | F1-01 | ✓ |
 | `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |
 | `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F2-02 | |
 
