@@ -134,6 +134,60 @@ def test_text_keys_must_exist(data: Path) -> None:
     assert problems(data) == ("tags 'fire': a chave de texto 'tag.fire.name' não existe",)
 
 
+FORM = {
+    "id": "fire",
+    "school": "elementalism",
+    "grade": 1,
+    "name_key": "form.fire.name",
+    "tags": ["fire"],
+    "methods": {
+        "in": {
+            "text_key": "form.fire.in.text",
+            "reach": "touch",
+            "split": [{"condition": "burning", "share": 1.0}],
+        }
+    },
+}
+FORM_TEXTS = {"form.fire.name": "Fogo", "form.fire.in.text": "Incendeia ao toque."}
+
+
+def with_form(data: Path, form: dict[str, Any]) -> None:
+    write(data, "magic/elementalism.json", entries([form]))
+    write(data, "text/pt_br.json", {**TEXTS, **FORM_TEXTS})
+
+
+def test_loads_magic_forms(data: Path) -> None:
+    with_form(data, FORM)
+
+    form = load(data).forms["fire"]
+
+    assert (form.school, form.grade, form.available) == ("elementalism", 1, True)
+
+
+def test_form_tags_must_exist(data: Path) -> None:
+    method = {**FORM["methods"]["in"], "tags": ["impact"]}
+    with_form(data, {**FORM, "tags": ["earth"], "methods": {"in": method}})
+
+    assert problems(data) == (
+        "forms 'fire': a tag 'earth' não existe",
+        "forms 'fire': a tag 'impact' não existe",
+    )
+
+
+def test_form_split_conditions_must_exist(data: Path) -> None:
+    method = {**FORM["methods"]["in"], "split": [{"condition": "stunned", "share": 1.0}]}
+    with_form(data, {**FORM, "methods": {"in": method}})
+
+    assert problems(data) == ("forms 'fire': a Condição 'stunned' não existe",)
+
+
+def test_form_method_text_must_exist(data: Path) -> None:
+    with_form(data, FORM)
+    write(data, "text/pt_br.json", {**TEXTS, "form.fire.name": "Fogo"})
+
+    assert problems(data) == ("forms 'fire': a chave de texto 'form.fire.in.text' não existe",)
+
+
 def test_json_nobody_reads_is_an_error(data: Path) -> None:
     write(data, "tag/tags.json", entries(TAGS))
 

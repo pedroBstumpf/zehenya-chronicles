@@ -16,6 +16,7 @@ from pydantic import TypeAdapter, ValidationError
 from zehenya.domain.combinations import ApplyCondition, Combination, RemoveCondition
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
+from zehenya.domain.magic import FormDef
 from zehenya.domain.maps import MapDef, PropDef
 from zehenya.domain.npcs import NpcDef
 
@@ -39,6 +40,7 @@ class ContentRepository:
     tags: Mapping[str, TagDef]
     conditions: Mapping[str, ConditionDef]
     combinations: tuple[Combination, ...]
+    forms: Mapping[str, FormDef]
     props: Mapping[str, PropDef]
     maps: Mapping[str, MapDef]
     npcs: Mapping[str, NpcDef]
@@ -56,6 +58,7 @@ class ContentRepository:
             ("tags", self.tags.values()),
             ("conditions", self.conditions.values()),
             ("combinations", self.combinations),
+            ("forms", self.forms.values()),
             ("props", self.props.values()),
             ("maps", self.maps.values()),
             ("npcs", self.npcs.values()),
@@ -72,6 +75,7 @@ def load(data: Path) -> ContentRepository:
         tags=reader.definitions("tags/tags.json", TagDef),
         conditions=reader.definitions("conditions/*.json", ConditionDef),
         combinations=tuple(reader.definitions("tags/combinations.json", Combination).values()),
+        forms=reader.definitions("magic/*.json", FormDef),
         props=reader.definitions("props/*.json", PropDef),
         maps=reader.maps("maps/*.json"),
         npcs=reader.definitions("npcs/*.json", NpcDef),
@@ -207,6 +211,10 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             tags = (entry.incoming, entry.present)
             effects = (e for e in entry.effects if isinstance(e, ApplyCondition | RemoveCondition))
             conditions = tuple(e.condition for e in effects)
+        elif isinstance(entry, FormDef):
+            methods = entry.methods.values()
+            tags = tuple(dict.fromkeys((*entry.tags, *(t for m in methods for t in m.tags))))
+            conditions = tuple(dict.fromkeys(s.condition for m in methods for s in m.split))
         elif isinstance(entry, PropDef):
             tags = entry.tags
         elif isinstance(entry, MapDef):
