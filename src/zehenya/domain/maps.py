@@ -25,6 +25,8 @@ WallKind = Literal["wall", "window", "foliage", "low", "door"]
 LinkKind = Literal["stairs", "ramp", "ladder", "rope", "climb", "trapdoor"]
 # Pontos da rotina dos NPCs: cama, trabalho, taverna, templo, praça e ronda (docs/15).
 PointKind = Literal["bed", "work", "tavern", "temple", "square", "patrol"]
+# Como se usa um objeto vivo: abre uma vez (baú) ou vai e volta (alavanca).
+Use = Literal["open", "toggle"]
 
 
 class PropDef(Entry):
@@ -33,6 +35,7 @@ class PropDef(Entry):
     O tamanho em metros é o que vale: a imagem pode ter qualquer resolução.
     `cover`: copa ou telhado, desenhada acima dos tokens; some com alguém embaixo.
     Cobertura é sempre objeto vivo: fundida no andar, ficaria embaixo dos tokens.
+    `use`: o líder pode usar a peça viva; depois de usada, ela mostra `used_image`.
     """
 
     image: str
@@ -40,6 +43,14 @@ class PropDef(Entry):
     wall: WallKind | None = None
     tags: tuple[str, ...] = ()
     cover: bool = False
+    use: Use | None = None
+    used_image: str | None = None
+
+    @model_validator(mode="after")
+    def _used(self) -> Self:
+        if self.used_image is not None and self.use is None:
+            raise ValueError("used_image só serve a uma peça com use")
+        return self
 
 
 class Base(Definition):
@@ -63,7 +74,11 @@ class Paint(Definition):
 
 
 class Wall(Definition):
-    """Linha (dois pontos ou mais) ou círculo. Invisível para o jogador."""
+    """Linha (dois pontos ou mais) ou círculo. Invisível para o jogador, salvo a porta.
+
+    Porta: `open` é como ela começa. `locked`: não abre com a mão, só pela `flag`, que
+    ela pode dividir com uma alavanca ou um diálogo (`domain/interaction.py`).
+    """
 
     id: str
     kind: WallKind
@@ -72,12 +87,14 @@ class Wall(Definition):
     center: Point | None = None
     radius: Meters | None = None
     open: bool = False
+    locked: bool = False
+    flag: str | None = None
 
     @model_validator(mode="after")
     def _shape(self) -> Self:
         _check_shape(self.shape == "circle", self.points, self.center, self.radius, 2, "dois")
-        if self.open and self.kind != "door":
-            raise ValueError("só porta abre")
+        if self.kind != "door" and (self.open or self.locked or self.flag is not None):
+            raise ValueError("só porta abre, tranca ou tem flag")
         return self
 
 
@@ -109,12 +126,16 @@ class Stamp(Definition):
 
 
 class PlacedProp(Definition):
-    """Objeto vivo: desenhado a cada quadro, porque se move, anima ou reage."""
+    """Objeto vivo: desenhado a cada quadro, porque se move, anima ou reage.
+
+    `text_key`: o que aparece quando o líder o usa, como "O baú está vazio."
+    """
 
     id: str
     prop: str
     at: Point
     rotation: float = 0
+    text_key: str | None = None
 
 
 class MapPoint(Definition):
