@@ -267,5 +267,6 @@
   "combination.air_dries_wet": "O vento seca a água.",
   "combination.impact_shatters_frozen": "O impacto quebra o gelo: soma o Nível do Congelado.",
   "combination.light_burns_corrupted": "A luz fere o que é corrompido.",
-  "combination.slash_dulls_on_stone": "Corte na pedra: a lâmina atrapalha."
+  "combination.slash_dulls_on_stone": "Corte na pedra: a lâmina atrapalha.",
+  "tag.stunned.name": "Atordoado"
 }
