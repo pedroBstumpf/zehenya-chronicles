@@ -622,9 +622,8 @@ Os outros Aspectos mágicos (✦ no docs/12), como Piromante e Curandeiro, não 
 É a lista das Formas que o personagem conhece, na ficha.
 
 - **A cada Nível numa Escola**, inclusive na criação, escolhe-se **uma** Forma dessa Escola, de Grau igual ou menor que o Nível. Com Elementarística 1, um dos seis elementos; no 2, outra Forma de Grau 1 ou 2; e assim por diante. Quem cria o personagem com uma Escola no Nível 3 escolhe três Formas.
-- **Depois do Nível 6**, a Escola ainda ensina:
-  - por **Treino**: a Forma ocupa um espaço de Treino e precisa dos Sucessos para chegar ao Nível do Grau dela, na tabela do §5: 3 no Grau 1, 30 no Grau 6. Contam as rolagens com a Escola *(proposta)*;
-  - por **grimórios** achados no mundo: lido, ensina na hora uma Forma da Escola, se o Nível alcança o Grau dela.
+- **Grimórios** achados no mundo, em qualquer Nível: lido, ensina na hora uma Forma da Escola, se o Nível alcança o Grau dela. Não gasta a escolha do Nível.
+- **Depois do Nível 6**, também por **Treino**: a Forma ocupa um espaço de Treino e precisa dos Sucessos para chegar ao Nível do Grau dela, na tabela do §5: 3 no Grau 1, 30 no Grau 6. Contam as rolagens com a Escola *(proposta)*.
 - Forma que o jogo ainda não tem pronta aparece como **"ainda não disponível"**, e não dá para escolhê-la ([docs/10](10-plano.md)).
 
 ### Métodos
