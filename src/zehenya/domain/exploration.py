@@ -14,7 +14,7 @@ Tudo em metros e segundos, com `dt`. Ninguém aqui sabe de teclas ou de tela.
 
 import math
 from collections import deque
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from zehenya.domain.maps import Link, Place, Point
@@ -27,6 +27,7 @@ from zehenya.domain.movement import (
     on_low_wall,
 )
 from zehenya.domain.navigation import Navigator, Waypoint
+from zehenya.domain.state import Location, Spot
 
 Direction = tuple[float, float]
 LinkEnd = tuple[str, str]  # id da ligação e "from" ou "to"
@@ -116,17 +117,29 @@ class Party:
         rules: MovementRules,
         ids: Sequence[str],
         start: Place,
+        places: Mapping[str, Place] | None = None,
     ) -> None:
-        """O primeiro id é o líder. Todos começam em `start`, no ponto livre mais perto."""
+        """O primeiro id é o líder. Cada um começa no seu lugar de `places`, como num save
+        carregado, ou em `start`; sempre no ponto livre mais perto.
+        """
         self.navigator = navigator
         self._rules = rules
-        at = navigator.nearest_free(start.floor, start.at) or start.at
-        self.members = [Member(member_id, start.floor, at) for member_id in ids]
+        places = places or {}
+
+        def placed(member_id: str) -> Member:
+            place = places.get(member_id, start)
+            # Um andar que o mapa perdeu depois do save vira o mais alto que restou.
+            floor = min(place.floor, len(navigator.grounds) - 1)
+            at = navigator.nearest_free(floor, place.at) or place.at
+            return Member(member_id, floor, at)
+
+        self.members = [placed(member_id) for member_id in ids]
         for member in self.members:
             member.near = self._ends_near(member)
         self._leader = 0
         self._route: deque[Crumb] = deque()
-        self._last_crumb: Crumb = Crumb(start.floor, at)
+        first = self.members[0]
+        self._last_crumb: Crumb = Crumb(first.floor, first.at)
         self._edge_time = 0.0
         self.jump_offer: Direction | None = None
         """Direção de um pulo que espera confirmação (docs/14 §3): o líder empurra a borda."""
@@ -152,6 +165,14 @@ class Party:
         self._last_crumb = Crumb(leader.floor, leader.at)
         for follower in self.followers:
             self._reroute(follower)
+
+    def location(self, map_id: str) -> Location:
+        """Onde o grupo está, para o save."""
+        return Location(
+            map=map_id,
+            leader=self.leader.id,
+            members=tuple(Spot(id=m.id, place=m.place) for m in self.members),
+        )
 
     def go_to(self, goal: Place) -> bool:
         """O líder vai até `goal` pelo caminho mais curto. False se não há caminho."""
