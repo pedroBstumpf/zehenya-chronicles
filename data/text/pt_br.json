@@ -28,7 +28,7 @@
   "editor.title": "Ferramentas",
   "editor.status": "{map} · {floor} · andar {number} de {count}{dirty}",
   "editor.dirty": " · não gravado",
-  "editor.help": "Ctrl+S grava · Ctrl+Z e Ctrl+Y desfazem e refazem · F5 testa · PageUp e PageDown trocam o andar · Ctrl+N cria um andar · Esc sai",
+  "editor.help": "Ctrl+S grava · Ctrl+Z e Ctrl+Y desfazem e refazem · F5 testa · F6 vê como jogador · PageUp e PageDown trocam o andar · Ctrl+N cria um andar · Esc sai",
   "editor.tool.select": "V · Selecionar",
   "editor.tool.pan": "M · Mover mapa",
   "editor.tool.wall": "W · Parede",
