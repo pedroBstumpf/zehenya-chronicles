@@ -36,7 +36,10 @@ class Share(Definition):
 
 
 class MethodDef(Definition):
-    """O que a Forma faz por um Método. `range` e `area` em quadrados de 75 cm."""
+    """O que a Forma faz por um Método. `range` e `area` em quadrados de 75 cm.
+
+    `push`: o Poder final também empurra, 1 quadrado por ponto, até o teto do combate.
+    """
 
     text_key: str
     reach: Reach
@@ -45,6 +48,7 @@ class MethodDef(Definition):
     tags: tuple[str, ...] = ()
     split: tuple[Share, ...] = ()
     extra_action: bool = False
+    push: bool = False
 
     @model_validator(mode="after")
     def _check(self) -> Self:

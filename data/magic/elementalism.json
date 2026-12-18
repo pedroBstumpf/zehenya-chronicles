@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "fire",
+      "school": "elementalism",
+      "grade": 1,
+      "name_key": "form.fire.name",
+      "tags": [
+        "fire"
+      ],
+      "methods": {
+        "en": {
+          "text_key": "form.fire.en.text",
+          "reach": "self",
+          "extra_action": true,
+          "split": [
+            {
+              "condition": "imbued",
+              "share": 1.0,
+              "carries_tags": true
+            }
+          ]
+        },
+        "po": {
+          "text_key": "form.fire.po.text",
+          "reach": "ranged",
+          "range": 12,
+          "area": 2,
+          "split": [
+            {
+              "condition": "burn",
+              "share": 1.0
+            }
+          ]
+        },
+        "in": {
+          "text_key": "form.fire.in.text",
+          "reach": "touch",
+          "split": [
+            {
+              "condition": "burning",
+              "share": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "earth",
+      "school": "elementalism",
+      "grade": 1,
+      "name_key": "form.earth.name",
+      "tags": [
+        "earth"
+      ],
+      "methods": {
+        "en": {
+          "text_key": "form.earth.en.text",
+          "reach": "self",
+          "extra_action": true,
+          "split": [
+            {
+              "condition": "protected",
+              "share": 1.0
+            }
+          ]
+        },
+        "po": {
+          "text_key": "form.earth.po.text",
+          "reach": "ranged",
+          "range": 12,
+          "area": 2,
+          "tags": [
+            "impact"
+          ],
+          "split": [
+            {
+              "condition": "burn",
+              "share": 1.0
+            }
+          ]
+        },
+        "in": {
+          "text_key": "form.earth.in.text",
+          "reach": "touch",
+          "split": [
+            {
+              "condition": "stuck",
+              "share": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "water",
+      "school": "elementalism",
+      "grade": 1,
+      "name_key": "form.water.name",
+      "tags": [
+        "water"
+      ],
+      "methods": {
+        "en": {
+          "text_key": "form.water.en.text",
+          "reach": "self",
+          "extra_action": true,
+          "split": [
+            {
+              "condition": "protected",
+              "share": 1.0
+            }
+          ]
+        },
+        "po": {
+          "text_key": "form.water.po.text",
+          "reach": "ranged",
+          "range": 12,
+          "area": 2,
+          "split": [
+            {
+              "condition": "wet",
+              "share": 1.0
+            }
+          ]
+        },
+        "in": {
+          "text_key": "form.water.in.text",
+          "reach": "touch",
+          "split": [
+            {
+              "condition": "wet",
+              "share": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ice",
+      "school": "elementalism",
+      "grade": 1,
+      "name_key": "form.ice.name",
+      "tags": [
+        "ice"
+      ],
+      "methods": {
+        "en": {
+          "text_key": "form.ice.en.text",
+          "reach": "self",
+          "extra_action": true,
+          "split": [
+            {
+              "condition": "protected",
+              "share": 1.0
+            }
+          ]
+        },
+        "po": {
+          "text_key": "form.ice.po.text",
+          "reach": "ranged",
+          "range": 12,
+          "area": 2,
+          "split": [
+            {
+              "condition": "frozen",
+              "share": 1.0
+            }
+          ]
+        },
+        "in": {
+          "text_key": "form.ice.in.text",
+          "reach": "touch",
+          "split": [
+            {
+              "condition": "frozen",
+              "share": 0.5
+            },
+            {
+              "condition": "burn",
+              "share": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "air",
+      "school": "elementalism",
+      "grade": 1,
+      "name_key": "form.air.name",
+      "tags": [
+        "air"
+      ],
+      "methods": {
+        "en": {
+          "text_key": "form.air.en.text",
+          "reach": "self",
+          "extra_action": true,
+          "split": [
+            {
+              "condition": "hastened",
+              "share": 1.0
+            }
+          ]
+        },
+        "po": {
+          "text_key": "form.air.po.text",
+          "reach": "ranged",
+          "range": 12,
+          "area": 2,
+          "push": true,
+          "split": []
+        },
+        "in": {
+          "text_key": "form.air.in.text",
+          "reach": "touch",
+          "split": [
+            {
+              "condition": "tired",
+              "share": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lightning",
+      "school": "elementalism",
+      "grade": 1,
+      "name_key": "form.lightning.name",
+      "tags": [
+        "lightning"
+      ],
+      "methods": {
+        "en": {
+          "text_key": "form.lightning.en.text",
+          "reach": "self",
+          "extra_action": true,
+          "split": [
+            {
+              "condition": "imbued",
+              "share": 1.0,
+              "carries_tags": true
+            }
+          ]
+        },
+        "po": {
+          "text_key": "form.lightning.po.text",
+          "reach": "ranged",
+          "range": 12,
+          "area": 2,
+          "split": [
+            {
+              "condition": "burn",
+              "share": 1.0
+            }
+          ]
+        },
+        "in": {
+          "text_key": "form.lightning.in.text",
+          "reach": "touch",
+          "split": [
+            {
+              "condition": "stunned",
+              "share": 0.5
+            },
+            {
+              "condition": "burn",
+              "share": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lava",
+      "school": "elementalism",
+      "grade": 3,
+      "name_key": "form.lava.name"
+    },
+    {
+      "id": "steam",
+      "school": "elementalism",
+      "grade": 3,
+      "name_key": "form.steam.name"
+    },
+    {
+      "id": "explosion",
+      "school": "elementalism",
+      "grade": 3,
+      "name_key": "form.explosion.name"
+    },
+    {
+      "id": "mud",
+      "school": "elementalism",
+      "grade": 3,
+      "name_key": "form.mud.name"
+    },
+    {
+      "id": "storm",
+      "school": "elementalism",
+      "grade": 3,
+      "name_key": "form.storm.name"
+    },
+    {
+      "id": "crystal",
+      "school": "elementalism",
+      "grade": 4,
+      "name_key": "form.crystal.name"
+    },
+    {
+      "id": "blood",
+      "school": "elementalism",
+      "grade": 4,
+      "name_key": "form.blood.name"
+    },
+    {
+      "id": "wood",
+      "school": "elementalism",
+      "grade": 4,
+      "name_key": "form.wood.name"
+    },
+    {
+      "id": "pressure",
+      "school": "elementalism",
+      "grade": 4,
+      "name_key": "form.pressure.name"
+    },
+    {
+      "id": "laser",
+      "school": "elementalism",
+      "grade": 4,
+      "name_key": "form.laser.name"
+    },
+    {
+      "id": "emerald_power",
+      "school": "elementalism",
+      "grade": 5,
+      "name_key": "form.emerald_power.name"
+    },
+    {
+      "id": "sapphire_power",
+      "school": "elementalism",
+      "grade": 5,
+      "name_key": "form.sapphire_power.name"
+    },
+    {
+      "id": "ruby_power",
+      "school": "elementalism",
+      "grade": 5,
+      "name_key": "form.ruby_power.name"
+    },
+    {
+      "id": "pure_mana_mastery",
+      "school": "elementalism",
+      "grade": 6,
+      "name_key": "form.pure_mana_mastery.name"
+    }
+  ]
+}

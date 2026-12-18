@@ -286,3 +286,11 @@ def test_book_of_a_known_or_unavailable_form_fails() -> None:
 
 def test_picks_stop_at_six() -> None:
     assert pending_picks(Grimoire(), "elementalism", 7, FORMS) == 6
+
+
+def test_a_method_may_push_without_conditions() -> None:
+    air = form("air", tags=["air"], methods={"po": method("ranged", (), push=True)})
+
+    assert air.methods["po"].push is True
+    assert inflictions(air, "po", 4) == ()
+    assert FIRE.methods["po"].push is False

@@ -32,9 +32,28 @@ def test_unused_text_is_only_a_warning(tmp_path: Path) -> None:
     root = copy_data(tmp_path)
     path = root / "data" / "text" / "pt_br.json"
     texts = json.loads(path.read_text(encoding="utf-8"))
-    path.write_text(json.dumps({**texts, "tag.ice.name": "Gelo"}), encoding="utf-8")
+    path.write_text(json.dumps({**texts, "tag.nothing.name": "Nada"}), encoding="utf-8")
 
-    assert check_content.check(root) == ([], ["chave de texto sem uso: tag.ice.name"])
+    assert check_content.check(root) == ([], ["chave de texto sem uso: tag.nothing.name"])
+
+
+def test_a_form_tag_needs_two_combinations(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    data = root / "data"
+    path = data / "tags" / "combinations.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["entries"] = [c for c in raw["entries"] if c["id"] == "fire_ignites_flammable"]
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    shutil.rmtree(data / "magic", ignore_errors=True)
+    (data / "magic").mkdir()
+    form = {"id": "fire", "school": "elementalism", "grade": 1, "name_key": "form.fire.name"}
+    (data / "magic" / "elementalism.json").write_text(
+        json.dumps({"schema": 1, "entries": [{**form, "tags": ["fire"]}]}), encoding="utf-8"
+    )
+
+    errors, _ = check_content.check(root)
+
+    assert errors == ["forms 'fire': a tag 'fire' precisa de 2 combinações"]
 
 
 def test_dialogue_node_out_of_reach_fails(tmp_path: Path) -> None:

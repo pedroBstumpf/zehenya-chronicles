@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "light",
+      "school": "arcanism",
+      "grade": 1,
+      "name_key": "form.light.name"
+    },
+    {
+      "id": "shadows",
+      "school": "arcanism",
+      "grade": 1,
+      "name_key": "form.shadows.name"
+    },
+    {
+      "id": "telekinesis",
+      "school": "arcanism",
+      "grade": 1,
+      "name_key": "form.telekinesis.name"
+    },
+    {
+      "id": "sound",
+      "school": "arcanism",
+      "grade": 2,
+      "name_key": "form.sound.name"
+    },
+    {
+      "id": "arcane_energy",
+      "school": "arcanism",
+      "grade": 2,
+      "name_key": "form.arcane_energy.name"
+    },
+    {
+      "id": "silence",
+      "school": "arcanism",
+      "grade": 3,
+      "name_key": "form.silence.name"
+    },
+    {
+      "id": "torpor",
+      "school": "arcanism",
+      "grade": 3,
+      "name_key": "form.torpor.name"
+    },
+    {
+      "id": "darkness",
+      "school": "arcanism",
+      "grade": 3,
+      "name_key": "form.darkness.name"
+    },
+    {
+      "id": "necromancy",
+      "school": "arcanism",
+      "grade": 4,
+      "name_key": "form.necromancy.name"
+    },
+    {
+      "id": "alchemy",
+      "school": "arcanism",
+      "grade": 4,
+      "name_key": "form.alchemy.name"
+    },
+    {
+      "id": "time_magic",
+      "school": "arcanism",
+      "grade": 5,
+      "name_key": "form.time_magic.name"
+    },
+    {
+      "id": "space_magic",
+      "school": "arcanism",
+      "grade": 5,
+      "name_key": "form.space_magic.name"
+    },
+    {
+      "id": "taboo_mastery",
+      "school": "arcanism",
+      "grade": 6,
+      "name_key": "form.taboo_mastery.name"
+    }
+  ]
+}

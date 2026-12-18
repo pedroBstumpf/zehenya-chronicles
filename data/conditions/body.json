@@ -5,10 +5,73 @@
       "id": "burning",
       "name_key": "condition.burning.name",
       "limit": "body",
-      "tags": ["burning", "wound"],
+      "tags": [
+        "burning",
+        "wound"
+      ],
       "duration": "growing",
-      "growth": { "every": "round", "amount": 2 },
-      "treated_by": ["water"]
+      "growth": {
+        "every": "round",
+        "amount": 2
+      },
+      "treated_by": [
+        "water"
+      ]
+    },
+    {
+      "id": "burn",
+      "name_key": "condition.burn.name",
+      "limit": "body",
+      "tags": [
+        "wound"
+      ],
+      "duration": "treat"
+    },
+    {
+      "id": "wet",
+      "name_key": "condition.wet.name",
+      "limit": "body",
+      "affects_bar": false,
+      "tags": [
+        "wet"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "frozen",
+      "name_key": "condition.frozen.name",
+      "limit": "body",
+      "affects_bar": false,
+      "tags": [
+        "frozen"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "stuck",
+      "name_key": "condition.stuck.name",
+      "limit": "body",
+      "affects_bar": false,
+      "tags": [
+        "stuck"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "stunned",
+      "name_key": "condition.stunned.name",
+      "limit": "body",
+      "affects_bar": false,
+      "duration": "fades"
+    },
+    {
+      "id": "tired",
+      "name_key": "condition.tired.name",
+      "limit": "body",
+      "tags": [
+        "tired"
+      ],
+      "duration": "fades"
     }
   ]
 }

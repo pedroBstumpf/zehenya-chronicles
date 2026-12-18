@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "drained",
+      "name_key": "condition.drained.name",
+      "limit": "spirit",
+      "duration": "treat"
+    }
+  ]
+}

@@ -7,12 +7,13 @@ como aviso. Nos mapas, entradas e pontas de ligação num ponto livre e todas al
 a partir da primeira entrada; um vão mais estreito que um token no caminho aparece aqui
 como lugar inalcançável. Para saber onde há chão, funde os andares, como o jogo ao
 abrir o mapa, sem mostrar janela. Nos diálogos, todo nó se alcança do começo e chega a
-um fim. Os outros itens dependem de dados que ainda não existem (missões, a lista
-completa de tags) e entram com eles.
+um fim. Toda tag de Forma de Magia chega em ao menos 2 combinações. Os outros itens
+dependem de dados que ainda não existem e entram com eles.
 """
 
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 
 from zehenya.content.loader import ContentError, ContentRepository, load, unused_texts
@@ -31,7 +32,12 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     except ContentError as error:
         return list(error.problems), []
     warnings = [f"chave de texto sem uso: {key}" for key in unused_texts(content)]
-    return [*check_dialogues(content), *check_maps(content, root / "assets")], warnings
+    errors = [
+        *check_dialogues(content),
+        *check_forms(content),
+        *check_maps(content, root / "assets"),
+    ]
+    return errors, warnings
 
 
 def check_dialogues(content: ContentRepository) -> list[str]:
@@ -40,6 +46,17 @@ def check_dialogues(content: ContentRepository) -> list[str]:
         f"dialogues '{dialogue.id}': {problem}"
         for dialogue in content.dialogues.values()
         for problem in dialogue_problems(dialogue)
+    ]
+
+
+def check_forms(content: ContentRepository) -> list[str]:
+    """Toda tag de Forma reage em ao menos 2 combinações (docs/06 §1, "Tag nova")."""
+    arrivals = Counter(combination.incoming for combination in content.combinations)
+    return [
+        f"forms '{form.id}': a tag '{tag}' precisa de 2 combinações"
+        for form in content.forms.values()
+        for tag in form.tags
+        if arrivals[tag] < 2
     ]
 
 
