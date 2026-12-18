@@ -12,8 +12,15 @@ líder vai até lá e usa ao chegar. O estado de portas e objetos é uma flag do
 Falar com um morador abre a caixa de diálogo; enquanto ela está aberta, o grupo para.
 Os moradores ficam parados no ponto de trabalho e só aparecem quando o grupo os vê.
 
-Aberta com `--map <id>`, ou pelo F5 do editor, com o mapa ainda não gravado e o ponto
-que ele mostrava. Até a criação de personagem (F2-03), o grupo é o de
+**Saves**: a cena escreve no `GameState` onde o grupo está e a névoa de cada andar
+(`_sync`). Esc abre o menu de pausa, por onde se salva e carrega; a cada
+`autosave_minutes` (`data/rules/saves.json`) ela salva sozinha, se ninguém estiver no
+meio de uma escada, de uma queda ou de uma conversa. Aberta com o lugar do save, o grupo
+volta para onde estava.
+
+Aberta pelo novo jogo, por um save, com `--map <id>`, ou pelo F5 do editor (`saving`
+falso), com o mapa ainda não gravado e o ponto que ele mostrava: aí Esc volta ao editor
+e nada é salvo. Até a criação de personagem (F2-03), o grupo é o de
 `data/config/test_party.json`.
 """
 
@@ -62,9 +69,20 @@ class Resident:
 
 
 class ExplorationScene:
-    def __init__(self, context: GameContext, game_map: MapDef, start: Place | None = None) -> None:
-        """Começa em `start` ou, sem ele, na primeira entrada do mapa."""
+    def __init__(
+        self,
+        context: GameContext,
+        game_map: MapDef,
+        start: Place | None = None,
+        *,
+        saving: bool = True,
+    ) -> None:
+        """Começa em `start`; sem ele, onde o save deixou o grupo neste mapa ou na
+        primeira entrada.
+        """
         self._context = context
+        self._map_id = game_map.id
+        self._saving = saving
         content, theme = context.content, context.theme
         camera_rules = content.document("rules/camera")
         low, high = camera_rules["zoom_range"]
@@ -72,6 +90,11 @@ class ExplorationScene:
         self._zoom_step: float = camera_rules["zoom_step"]
         self._rules = MovementRules.model_validate(content.document("rules/movement"))
         self._vision = VisionRules.model_validate(content.document("rules/vision"))
+        saved = context.state.location
+        places: dict[str, Place] = {}
+        if start is None and saved is not None and saved.map == game_map.id:
+            places = {spot.id: spot.place for spot in saved.members}
+            start = places.get(saved.leader)
         start = start or next(iter(game_map.entries.values()), Place(floor=0, at=(1, 1)))
         layout = content.document("ui/exploration")
         token = layout["token"]
@@ -107,11 +130,15 @@ class ExplorationScene:
         self._view.set_used(self._things.used_props(context.state))
         self._grounds = self._view.grounds()
         navigator, self.sight = self._paths(self._live)
-        self.explored = Explored(self.sight.shape, len(game_map.floors))
+        self.explored = Explored.restore(
+            self.sight.shape, len(game_map.floors), context.state.explored.get(game_map.id, ())
+        )
         self._seen: list[np.ndarray] = []
         self._visible: set[str] = set()
         members = content.document("config/test_party")["members"]
-        self.party = Party(navigator, self._rules, [m["id"] for m in members], start)
+        self.party = Party(navigator, self._rules, [m["id"] for m in members], start, places)
+        if saved is not None and saved.leader in places:
+            self.party.select(saved.leader)
         self._names = {m["id"]: context.text(m["name_key"]) for m in members}
         self._views = {m["id"]: character(m["portrait"], "ally") for m in members}
         self.focus = start.floor
@@ -147,8 +174,11 @@ class ExplorationScene:
         )
         # Cobre a cena de baixo: com o foco no alto, o chão encolhido não chega às bordas.
         self._background = theme.color("leather_950")
+        self._autosave_seconds = 60 * content.document("rules/saves")["autosave_minutes"]
+        self._autosave_left = self._autosave_seconds
         self._show_floor()
         self._look()
+        self._sync()
 
     @property
     def state(self) -> GameState:
@@ -181,11 +211,15 @@ class ExplorationScene:
                     self._use(target)
             case "cancel" if self.party.jump_offer is not None:
                 self.party.decline()
+            case "cancel" if self._saving:
+                self._sync()
+                self._context.scenes.push("pause")
             case "cancel":
                 self._context.scenes.pop()
 
     def update(self, dt: float) -> None:
         self._message_left = max(0.0, self._message_left - dt)
+        self._context.play_seconds += dt
         if self.talk is not None:
             return  # a conversa para o grupo (e, na F3-01, o relógio)
         held = self._context.inputs.held
@@ -211,6 +245,7 @@ class ExplorationScene:
         self.camera.look_at(leader.at)
         self._arrive()
         self._show_hint()
+        self._autosave(dt)
 
     def draw(self, canvas: Canvas) -> None:
         canvas.clear(self._background)
@@ -275,6 +310,27 @@ class ExplorationScene:
             self._use(target)
         elif not self.party.walking:
             self._pending = None
+
+    # Salvar.
+
+    def _sync(self) -> None:
+        """Escreve no `GameState` onde o grupo está e o que ele já viu neste mapa."""
+        state = self._context.state
+        explored = {**state.explored, self._map_id: self.explored.dump()}
+        self._context.state = state.model_copy(
+            update={"location": self.party.location(self._map_id), "explored": explored}
+        )
+
+    def _autosave(self, dt: float) -> None:
+        if not self._saving:
+            return
+        self._autosave_left -= dt
+        if self._autosave_left > 0 or any(m.busy for m in self.party.members):
+            return
+        self._autosave_left = self._autosave_seconds
+        self._sync()
+        if not self._context.autosave():
+            self._tell(self._context.text("exploration.autosave_failed"))
 
     # Usar e conversar.
 

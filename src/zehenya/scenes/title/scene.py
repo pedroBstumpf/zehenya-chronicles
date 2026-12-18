@@ -1,4 +1,8 @@
-"""Tela de título: o nome do jogo e o menu principal."""
+"""Tela de título: o nome do jogo e o menu principal.
+
+Novo jogo abre o mapa inicial. Continuar carrega o save mais recente, de qualquer
+espaço; Carregar abre a lista. Sem saves, os dois aparecem apagados, com o motivo.
+"""
 
 from zehenya.engine.canvas import Area, Canvas
 from zehenya.engine.input import Action
@@ -8,8 +12,8 @@ from zehenya.ui.menu_list import MenuItem, MenuList
 from zehenya.ui.panel import Panel
 
 OPTIONS = ("new_game", "continue", "load", "options", "quit")
-# O que já funciona. As outras opções aparecem apagadas, com o motivo.
-READY = frozenset({"quit"})
+# As opções chegam na F5-02.
+LATER = frozenset({"options"})
 
 # Título no alto à direita e menu embaixo à esquerda, à mesma distância das bordas.
 MARGIN = 120
@@ -20,7 +24,16 @@ LINE_HEIGHT = 64
 
 class TitleScene:
     def __init__(self, context: GameContext) -> None:
+        self._context = context
         self._scenes = context.scenes
+        latest = context.saves.latest()
+        self._latest = latest if latest is not None and context.playable(latest) else None
+        any_save = any(s.save or s.problem for s in context.saves.slots())
+        missing = {
+            "continue": self._latest is None,
+            "load": not any_save,
+            **dict.fromkeys(LATER, True),
+        }
         theme = context.theme
         layout = context.content.document("ui/title")
         frame = layout["panel"]
@@ -31,7 +44,7 @@ class TitleScene:
             MenuItem(
                 key,
                 context.text(f"title.{key}"),
-                None if key in READY else context.text(f"title.{key}.unavailable"),
+                context.text(f"title.{key}.unavailable") if missing.get(key) else None,
             )
             for key in OPTIONS
         ]
@@ -49,8 +62,15 @@ class TitleScene:
         self.panel_rect: Area = (MARGIN, top, PANEL_WIDTH, panel_h)
 
     def handle(self, action: Action) -> None:
-        if self._menu.handle(action) == "quit":
-            self._scenes.quit()
+        match self._menu.handle(action):
+            case "new_game":
+                self._context.new_game()
+            case "continue" if self._latest is not None:
+                self._context.load(self._latest)
+            case "load":
+                self._scenes.push("saves", "load")
+            case "quit":
+                self._scenes.quit()
 
     def update(self, dt: float) -> None:
         pass

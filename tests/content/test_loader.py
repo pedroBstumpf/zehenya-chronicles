@@ -283,3 +283,9 @@ def test_a_cover_cannot_be_a_fixed_asset(with_map: Path) -> None:
     assert problems(with_map) == (
         "maps 'ravine': a cobertura 'rock' precisa ser objeto vivo, não asset fixo",
     )
+
+
+def test_the_new_game_map_must_exist(data: Path) -> None:
+    write(data, "config/new_game.json", {"map": "forest_village"})
+
+    assert problems(data) == ("config/new_game: o mapa 'forest_village' não existe",)

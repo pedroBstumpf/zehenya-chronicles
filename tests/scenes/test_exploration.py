@@ -166,7 +166,7 @@ def test_escape_declines_the_jump_before_leaving(game: app.Game) -> None:
     assert game.scenes.top is exploration
 
 
-def test_every_floor_draws_and_cancel_goes_back_to_the_title(game: app.Game) -> None:
+def test_every_floor_draws_and_cancel_opens_the_pause_over_the_map(game: app.Game) -> None:
     exploration = scene(game)
     canvas = game.context.theme.canvas
     for _ in range(3):
@@ -175,8 +175,12 @@ def test_every_floor_draws_and_cancel_goes_back_to_the_title(game: app.Game) -> 
         exploration.handle(Action("look_up"))
 
     press(game, "escape")
+    game.scenes.draw(canvas)
+    for key in ("down", "down", "down", "return"):  # Sair para o título
+        press(game, key)
 
     assert isinstance(game.scenes.top, TitleScene)
+    assert game.context.saves.slot("auto").save is not None
 
 
 def known(exploration: ExplorationScene, x: float, y: float, floor: int = 0) -> bool:
