@@ -41,7 +41,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | [x] | F1-03 | `feat/f1-03-token-movement` | Tokens, WASD e clique, colisão que desliza, grupo que segue, escadas, queda, coberturas que somem | 05 "Tokens", 14 §3–4 |
 | [x] | F1-04 | `feat/f1-04-vision-fog` | Visão com paredes e portas, linha do olho entre andares, névoa e memória | 14 §3, §5, §7 |
 | [x] | F1-05 | `feat/f1-05-interaction-dialogue` | Baús, portas, alavancas, NPCs parados e diálogo com condições | 04, 07, 08 "Diálogo" |
-| [ ] | F1-06 | `feat/f1-06-saves` | Salvar, carregar, automático, gravação segura, migrações | 07 "Saves", 03 "Segurança" |
+| [x] | F1-06 | `feat/f1-06-saves` | Salvar, carregar, automático, gravação segura, migrações | 07 "Saves", 03 "Segurança" |
 
 ### Fase 2 — Luta e ficha
 | ✓ | ID | Branch | Entrega | Ler |

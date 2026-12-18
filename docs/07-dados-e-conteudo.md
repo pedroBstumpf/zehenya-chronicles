@@ -12,8 +12,8 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ## Pastas
 ```text
 data/
-├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; test_party.json, o grupo da exploração até a F2-03
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json
+├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; test_party.json, o grupo da exploração até a F2-03
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
@@ -292,13 +292,16 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 Vale a primeira fala cujo `when` vale; a última não tem condição. Uma escolha aparece se o `when` dela vale; senão some, ou aparece apagada se tiver `unavailable_key`. Escolher aplica os `effects` e vai ao `next`; sem `next`, ou num nó sem escolhas, a conversa acaba. Até 4 escolhas por nó ([docs/08](08-mundo-e-narrativa.md#diálogo)).
 
 ## Saves
-- Local: `%APPDATA%\ZehenyaChronicles\saves\`. Três espaços e um automático.
-- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` e `state`.
-- **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e renomeia.
-- **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência. Nunca se edita uma migração publicada.
+- Local: `%APPDATA%\ZehenyaChronicles\saves\`: `auto.json` e um arquivo por espaço (`slot_1.json`…). Quantos espaços e de quanto em quanto tempo salvar sozinho ficam em `data/rules/saves.json`.
+- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, e a memória da névoa de cada mapa visitado, um texto por andar.
+- **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e troca num passo só. Um save ilegível não toma o lugar de um `.bak` bom.
+- **Leitura**: com limite de tamanho, e campo desconhecido é erro. Ilegível oferece o `.bak`; de versão mais nova aparece apagado, com o motivo (docs/02, "Erros").
+- **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência (`MIGRATIONS` em `content/saves.py`). Nunca se edita uma migração publicada.
 - **Saves de exemplo**: cada versão publicada deixa um em `tests/fixtures/saves/`, para sempre.
 - Id removido de `data/` entra em `data/config/renamed_ids.json`, com o substituto.
-- Salva-se na exploração e no mapa-múndi. Em combate, não: o automático ocorre logo antes.
+- Salva-se na exploração e no mapa-múndi, pelo menu do Esc. Em combate, não: o automático ocorre logo antes.
+- **Automático**: no novo jogo, a cada `autosave_minutes` de exploração (se ninguém estiver numa escada, numa queda ou numa conversa) e ao sair para o título. Também antes de cada combate (F2-01) e ao trocar de mapa (F3-03).
+- **Continuar**, no título, carrega o save mais recente, de qualquer espaço.
 
 ## O que o `check_content.py` confere
 Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.

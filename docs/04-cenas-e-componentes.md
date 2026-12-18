@@ -3,10 +3,12 @@
 ## Cenas
 | Cena | Mostra | Tarefa |
 |------|--------|:----:|
-| `title` | Novo jogo, continuar, carregar, opções | F0-04 |
+| `title` | Novo jogo, continuar (o save mais recente), carregar, opções | F0-04 |
 | `map_editor` | Ferramenta de produção, aberta com `--editor <id>` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
 | `character_creation` | Cartão, Histórico, 3 Temas, pontos, mochila e ponto de partida | F2-03 |
-| `exploration` | Mapa local, com os modos explorar, diálogo e combate. Até haver novo jogo, abre com `--map <id>`, por cima do título, ou pelo F5 do editor | F1-01 |
+| `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
+| `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
+| `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
 | `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | F2-03 |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
@@ -17,7 +19,7 @@
 | `options` | Som, tela, teclas, texto e velocidade | F5-02 |
 | `ending` | Final conforme o caminho e as escolhas | F3-08 |
 
-O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
+O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca o topo e `reset` troca a pilha inteira, como ao carregar um save. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
 
 ## Controles padrão
 O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)).
