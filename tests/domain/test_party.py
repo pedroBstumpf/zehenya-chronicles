@@ -232,3 +232,31 @@ def test_selecting_another_member_makes_it_the_leader() -> None:
     assert party.leader.id == "m2"
     for follower in party.followers:
         assert math.dist(follower.at, party.leader.at) < 4
+
+
+def test_saved_places_put_each_member_back_and_the_leader_leads() -> None:
+    test_map = game_map()
+    places = {"m1": Place(floor=0, at=(4, 4)), "m2": Place(floor=0, at=(12, 6))}
+    party = Party(
+        navigator(test_map), rules(), ["m0", "m1", "m2"], Place(floor=0, at=(10, 15)), places
+    )
+    party.select("m1")
+
+    location = party.location("test")
+
+    assert location.leader == "m1"
+    assert [(s.id, s.place.at) for s in location.members] == [
+        ("m0", (10, 15)),
+        ("m1", (4, 4)),
+        ("m2", (12, 6)),
+    ]
+
+
+def test_a_saved_place_out_of_reach_moves_to_the_nearest_free_spot() -> None:
+    nav = navigator(game_map())
+    blocked = Place(floor=0, at=(-5, 10))  # fora do mapa, como depois de o mapa encolher
+
+    party = Party(nav, rules(), ["m0"], Place(floor=0, at=(10, 15)), {"m0": blocked})
+
+    assert nav.is_free(0, party.leader.at)
+    assert party.leader.at[0] > 0

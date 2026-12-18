@@ -255,3 +255,28 @@ def test_many_walls_are_still_fast() -> None:
     for step in range(10):
         view.visible([(Place(floor=0, at=(2 + step, 10)), 15)])
     assert (time.perf_counter() - start) / 10 < 0.02
+
+
+def test_memory_goes_to_text_and_back() -> None:
+    view = sight(game_map())
+    explored = Explored(view.shape, floors=2)
+    explored.mark([view.visible([(FLOOR, 4)])[0], np.ones(view.shape, dtype=bool)])
+
+    restored = Explored.restore(view.shape, 2, explored.dump())
+
+    assert all((a == b).all() for a, b in zip(restored.cells, explored.cells, strict=True))
+
+
+def test_memory_of_a_map_that_changed_size_starts_covered() -> None:
+    explored = Explored((8, 8), floors=1)
+    explored.cells[0][:] = True
+
+    restored = Explored.restore((8, 12), 2, explored.dump())
+
+    assert not any(cells.any() for cells in restored.cells)
+
+
+def test_broken_memory_starts_covered() -> None:
+    restored = Explored.restore((8, 8), 1, ["8x8:não é base64"])
+
+    assert not restored.cells[0].any()

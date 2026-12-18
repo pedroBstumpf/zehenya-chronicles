@@ -18,7 +18,9 @@ Quem está embaixo não revela o andar de cima. Entre tokens, a conta parte semp
 quem está em cima: se A vê B, B vê A.
 """
 
+import base64
 import math
+import zlib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
@@ -278,7 +280,11 @@ class Sight:
 
 
 class Explored:
-    """A memória da névoa: um bit por célula em cada andar, o que o grupo já viu."""
+    """A memória da névoa: um bit por célula em cada andar, o que o grupo já viu.
+
+    Vai para o save como texto, um por andar: `"<linhas>x<colunas>:<base64>"`, com os
+    bits empacotados e comprimidos. Num mapa de 60 por 40 m, poucos kB.
+    """
 
     def __init__(self, shape: tuple[int, int], floors: int) -> None:
         self.cells = [np.zeros(shape, dtype=bool) for _ in range(floors)]
@@ -286,6 +292,44 @@ class Explored:
     def mark(self, visible: Sequence[np.ndarray]) -> None:
         for seen, now in zip(self.cells, visible, strict=True):
             seen |= now
+
+    def dump(self) -> tuple[str, ...]:
+        return tuple(_pack(cells) for cells in self.cells)
+
+    @classmethod
+    def restore(cls, shape: tuple[int, int], floors: int, saved: Sequence[str]) -> "Explored":
+        """A memória salva. Andar de outro tamanho, porque o mapa mudou, ou texto
+        estragado volta coberto: perde-se a memória, nunca o save.
+        """
+        explored = cls(shape, floors)
+        for cells, text in zip(explored.cells, saved, strict=False):
+            bits = _unpack(text, shape)
+            if bits is not None:
+                cells[:] = bits
+        return explored
+
+
+def _pack(cells: np.ndarray) -> str:
+    rows, columns = cells.shape
+    data = base64.b64encode(zlib.compress(np.packbits(cells).tobytes())).decode("ascii")
+    return f"{rows}x{columns}:{data}"
+
+
+def _unpack(text: str, shape: tuple[int, int]) -> np.ndarray | None:
+    head, _, data = text.partition(":")
+    if head != f"{shape[0]}x{shape[1]}":
+        return None
+    size = shape[0] * shape[1]
+    expected = (size + 7) // 8
+    try:
+        # O teto no tamanho impede que um save malicioso exploda na memória.
+        raw = zlib.decompressobj().decompress(base64.b64decode(data, validate=True), expected)
+    except (ValueError, zlib.error):
+        return None
+    if len(raw) != expected:
+        return None
+    bits = np.unpackbits(np.frombuffer(raw, dtype=np.uint8))[:size]
+    return bits.reshape(shape).astype(bool)
 
 
 def _outline(obstacle: Obstacle) -> list[Point]:
