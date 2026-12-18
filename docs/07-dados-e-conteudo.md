@@ -332,7 +332,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);
-- as tags de ataque e de luz (`impact`, `slash`, `light`), hoje com uma combinação cada, com a segunda quando as armas e o Arcanismo chegarem (F2-01, F3-11);
+- a tag `light`, hoje com uma combinação; a segunda, revelar quem está `Oculto` (Pedro), entra com a furtividade (F3-02);
 - missões que podem ser concluídas e têm resultado para a falha (F3-05);
 - quantidades comparadas com o teto do `docs/01` (F4-01).
 

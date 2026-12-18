@@ -66,7 +66,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | [ ] | F3-06 | `feat/f3-06-companions` | NPCs recrutáveis, Laços, opiniões, agir sozinho, partir ou trair. **Antes: o Pedro define os 4** | 06 §8, 08 |
 | [ ] | F3-07 | `feat/f3-07-economy` | Pratas, preço por Rótulo, saque pela Sorte, lojas e montarias. **Antes: o Pedro define o preço das montarias** | 06 §7, §13, 15 §7 |
 | [ ] | F3-08 | `feat/f3-08-full-loop` | Influência, um tenente com as 3 saídas e os três finais em rascunho. **Antes: vilão e finais com o Pedro.** **`v0.2.0`**: saves protegidos daqui em diante | 08 |
-| [ ] | F3-09 | `feat/f3-09-magic-taumaturgia` | Formas da Taumaturgia: Métodos, efeitos e Ação Extra. **Antes: o Pedro aprova a proposta do Claude.** Esta e as quatro abaixo podem começar logo depois da F2-00, em qualquer ordem; esta primeiro, porque cura | 06 §14, `data/magic/` |
+| [ ] | F3-09 | `feat/f3-09-magic-taumaturgia` | Formas da Taumaturgia: Métodos, efeitos e Ação Extra, como o Pedro aprovou no docs/12 "Taumaturgia"; tratar Condições por Método, `Provocado` e Barreira como Reação. As outras quatro Escolas pedem antes a aprovação do Pedro à proposta do Claude. Esta e as quatro abaixo podem começar logo depois da F2-00, em qualquer ordem; esta primeiro, porque cura | 06 §14, 12 "Taumaturgia", `data/magic/` |
 | [ ] | F3-10 | `feat/f3-10-magic-elementaristica` | Formas da Elementarística, do Grau 3 ao 6. Mesma regra da F3-09 | 06 §14, `data/magic/` |
 | [ ] | F3-11 | `feat/f3-11-magic-arcanismo` | Formas do Arcanismo. Mesma regra da F3-09 | 06 §14, `data/magic/` |
 | [ ] | F3-12 | `feat/f3-12-magic-ilusao` | Formas da Ilusão. Mesma regra da F3-09 | 06 §14, `data/magic/` |

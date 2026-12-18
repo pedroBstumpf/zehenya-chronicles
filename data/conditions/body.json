@@ -28,6 +28,19 @@
       "duration": "treat"
     },
     {
+      "id": "bleeding",
+      "name_key": "condition.bleeding.name",
+      "limit": "body",
+      "tags": [
+        "wound"
+      ],
+      "duration": "growing",
+      "growth": {
+        "every": "round",
+        "amount": 1
+      }
+    },
+    {
       "id": "wet",
       "name_key": "condition.wet.name",
       "limit": "body",
