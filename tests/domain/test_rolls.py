@@ -53,6 +53,12 @@ def test_the_outcome_turns_the_power_into_the_result(power: int, expected: tuple
     assert tuple(power_result(outcome, power) for outcome in Outcome) == expected
 
 
+def test_the_floor_can_be_lowered_for_magic() -> None:
+    results = tuple(power_result(outcome, 1, minimum=0) for outcome in Outcome)
+
+    assert results == (-1, 0, 1, 1, 2)
+
+
 def test_a_power_roll_adds_two_d12_to_the_power() -> None:
     roll = roll_power(4, FixedRng(9, 7))
 
