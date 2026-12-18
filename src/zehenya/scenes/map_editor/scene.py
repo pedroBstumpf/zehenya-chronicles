@@ -388,7 +388,7 @@ class MapEditorScene:
 
     def _test(self) -> None:
         start = Place(floor=self.focus, at=self.camera.center)
-        self._context.scenes.push("exploration", self._map, start)
+        self._context.scenes.push("map_test", self._map, start)
 
     def _add_floor(self) -> None:
         number = len(self._map.floors)

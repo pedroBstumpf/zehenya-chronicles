@@ -1,4 +1,5 @@
-"""Pilha de cenas (docs/04): `push` abre por cima, `pop` volta, `replace` troca.
+"""Pilha de cenas (docs/04): `push` abre por cima, `pop` volta, `replace` troca o topo
+e `reset` troca a pilha inteira, como ao carregar um save ou voltar ao título.
 
 As cenas são pedidas pelo nome, com argumentos se for o caso: o editor pede
 `push("exploration", mapa)` para testar o mapa da memória. Quem sabe criar cada uma
@@ -49,6 +50,11 @@ class SceneManager:
     def replace(self, name: str, *args: Any) -> None:  # noqa: ANN401
         scene = self._factories[name](*args)
         self._stack[-1:] = [scene]
+
+    def reset(self, name: str, *args: Any) -> None:  # noqa: ANN401
+        """Esvazia a pilha e abre `name`. A cena nova nasce antes: se falhar, nada muda."""
+        scene = self._factories[name](*args)
+        self._stack = [scene]
 
     def quit(self) -> None:
         """Pede o fim do jogo; o laço termina no fim do quadro."""

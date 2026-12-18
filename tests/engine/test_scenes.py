@@ -90,3 +90,15 @@ def test_push_and_replace_pass_arguments_to_the_factory() -> None:
     scenes.replace("probe")
 
     assert made == [("sandbox", 2), ()]
+
+
+def test_reset_leaves_only_the_new_scene() -> None:
+    log: list[str] = []
+    scenes = manager(log)
+    scenes.push("game")
+    scenes.push("menu")
+
+    scenes.reset("other")
+    scenes.draw(None)  # type: ignore[arg-type]
+
+    assert log == ["other draw"]

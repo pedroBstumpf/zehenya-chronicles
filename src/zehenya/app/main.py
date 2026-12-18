@@ -1,9 +1,8 @@
 """Ponto de entrada do jogo: `uv run zehenya`. Lê `data/`, monta as peças e roda.
 
-`uv run zehenya --map <id>` abre um mapa direto, por cima da tela de título: é a porta
-de desenvolvimento enquanto não há novo jogo. `--editor <id>` abre o editor de mapas
-com esse mapa, ou com um novo. `--watch-assets` recarrega a arte a cada vez que um
-arquivo de assets/ é salvo.
+`uv run zehenya --map <id>` abre um mapa direto, por cima da tela de título, sem passar
+pelo novo jogo. `--editor <id>` abre o editor de mapas com esse mapa, ou com um novo.
+`--watch-assets` recarrega a arte a cada vez que um arquivo de assets/ é salvo.
 """
 
 import argparse
@@ -14,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from zehenya.content.loader import ContentRepository, load
+from zehenya.content.saves import SaveRepository, default_folder
 from zehenya.domain.maps import MapDef, Place
 from zehenya.engine import loop
 from zehenya.engine.assets import AssetStore
@@ -23,6 +23,8 @@ from zehenya.engine.scenes import SceneManager
 from zehenya.presentation.context import GameContext
 from zehenya.scenes.exploration.scene import ExplorationScene
 from zehenya.scenes.map_editor.scene import MapEditorScene
+from zehenya.scenes.pause.scene import PauseScene
+from zehenya.scenes.saves.scene import Mode, SavesScene
 from zehenya.scenes.title.scene import TitleScene
 from zehenya.ui.theme import FontRole, Theme
 
@@ -62,11 +64,13 @@ def build_game(
     start_map: str | None = None,
     editor_map: str | None = None,
     data_root: Path = ROOT / "data",
+    saves_folder: Path | None = None,
 ) -> Game:
     """Cria as peças e abre a tela de título; com `start_map`, abre o mapa por cima dela;
     com `editor_map`, o editor.
 
-    `assets_root` e `data_root` trocam as pastas nos testes; o editor grava em `data_root`.
+    `assets_root`, `data_root` e `saves_folder` trocam as pastas nos testes; o editor
+    grava em `data_root`. Sem `saves_folder`, os saves ficam em `%APPDATA%`.
     """
     assets = AssetStore(assets_root, content.document("config/assets")["layers"], canvas)
     fonts = {role: FontRole(**spec) for role, spec in content.document("config/fonts").items()}
@@ -74,14 +78,25 @@ def build_game(
     keys = content.document("config/input")
     editor = Bindings(keys["editor"]["keys"], keys["editor"]["mouse"])
     inputs = InputMap(keys["keys"], keys["mouse"], [editor])
-    context = GameContext(content, SceneManager(), theme, inputs)
+    slots = [f"slot_{n}" for n in range(1, content.document("rules/saves")["slots"] + 1)]
+    saves = SaveRepository(saves_folder or default_folder(), slots)
+    context = GameContext(content, SceneManager(), theme, inputs, saves)
     scenes = context.scenes
     scenes.register("title", lambda: TitleScene(context))
 
     def exploration(game_map: MapDef, start: Place | None = None) -> ExplorationScene:
         return ExplorationScene(context, game_map, start)
 
+    def map_test(game_map: MapDef, start: Place) -> ExplorationScene:
+        return ExplorationScene(context, game_map, start, saving=False)
+
+    def saves_scene(mode: Mode, in_game: bool = False) -> SavesScene:
+        return SavesScene(context, mode, in_game)
+
     scenes.register("exploration", exploration)
+    scenes.register("map_test", map_test)
+    scenes.register("pause", lambda: PauseScene(context))
+    scenes.register("saves", saves_scene)
     scenes.register("map_editor", lambda map_id: MapEditorScene(context, map_id, data_root))
     scenes.push("title")
     if start_map is not None:

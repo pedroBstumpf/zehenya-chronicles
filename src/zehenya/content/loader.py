@@ -244,6 +244,9 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             for k in sorted(_keys(entry.model_dump()))
             if k not in content.texts
         ]
+    new_game = content.documents.get("config/new_game")
+    if isinstance(new_game, dict) and new_game.get("map") not in content.maps:
+        problems.append(f"config/new_game: o mapa '{new_game.get('map')}' não existe")
     return problems
 
 

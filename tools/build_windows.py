@@ -31,6 +31,9 @@ def build_app() -> Path:
             "--windowed",
             "--noconfirm",
             "--clean",
+            # O save grava a versão do jogo, que o importlib.metadata lê destes dados.
+            "--copy-metadata",
+            "zehenya",
             "--paths",
             str(ROOT / "src"),
             "--distpath",
