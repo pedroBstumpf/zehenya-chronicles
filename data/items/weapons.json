@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "unarmed",
+      "name_key": "weapon.unarmed.name",
+      "attacks": [
+        "crush"
+      ],
+      "range": 2,
+      "area": 2
+    },
+    {
+      "id": "dagger",
+      "name_key": "weapon.dagger.name",
+      "attacks": [
+        "slash",
+        "pierce"
+      ],
+      "range": 2,
+      "area": 2,
+      "tags": [
+        "metallic"
+      ]
+    },
+    {
+      "id": "sword",
+      "name_key": "weapon.sword.name",
+      "attacks": [
+        "slash",
+        "pierce"
+      ],
+      "range": 2,
+      "area": 2,
+      "tags": [
+        "metallic"
+      ]
+    },
+    {
+      "id": "axe",
+      "name_key": "weapon.axe.name",
+      "attacks": [
+        "slash"
+      ],
+      "range": 2,
+      "area": 2,
+      "tags": [
+        "metallic"
+      ]
+    },
+    {
+      "id": "mace",
+      "name_key": "weapon.mace.name",
+      "attacks": [
+        "crush"
+      ],
+      "range": 2,
+      "area": 2,
+      "tags": [
+        "metallic"
+      ]
+    },
+    {
+      "id": "spear",
+      "name_key": "weapon.spear.name",
+      "attacks": [
+        "pierce"
+      ],
+      "range": 3,
+      "area": 2,
+      "tags": [
+        "metallic"
+      ]
+    },
+    {
+      "id": "bow",
+      "name_key": "weapon.bow.name",
+      "attacks": [
+        "shoot"
+      ],
+      "range": 16,
+      "area": 1
+    },
+    {
+      "id": "bite",
+      "name_key": "weapon.bite.name",
+      "attacks": [
+        "pierce"
+      ],
+      "range": 2,
+      "area": 2
+    },
+    {
+      "id": "claws",
+      "name_key": "weapon.claws.name",
+      "attacks": [
+        "slash"
+      ],
+      "range": 2,
+      "area": 2
+    }
+  ]
+}

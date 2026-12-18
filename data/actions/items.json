@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "swap_weapon",
+      "group": "items",
+      "name_key": "action.swap_weapon.name",
+      "kind": "swap_weapon"
+    }
+  ]
+}

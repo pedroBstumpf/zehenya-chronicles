@@ -10,6 +10,51 @@
         "stunned"
       ],
       "duration": "fades"
+    },
+    {
+      "id": "frightened",
+      "name_key": "condition.frightened.name",
+      "limit": "mind",
+      "tags": [
+        "morale"
+      ],
+      "duration": "fades",
+      "opposite": "inspired"
+    },
+    {
+      "id": "hesitant",
+      "name_key": "condition.hesitant.name",
+      "limit": "mind",
+      "duration": "fades"
+    },
+    {
+      "id": "confused",
+      "name_key": "condition.confused.name",
+      "limit": "mind",
+      "tags": [
+        "confused"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "distracted",
+      "name_key": "condition.distracted.name",
+      "limit": "mind",
+      "affects_bar": false,
+      "tags": [
+        "off_guard"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "surprised",
+      "name_key": "condition.surprised.name",
+      "limit": "mind",
+      "affects_bar": false,
+      "tags": [
+        "off_guard"
+      ],
+      "duration": "fades"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "cast",
+      "group": "magic",
+      "name_key": "action.cast.name",
+      "kind": "cast"
+    }
+  ]
+}

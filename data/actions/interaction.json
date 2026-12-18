@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "intimidate",
+      "group": "interaction",
+      "name_key": "action.intimidate.name",
+      "kind": "talk",
+      "situation": "talk",
+      "range": 8,
+      "condition": "frightened"
+    },
+    {
+      "id": "persuade",
+      "group": "interaction",
+      "name_key": "action.persuade.name",
+      "kind": "talk",
+      "situation": "talk",
+      "range": 8,
+      "condition": "hesitant"
+    },
+    {
+      "id": "deceive",
+      "group": "interaction",
+      "name_key": "action.deceive.name",
+      "kind": "talk",
+      "situation": "talk",
+      "range": 8,
+      "condition": "confused"
+    },
+    {
+      "id": "distract",
+      "group": "interaction",
+      "name_key": "action.distract.name",
+      "kind": "talk",
+      "situation": "talk",
+      "range": 8,
+      "condition": "distracted"
+    },
+    {
+      "id": "inspire",
+      "group": "interaction",
+      "name_key": "action.inspire.name",
+      "kind": "inspire",
+      "situation": "talk",
+      "range": 4,
+      "condition": "inspired"
+    }
+  ]
+}

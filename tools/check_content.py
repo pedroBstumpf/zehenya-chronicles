@@ -7,8 +7,10 @@ como aviso. Nos mapas, entradas e pontas de ligação num ponto livre e todas al
 a partir da primeira entrada; um vão mais estreito que um token no caminho aparece aqui
 como lugar inalcançável. Para saber onde há chão, funde os andares, como o jogo ao
 abrir o mapa, sem mostrar janela. Nos diálogos, todo nó se alcança do começo e chega a
-um fim. Toda tag de Forma de Magia chega em ao menos 2 combinações. Os outros itens
-dependem de dados que ainda não existem e entram com eles.
+um fim. Toda tag de Forma de Magia chega em ao menos 2 combinações. As regras do
+combate (`rules/combat.json` e `rules/bosses.json`) citam Condições e tags que existem,
+e cada chefe tem as Fases da sua categoria. Os outros itens dependem de dados que ainda
+não existem e entram com eles.
 """
 
 import os
@@ -16,7 +18,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from zehenya.content.loader import ContentError, ContentRepository, load, unused_texts
+from zehenya.domain.combat_rules import BossesRules, CombatRules
 from zehenya.domain.dialogue import problems as dialogue_problems
 from zehenya.domain.maps import MapDef, Place
 from zehenya.domain.movement import MovementRules
@@ -35,6 +40,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
     errors = [
         *check_dialogues(content),
         *check_forms(content),
+        *check_combat(content),
         *check_maps(content, root / "assets"),
     ]
     return errors, warnings
@@ -47,6 +53,45 @@ def check_dialogues(content: ContentRepository) -> list[str]:
         for dialogue in content.dialogues.values()
         for problem in dialogue_problems(dialogue)
     ]
+
+
+def check_combat(content: ContentRepository) -> list[str]:
+    """As regras do combate valem e citam o que existe; os chefes têm as Fases certas."""
+    try:
+        rules = CombatRules.model_validate(content.document("rules/combat"))
+        bosses = BossesRules.model_validate(content.document("rules/bosses"))
+    except ValidationError as error:
+        return [f"rules: {problem['loc']}: {problem['msg']}" for problem in error.errors()]
+    conditions = [
+        rules.fumble,
+        rules.imbue,
+        rules.mana,
+        rules.fall_condition,
+        rules.surprise.condition,
+        *rules.consumed_on_attack,
+        *(hazard.condition for hazard in rules.zone_hazards),
+    ]
+    tags = [
+        *rules.difficult_tags,
+        *rules.hold_tags,
+        *rules.lose_action_tags,
+        *(part.tag for part in rules.body_parts if part.tag),
+        *(hazard.tag for hazard in rules.zone_hazards),
+        *(hazard.unless for hazard in rules.zone_hazards if hazard.unless),
+    ]
+    problems = [
+        f"rules/combat: a Condição '{c}' não existe"
+        for c in conditions
+        if c not in content.conditions
+    ]
+    problems += [f"rules/combat: a tag '{t}' não existe" for t in tags if t not in content.tags]
+    for creature in content.creatures.values():
+        if creature.boss is None:
+            continue
+        wanted = bosses.categories[creature.boss.category].phases
+        if len(creature.boss.phases) != wanted:
+            problems.append(f"creatures '{creature.id}': a categoria pede {wanted} Fases")
+    return problems
 
 
 def check_forms(content: ContentRepository) -> list[str]:

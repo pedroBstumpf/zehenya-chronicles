@@ -13,11 +13,21 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
+from zehenya.domain.combat import CombatBook
+from zehenya.domain.combat_rules import (
+    ActionDef,
+    BehaviorDef,
+    BossesRules,
+    CombatRules,
+    CreatureDef,
+    WeaponDef,
+)
 from zehenya.domain.combinations import ApplyCondition, Combination, RemoveCondition
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
-from zehenya.domain.magic import FormDef
+from zehenya.domain.magic import FormDef, MagicRules
 from zehenya.domain.maps import MapDef, PropDef
+from zehenya.domain.movement import MovementRules
 from zehenya.domain.npcs import NpcDef
 
 SCHEMA = 1
@@ -41,6 +51,10 @@ class ContentRepository:
     conditions: Mapping[str, ConditionDef]
     combinations: tuple[Combination, ...]
     forms: Mapping[str, FormDef]
+    actions: Mapping[str, ActionDef]
+    weapons: Mapping[str, WeaponDef]
+    creatures: Mapping[str, CreatureDef]
+    behaviors: Mapping[str, BehaviorDef]
     props: Mapping[str, PropDef]
     maps: Mapping[str, MapDef]
     npcs: Mapping[str, NpcDef]
@@ -59,6 +73,10 @@ class ContentRepository:
             ("conditions", self.conditions.values()),
             ("combinations", self.combinations),
             ("forms", self.forms.values()),
+            ("actions", self.actions.values()),
+            ("weapons", self.weapons.values()),
+            ("creatures", self.creatures.values()),
+            ("behaviors", self.behaviors.values()),
             ("props", self.props.values()),
             ("maps", self.maps.values()),
             ("npcs", self.npcs.values()),
@@ -76,6 +94,10 @@ def load(data: Path) -> ContentRepository:
         conditions=reader.definitions("conditions/*.json", ConditionDef),
         combinations=tuple(reader.definitions("tags/combinations.json", Combination).values()),
         forms=reader.definitions("magic/*.json", FormDef),
+        actions=reader.definitions("actions/*.json", ActionDef),
+        weapons=reader.definitions("items/weapons.json", WeaponDef),
+        creatures=reader.definitions("creatures/*.json", CreatureDef),
+        behaviors=reader.definitions("behaviors/*.json", BehaviorDef),
         props=reader.definitions("props/*.json", PropDef),
         maps=reader.maps("maps/*.json"),
         npcs=reader.definitions("npcs/*.json", NpcDef),
@@ -89,6 +111,24 @@ def load(data: Path) -> ContentRepository:
     if problems:
         raise ContentError(problems)
     return content
+
+
+def combat_book(content: ContentRepository) -> CombatBook:
+    """O que o combate lê, com as regras de `rules/` já validadas."""
+    movement = MovementRules.model_validate(content.document("rules/movement"))
+    return CombatBook(
+        rules=CombatRules.model_validate(content.document("rules/combat")),
+        bosses=BossesRules.model_validate(content.document("rules/bosses")),
+        actions=content.actions,
+        weapons=content.weapons,
+        conditions=content.conditions,
+        tags=content.tags,
+        combinations=content.combinations,
+        forms=content.forms,
+        magic=MagicRules.model_validate(content.document("rules/magic")),
+        behaviors=content.behaviors,
+        fall_power=movement.fall_power_per_floor,
+    )
 
 
 def text_keys(content: ContentRepository) -> set[str]:
@@ -207,6 +247,18 @@ def _missing_ids(content: ContentRepository) -> list[str]:
         props: tuple[str, ...] = ()
         if isinstance(entry, ConditionDef):
             tags = (*entry.tags, *entry.treated_by)
+            problems += _opposite_problems(entry, content)
+        elif isinstance(entry, ActionDef):
+            tags = entry.tags
+            conditions = (entry.condition,) if entry.condition else ()
+        elif isinstance(entry, WeaponDef):
+            tags = entry.tags
+        elif isinstance(entry, CreatureDef):
+            boss = entry.boss
+            phases = boss.phases if boss else ()
+            tags = (*entry.tags, *(phase.counts for phase in phases))
+            conditions = tuple(gain.condition for phase in phases for gain in phase.gains)
+            problems += _creature_problems(entry, content)
         elif isinstance(entry, Combination):
             tags = (entry.incoming, entry.present)
             effects = (e for e in entry.effects if isinstance(e, ApplyCondition | RemoveCondition))
@@ -256,6 +308,31 @@ def _missing_ids(content: ContentRepository) -> list[str]:
     if isinstance(new_game, dict) and new_game.get("map") not in content.maps:
         problems.append(f"config/new_game: o mapa '{new_game.get('map')}' não existe")
     return problems
+
+
+def _opposite_problems(condition: ConditionDef, content: ContentRepository) -> list[str]:
+    """O par de opostas existe, aponta de volta e junta uma positiva com uma negativa."""
+    if condition.opposite is None:
+        return []
+    owner = f"conditions '{condition.id}'"
+    other = content.conditions.get(condition.opposite)
+    if other is None:
+        return [f"{owner}: a oposta '{condition.opposite}' não existe"]
+    if other.opposite != condition.id:
+        return [f"{owner}: a oposta '{other.id}' precisa apontar de volta"]
+    if other.positive == condition.positive:
+        return [f"{owner}: a oposta '{other.id}' precisa ter o outro sinal"]
+    return []
+
+
+def _creature_problems(creature: CreatureDef, content: ContentRepository) -> list[str]:
+    owner = f"creatures '{creature.id}'"
+    found = []
+    if creature.weapon.id not in content.weapons:
+        found.append(f"{owner}: a arma '{creature.weapon.id}' não existe")
+    if creature.behavior not in content.behaviors:
+        found.append(f"{owner}: o comportamento '{creature.behavior}' não existe")
+    return found
 
 
 def _npc_problems(npc: NpcDef, content: ContentRepository) -> list[str]:

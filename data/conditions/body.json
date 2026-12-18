@@ -78,6 +78,33 @@
         "tired"
       ],
       "duration": "fades"
+    },
+    {
+      "id": "cut",
+      "name_key": "condition.cut.name",
+      "limit": "body",
+      "tags": [
+        "wound"
+      ],
+      "duration": "treat"
+    },
+    {
+      "id": "puncture",
+      "name_key": "condition.puncture.name",
+      "limit": "body",
+      "tags": [
+        "wound"
+      ],
+      "duration": "treat"
+    },
+    {
+      "id": "bruise",
+      "name_key": "condition.bruise.name",
+      "limit": "body",
+      "tags": [
+        "wound"
+      ],
+      "duration": "treat"
     }
   ]
 }

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "slash",
+      "group": "combat",
+      "name_key": "action.slash.name",
+      "kind": "attack",
+      "situation": "strike",
+      "attack": "slash",
+      "tags": [
+        "slash"
+      ],
+      "condition": "cut"
+    },
+    {
+      "id": "pierce",
+      "group": "combat",
+      "name_key": "action.pierce.name",
+      "kind": "attack",
+      "situation": "strike",
+      "attack": "pierce",
+      "condition": "puncture"
+    },
+    {
+      "id": "crush",
+      "group": "combat",
+      "name_key": "action.crush.name",
+      "kind": "attack",
+      "situation": "strike",
+      "attack": "crush",
+      "tags": [
+        "impact"
+      ],
+      "condition": "bruise"
+    },
+    {
+      "id": "shoot",
+      "group": "combat",
+      "name_key": "action.shoot.name",
+      "kind": "attack",
+      "situation": "shoot",
+      "attack": "shoot",
+      "condition": "puncture"
+    },
+    {
+      "id": "defend",
+      "group": "combat",
+      "name_key": "action.defend.name",
+      "kind": "defend",
+      "situation": "block",
+      "range": 2,
+      "condition": "protected"
+    },
+    {
+      "id": "aim",
+      "group": "combat",
+      "name_key": "action.aim.name",
+      "kind": "aim",
+      "situation": "perceive",
+      "condition": "aiming"
+    },
+    {
+      "id": "push",
+      "group": "combat",
+      "name_key": "action.push.name",
+      "kind": "push",
+      "situation": "strike",
+      "range": 1
+    }
+  ]
+}

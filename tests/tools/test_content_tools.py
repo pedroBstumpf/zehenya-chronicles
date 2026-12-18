@@ -103,3 +103,34 @@ def test_link_that_cannot_be_reached_fails(tmp_path: Path) -> None:
     errors, _ = check_content.check(root)
 
     assert "maps 'sandbox': a ponta 'from' da ligação 'l1' não se alcança" in errors[0]
+
+
+def test_the_combat_rules_cite_conditions_and_tags_that_exist(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "rules" / "combat.json"
+    rules = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(
+        json.dumps({**rules, "fumble": "clumsy", "difficult_tags": ["mud"]}), encoding="utf-8"
+    )
+
+    errors, _ = check_content.check(root)
+
+    assert errors == [
+        "rules/combat: a Condição 'clumsy' não existe",
+        "rules/combat: a tag 'mud' não existe",
+    ]
+
+
+def test_a_boss_has_the_phases_of_its_category(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "creatures" / "beasts.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["entries"][0]["boss"] = {
+        "category": "legendary",
+        "phases": [{"text_key": "creature.wolf.name"}],
+    }
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert f"creatures '{raw['entries'][0]['id']}': a categoria pede 3 Fases" in errors

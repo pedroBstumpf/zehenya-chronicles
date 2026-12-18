@@ -343,3 +343,65 @@ def test_the_new_game_map_must_exist(data: Path) -> None:
     write(data, "config/new_game.json", {"map": "forest_village"})
 
     assert problems(data) == ("config/new_game: o mapa 'forest_village' não existe",)
+
+
+BRAVE = {
+    "id": "brave",
+    "name_key": "condition.brave.name",
+    "positive": True,
+    "duration": "fades",
+    "opposite": "burning",
+}
+
+
+def test_an_opposite_must_exist_and_point_back(data: Path) -> None:
+    write(data, "conditions/positive.json", entries([BRAVE]))
+    write(data, "text/pt_br.json", {**TEXTS, "condition.brave.name": "Corajoso"})
+
+    assert problems(data) == ("conditions 'brave': a oposta 'burning' precisa apontar de volta",)
+
+
+def test_opposites_join_a_positive_and_a_negative(data: Path) -> None:
+    write(data, "conditions/body.json", entries([{**CONDITIONS[0], "opposite": "brave"}]))
+    write(data, "conditions/positive.json", entries([{**BRAVE, "positive": False}]))
+    write(data, "text/pt_br.json", {**TEXTS, "condition.brave.name": "Corajoso"})
+
+    assert problems(data) == (
+        "conditions 'burning': a oposta 'brave' precisa ter o outro sinal",
+        "conditions 'brave': a oposta 'burning' precisa ter o outro sinal",
+    )
+
+
+def test_a_creature_cites_a_weapon_and_a_behavior_that_exist(data: Path) -> None:
+    creature = {
+        "id": "wolf",
+        "name_key": "creature.wolf.name",
+        "size": 3,
+        "level": 2,
+        "limits": {"body": 4, "mind": 3, "spirit": 4},
+        "weapon": {"id": "bite", "level": 1},
+        "behavior": "hunter",
+    }
+    write(data, "creatures/beasts.json", entries([creature]))
+    write(data, "text/pt_br.json", {**TEXTS, "creature.wolf.name": "Lobo"})
+
+    assert problems(data) == (
+        "creatures 'wolf': a arma 'bite' não existe",
+        "creatures 'wolf': o comportamento 'hunter' não existe",
+    )
+
+
+def test_an_action_cites_a_condition_that_exists(data: Path) -> None:
+    action = {
+        "id": "slash",
+        "group": "combat",
+        "name_key": "action.slash.name",
+        "kind": "attack",
+        "situation": "strike",
+        "attack": "slash",
+        "condition": "cut",
+    }
+    write(data, "actions/combat.json", entries([action]))
+    write(data, "text/pt_br.json", {**TEXTS, "action.slash.name": "Cortar"})
+
+    assert problems(data) == ("actions 'slash': a Condição 'cut' não existe",)
