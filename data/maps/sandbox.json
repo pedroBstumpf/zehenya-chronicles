@@ -12,7 +12,21 @@
       },
       "walls": [
         {"id": "w1", "kind": "wall", "shape": "circle", "center": [14, 8], "radius": 0.9},
-        {"id": "w2", "kind": "low", "shape": "line", "points": [[20.6, 11.6], [23.4, 12.4]]}
+        {"id": "w2", "kind": "low", "shape": "line", "points": [[20.6, 11.6], [23.4, 12.4]]},
+        {
+          "id": "w6",
+          "kind": "wall",
+          "shape": "line",
+          "points": [[25, 28], [22, 28], [22, 23], [25, 23]]
+        },
+        {"id": "w7", "kind": "window", "shape": "line", "points": [[25, 23], [27, 23]]},
+        {
+          "id": "w8",
+          "kind": "wall",
+          "shape": "line",
+          "points": [[27, 23], [30, 23], [30, 28], [27, 28]]
+        },
+        {"id": "d1", "kind": "door", "shape": "line", "points": [[27, 28], [25, 28]]}
       ],
       "zones": [
         {

@@ -3,7 +3,8 @@
 Os objetos vivos (`props` do andar) não entram na fusão: são desenhados a cada quadro,
 parados ou animados, porque mudam de estado. Sobre cada andar vão, nesta ordem, os
 objetos vivos, os tokens e as coberturas (copas, telhados). Uma cobertura cai para 17%
-quando alguém do grupo está embaixo dela.
+quando alguém do grupo está embaixo dela. Por cima de tudo, a névoa (docs/14 §5), só
+no andar em foco e nos de baixo: o de cima aparece translúcido inteiro.
 
 Aqui só se fala em metros e ids. Quem conhece pixels e arquivos é o motor.
 """
@@ -11,6 +12,8 @@ Aqui só se fala em metros e ids. Quem conhece pixels e arquivos é o motor.
 import dataclasses
 from collections.abc import Mapping, Sequence
 from typing import Any
+
+import numpy as np
 
 from zehenya.content.loader import ContentRepository
 from zehenya.domain.maps import Floor, MapDef, Place, PlacedProp, PropDef
@@ -26,7 +29,11 @@ from zehenya.engine.floors import (
     Sprite,
     StampRecipe,
 )
+from zehenya.engine.fog import FogRenderer
 from zehenya.engine.tween import Tween
+
+# Níveis da névoa, na ordem das cores do `FogRenderer`.
+UNKNOWN, EXPLORED, VISIBLE = 0, 1, 2
 
 
 class MapView:
@@ -43,6 +50,14 @@ class MapView:
         self._cover_alpha: int = rules["cover_alpha"]
         self._cover_fade: float = rules["cover_fade_seconds"]
         self._fades: dict[str, Tween] = {}
+        palette = content.document("config/palette")
+        fog = rules["fog"]
+        self._fog = FogRenderer(
+            canvas,
+            [_rgb(palette[fog["unknown"]]), _rgb(palette[fog["explored"]]), (255, 255, 255)],
+            CELL,
+        )
+        self._opaque: dict[FloorRecipe, np.ndarray] = {}
         self._generation = assets.generation
         self._time = 0.0
         self._recipes: list[FloorRecipe] = []
@@ -80,8 +95,34 @@ class MapView:
         self._baker.refresh(self._floors[floor], recipe, area)
 
     def grounds(self) -> list[Ground]:
-        """Onde cada andar tem chão, para o movimento (`map_grounds`)."""
-        return map_grounds(self._recipes, self.size, self._baker)
+        """Onde cada andar tem chão, para o movimento e a visão (`map_grounds`).
+
+        Guardado por andar: depois de uma edição, só o andar que mudou é lido de novo.
+        """
+        return map_grounds(self._recipes, self.size, self._baker, self._opaque)
+
+    def set_fog(
+        self,
+        visible: Sequence[np.ndarray] | None,
+        explored: Sequence[np.ndarray] | None = None,
+    ) -> None:
+        """O que o grupo vê e o que já viu, uma grade por andar. None tira a névoa.
+
+        Abertura não escurece: ali se vê o andar de baixo, que tem a própria névoa.
+        """
+        if visible is None:
+            self._fog.set(None)
+            return
+        levels = []
+        for floor, seen in enumerate(visible):
+            known = seen if explored is None else explored[floor]
+            level = np.where(seen, VISIBLE, np.where(known, EXPLORED, UNKNOWN)).astype(np.uint8)
+            solid = self.grounds()[floor].solid
+            if solid is not None:
+                rows, columns = level.shape
+                level[~solid[:rows, :columns]] = VISIBLE
+            levels.append(level)
+        self._fog.set(levels)
 
     def update(self, dt: float, watchers: Sequence[Place] = ()) -> None:
         """O tempo das animações anda com o jogo, nunca por quadro.
@@ -107,6 +148,7 @@ class MapView:
         if self._assets.generation != self._generation:
             self._generation = self._assets.generation
             self._baker.forget()
+            self._opaque.clear()
             self._floors = [self._baker.bake(recipe) for recipe in self._recipes]
 
     def draw(
@@ -128,6 +170,9 @@ class MapView:
                     *(self._sprite(placed, self._cover(placed)) for placed in covers),
                 ]
             )
+            fog = self._fog.sprite(number) if number <= focus else None
+            if fog is not None:
+                sprites[number].append(fog)
         if self._lifted is not None:
             floor, index = self._lifted
             stamp = floor_recipe(self._map.floors[floor], self.size, self._props).stamps[index]
@@ -154,18 +199,28 @@ class MapView:
         return 255 if fade is None else round(fade.value)
 
 
-def map_grounds(recipes: Sequence[FloorRecipe], size: Point, baker: FloorBaker) -> list[Ground]:
+def map_grounds(
+    recipes: Sequence[FloorRecipe],
+    size: Point,
+    baker: FloorBaker,
+    known: dict[FloorRecipe, np.ndarray] | None = None,
+) -> list[Ground]:
     """Onde cada andar tem chão (docs/14 §1, "Abertura").
 
     Vem da transparência do andar fundido, então segue a arte: trocar a imagem da tábua
-    muda a ponte. O andar 0 e os de textura são chão em toda parte.
+    muda a ponte. O andar 0 e os de textura são chão em toda parte. `known` guarda o
+    chão já lido de cada receita, para não fundir de novo o que não mudou.
     """
-    return [
-        Ground(size)
-        if index == 0 or recipe.base_texture is not None
-        else Ground(size, baker.opaque_cells(recipe, CELL))
-        for index, recipe in enumerate(recipes)
-    ]
+    known = {} if known is None else known
+    grounds = []
+    for index, recipe in enumerate(recipes):
+        if index == 0 or recipe.base_texture is not None:
+            grounds.append(Ground(size))
+            continue
+        if recipe not in known:
+            known[recipe] = baker.opaque_cells(recipe, CELL)
+        grounds.append(Ground(size, known[recipe]))
+    return grounds
 
 
 def floor_recipe(floor: Floor, size: Point, props: Mapping[str, PropDef]) -> FloorRecipe:

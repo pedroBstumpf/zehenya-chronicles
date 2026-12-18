@@ -5,6 +5,7 @@ import pytest
 
 from zehenya.app import main as app
 from zehenya.domain.maps import Place
+from zehenya.domain.movement import CELL
 from zehenya.engine.input import Action
 from zehenya.scenes.exploration.scene import ExplorationScene
 from zehenya.scenes.title.scene import TitleScene
@@ -176,3 +177,31 @@ def test_every_floor_draws_and_cancel_goes_back_to_the_title(game: app.Game) -> 
     press(game, "escape")
 
     assert isinstance(game.scenes.top, TitleScene)
+
+
+def known(exploration: ExplorationScene, x: float, y: float, floor: int = 0) -> bool:
+    return bool(exploration.explored.cells[floor][int(y / CELL), int(x / CELL)])
+
+
+def test_the_party_sight_opens_the_fog_and_the_memory_keeps_it(game: app.Game) -> None:
+    exploration = scene(game, start=Place(floor=0, at=(30, 12)))
+
+    assert known(exploration, 16, 12)
+    assert not known(exploration, 55, 35)  # além dos 15 m
+
+    press(game, "d")
+    game.scenes.update(2)
+    press(game, "d", pygame.KEYUP)
+    game.scenes.update(0.1)
+
+    seen = exploration.sight.visible([(exploration.party.leader.place, 15)])[0]
+    assert not seen[int(12 / CELL), int(16 / CELL)]  # agora longe
+    assert known(exploration, 16, 12)  # mas lembrado
+
+
+def test_the_closed_door_of_the_hut_hides_inside_and_the_window_shows(game: app.Game) -> None:
+    at_door = scene(game, start=Place(floor=0, at=(26, 30)))
+    assert not known(at_door, 26, 25.5)
+
+    at_window = scene(game, start=Place(floor=0, at=(26, 16)))
+    assert known(at_window, 26, 25.5)

@@ -3,7 +3,7 @@
 WASD ou clique movem o líder; os outros seguem. Shift corre. Clicar num token do grupo
 o torna líder. A câmera segue o líder, e o andar em foco é o dele; PageUp e PageDown
 mostram outro andar sem mover ninguém. Empurrar a borda de uma abertura pergunta se
-quer pular. A visão e a névoa chegam na F1-04.
+quer pular. A névoa abre pelo que o grupo inteiro vê e guarda o que já foi visto.
 
 Aberta com `--map <id>`, ou pelo F5 do editor, com o mapa ainda não gravado e o ponto
 que ele mostrava. Até a criação de personagem (F2-03), o grupo é o de
@@ -12,10 +12,13 @@ que ele mostrava. Até a criação de personagem (F2-03), o grupo é o de
 
 from collections.abc import Sequence
 
+import numpy as np
+
 from zehenya.domain.exploration import Member, Party
 from zehenya.domain.maps import MapDef, Place
 from zehenya.domain.movement import MovementRules
 from zehenya.domain.navigation import Navigator
+from zehenya.domain.vision import Explored, Sight, VisionRules
 from zehenya.engine.camera import Camera
 from zehenya.engine.canvas import Canvas
 from zehenya.engine.floors import Sprite
@@ -45,7 +48,19 @@ class ExplorationScene:
         self._zoom_step: float = camera_rules["zoom_step"]
         rules = MovementRules.model_validate(content.document("rules/movement"))
         start = start or next(iter(game_map.entries.values()), Place(floor=0, at=(1, 1)))
-        navigator = Navigator(game_map, content.props, self._view.grounds(), rules.token_radius)
+        grounds = self._view.grounds()
+        navigator = Navigator(game_map, content.props, grounds, rules.token_radius)
+        vision = VisionRules.model_validate(content.document("rules/vision"))
+        self._sight_range = vision.sight_range
+        self.sight = Sight(
+            game_map,
+            content.props,
+            grounds,
+            eye_height=vision.eye_height,
+            floor_height=rules.floor_height,
+        )
+        self.explored = Explored(self.sight.shape, len(game_map.floors))
+        self._seen: list[np.ndarray] = []
         layout = content.document("ui/exploration")
         members = content.document("config/test_party")["members"]
         self.party = Party(navigator, rules, [m["id"] for m in members], start)
@@ -84,6 +99,7 @@ class ExplorationScene:
         # Cobre a cena de baixo: com o foco no alto, o chão encolhido não chega às bordas.
         self._background = theme.color("leather_950")
         self._show_floor()
+        self._look()
 
     def handle(self, action: Action) -> None:
         match action.name:
@@ -121,6 +137,7 @@ class ExplorationScene:
         for member in members:
             self._views[member.id].update(member, dt)
         self._view.update(dt, [m.place for m in members])
+        self._look()
         leader = self.party.leader
         if leader.floor != self._leader_floor:
             # O foco acompanha o líder: na escada, muda no meio da passagem.
@@ -158,6 +175,18 @@ class ExplorationScene:
             goal = navigator.landing(self.focus, point)
         if not self.party.go_to(goal):
             self._tell(self._context.text("exploration.no_path"))
+
+    def _look(self) -> None:
+        """A visão do grupo, somada, entra na memória e na névoa (docs/14 §5).
+
+        `visible` devolve a mesma lista enquanto ninguém muda de célula: aí nada muda.
+        """
+        seen = self.sight.visible([(m.place, self._sight_range) for m in self.party.members])
+        if seen is self._seen:
+            return
+        self._seen = seen
+        self.explored.mark(seen)
+        self._view.set_fog(seen, self.explored.cells)
 
     def _tokens(self) -> Sequence[Sequence[Sprite]]:
         tokens: list[list[Sprite]] = [[] for _ in range(self._view.floor_count)]

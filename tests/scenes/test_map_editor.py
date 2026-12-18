@@ -92,14 +92,14 @@ def test_wall_line_is_added_and_undone(session: Session) -> None:
 
     walls = session.editor.map.floors[0].walls
     assert walls[-1].points == ((30, 30), (34, 30), (34, 34))
-    assert walls[-1].id == "w6"
+    assert walls[-1].id == "w9"  # o sandbox já tem w1 a w8
     assert session.editor.dirty
 
     session.key("z", ctrl=True)
-    assert len(session.editor.map.floors[0].walls) == 2
+    assert len(session.editor.map.floors[0].walls) == 6
     assert not session.editor.dirty
     session.key("y", ctrl=True)
-    assert len(session.editor.map.floors[0].walls) == 3
+    assert len(session.editor.map.floors[0].walls) == 7
 
 
 def test_door_ends_on_its_second_point(session: Session) -> None:
@@ -251,3 +251,25 @@ def test_editor_option_only_accepts_map_ids(capsys: pytest.CaptureFixture[str]) 
     with pytest.raises(SystemExit):
         app.parse_args(["--editor", "../x"], content)
     assert "minúsculas" in capsys.readouterr().err
+
+
+def test_f6_shows_the_map_as_a_player_from_the_mouse(session: Session) -> None:
+    editor = session.editor
+    editor.camera.look_at((26, 25.5))  # longe dos painéis
+    hut = session.screen((26, 25.5))  # dentro da cabana, atrás da porta fechada
+    session.send(
+        pygame.event.Event(
+            pygame.MOUSEMOTION, pos=session.screen((26, 30)), rel=(0, 0), buttons=(0, 0, 0)
+        )
+    )
+
+    session.key("f6")
+    session.game.scenes.update(0.1)
+    session.draw()
+    assert editor.player_view
+    assert max(session.canvas.snapshot().get_at(hut)[:3]) < 40
+
+    session.key("f6")
+    session.draw()
+    assert not editor.player_view
+    assert max(session.canvas.snapshot().get_at(hut)[:3]) > 60

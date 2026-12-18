@@ -41,6 +41,7 @@
       "editor_redo": ["ctrl+y"],
       "editor_save": ["ctrl+s"],
       "editor_test": ["f5"],
+      "editor_player_view": ["f6"],
       "editor_delete": ["delete", "backspace"],
       "editor_rotate_left": [","],
       "editor_rotate_right": ["."],

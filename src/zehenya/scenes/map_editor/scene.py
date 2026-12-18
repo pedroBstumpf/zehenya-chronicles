@@ -3,17 +3,22 @@
 O mapa aparece exatamente como no jogo, pelo mesmo `MapView`, com as peças invisíveis
 (paredes, zonas, pontos, ligações) desenhadas por cima. Cada edição é uma foto no
 histórico: Ctrl+Z volta uma foto. Ctrl+S grava o JSON e as máscaras pintadas; F5 abre
-a exploração com o mapa da memória, no ponto que o editor mostra.
+a exploração com o mapa da memória, no ponto que o editor mostra. F6 liga e desliga
+o "Ver como jogador": a visão e a névoa a partir do mouse, no andar em foco, sem memória.
 """
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
+
 from zehenya.content.writer import save_map
 from zehenya.domain import map_editing as edit
 from zehenya.domain.map_editing import History, Target
 from zehenya.domain.maps import MAX_FLOORS, MapDef, Place, Point, PropDef
+from zehenya.domain.movement import MovementRules
+from zehenya.domain.vision import Sight, VisionRules
 from zehenya.engine.brush import Shape, mask_for, paint_on_map
 from zehenya.engine.camera import Camera
 from zehenya.engine.canvas import Area, Canvas, Color
@@ -138,6 +143,14 @@ class MapEditorScene:
         self._pressed = False
         self._panning: Point | None = None
         self._leaving = False
+        self._vision = VisionRules.model_validate(content.document("rules/vision"))
+        self._floor_height = MovementRules.model_validate(
+            content.document("rules/movement")
+        ).floor_height
+        self._sight: Sight | None = None
+        self._sight_map: MapDef | None = None
+        self._eye: Point = self.camera.center
+        self._seen: list[np.ndarray] = []
 
     # O que as ferramentas pedem (tools.Editor).
 
@@ -255,8 +268,14 @@ class MapEditorScene:
         else:
             self._command(name)
 
+    @property
+    def player_view(self) -> bool:
+        return self._sight is not None
+
     def update(self, dt: float) -> None:
         self._view.update(dt)
+        if self._sight is not None:
+            self._look()
 
     def draw(self, canvas: Canvas) -> None:
         canvas.clear(self._background)
@@ -280,7 +299,7 @@ class MapEditorScene:
         self._tool_menu.handle(Action(POINT, pos))
         if self._option_menu is not None:
             self._option_menu.handle(Action(POINT, pos))
-        at = self.camera.to_map(pos)
+        at = self._eye = self.camera.to_map(pos)
         if self._pressed:
             self.tool.drag(at)
         else:
@@ -331,6 +350,7 @@ class MapEditorScene:
             "editor_save": self._save,
             "editor_test": self._test,
             "editor_add_floor": self._add_floor,
+            "editor_player_view": self._toggle_player_view,
         }
         if name in commands:
             commands[name]()
@@ -380,6 +400,33 @@ class MapEditorScene:
         self.commit(edit.added_floor(self._map, key))
         self.focus = number
         self.tell(self.text("editor.floor_added"))
+
+    def _toggle_player_view(self) -> None:
+        if self._sight is None:
+            self._sight_map = None
+            self._look()
+        else:
+            self._sight = None
+            self._view.set_fog(None)
+
+    def _look(self) -> None:
+        """Visão a partir do mouse. O mapa editado ganha paredes e chão novos na hora."""
+        if self._sight is None or self._sight_map is not self._map:
+            self._sight_map = self._map
+            self._sight = Sight(
+                self._map,
+                self.props,
+                self._view.grounds(),
+                eye_height=self._vision.eye_height,
+                floor_height=self._floor_height,
+            )
+            self._seen = []
+        seen = self._sight.visible(
+            [(Place(floor=self.focus, at=self._eye), self._vision.sight_range)]
+        )
+        if seen is not self._seen:
+            self._seen = seen
+            self._view.set_fog(seen)
 
     # Desenho.
 
