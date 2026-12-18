@@ -67,7 +67,7 @@ No Cursor: *File › Open Folder* → a pasta do projeto → painel do Claude Co
 |--------|-------|
 | F0-01 | Ler as [decisões](decisoes.md) e mudar o que não concordar: depois do código, fica mais caro |
 | F1-02 em diante | Montar os mapas no editor |
-| **Antes da F2-00** | Definir a lista das Formas de Magia, o que cada uma faz e quais servem de Ação Extra |
+| **Antes de cada Escola (F3-09 a F3-13)** | Aprovar o que cada Forma faz, por Método, e quais servem de Ação Extra, a partir da proposta do Claude |
 | **Antes da F2-01** | Recomendado: uma sessão de teste das regras na mesa (abaixo) |
 | **Antes da F2-03** | Revisar Aspectos e Defeitos ([docs/12](12-aspectos-e-defeitos.md)) e escrever os Backgrounds |
 | Fim da Fase 2 | Organizar o teste com 3 pessoas |

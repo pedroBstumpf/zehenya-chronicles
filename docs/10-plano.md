@@ -46,10 +46,10 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 ### Fase 2 — Luta e ficha
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
-| [ ] | F2-00 | `feat/f2-00-magic` | Magia: o que é uma Forma de Magia, a lista completa e o efeito de cada uma; os Aspectos mágicos que as ensinam, como Conjurador e Domador; como se aprendem, quanto custam e quais servem de **Ação Extra**, uma vez por rodada. São as ações do grupo Magia. Regra no docs/06 §14, Formas em dados, teste de domínio. A tabela de combinações do docs/06 §1 vira dados; hoje `data/tags/` tem só a amostra de fogo e água. **Antes: o Pedro define as Formas de Magia** | 06 §1, §3, §4, §14, 12 |
+| [ ] | F2-00 | `feat/f2-00-magic` | Magia, a base: as 5 Escolas como Aspectos, o Grimório e como se aprende, os Métodos En, Po e In, o custo escolhido antes de rolar e a Ação Extra. Todas as Formas em dados, com nome e Grau; prontas, as do Grau 1 da Elementarística (os seis elementos). A tabela de combinações do docs/06 §1 vira dados; hoje `data/tags/` tem só a amostra de fogo e água. Regra no docs/06 §14, teste de domínio | 06 §1–4, §14, 12 "Formas de Magia" |
 | [ ] | F2-01 | `feat/f2-01-combat-core` | Combate no domínio, sem tela: grade, turnos alternados, áreas, cobertura, flanco, andares, as ações fixas dos cinco grupos e os ataques que cada arma permite, os pares de Condições opostas, que se consomem, Ação Extra, Reações, magia, IA, chefe com Fases e **simulador** | 06 §1–2, §4, §14, 09 |
 | [ ] | F2-02 | `feat/f2-02-combat-scene` | Combate no mapa: grade, prévia, painel de Reação, teste de tempo, efeitos por tag; grama queima, barril explode, empurrão derruba | 04, 05, 09 |
-| [ ] | F2-03 | `feat/f2-03-characters` | Criação, ficha, 72 Aspectos e 30 Defeitos em dados, Cartas de Item, companheiro criado. **Antes: o Pedro revisa as listas e escreve os Backgrounds** | 04, 06 §3, §7, §12, 07, 12 |
+| [ ] | F2-03 | `feat/f2-03-characters` | Criação, ficha, 74 Aspectos e 30 Defeitos em dados, Cartas de Item, companheiro criado. **Antes: o Pedro revisa as listas e escreve os Backgrounds** | 04, 06 §3, §7, §12, 07, 12 |
 | [ ] | F2-04 | `feat/f2-04-evolution` | Treinos, Objetivos, Realização, Pontos de Estória, XP e Nível, 15 Habilidades, Rolagem de Morte, Cicatrizes | 06 §4–5, §15, 07 |
 | [ ] | F2-05 | `feat/f2-05-first-slice` | Vila em 2 andares, 8 moradores, 3 lutas, o Minotauro e o começo do ato 1. **`v0.1.0`** | 08, 09 |
 
@@ -66,6 +66,11 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | [ ] | F3-06 | `feat/f3-06-companions` | NPCs recrutáveis, Laços, opiniões, agir sozinho, partir ou trair. **Antes: o Pedro define os 4** | 06 §8, 08 |
 | [ ] | F3-07 | `feat/f3-07-economy` | Pratas, preço por Rótulo, saque pela Sorte, lojas e montarias. **Antes: o Pedro define o preço das montarias** | 06 §7, §13, 15 §7 |
 | [ ] | F3-08 | `feat/f3-08-full-loop` | Influência, um tenente com as 3 saídas e os três finais em rascunho. **Antes: vilão e finais com o Pedro.** **`v0.2.0`**: saves protegidos daqui em diante | 08 |
+| [ ] | F3-09 | `feat/f3-09-magic-taumaturgia` | Formas da Taumaturgia: Métodos, efeitos e Ação Extra. **Antes: o Pedro aprova a proposta do Claude.** Esta e as quatro abaixo podem começar logo depois da F2-00, em qualquer ordem; esta primeiro, porque cura | 06 §14, 12 "Formas de Magia" |
+| [ ] | F3-10 | `feat/f3-10-magic-elementaristica` | Formas da Elementarística, do Grau 3 ao 6. Mesma regra da F3-09 | 06 §14, 12 "Formas de Magia" |
+| [ ] | F3-11 | `feat/f3-11-magic-arcanismo` | Formas do Arcanismo. Mesma regra da F3-09 | 06 §14, 12 "Formas de Magia" |
+| [ ] | F3-12 | `feat/f3-12-magic-ilusao` | Formas da Ilusão. Mesma regra da F3-09 | 06 §14, 12 "Formas de Magia" |
+| [ ] | F3-13 | `feat/f3-13-magic-conjuracao` | Formas da Conjuração. Mesma regra da F3-09 | 06 §14, 12 "Formas de Magia" |
 
 ### Fase 4 — Conteúdo
 Só dados, mapas e texto, com arte provisória. Cada região usa o mesmo molde: 2 locais, 2 mapas de encontro, 4 inimigos, 4 eventos, 2 missões, 1 tenente com 3 desfechos, moradores e fauna.
@@ -94,8 +99,9 @@ Peça com *"Novo update: …"*. Branch `<tipo>/u-NNN-<descricao>`.
 |----|--------|---------|
 | U-001 | `v1.1.0` | Mapas criados por jogadores ([docs/14 §12](14-mapas-andares-e-visao.md#12-mapas-fixos-e-mapas-dos-jogadores)) |
 | U-002 | `v1.2.0` | O que saiu da v1.0.0 para ela chegar antes: criação de itens, casas e lojas próprias, Alinhamento e as outras 14 Habilidades. As regras já estão no `docs/06` |
+| U-003 | `v1.1.0` | As Formas de Magia que as tarefas de Escola deixaram "ainda não disponíveis", como Memória, Profecia e as Maestrias difíceis |
 
-**Ideias** (anote em vez de implementar): Guilda, Hordas, Time-Skip, Agouro, Escolas e Long Shot, do livro · multiplayer cooperativo · caminhos Governante, Mercador e Clérigo · mais regiões e companheiros · voo e mergulho · retrato do próprio jogador · importar cenas do VTT · começar em qualquer hexágono · tradução para inglês · conforto do editor: busca na biblioteca, cor do asset fixo, espalhar vários, Ctrl+C e Ctrl+V, Shift para alinhar, mudar o tamanho do mapa, rolar listas longas.
+**Ideias** (anote em vez de implementar): Guilda, Hordas, Time-Skip, Agouro e Long Shot, do livro · multiplayer cooperativo · caminhos Governante, Mercador e Clérigo · mais regiões e companheiros · voo e mergulho · retrato do próprio jogador · importar cenas do VTT · começar em qualquer hexágono · tradução para inglês · conforto do editor: busca na biblioteca, cor do asset fixo, espalhar vários, Ctrl+C e Ctrl+V, Shift para alinhar, mudar o tamanho do mapa, rolar listas longas.
 
 ## Se atrasar, corte nesta ordem
 1. missões pessoais dos companheiros; 2. eventos escritos, de 16 para 8; 3. companheiros prontos, de 4 para 3; 4. terceiro andar dos mapas; 5. Montanha para um update.
