@@ -129,6 +129,8 @@ class Sprite:
     """Um objeto vivo ou token neste quadro: a imagem da vez, centro e tamanho em metros.
 
     `alpha` soma-se à transparência do andar, como a cobertura que some ou o token que cai.
+    `multiply` multiplica o que já foi desenhado, como a névoa: sem a cor nem a
+    transparência do andar.
     """
 
     image: Image
@@ -137,6 +139,7 @@ class Sprite:
     rotation: float = 0  # graus, no sentido do relógio
     flip: bool = False
     alpha: int = 255
+    multiply: bool = False
 
 
 @dataclass(frozen=True)
@@ -179,9 +182,13 @@ class FloorRenderer:
                     sprite.center[0] - sprite.size[0] / 2,
                     sprite.center[1] - sprite.size[1] / 2,
                 )
+                rect = camera.rect(corner, sprite.size, look.scale)
+                if sprite.multiply:
+                    canvas.draw(sprite.image, rect, multiply=True)
+                    continue
                 canvas.draw(
                     sprite.image,
-                    camera.rect(corner, sprite.size, look.scale),
+                    rect,
                     alpha=look.alpha * sprite.alpha // 255,
                     tint=look.tint,
                     angle=sprite.rotation,
