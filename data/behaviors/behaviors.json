@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "brute",
+      "target": "nearest"
+    },
+    {
+      "id": "hunter",
+      "target": "best"
+    },
+    {
+      "id": "coward",
+      "target": "best",
+      "flee_below": 0.5
+    }
+  ]
+}

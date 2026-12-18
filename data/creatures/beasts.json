@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "wolf",
+      "name_key": "creature.wolf.name",
+      "size": 3,
+      "level": 2,
+      "limits": {
+        "body": 4,
+        "mind": 3,
+        "spirit": 4
+      },
+      "aspects": [
+        {
+          "name_key": "creature.label.attack",
+          "level": 4,
+          "supports": [
+            "strike",
+            "shoot"
+          ]
+        },
+        {
+          "name_key": "creature.label.defense",
+          "level": 3,
+          "supports": [
+            "block",
+            "dodge",
+            "resist"
+          ]
+        }
+      ],
+      "weapon": {
+        "id": "bite",
+        "level": 1
+      },
+      "behavior": "hunter"
+    },
+    {
+      "id": "bear",
+      "name_key": "creature.bear.name",
+      "size": 4,
+      "level": 5,
+      "limits": {
+        "body": 8,
+        "mind": 5,
+        "spirit": 8
+      },
+      "aspects": [
+        {
+          "name_key": "creature.label.attack",
+          "level": 7,
+          "supports": [
+            "strike",
+            "shoot"
+          ]
+        },
+        {
+          "name_key": "creature.label.defense",
+          "level": 6,
+          "supports": [
+            "block",
+            "dodge",
+            "resist"
+          ]
+        }
+      ],
+      "weapon": {
+        "id": "claws",
+        "level": 2
+      },
+      "behavior": "brute",
+      "armor": 1
+    }
+  ]
+}

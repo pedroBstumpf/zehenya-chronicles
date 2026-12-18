@@ -114,6 +114,58 @@
         "walk",
         "dodge"
       ]
+    },
+    {
+      "id": "arm",
+      "name_key": "tag.arm.name",
+      "situations": [
+        "strike",
+        "shoot",
+        "block"
+      ]
+    },
+    {
+      "id": "leg",
+      "name_key": "tag.leg.name",
+      "situations": [
+        "walk",
+        "dodge"
+      ]
+    },
+    {
+      "id": "aiming",
+      "name_key": "tag.aiming.name",
+      "situations": [
+        "strike",
+        "shoot"
+      ]
+    },
+    {
+      "id": "morale",
+      "name_key": "tag.morale.name",
+      "situations": [
+        "strike",
+        "shoot",
+        "magic",
+        "resist"
+      ]
+    },
+    {
+      "id": "off_guard",
+      "name_key": "tag.off_guard.name",
+      "situations": [
+        "block",
+        "dodge",
+        "perceive"
+      ]
+    },
+    {
+      "id": "confused",
+      "name_key": "tag.confused.name",
+      "situations": [
+        "perceive",
+        "magic"
+      ]
     }
   ]
 }

@@ -24,6 +24,25 @@
       "name_key": "condition.imbued.name",
       "positive": true,
       "duration": "fades"
+    },
+    {
+      "id": "inspired",
+      "name_key": "condition.inspired.name",
+      "positive": true,
+      "tags": [
+        "morale"
+      ],
+      "duration": "fades",
+      "opposite": "frightened"
+    },
+    {
+      "id": "aiming",
+      "name_key": "condition.aiming.name",
+      "positive": true,
+      "tags": [
+        "aiming"
+      ],
+      "duration": "fades"
     }
   ]
 }

@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "goblin",
+      "name_key": "creature.goblin.name",
+      "size": 2,
+      "level": 1,
+      "limits": {
+        "body": 3,
+        "mind": 3,
+        "spirit": 3
+      },
+      "aspects": [
+        {
+          "name_key": "creature.label.attack",
+          "level": 3,
+          "supports": [
+            "strike",
+            "shoot"
+          ]
+        },
+        {
+          "name_key": "creature.label.defense",
+          "level": 2,
+          "supports": [
+            "block",
+            "dodge",
+            "resist"
+          ]
+        }
+      ],
+      "weapon": {
+        "id": "dagger",
+        "level": 2
+      },
+      "behavior": "hunter"
+    },
+    {
+      "id": "raider",
+      "name_key": "creature.raider.name",
+      "size": 3,
+      "level": 3,
+      "limits": {
+        "body": 6,
+        "mind": 6,
+        "spirit": 4
+      },
+      "aspects": [
+        {
+          "name_key": "creature.label.attack",
+          "level": 5,
+          "supports": [
+            "strike",
+            "shoot"
+          ]
+        },
+        {
+          "name_key": "creature.label.defense",
+          "level": 4,
+          "supports": [
+            "block",
+            "dodge",
+            "resist"
+          ]
+        }
+      ],
+      "weapon": {
+        "id": "axe",
+        "level": 1
+      },
+      "behavior": "coward",
+      "armor": 1
+    },
+    {
+      "id": "soldier",
+      "name_key": "creature.soldier.name",
+      "size": 3,
+      "level": 5,
+      "limits": {
+        "body": 8,
+        "mind": 6,
+        "spirit": 8
+      },
+      "aspects": [
+        {
+          "name_key": "creature.label.attack",
+          "level": 7,
+          "supports": [
+            "strike",
+            "shoot"
+          ]
+        },
+        {
+          "name_key": "creature.label.defense",
+          "level": 6,
+          "supports": [
+            "block",
+            "dodge",
+            "resist"
+          ]
+        }
+      ],
+      "weapon": {
+        "id": "sword",
+        "level": 2
+      },
+      "behavior": "hunter",
+      "tags": [
+        "metallic"
+      ],
+      "armor": 1
+    }
+  ]
+}

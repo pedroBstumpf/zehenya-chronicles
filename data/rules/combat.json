@@ -1,0 +1,67 @@
+{
+  "actions_per_turn": 2,
+  "advantage_cap": 6,
+  "reaction_fatigue": [
+    0,
+    -2,
+    -4,
+    -6,
+    -8,
+    -10
+  ],
+  "timing": {
+    "center": 5,
+    "band": 2,
+    "miss": -1,
+    "off": 1
+  },
+  "dodge_squares": 3,
+  "push_squares": 5,
+  "push_down_power": 6,
+  "floor_squares": 4,
+  "neighbor_squares": 2,
+  "low_wall_squares": 3,
+  "touch_squares": 2,
+  "difficult_tags": [
+    "water"
+  ],
+  "zone_hazards": [
+    {
+      "tag": "fire",
+      "condition": "burning",
+      "level": 2,
+      "unless": "wet"
+    }
+  ],
+  "body_parts": [
+    {
+      "tag": "arm",
+      "weight": 1
+    },
+    {
+      "tag": "leg",
+      "weight": 1
+    },
+    {
+      "weight": 2
+    }
+  ],
+  "fumble": "distracted",
+  "imbue": "imbued",
+  "mana": "drained",
+  "fall_condition": "bruise",
+  "surprise": {
+    "condition": "surprised",
+    "level": 2
+  },
+  "consumed_on_attack": [
+    "aiming"
+  ],
+  "hold_tags": [
+    "stuck",
+    "frozen"
+  ],
+  "lose_action_tags": [
+    "stunned"
+  ]
+}

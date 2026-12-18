@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "move",
+      "group": "movement",
+      "name_key": "action.move.name",
+      "kind": "move",
+      "range": 10
+    },
+    {
+      "id": "break_free",
+      "group": "movement",
+      "name_key": "action.break_free.name",
+      "kind": "break_free",
+      "situation": "strike"
+    }
+  ]
+}
