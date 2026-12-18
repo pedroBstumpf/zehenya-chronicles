@@ -163,6 +163,15 @@ class Party:
         self.jump_offer = None
         return True
 
+    @property
+    def walking(self) -> bool:
+        """O líder ainda anda pelo caminho de um clique."""
+        return bool(self._route)
+
+    def stop(self) -> None:
+        """O líder para onde está, como ao chegar perto do que ia usar."""
+        self._route.clear()
+
     def update(self, dt: float, direction: Direction = (0, 0), running: bool = False) -> list[Fell]:
         """Um passo de `dt` segundos. `direction`: o WASD, que cancela o caminho do clique."""
         for member in self.members:

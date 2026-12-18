@@ -56,6 +56,20 @@ def test_click_walks_the_path_to_the_goal() -> None:
     assert party.leader.at == pytest.approx((16, 4), abs=0.2)
 
 
+def test_stop_ends_the_walk_of_the_click_where_the_leader_is() -> None:
+    party = party_on(ids=1)
+    party.go_to(Place(floor=0, at=(16, 4)))
+    run(party, 0.5)
+    assert party.walking
+
+    party.stop()
+    here = party.leader.at
+    run(party, 1)
+
+    assert not party.walking
+    assert party.leader.at == here
+
+
 def test_wasd_cancels_the_path_of_the_click() -> None:
     party = party_on(ids=1)
     party.go_to(Place(floor=0, at=(16, 4)))
