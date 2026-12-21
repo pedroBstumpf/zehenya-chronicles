@@ -11,6 +11,13 @@ cursor no mapa mira, e a prévia mostra chance, Poder, as tags que reagem, dist�
 cobertura e andar, sempre antes do clique. Clique, ou Enter, confirma. Backspace desfaz o
 andar; R fecha o turno, que também fecha sozinho quando as ações acabam.
 
+**O par de Aspectos** (`▾`): o que mais soma já vem escolhido; Q, ou clique na linha do
+par na prévia, passa para o próximo par que cabe. Se um Aspecto do par aplica Condição,
+F troca a divisão do Poder: metade e metade, toda na ação ou toda nos Aspectos.
+
+**Itens**: cada item da mochila que serve vira uma linha (Usar, Arremessar, Armar). A
+armadilha do grupo aparece no chão; a do outro lado, não.
+
 **Reação**: 1 a 3 escolhem; Espaço repete a última (ou a sugerida) e para o marcador do
 teste de tempo. F8 troca o modo do teste: normal, calmo, desligado.
 
@@ -20,6 +27,7 @@ animação do anterior. Ninguém pressiona a escolha do jogador: só o marcador 
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from itertools import combinations
 from typing import Literal
 
 from zehenya.domain import combat_ai
@@ -35,10 +43,10 @@ from zehenya.domain.combat import (
     Side,
     Winner,
 )
-from zehenya.domain.combat_rules import Timing
+from zehenya.domain.combat_rules import ActionKind, Split, Timing
 from zehenya.domain.conditions import limit_bar
 from zehenya.domain.encounters import corner_at
-from zehenya.domain.grid import Square, distance, footprint
+from zehenya.domain.grid import Square, footprint
 from zehenya.domain.magic import Reach
 from zehenya.domain.maps import Point
 from zehenya.domain.movement import SQUARE
@@ -77,6 +85,23 @@ GRADES: tuple[Timing, ...] = ("center", "band", "miss")
 Aim = Literal["none", "square", "area", "fighter", "open"]
 # Como mirar a magia, pelo alcance do Método: En em si, In num lutador, Po numa área.
 CAST_AIMS: dict[Reach, Aim] = {"self": "none", "touch": "fighter", "ranged": "area"}
+# A primeira é a de partida (docs/06 §3, "Dividir o Poder").
+SPLITS: tuple[Split, ...] = ("half", "first", "second")
+# Onde as Condições dos Aspectos entram na divisão do Poder.
+SPLIT_KINDS: tuple[ActionKind, ...] = ("attack", "throw", "talk", "trap")
+# As ordens com prévia de rolagem; a que não vale diz por quê antes do clique.
+PREVIEWED: tuple[ActionKind, ...] = (
+    "attack",
+    "talk",
+    "cast",
+    "push",
+    "throw",
+    "steal",
+    "use_item",
+    "trap",
+    "defend",
+    "aim",
+)
 
 
 @dataclass(frozen=True)
@@ -203,6 +228,12 @@ class CombatMode:
         self._last_reaction: ReactionKind | None = None
         self._reacting: ReactionKind | None = None
         self._panel_shown = False
+        # A troca do par e a divisão valem para a ação em foco; outra ação, de novo.
+        self._tuned_for: str | None = None
+        self._pair_index = 0
+        self._split = 0
+        self._tune_lines: dict[int, str] = {}
+        self._tune_rects: list[tuple[Area, str]] = []
         self.finished: Winner | None = None
         self._pick_chosen()
 
@@ -378,6 +409,14 @@ class CombatMode:
             return
         menu = self._menu
         choice = self._focused()
+        if action.name in ("swap_aspects", "split"):
+            self._tune(action.name)
+            return
+        if action.name == "confirm" and action.pos is not None:
+            for (x, y, w, h), what in self._tune_rects:
+                if x <= action.pos[0] < x + w and y <= action.pos[1] < y + h:
+                    self._tune(what)
+                    return
         if choice is not None and choice.order.method and self._slider.handle(action):
             return
         if self._tabs.handle(action) is not None:
@@ -447,7 +486,7 @@ class CombatMode:
         kind = battle.book.actions[order.action].kind
         if kind == "move" and order.target not in battle.reach(actor):
             raise CombatError("fora do alcance")
-        if kind in ("attack", "talk", "cast", "push"):
+        if kind in PREVIEWED:
             battle.preview(order, actor)
 
     def _close_turn(self) -> None:
@@ -507,12 +546,38 @@ class CombatMode:
                         found.append(Choice(key, label, order, aim, definition.area))
                 case "move":
                     found.append(Choice(action.id, name, Order(action.id), "square"))
-                case "defend" | "push" | "talk":
+                case "use_item" | "throw" | "trap":
+                    found += self._item_choices(fighter, action.id, action.kind, name)
+                case "defend" | "push" | "talk" | "steal":
                     found.append(Choice(action.id, name, Order(action.id), "fighter"))
                 case _:
                     found.append(Choice(action.id, name, Order(action.id), "none"))
         if group == "movement" and set(fighter.spot) & self.battle.grid.exits:
             found.append(Choice("flee", text("combat.flee"), Order("move"), "none"))
+        return found
+
+    def _item_choices(
+        self, fighter: Fighter, action: str, kind: ActionKind, name: str
+    ) -> list[Choice]:
+        """Uma linha por item da mochila que serve à ação; o Kit mostra os usos."""
+        book, text = self.battle.book, self._text
+        found: list[Choice] = []
+        for index, stock in enumerate(fighter.bag):
+            item = book.items[stock.item]
+            order = Order(action, item=index)
+            item_name = text(item.name_key)
+            label = text("combat.item").format(action=name, item=item_name)
+            if stock.uses is not None:
+                label = text("combat.item_uses").format(
+                    action=name, item=item_name, uses=stock.uses
+                )
+            key = f"{action}.{index}"
+            if kind == "use_item" and item.treats is not None:
+                found.append(Choice(key, label, order, "fighter"))
+            elif kind == "throw" and item.throw is not None:
+                found.append(Choice(key, label, order, "area", item.throw.area))
+            elif kind == "trap" and item.trap is not None:
+                found.append(Choice(key, label, order, "area", item.trap.area))
         return found
 
     def _focused(self) -> Choice | None:
@@ -521,7 +586,20 @@ class CombatMode:
         return self._choices[min(self._menu.focus, len(self._choices) - 1)]
 
     def _order(self, choice: Choice) -> Order | None:
-        """A ordem com o alvo sob o cursor. None se a ação pede um alvo e não há."""
+        """A ordem com o alvo sob o cursor, o par e a divisão. None se a ação pede um alvo
+        e não há."""
+        if choice.key != self._tuned_for:
+            self._tuned_for, self._pair_index, self._split = choice.key, 0, 0
+        order = self._aimed(choice)
+        if order is None:
+            return None
+        if self._pair_index:
+            pairs = self._pairs(order)
+            if len(pairs) > 1:
+                order = replace(order, aspects=pairs[self._pair_index % len(pairs)])
+        return replace(order, split=SPLITS[self._split])
+
+    def _aimed(self, choice: Choice) -> Order | None:
         actor = self.battle.fighters[self.chosen or ""]
         order = choice.order
         if order.action == "cast":
@@ -537,12 +615,48 @@ class CombatMode:
                 return replace(order, target=corner_at(self._focus, point, side))
             case "fighter":
                 target = self._fighter_at(point) if point is not None else None
-                if target is None and order.action == "defend":
+                if target is None and order.action in ("defend", "use_item"):
                     target = actor.id
                 return None if target is None else replace(order, target=target)
             case "open":
                 return None
         return None
+
+    def _pairs(self, order: Order) -> list[tuple[str, ...]]:
+        """Os pares que cabem na rolagem, do que mais soma: o primeiro é o de partida."""
+        try:
+            keys = self.battle.fitting(order, self.chosen)
+        except CombatError:
+            return []
+        if len(keys) <= 2:
+            return [tuple(keys)] if keys else []
+        return list(combinations(keys, 2))
+
+    def _pair_of(self, order: Order) -> tuple[str, ...]:
+        if order.aspects is not None:
+            return order.aspects
+        pairs = self._pairs(order)
+        return pairs[0] if pairs else ()
+
+    def _split_matters(self, order: Order) -> bool:
+        """Algum Aspecto do par aplica Condição numa ação que divide o Poder."""
+        battle = self.battle
+        if battle.book.actions[order.action].kind not in SPLIT_KINDS:
+            return False
+        pair = self._pair_of(order)
+        aspects = battle.fighters[self.chosen or ""].aspects
+        return any(a.applies for a in aspects if a.key in pair)
+
+    def _tune(self, what: str) -> None:
+        """Q troca o par; F, a divisão do Poder. Só quando há o que trocar."""
+        choice = self._focused()
+        order = self._order(choice) if choice is not None else None
+        if order is None:
+            return
+        if what == "swap_aspects" and len(self._pairs(order)) > 1:
+            self._pair_index += 1
+        elif what == "split" and self._split_matters(order):
+            self._split = (self._split + 1) % len(SPLITS)
 
     def _fighter_at(self, point: Point) -> str | None:
         square = corner_at(self._focus, point, 1)
@@ -652,6 +766,13 @@ class CombatMode:
                 for floor in {s[0] for s in piece.squares}:
                     cells = [(s[1], s[2]) for s in piece.squares if s[0] == floor]
                     found.append((floor, self._grid.fill(cells, fire, colors["fire_alpha"])))
+        trap = theme.color(colors["trap"])
+        for placed in battle.traps:
+            if placed.side != "party":
+                continue
+            for floor in {s[0] for s in placed.squares}:
+                cells = [(s[1], s[2]) for s in placed.squares if s[0] == floor]
+                found.append((floor, self._grid.fill(cells, trap, colors["trap_alpha"])))
         if not self._players_turn() or self.chosen is None:
             return found
         actor = battle.fighters[self.chosen]
@@ -867,6 +988,7 @@ class CombatMode:
 
     def _draw_preview(self, canvas: Canvas) -> None:
         choice = self._focused()
+        self._tune_rects = []
         if choice is None:
             return
         lines = self._preview_lines(choice)
@@ -887,8 +1009,12 @@ class CombatMode:
         self._panel.draw(canvas, area)
         self._ui.append(area)
         y += PADDING
-        for label in labels:
+        self._tune_rects = []
+        for index, label in enumerate(labels):
             label.draw(x + PADDING, y)
+            what = self._tune_lines.get(index)
+            if what is not None:
+                self._tune_rects.append(((x, y, width, label.size[1]), what))
             y += label.size[1] + LINE_GAP
 
     def _preview_lines(self, choice: Choice) -> list[PreviewLine]:
@@ -898,8 +1024,10 @@ class CombatMode:
         if key == self._preview_key:
             return self._cached_preview
         self._preview_key = key
+        self._tune_lines = {}
         text = self._text
         title = PreviewLine(choice.text, "gold_300")
+        kind = battle.book.actions[order.action].kind if order is not None else None
         if choice.aim == "open":
             found = [title, PreviewLine(text("combat.preview.method"), "parchment_400")]
         elif order is None:
@@ -913,29 +1041,50 @@ class CombatMode:
                 budget = fighter.move_left if fighter.moving else battle.book.actions["move"].range
                 line = text("combat.preview.move").format(cost=cost, left=budget - cost)
                 found = [title, PreviewLine(line)]
-        elif battle.book.actions[order.action].kind in ("attack", "talk", "cast", "push"):
-            found = [title, *self._preview.lines(battle, order, actor)]
-            if isinstance(order.target, str) and order.action != "cast":
-                found += self._distance(actor, order.target)
+        elif kind == "use_item" and not self._can_treat(order):
+            found = [title, PreviewLine(text("combat.preview.cannot_treat"), "seal_light")]
+        elif kind == "use_item" and (power := self._potion(order)) is not None:
+            found = [title, PreviewLine(text("combat.preview.potion").format(power=power))]
+        elif kind in PREVIEWED:
+            found = [title, *self._tuning_lines(order), *self._preview.lines(battle, order, actor)]
         else:
             found = [title, PreviewLine(text("combat.preview.ready"), "parchment_200")]
         self._cached_preview = found
         return found
 
-    def _distance(self, actor_id: str, target_id: str) -> list[PreviewLine]:
-        """Empurrar e falar não têm prévia de rolagem: ao menos a distância e a linha."""
-        battle = self.battle
-        actor, target = battle.fighters[actor_id], battle.fighters[target_id]
-        if target is actor:
-            return []
-        gap = distance(
-            actor.square,
-            actor.side_len,
-            target.square,
-            target.side_len,
-            battle.book.rules.floor_squares,
-        )
-        return [PreviewLine(self._text("combat.preview.distance").format(squares=gap))]
+    def _tuning_lines(self, order: Order) -> list[PreviewLine]:
+        """O par que entra (`▾` se há outro) e, se conta, a divisão do Poder. Logo abaixo
+        do título: as linhas 1 e 2 da prévia."""
+        text, found = self._text, []
+        pair = self._pair_of(order)
+        if pair:
+            aspects = {a.key: a for a in self.battle.fighters[self.chosen or ""].aspects}
+            names = " + ".join(f"{text(key)} {aspects[key].level}" for key in pair)
+            more = len(self._pairs(order)) > 1
+            line = text("combat.preview.pair_more" if more else "combat.preview.pair")
+            found.append(PreviewLine(line.format(pair=names), "parchment_200"))
+            if more:
+                self._tune_lines[len(found)] = "swap_aspects"
+        if self._split_matters(order):
+            split = text(f"combat.split.{order.split}")
+            found.append(PreviewLine(text("combat.preview.split").format(split=split)))
+            self._tune_lines[len(found)] = "split"
+        return found
+
+    def _can_treat(self, order: Order) -> bool:
+        try:
+            self.battle.preview(order, self.chosen)
+        except CombatError:
+            return False
+        return True
+
+    def _potion(self, order: Order) -> int | None:
+        """O quanto a poção trata, sem rolar; None se o item rola (o Kit)."""
+        fighter = self.battle.fighters[self.chosen or ""]
+        if order.item is None or not 0 <= order.item < len(fighter.bag):
+            return None
+        treats = self.battle.book.items[fighter.bag[order.item].item].treats
+        return treats.power if treats is not None else None
 
     def _draw_popups(self) -> None:
         seconds = self.animator.timing["popup_seconds"]

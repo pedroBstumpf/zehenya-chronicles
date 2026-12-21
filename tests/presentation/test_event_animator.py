@@ -4,7 +4,8 @@ from combat_fakes import ROOT, battle, fighter, foe
 from fakes import FixedRng
 
 from zehenya.content.loader import load
-from zehenya.domain.combat import Order
+from zehenya.domain.combat import Order, Stock
+from zehenya.domain.conditions import Condition
 from zehenya.domain.rng import Rng
 from zehenya.engine.effects import EffectPlayer
 from zehenya.presentation.event_animator import EventAnimator, center_of
@@ -61,3 +62,19 @@ def test_a_hit_shows_the_dice_and_the_condition_that_stays() -> None:
 
     assert rolled[0] == (10, 10)
     assert any(text.endswith(CONTENT.texts["condition.cut.name"]) for text in texts)
+
+
+def test_a_potion_shows_what_it_treated() -> None:
+    hero = fighter("a", (0, 2, 2), conditions=(Condition("cut", 6),))
+    hero.bag = [Stock("healing_potion")]
+    fight = battle(hero, foe("x", (0, 15, 8)), rng=FixedRng())
+    shown = animator(fight)
+    fight.begin("a")
+    fight.perform(Order("use_item", item=0))
+    shown.sync()
+
+    while shown.busy:
+        shown.update(0.05)
+
+    cut = CONTENT.texts["condition.cut.name"]
+    assert f"{cut} de Iara cai 4." in shown.lines

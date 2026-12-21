@@ -5,10 +5,12 @@
     "area": "seal_light",
     "grid": "parchment_50",
     "fire": "seal",
+    "trap": "moss",
     "reach_alpha": 70,
     "area_alpha": 130,
     "grid_alpha": 40,
     "fire_alpha": 90,
+    "trap_alpha": 110,
     "grid_radius": 8
   },
   "token": {
