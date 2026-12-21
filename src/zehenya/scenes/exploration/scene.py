@@ -267,6 +267,10 @@ class ExplorationScene:
                     self._use(target)
             case "cancel" if self.party.jump_offer is not None:
                 self.party.decline()
+            case "party":
+                self._context.scenes.push("party", "sheet")
+            case "inventory":
+                self._context.scenes.push("party", "backpack")
             case "cancel" if self._saving:
                 self._sync()
                 self._context.scenes.push("pause")

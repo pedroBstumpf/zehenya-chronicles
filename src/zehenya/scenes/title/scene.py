@@ -1,6 +1,6 @@
 """Tela de título: o nome do jogo e o menu principal.
 
-Novo jogo abre o mapa inicial. Continuar carrega o save mais recente, de qualquer
+Novo jogo abre a criação de personagem. Continuar carrega o save mais recente, de qualquer
 espaço; Carregar abre a lista. Sem saves, os dois aparecem apagados, com o motivo.
 """
 
@@ -64,7 +64,7 @@ class TitleScene:
     def handle(self, action: Action) -> None:
         match self._menu.handle(action):
             case "new_game":
-                self._context.new_game()
+                self._scenes.push("character_creation")
             case "continue" if self._latest is not None:
                 self._context.load(self._latest)
             case "load":

@@ -21,8 +21,10 @@ from zehenya.engine.canvas import Canvas, Color
 from zehenya.engine.input import Bindings, InputMap
 from zehenya.engine.scenes import SceneManager
 from zehenya.presentation.context import GameContext
+from zehenya.scenes.character_creation.scene import CharacterCreationScene
 from zehenya.scenes.exploration.scene import ExplorationScene
 from zehenya.scenes.map_editor.scene import MapEditorScene
+from zehenya.scenes.party.scene import PartyScene
 from zehenya.scenes.pause.scene import PauseScene
 from zehenya.scenes.saves.scene import Mode, SavesScene
 from zehenya.scenes.title.scene import TitleScene
@@ -77,7 +79,8 @@ def build_game(
     theme = Theme(canvas, assets, content.document("config/palette"), fonts)
     keys = content.document("config/input")
     editor = Bindings(keys["editor"]["keys"], keys["editor"]["mouse"])
-    inputs = InputMap(keys["keys"], keys["mouse"], [editor])
+    menus = Bindings(keys["menus"]["keys"])
+    inputs = InputMap(keys["keys"], keys["mouse"], [editor, menus])
     slots = [f"slot_{n}" for n in range(1, content.document("rules/saves")["slots"] + 1)]
     saves = SaveRepository(saves_folder or default_folder(), slots)
     context = GameContext(content, SceneManager(), theme, inputs, saves)
@@ -96,6 +99,8 @@ def build_game(
     scenes.register("exploration", exploration)
     scenes.register("map_test", map_test)
     scenes.register("pause", lambda: PauseScene(context))
+    scenes.register("character_creation", lambda: CharacterCreationScene(context))
+    scenes.register("party", lambda tab="sheet": PartyScene(context, tab))
     scenes.register("saves", saves_scene)
     scenes.register("map_editor", lambda map_id: MapEditorScene(context, map_id, data_root))
     scenes.push("title")
