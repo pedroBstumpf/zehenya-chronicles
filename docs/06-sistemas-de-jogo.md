@@ -44,7 +44,8 @@ Uma combinação é uma linha de dados: **quando** uma tag encontra outra, **aco
 | Chega | Encontra | Efeito |
 |-------|----------|--------|
 | `fogo` | `inflamável` | `Em Chamas 2`, Condição Crescente: +2 por rodada até ser tratada |
-| `raio` | `Molhado` | **soma o Nível do `Molhado`** e salta para outros molhados a até 4 quadrados, com metade do Poder |
+| `raio` | `Molhado` | **soma o Nível do `Molhado`** e salta em cadeia para outro molhado a até 4 quadrados e à vista, cada salto com metade do Poder do anterior; ninguém é atingido duas vezes (Pedro, 21/12/2026) |
+| `fogo` ou `raio` | `explosivo` | o objeto explode: Ameaça em volta, sem rolagem, com `fogo` e `impacto`; o objeto some do mapa e não volta |
 
 A tabela inteira está em `data/tags/combinations.json`, e o motivo de cada linha, em `pt_br.json`.
 
@@ -52,10 +53,14 @@ A tabela inteira está em `data/tags/combinations.json`, e o motivo de cada linh
 
 **Fogo no chão**: quem termina o turno numa zona em chamas recebe `Em Chamas 2`, mesmo sem ser `inflamável`. Quem está `Molhado` não pega fogo.
 
+**Água no chão**: quem termina o turno numa zona de `água` fica `Molhado 2` (Pedro, 21/12/2026). É o que prepara o raio.
+
 ### Tags no espaço
 - Uma **zona** é um polígono ou círculo com tags: um trecho de grama `inflamável`, um lago `água`. Quem tem o centro dentro dela recebe as tags.
 - Uma zona reage **inteira**. Um campo grande é dividido no editor em várias zonas que se tocam.
-- O fogo passa de uma zona para as que a tocam, uma vez por rodada.
+- O fogo passa de uma zona para as que a tocam, uma vez por rodada. Depois de algumas rodadas, apaga, e a zona deixa de ser `inflamável`: a grama queimada não pega de novo. Água, gelo e terra apagam antes.
+- Um **objeto vivo** com tags, como o barril `inflamável` e `explosivo`, reage como uma zona pequena. O que explode some do mapa, e o save guarda isso.
+- Lutador, zona ou objeto: cada um é atingido **no máximo uma vez por ação**, mesmo quando a explosão e o salto do raio passam por ele de novo.
 - Ações com área criam zonas temporárias, em quadrados da grade, com duração.
 - Paredes cortam a área: uma explosão não atravessa a pedra. O cálculo é o mesmo da visão.
 
