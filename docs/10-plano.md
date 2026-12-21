@@ -47,11 +47,11 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
 | [x] | F2-00 | `feat/f2-00-magic` | Magia, a base: as 5 Escolas como Aspectos, o Grimório e como se aprende, os Métodos En, Po e In, o custo escolhido antes de rolar e a Ação Extra. Todas as Formas em dados, com nome e Grau; prontas, as do Grau 1 da Elementarística (os seis elementos). A tabela de combinações do docs/06 §1 vira dados. Regra no docs/06 §14, teste de domínio | 06 §1–4, §14, `data/magic/` |
-| [ ] | F2-01 | `feat/f2-01-combat-core` | Combate no domínio, sem tela: grade, turnos alternados, áreas, cobertura, flanco, andares, as ações fixas dos cinco grupos e os ataques que cada arma permite, os pares de Condições opostas, que se consomem, Ação Extra, Reações, magia, IA, chefe com Fases e **simulador** | 06 §1–2, §4, §14, 09 |
-| [ ] | F2-02 | `feat/f2-02-combat-scene` | Combate no mapa: grade, prévia, painel de Reação, teste de tempo, efeitos por tag; grama queima, barril explode, empurrão derruba | 04, 05, 09 |
-| [ ] | F2-03 | `feat/f2-03-characters` | Criação, ficha, 74 Aspectos e 30 Defeitos em dados, Cartas de Item, companheiro criado. **Antes: o Pedro revisa as listas e escreve os Backgrounds** | 04, 06 §3, §7, §12, 07, 12 |
+| [x] | F2-01 | `feat/f2-01-combat-core` | Combate no domínio, sem tela: grade, turnos alternados, áreas, cobertura, flanco, andares, as ações fixas dos cinco grupos e os ataques que cada arma permite, os pares de Condições opostas, que se consomem, Ação Extra, Reações, magia, IA, chefe com Fases e **simulador** | 06 §1–2, §4, §14, 09 |
+| [ ] | F2-02 | `feat/f2-02-combat-scene` | Combate no mapa: grade, prévia, painel de Reação, teste de tempo, efeitos por tag; grama queima, barril explode, empurrão derruba, o relâmpago salta. Quem é atingido entra na luta, mesmo de outro bando | 04, 05, 09 |
+| [ ] | F2-03 | `feat/f2-03-characters` | Criação, ficha, 74 Aspectos e 30 Defeitos em dados, Cartas de Item, companheiro criado. As ações de Itens que faltam: Usar item e Kit, Arremessar, Armar armadilha, Furtar. **Antes: o Pedro revisa as listas e escreve os Backgrounds** | 04, 06 §3, §7, §12, 07, 12 |
 | [ ] | F2-04 | `feat/f2-04-evolution` | Treinos, aprender Forma de Magia por Treino depois do Nível 6, Objetivos, Realização, Pontos de Estória, XP e Nível, 15 Habilidades, Rolagem de Morte, Cicatrizes | 06 §4–5, §15, 07 |
-| [ ] | F2-05 | `feat/f2-05-first-slice` | Vila em 2 andares, 8 moradores, 3 lutas, o Minotauro e o começo do ato 1. **`v0.1.0`** | 08, 09 |
+| [ ] | F2-05 | `feat/f2-05-first-slice` | Vila em 2 andares, 8 moradores, 3 lutas, o Minotauro e o começo do ato 1. Do chefe: Covil, Características Lendárias e Defeitos escondidos; com eles, a luta chega às 4 a 8 rodadas da meta (docs/09). **`v0.1.0`** | 08, 09 |
 
 **Parada obrigatória.** 3 pessoas jogam sem ajuda. Entenderam as tags? Usaram o cenário sem ninguém mandar? Souberam em que andar cada um estava? As Reações cansaram? A ficha assustou? Querem continuar? Se a maioria disser não, a Fase 3 espera.
 
@@ -59,7 +59,7 @@ Cada linha é uma branch. "Ler" diz o que o Claude abre, **só isso**. Toda tare
 | ✓ | ID | Branch | Entrega | Ler |
 |---|----|--------|---------|-----|
 | [ ] | F3-01 | `feat/f3-01-npc-routines` | Relógio, luz do dia e alcance da visão no `escuro`, Esperar, costumes e atividades dos moradores | 15 §1–5, §9 |
-| [ ] | F3-02 | `feat/f3-02-stealth-renown` | Furtividade, percepção, testemunhas, Renome, Postura, Desafios e conversa com rolagem | 06 §9–11, 14 §5 |
+| [ ] | F3-02 | `feat/f3-02-stealth-renown` | Furtividade, percepção, testemunhas, Renome, Postura, Desafios e conversa com rolagem. No combate: Esconder-se, Procurar, Abaixar, Escalar e Nadar | 06 §9–11, 14 §5 |
 | [ ] | F3-03 | `feat/f3-03-world-map-camp` | 19 hexágonos, rota, descoberta, estações, clima, Acampamento e Estadia | 06 §16, 08 "Mapa-múndi", "Tempo" |
 | [ ] | F3-04 | `feat/f3-04-world-simulation` | Grupos que viajam, encontros, comércio, rumores e simulador do mundo. Parte de `spikes/f3-04/`, apagada no fim | 15 §5–10 |
 | [ ] | F3-05 | `feat/f3-05-events-quests` | Eventos, missões com prazo, marcas de caminho, diário com Objetivos e Promessas; 4 eventos e 2 missões | 07, 08 |

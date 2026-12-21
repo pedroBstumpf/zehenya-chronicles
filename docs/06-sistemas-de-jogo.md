@@ -195,7 +195,7 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 **Ações** e **Habilidades** são coisas diferentes: a ação é o que qualquer personagem pode fazer; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
 
 ### Ações
-**Todo personagem tem a mesma lista de ações**, em cinco grupos (Pedro, 17/12/2026). Nenhum Aspecto dá ou tira uma ação: ele só muda o Modificador de cada uma (§3). Cada ação cai numa das 14 situações do §2, que dizem quais Aspectos, Condições e Defeitos pesam nela.
+**Todo personagem tem a mesma lista de ações**, em cinco grupos (Pedro, 17/12/2026). Nenhum Aspecto dá ou tira uma ação: ele só muda o Modificador de cada uma (§3). Cada ação cai numa das 14 situações do §2, que dizem quais Aspectos, Condições e Defeitos pesam nela. As que já existem estão em `data/actions/`, com a situação, o alcance e a Condição que aplicam; as outras entram na F2-03 (Itens) e na F3-02 (Movimento).
 
 | Grupo | Ação | O que faz | Situação |
 |-------|------|-----------|----------|
@@ -205,16 +205,17 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 | | Armar armadilha | põe no chão uma armadilha da mochila (§9) | criar |
 | | Furtar | tira Pratas ou um item de quem está colado | esconder |
 | **Combate** | Cortar · Perfurar · Esmagar · Disparar | ataca com a arma equipada, nos jeitos que ela permite (abaixo) | golpear; Disparar é atirar |
-| | Preparar defesa | em si ou num aliado a até 2 quadrados: `Protegido`, que soma nas Reações | bloquear |
+| | Preparar defesa | em si ou num aliado a até 2 quadrados: `Protegido`, que soma na **próxima** Reação e se gasta *(proposta)* | bloquear |
 | | Mirar | `Mirando`: soma no próximo ataque | perceber |
 | | Empurrar | empurra quem está colado, até 5 quadrados | golpear |
 | **Magia** | uma Forma do Grimório, por um dos Métodos dela | o que a Forma diz (§14) | magia |
 | **Movimento** | Andar · Escalar · Nadar · Abaixar | até 10 quadrados, com os custos de terreno do [docs/09](09-combate.md#posição) | andar, quando há risco |
+| | Soltar-se | gasta a ação numa rolagem contra `Preso` ou `Congelado` | golpear |
 | | Esconder-se | vira `Furtivo` (§10) | esconder |
 | | Procurar | revela Rótulos, Limites e quem está escondido, num raio de 10 | perceber |
-| **Interação** | Intimidar · Persuadir · Enganar · Distrair · Inspirar | fala no meio da luta. Uma Ameaça à Mente do alvo, que reage (§9, "Conversa"); Inspirar dá `Inspirado` aos aliados em volta | falar |
+| **Interação** | Intimidar · Persuadir · Enganar · Distrair · Inspirar | fala no meio da luta, a até 8 quadrados: uma Ameaça à Mente do alvo, que reage (§9, "Conversa"). Cada uma deixa a sua Condição: `Amedrontado`, `Hesitante`, `Confuso` e `Distraído`. Inspirar dá `Inspirado` aos aliados a até 4 quadrados | falar |
 
-**Os ataques vêm da arma.** Os Rótulos `Cortante`, `Perfurante`, `Esmagadora` e `Disparo` dizem quais ela permite, e uma arma pode ter mais de um: a espada corta e perfura. Sem arma, o personagem esmaga com as mãos. O alcance e a área estão nos dados da arma: corpo a corpo, 2 quadrados e área 2 × 2; à distância, 16 quadrados *(proposta)*.
+**Os ataques vêm da arma.** Os Rótulos `Cortante`, `Perfurante`, `Esmagadora` e `Disparo` dizem quais ela permite, e uma arma pode ter mais de um: a espada corta e perfura. Sem arma, o personagem esmaga com as mãos. O alcance e a área de cada arma estão em `data/items/weapons.json` *(propostas)*.
 
 **Ação Extra** (Pedro, 17/12/2026): uma vez por rodada, uma Magia marcada nos dados pode ser lançada como **Ação Extra**, além das duas do turno. Assim dá para lançar a Magia e depois agir com ela em efeito. Cada Forma diz nos dados se serve (§14).
 

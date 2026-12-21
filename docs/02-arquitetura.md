@@ -43,19 +43,19 @@ sequenceDiagram
   participant D as domain.combat
   participant V as Animador de eventos
   J->>C: escolhe Cortar + Espadachim no alvo
-  C->>D: preview(estado, comando)
+  C->>D: battle.preview(order)
   D-->>C: chance, Poder, tags que reagem
   J->>C: confirma
-  C->>D: apply(estado, comando, rng)
-  D-->>C: novo estado + lista de eventos
+  C->>D: battle.perform(order)
+  D-->>C: estado mudado + eventos novos em battle.log
   C->>V: anima os eventos em ordem
 ```
 
-- **Comando**: o que alguém quer fazer (`UseAction`, `MoveTo`, `EndTurn`). É um objeto simples, e a IA dos inimigos usa os mesmos comandos do jogador.
-- **Evento**: o que aconteceu (`ConditionApplied`, `LimitReached`, `ActorMoved`). A cena só anima eventos e **nunca calcula regra**.
-- `preview` e `apply` usam a mesma função de cálculo, então a prévia nunca mente.
+- **Ordem** (`Order`): o que alguém quer fazer: a ação, o alvo ou o canto da área, e o que mais ela pedir. A IA dos inimigos usa as mesmas ordens do jogador (`domain/combat_ai.py`).
+- **Evento** (`Event`): o que aconteceu (`roll`, `reaction`, `condition`, `move`, `down`…). A cena só anima eventos e **nunca calcula regra**.
+- `preview` e `perform` usam a mesma função de cálculo, então a prévia nunca mente.
 
-- **Reação**: `apply` de um ataque pode devolver `AwaitingReaction` em vez do resultado. A cena mostra o painel, faz o teste de tempo e manda o comando `React(reação, acerto)`. O domínio recebe só o grau do acerto (`perfect`, `good`, `miss`, `off`), nunca segundos: continua puro e testável ([ADR-0014](decisoes.md#adr-0014)).
+- **Reação**: uma ordem pode parar em `battle.pending` (`Pending`), quando um personagem do jogador precisa reagir. A cena mostra o painel, faz o teste de tempo e chama `battle.respond(Reply(reação, acerto))`. O domínio recebe só o grau do acerto (`center`, `band`, `miss`, `off`), nunca segundos: continua puro e testável ([ADR-0014](decisoes.md#adr-0014)).
 
 Esse formato também deixa aberta a porta para replays e multiplayer ([ADR-0007](decisoes.md#adr-0007)).
 

@@ -58,7 +58,7 @@ zehenya-chronicles/
 | Motor | Conversão tela ↔ mapa em cada andar e zoom, cache de assets | `tests/engine` |
 | Smoke | Abre o jogo sem janela, envia ações e percorre uma jornada | `tests/smoke` |
 | Mundo | 200 mundos de 1 ano: grupos não se extinguem, caravanas chegam, mesma semente dá o mesmo mundo | `tools/simulate_world.py` |
-| Balanceamento | Simulador joga milhares de combates e compara com as metas do `docs/06` | `tools/simulate_combat.py` |
+| Balanceamento | Simulador joga centenas de lutas por caso e compara com as metas do `docs/09` | `tools/simulate_combat.py` |
 
 Sem meta de cobertura. **Risco decide**: domínio e saves têm testes fortes; telas têm o smoke e a conferência visual.
 
