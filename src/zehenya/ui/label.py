@@ -17,6 +17,10 @@ class Label:
         self.set(text, color)
 
     @property
+    def text(self) -> str:
+        return self._text
+
+    @property
     def size(self) -> tuple[int, int]:
         """Largura e altura do texto. (0, 0) se ele estiver vazio."""
         return self._image.size if self._image else (0, 0)
