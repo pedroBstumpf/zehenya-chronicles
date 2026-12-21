@@ -24,6 +24,7 @@ from zehenya.domain.characters import (
     Theme,
     Trait,
 )
+from zehenya.domain.hands import BAR_SLOTS, HANDS, HELD, Hand, Kind, Place, held, to_bar, to_hand
 from zehenya.domain.items import ItemDef, Slot
 from zehenya.domain.magic import FormDef, School
 from zehenya.domain.rng import Rng
@@ -42,6 +43,7 @@ class CreationBook:
     backgrounds: Mapping[str, BackgroundDef]
     items: Mapping[str, ItemDef]
     forms: Mapping[str, FormDef]
+    kinds: Mapping[str, Kind]
 
     def kits(self) -> tuple[str, ...]:
         return tuple(item.id for item in self.items.values() if item.kit)
@@ -324,19 +326,40 @@ def suggested(draft: Draft, book: CreationBook) -> frozenset[str]:
 
 
 def backpack(draft: Draft, book: CreationBook) -> tuple[Carried, ...]:
-    """A mochila inicial: os itens escolhidos, o Kit e os do Background. O primeiro de
-    cada espaço já vem equipado."""
+    """A mochila inicial: os itens escolhidos, o Kit e os do Background. A primeira arma
+    vai para a mão direita e o escudo para a esquerda; a primeira armadura e o primeiro
+    amuleto, para o corpo; o resto que se usa na luta, para a barra rápida (docs/06 §7)."""
     kit = (draft.kit,) if draft.kit else ()
     extra = tuple(i for pick in draft.backgrounds for i in book.backgrounds[pick.id].items)
     worn: set[Slot] = set()
     carried: list[Carried] = []
+    places: list[Place] = []
+    kinds: list[Kind] = []
     for item_id in (*draft.items, *kit, *extra):
-        item = book.items[item_id]
-        equipped = item.slot is not None and item.slot not in worn
-        if equipped and item.slot is not None:
+        item, kind = book.items[item_id], book.kinds[item_id]
+        index = len(carried)
+        carried.append(Carried(item=item_id, uses=item.uses))
+        places.append(Place())
+        kinds.append(kind)
+        if kind in HELD:
+            hand: Hand = "left" if kind == "shield" else "right"
+            wanted = HANDS if kind == "two" else (hand,)
+            if all(held(places, kinds, h) is None for h in wanted):
+                places = list(to_hand(places, kinds, index, hand))
+                continue
+        if kind != "none":
+            taken = {p.bar for p in places}
+            free = next((s for s in range(BAR_SLOTS) if s not in taken), None)
+            if free is not None:
+                places = list(to_bar(places, kinds, index, free))
+            continue
+        if item.slot is not None and item.slot not in worn:
             worn.add(item.slot)
-        carried.append(Carried(item=item_id, uses=item.uses, equipped=equipped))
-    return tuple(carried)
+            carried[index] = carried[index].model_copy(update={"equipped": True})
+    return tuple(
+        c.model_copy(update={"hand": p.hand, "bar": p.bar})
+        for c, p in zip(carried, places, strict=True)
+    )
 
 
 # --- Fim ------------------------------------------------------------------------------

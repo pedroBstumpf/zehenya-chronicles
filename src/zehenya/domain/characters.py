@@ -7,12 +7,13 @@ da criação de `rules/characters.json`: três Temas de três Aspectos, os ponto
 nada acima do Nível 4, um Defeito por Tema e três Backgrounds.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Annotated, Literal, Self, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from zehenya.domain.aspects import Applies, Support
+from zehenya.domain.hands import BAR_SLOTS, HELD, Hand, Kind, Place, held, to_bar, to_hand
 from zehenya.domain.items import ItemDef
 from zehenya.domain.labels import Condition, Definition, Entry, LimitName
 from zehenya.domain.magic import School
@@ -231,11 +232,25 @@ class BackgroundPick(_State):
 
 
 class Carried(_State):
-    """Um item na mochila. `uses`: o que resta, nos Kits. `equipped`: ocupa o espaço."""
+    """Um item na mochila. `uses`: o que resta, nos Kits. `equipped`: a armadura ou o
+    amuleto em uso. `hand`: a arma ou o escudo numa mão; `bar`: o espaço da barra rápida
+    (docs/06 §7). Um item fica num lugar só."""
 
     item: str
     uses: int | None = None
     equipped: bool = False
+    hand: Hand | None = None
+    bar: Annotated[int, Field(ge=0, lt=BAR_SLOTS)] | None = None
+
+    @model_validator(mode="after")
+    def _one_place(self) -> Self:
+        if sum((self.equipped, self.hand is not None, self.bar is not None)) > 1:
+            raise ValueError("um item fica num lugar só: em uso, numa mão ou na barra")
+        return self
+
+    @property
+    def place(self) -> Place:
+        return Place(self.hand, self.bar)
 
 
 class Lasting(_State):
@@ -296,10 +311,16 @@ class Character(_State):
         return (*(theme.flaw for theme in self.themes), *self.age_flaws, *voluntary)
 
 
-def equip(character: Character, index: int, items: Mapping[str, ItemDef]) -> Character:
-    """Põe ou tira o item `index` da mochila do espaço dele (docs/06 §7). Um item por
-    espaço: o que estava lá sai. Item sem espaço, como a poção, fica como está."""
+def equip(
+    character: Character, index: int, items: Mapping[str, ItemDef], kinds: Mapping[str, Kind]
+) -> Character:
+    """Põe ou tira o item `index` do lugar de costume (docs/06 §7): a arma na mão direita,
+    o escudo na esquerda, a armadura e o amuleto no espaço deles, um por espaço. Item sem
+    lugar, como a poção, fica como está."""
     chosen = character.items[index]
+    kind = kinds[chosen.item]
+    if kind in HELD:
+        return hold(character, index, "left" if kind == "shield" else "right", kinds)
     slot = items[chosen.item].slot
     if slot is None:
         return character
@@ -315,14 +336,58 @@ def equip(character: Character, index: int, items: Mapping[str, ItemDef]) -> Cha
     return character.model_copy(update={"items": carried})
 
 
+def hold(character: Character, index: int, hand: Hand, kinds: Mapping[str, Kind]) -> Character:
+    """Põe a arma ou o escudo na mão, ou tira, se já está nela (`hands.to_hand`)."""
+    found = to_hand(_places(character), _kinds(character, kinds), index, hand)
+    return _placed(character, found)
+
+
+def put_in_bar(character: Character, index: int, slot: int, kinds: Mapping[str, Kind]) -> Character:
+    """Põe o item no espaço da barra rápida, ou tira, se já está nele (`hands.to_bar`)."""
+    found = to_bar(_places(character), _kinds(character, kinds), index, slot)
+    return _placed(character, found)
+
+
+def settle_hands(character: Character, kinds: Mapping[str, Kind]) -> Character:
+    """A ficha de um save de antes das mãos (formato 3): a arma e o escudo equipados vão
+    para a mão de costume, se ela estiver livre."""
+    for index, carried in enumerate(character.items):
+        if carried.equipped and kinds[carried.item] in HELD:
+            items = list(character.items)
+            items[index] = carried.model_copy(update={"equipped": False})
+            unequipped = character.model_copy(update={"items": tuple(items)})
+            hand: Hand = "left" if kinds[carried.item] == "shield" else "right"
+            busy = held(_places(unequipped), _kinds(unequipped, kinds), hand) is not None
+            character = unequipped if busy else hold(unequipped, index, hand, kinds)
+    return character
+
+
 def give(giver: Character, index: int, receiver: Character) -> tuple[Character, Character]:
-    """ "Dar para" (docs/06 §7): o item sai da mochila de um, desequipado, e entra na do outro."""
-    moved = giver.items[index].model_copy(update={"equipped": False})
+    """ "Dar para" (docs/06 §7): o item sai da mochila de um, fora de uso, e entra na do outro."""
+    moved = giver.items[index].model_copy(update={"equipped": False, "hand": None, "bar": None})
     kept = giver.items[:index] + giver.items[index + 1 :]
     return (
         giver.model_copy(update={"items": kept}),
         receiver.model_copy(update={"items": (*receiver.items, moved)}),
     )
+
+
+def _places(character: Character) -> list[Place]:
+    return [carried.place for carried in character.items]
+
+
+def _kinds(character: Character, kinds: Mapping[str, Kind]) -> list[Kind]:
+    return [kinds[carried.item] for carried in character.items]
+
+
+def _placed(character: Character, places: Sequence[Place]) -> Character:
+    items = tuple(
+        carried
+        if carried.place == place
+        else carried.model_copy(update={"hand": place.hand, "bar": place.bar, "equipped": False})
+        for carried, place in zip(character.items, places, strict=True)
+    )
+    return character.model_copy(update={"items": items})
 
 
 def problems(

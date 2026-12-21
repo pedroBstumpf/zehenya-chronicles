@@ -7,7 +7,8 @@ from datetime import datetime
 
 from zehenya.content.loader import ContentRepository, starting_party
 from zehenya.content.saves import AUTO, FORMAT_VERSION, SaveFile, SaveRepository, game_version
-from zehenya.domain.characters import Character
+from zehenya.domain.characters import Character, settle_hands
+from zehenya.domain.hands import item_kinds
 from zehenya.domain.rng import Rng
 from zehenya.domain.state import GameState
 from zehenya.engine.input import InputMap
@@ -75,6 +76,9 @@ class GameContext:
         if location is None:
             raise ValueError("save sem lugar")  # quem chama confere com `playable`
         self.state, self.play_seconds = save.state, save.play_seconds
+        kinds = item_kinds(self.content.items, self.content.weapons)
+        party = tuple(settle_hands(member, kinds) for member in self.state.party)
+        self.state = self.state.model_copy(update={"party": party})
         self.ensure_party()
         self.rngs = {name: Rng.from_state(state) for name, state in save.rng.items()}
         self.scenes.reset("exploration", self.content.maps[location.map])

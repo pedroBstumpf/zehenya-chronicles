@@ -26,7 +26,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationErro
 from zehenya.domain.rng import RngState
 from zehenya.domain.state import GameState
 
-FORMAT_VERSION = 3
+FORMAT_VERSION = 4
 # Bem acima de um jogo inteiro (dezenas de mapas com memória da névoa, ~1 MB).
 MAX_BYTES = 16 * 1024 * 1024
 AUTO = "auto"
@@ -49,7 +49,14 @@ def _v2_to_v3(raw: dict[str, Any]) -> dict[str, Any]:
     return dict(raw)
 
 
-MIGRATIONS: dict[int, Migration] = {1: _v1_to_v2, 2: _v2_to_v3}
+def _v3_to_v4(raw: dict[str, Any]) -> dict[str, Any]:
+    """O formato 4 guarda a mão e o espaço da barra de cada item (F2-03c). Sem o conteúdo,
+    a migração não sabe o que é arma: o save passa como está, e ao abrir a arma e o escudo
+    equipados vão para as mãos (`characters.settle_hands`, no `GameContext.load`)."""
+    return dict(raw)
+
+
+MIGRATIONS: dict[int, Migration] = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4}
 """`MIGRATIONS[n]` leva um save do formato n ao n + 1."""
 
 Problem = Literal["save_corrupted", "save_newer"]

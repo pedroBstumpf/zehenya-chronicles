@@ -89,7 +89,7 @@
       "items": [
         {
           "item": "sharp_sword",
-          "equipped": true
+          "hand": "right"
         },
         {
           "item": "leather_armor",
@@ -97,14 +97,16 @@
         },
         {
           "item": "shield",
-          "equipped": true
+          "hand": "left"
         },
         {
-          "item": "healing_potion"
+          "item": "healing_potion",
+          "bar": 0
         },
         {
           "item": "healer_kit",
-          "uses": 5
+          "uses": 5,
+          "bar": 1
         }
       ]
     },
@@ -196,20 +198,23 @@
       "items": [
         {
           "item": "spear",
-          "equipped": true
+          "hand": "right"
         },
         {
-          "item": "bow"
+          "item": "bow",
+          "bar": 0
         },
         {
           "item": "leather_armor",
           "equipped": true
         },
         {
-          "item": "throwing_knife"
+          "item": "throwing_knife",
+          "bar": 1
         },
         {
-          "item": "snare"
+          "item": "snare",
+          "bar": 2
         },
         {
           "item": "hunter_kit",
@@ -305,17 +310,20 @@
       "items": [
         {
           "item": "dagger",
-          "equipped": true
+          "hand": "right"
         },
         {
-          "item": "fire_bomb"
+          "item": "fire_bomb",
+          "bar": 0
         },
         {
           "item": "herbalist_kit",
-          "uses": 5
+          "uses": 5,
+          "bar": 1
         },
         {
-          "item": "healing_potion"
+          "item": "healing_potion",
+          "bar": 2
         }
       ],
       "forms": [

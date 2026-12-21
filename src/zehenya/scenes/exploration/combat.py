@@ -519,16 +519,16 @@ class CombatMode:
             name = text(action.name_key)
             match action.kind:
                 case "attack":
-                    weapon = book.weapons[fighter.weapon.id]
+                    weapon = book.weapons[self.battle.wielded(fighter.id).id]
                     if action.attack in weapon.attacks:
                         order = Order(action.id)
                         found.append(Choice(action.id, name, order, "area", weapon.area))
                 case "swap_weapon":
-                    for index, held in enumerate(fighter.weapons):
-                        if index != fighter.equipped:
-                            weapon_name = text(book.weapons[held.id].name_key)
-                            label = text("combat.swap").format(weapon=weapon_name)
-                            order = Order(action.id, weapon=index)
+                    for index, stock in enumerate(fighter.bag):
+                        item = book.items[stock.item]
+                        if stock.bar is not None and (item.weapon or item.slot == "shield"):
+                            label = text("combat.swap").format(weapon=text(item.name_key))
+                            order = Order(action.id, item=index)
                             found.append(Choice(f"swap.{index}", label, order, "none"))
                 case "cast" if self._form is None:
                     # Primeiro a Forma; Esc volta a ela depois de abrir os Métodos.
@@ -686,7 +686,7 @@ class CombatMode:
         pending = battle.pending
         if pending is None:
             return
-        rows = battle.reaction_rows()
+        rows = [row for row in battle.reaction_rows() if row.hand != "left"]
         options = [
             ReactionOption(
                 row.kind,
@@ -696,7 +696,7 @@ class CombatMode:
             for n, row in enumerate(rows, start=1)
         ]
         kinds = [row.kind for row in rows]
-        wanted = self._last_reaction if self._last_reaction in kinds else battle.suggest()
+        wanted = self._last_reaction if self._last_reaction in kinds else battle.suggest().kind
         title = text("combat.reaction.title").format(
             name=self._names.get(pending.target, pending.target),
             attacker=self._names.get(pending.attacker, pending.attacker),
@@ -909,7 +909,7 @@ class CombatMode:
             fighter.id,
             group,
             self._form,
-            fighter.equipped,
+            tuple(s.place for s in fighter.bag),
             fighter.actions,
             fighter.moving,
             len(battle.log),

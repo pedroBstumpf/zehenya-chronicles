@@ -66,7 +66,7 @@ def test_a_hit_shows_the_dice_and_the_condition_that_stays() -> None:
 
 def test_a_potion_shows_what_it_treated() -> None:
     hero = fighter("a", (0, 2, 2), conditions=(Condition("cut", 6),))
-    hero.bag = [Stock("healing_potion")]
+    hero.bag = [Stock("healing_potion", bar=0)]
     fight = battle(hero, foe("x", (0, 15, 8)), rng=FixedRng())
     shown = animator(fight)
     fight.begin("a")

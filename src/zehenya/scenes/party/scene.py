@@ -14,6 +14,7 @@ from typing import get_args
 from zehenya.domain.characters import Character, equip, give
 from zehenya.domain.conditions import LimitBar as BarState
 from zehenya.domain.conditions import limit_bar
+from zehenya.domain.hands import item_kinds
 from zehenya.domain.labels import LimitName
 from zehenya.engine.canvas import Canvas
 from zehenya.engine.input import POINT, Action
@@ -283,7 +284,8 @@ class PartyScene:
             return
         if self._items.handle(action) is not None:
             content = self._context.content
-            self._set(self.member, equip(self.character, self._items.focus, content.items))
+            kinds = item_kinds(content.items, content.weapons)
+            self._set(self.member, equip(self.character, self._items.focus, content.items, kinds))
         self._show_card()
 
     def _open_give(self) -> None:

@@ -7,7 +7,19 @@ import pytest
 from pydantic import ValidationError
 
 from zehenya.content.loader import ContentRepository, character_rules, load, starting_party
-from zehenya.domain.characters import Character, Check, Trait, problems
+from zehenya.domain.characters import (
+    Carried,
+    Character,
+    Check,
+    Trait,
+    equip,
+    give,
+    hold,
+    problems,
+    put_in_bar,
+    settle_hands,
+)
+from zehenya.domain.hands import Kind, item_kinds
 from zehenya.domain.items import ItemDef
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -127,3 +139,74 @@ def test_an_item_card_boosts_and_helps_by_its_labels() -> None:
 def test_a_weapon_item_names_its_weapon() -> None:
     with pytest.raises(ValidationError):
         ItemDef.model_validate({"id": "x", "name_key": "k", "text_key": "t", "slot": "weapon"})
+
+
+def kinds() -> dict[str, Kind]:
+    data = content()
+    return item_kinds(data.items, data.weapons)
+
+
+def test_enter_puts_the_weapon_in_the_right_hand_and_the_shield_in_the_left() -> None:
+    bare = hero().model_copy(update={"items": tuple(Carried(item=c.item) for c in hero().items)})
+    sword = next(i for i, c in enumerate(bare.items) if c.item == "sharp_sword")
+    shield = next(i for i, c in enumerate(bare.items) if c.item == "shield")
+
+    armed = equip(equip(bare, sword, content().items, kinds()), shield, content().items, kinds())
+
+    assert armed.items[sword].hand == "right"
+    assert armed.items[shield].hand == "left"
+    assert equip(armed, sword, content().items, kinds()).items[sword].hand is None
+
+
+def test_a_bow_in_hand_takes_the_shield_off() -> None:
+    character = hero().model_copy(update={"items": (*hero().items, Carried(item="bow"))})
+    bow = len(character.items) - 1
+
+    archer = hold(character, bow, "right", kinds())
+
+    assert [c.item for c in archer.items if c.hand] == ["bow"]
+
+
+def test_the_bar_holds_the_potion_and_leaves_the_armor_out() -> None:
+    character = hero()
+    armor = next(i for i, c in enumerate(character.items) if c.item == "leather_armor")
+    sword = next(i for i, c in enumerate(character.items) if c.item == "sharp_sword")
+
+    assert put_in_bar(character, armor, 3, kinds()) == character
+    moved = put_in_bar(character, sword, 3, kinds())
+    assert (moved.items[sword].hand, moved.items[sword].bar) == (None, 3)
+
+
+def test_an_item_stays_in_one_place() -> None:
+    with pytest.raises(ValidationError):
+        Carried(item="sword", hand="right", bar=0)
+
+
+def test_an_old_save_puts_the_equipped_weapon_and_shield_in_the_hands() -> None:
+    old = hero().model_copy(
+        update={
+            "items": (
+                Carried(item="sharp_sword", equipped=True),
+                Carried(item="leather_armor", equipped=True),
+                Carried(item="shield", equipped=True),
+            )
+        }
+    )
+
+    settled = settle_hands(old, kinds())
+
+    assert [(c.item, c.hand, c.equipped) for c in settled.items] == [
+        ("sharp_sword", "right", False),
+        ("leather_armor", None, True),
+        ("shield", "left", False),
+    ]
+
+
+def test_giving_takes_the_item_out_of_the_hand_and_the_bar() -> None:
+    first, second = hero(), hero().model_copy(update={"id": "other", "items": ()})
+
+    giver, receiver = give(first, 0, second)
+
+    assert first.items[0].hand == "right"
+    assert receiver.items[-1] == Carried(item=first.items[0].item)
+    assert len(giver.items) == len(first.items) - 1

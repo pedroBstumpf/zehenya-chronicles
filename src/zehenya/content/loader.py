@@ -28,6 +28,7 @@ from zehenya.domain.combinations import ApplyCondition, Burst, Combination, Remo
 from zehenya.domain.creation import CreationBook
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.encounters import EncounterDef
+from zehenya.domain.hands import item_kinds
 from zehenya.domain.items import ItemDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
 from zehenya.domain.magic import FormDef, MagicRules
@@ -172,6 +173,7 @@ def creation_book(content: ContentRepository) -> CreationBook:
         backgrounds=content.backgrounds,
         items=content.items,
         forms=content.forms,
+        kinds=item_kinds(content.items, content.weapons),
     )
 
 
