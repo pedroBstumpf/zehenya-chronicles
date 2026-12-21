@@ -98,6 +98,24 @@
       ],
       "range": 2,
       "area": 2
+    },
+    {
+      "id": "crossbow",
+      "name_key": "weapon.crossbow.name",
+      "attacks": [
+        "shoot"
+      ],
+      "range": 12,
+      "area": 1
+    },
+    {
+      "id": "whip",
+      "name_key": "weapon.whip.name",
+      "attacks": [
+        "slash"
+      ],
+      "range": 3,
+      "area": 2
     }
   ]
 }

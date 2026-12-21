@@ -1,0 +1,333 @@
+"""Personagens: Aspectos, Defeitos e Backgrounds em dados, a ficha e a criação
+(docs/06 §3, §12).
+
+As definições vêm de `data/aspects/` e `data/backgrounds/`; a ficha (`Character`) vai
+para o save e guarda só ids e o que muda. `problems` confere uma ficha nova pelas regras
+da criação de `rules/characters.json`: três Temas de três Aspectos, os pontos da Idade,
+nada acima do Nível 4, um Defeito por Tema e três Backgrounds.
+"""
+
+from collections.abc import Mapping
+from typing import Annotated, Literal, Self, get_args
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from zehenya.domain.aspects import Applies, Support
+from zehenya.domain.labels import Condition, Definition, Entry, LimitName
+from zehenya.domain.magic import School
+
+Archetype = Literal[
+    "warrior",
+    "thief",
+    "hunter",
+    "druid",
+    "cleric",
+    "mage",
+    "sorcerer",
+    "monk",
+    "adventurer",
+    "schools",
+]
+Age = Literal["child", "young", "adult", "old", "venerable", "ancestral"]
+Level = Annotated[int, Field(ge=1, le=12)]
+
+
+class AspectDef(Entry):
+    """Um Aspecto de `data/aspects/` (docs/07, "Aspecto").
+
+    `supports`: onde soma. `applies` e `adds`: o que acrescenta quando o Poder se divide
+    (docs/06 §2). `school`: é uma Escola de Magia, e o Nível dela é o da Escola.
+    """
+
+    archetype: Archetype
+    name_key: str
+    text_key: str
+    magic: bool = False
+    school: School | None = None
+    supports: tuple[Support, ...] = ()
+    applies: tuple[Applies, ...] = ()
+    adds: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not self.supports and self.school is None:
+            raise ValueError("supports: ao menos uma situação, fora as Escolas")
+        if self.school is not None and not self.magic:
+            raise ValueError("school: Escola é sempre mágica")
+        return self
+
+
+# O que cada tipo de conferência precisa ter, além do `type`.
+CheckType = Literal[
+    "attacking",
+    "target_has_tag",
+    "target_larger",
+    "target_smaller",
+    "target_boss",
+    "target_hurt",
+    "target_not_last_attacker",
+    "target_beyond",
+    "target_adjacent",
+    "ally_adjacent",
+    "no_ally_within",
+    "enemies_within",
+    "body_below_half",
+    "bars_full",
+    "repeated_action",
+    "moved",
+    "still",
+    "round_at_most",
+    "round_at_least",
+    "magic_used",
+    "threat_to_mind",
+    "wears_tag",
+    "unarmed",
+    "has_condition",
+    "self_has_tag",
+    "fire_within",
+    "near_ledge",
+    "period",
+]
+_NEEDS: dict[str, str] = {
+    "target_has_tag": "tags",
+    "target_beyond": "squares",
+    "no_ally_within": "squares",
+    "enemies_within": "squares",
+    "round_at_most": "round",
+    "round_at_least": "round",
+    "wears_tag": "tags",
+    "has_condition": "conditions",
+    "self_has_tag": "tags",
+    "fire_within": "squares",
+    "period": "period",
+}
+# Conferências de sistemas que ainda não existem, com o texto do motivo. O Defeito que
+# usa uma delas fica apagado na criação até o sistema chegar.
+WAITING: dict[str, str] = {"period": "character.waits_clock"}
+
+
+class Check(Definition):
+    """Uma conferência do momento da rolagem, lida pelo combate (`Battle`).
+
+    "Atrapalha contra feras" é `target_has_tag` com `beast`; "atacando a mais de 8
+    quadrados", `attacking` e `target_beyond` com 8. O alvo é quem está do outro lado:
+    na Reação, quem ataca.
+    """
+
+    type: CheckType
+    tags: tuple[str, ...] = ()
+    squares: Annotated[int, Field(ge=0)] = 0
+    count: Annotated[int, Field(ge=0)] = 0
+    round: Annotated[int, Field(ge=0)] = 0
+    conditions: tuple[str, ...] = ()
+    period: str | None = None
+
+    @model_validator(mode="after")
+    def _has_what_it_needs(self) -> Self:
+        needed = _NEEDS.get(self.type)
+        if needed is not None and not getattr(self, needed):
+            raise ValueError(f"{needed}: o tipo {self.type} precisa dele")
+        if self.type == "enemies_within" and not self.count:
+            raise ValueError("count: o tipo enemies_within precisa dele")
+        return self
+
+
+class FlawDef(Entry):
+    """Um Defeito de `data/aspects/flaws.json`: subtrai o Nível quando todas as
+    conferências de `when` valem (docs/06 §3). `voluntary` falso: não serve de Defeito
+    voluntário, porque depende demais de quem o escolhe (docs/12)."""
+
+    name_key: str
+    text_key: str
+    when: tuple[Check, ...] = Field(min_length=1)
+    voluntary: bool = True
+
+    @property
+    def waiting_key(self) -> str | None:
+        """O motivo de estar apagado, se espera um sistema que ainda não existe."""
+        return next((WAITING[c.type] for c in self.when if c.type in WAITING), None)
+
+
+class BackgroundDef(Entry):
+    """Um Rótulo de Background de `data/backgrounds/` (docs/06 §12): +2 quando combina,
+    os itens e as Pratas com que começa. O resto do que ele dá está no texto."""
+
+    name_key: str
+    text_key: str
+    supports: tuple[Support, ...] = Field(min_length=1)
+    items: tuple[str, ...] = ()
+    silver: Annotated[int, Field(ge=0)] = 0
+
+
+class AgeRules(Definition):
+    points: Annotated[int, Field(ge=0)]
+    flaws: Annotated[int, Field(ge=0)]
+    playable: bool
+
+
+class CharacterRules(Definition):
+    """`data/rules/characters.json`: os números da criação e da ficha (docs/06 §3, §12)."""
+
+    themes: Annotated[int, Field(ge=1)]
+    aspects_per_theme: Annotated[int, Field(ge=1)]
+    creation_max_level: Annotated[int, Field(ge=1, le=6)]
+    theme_flaw_level: Level
+    age_flaw_level: Level
+    voluntary_max_level: Level
+    backgrounds: Annotated[int, Field(ge=0)]
+    background_bonus: Annotated[int, Field(ge=0)]
+    limits: dict[LimitName, Annotated[int, Field(ge=1)]]
+    ages: dict[Age, AgeRules]
+    species: dict[str, tuple[str, ...]]
+
+    @model_validator(mode="after")
+    def _complete(self) -> Self:
+        if set(self.limits) != {"body", "mind", "spirit"}:
+            raise ValueError("limits: precisa de body, mind e spirit")
+        if set(self.ages) != set(get_args(Age)):
+            raise ValueError("ages: precisa de todas as Idades")
+        return self
+
+
+class _State(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Trait(_State):
+    """Um Aspecto ou Defeito na ficha: o id e o Nível."""
+
+    id: str
+    level: Level
+
+
+class Theme(_State):
+    """Um Tema: nome livre, os Aspectos e o Defeito (docs/06 §3). Objetivo e Treinos
+    entram com a F2-04."""
+
+    name: str
+    aspects: tuple[Trait, ...]
+    flaw: Trait
+
+
+class BackgroundPick(_State):
+    """Um Background escolhido, com a frase livre do jogador."""
+
+    id: str
+    note: str = ""
+
+
+class Carried(_State):
+    """Um item na mochila. `uses`: o que resta, nos Kits. `equipped`: ocupa o espaço."""
+
+    item: str
+    uses: int | None = None
+    equipped: bool = False
+
+
+class Lasting(_State):
+    """Uma Condição que fica depois da luta, como um ferimento."""
+
+    definition: str
+    level: Level
+    extra_tags: tuple[str, ...] = ()
+
+    @classmethod
+    def of(cls, condition: Condition) -> "Lasting":
+        return cls(
+            definition=condition.definition,
+            level=condition.level,
+            extra_tags=tuple(sorted(condition.extra_tags)),
+        )
+
+    def condition(self) -> Condition:
+        return Condition(self.definition, self.level, frozenset(self.extra_tags))
+
+
+class Character(_State):
+    """A ficha de um personagem do grupo, no `GameState`.
+
+    `age_flaws`: os Defeitos que a Idade traz; `voluntary`: o Defeito escolhido em troca
+    de pontos. `forms`: o Grimório. `conditions`: o que ficou das lutas.
+    """
+
+    id: str
+    name: str
+    portrait: str
+    age: Age = "adult"
+    species: str = "human"
+    size: Annotated[int, Field(ge=1, le=7)] = 3
+    backgrounds: tuple[BackgroundPick, ...] = ()
+    themes: tuple[Theme, ...] = ()
+    age_flaws: tuple[Trait, ...] = ()
+    voluntary: Trait | None = None
+    limits: dict[LimitName, Annotated[int, Field(ge=1)]]
+    items: tuple[Carried, ...] = ()
+    forms: tuple[str, ...] = ()
+    conditions: tuple[Lasting, ...] = ()
+
+    def aspects(self) -> tuple[Trait, ...]:
+        return tuple(aspect for theme in self.themes for aspect in theme.aspects)
+
+    def flaws(self) -> tuple[Trait, ...]:
+        """Todos os Defeitos: dos Temas, da Idade e o voluntário."""
+        voluntary = (self.voluntary,) if self.voluntary else ()
+        return (*(theme.flaw for theme in self.themes), *self.age_flaws, *voluntary)
+
+
+def problems(
+    character: Character,
+    rules: CharacterRules,
+    aspects: Mapping[str, AspectDef],
+    flaws: Mapping[str, FlawDef],
+    backgrounds: Mapping[str, BackgroundDef],
+) -> list[str]:
+    """O que a ficha nova fere nas regras da criação. Vazia: a ficha vale."""
+    found: list[str] = []
+    age = rules.ages[character.age]
+    if not age.playable:
+        found.append(f"a Idade '{character.age}' é só de NPCs")
+    if len(character.themes) != rules.themes:
+        found.append(f"precisa de {rules.themes} Temas")
+    for theme in character.themes:
+        if len(theme.aspects) != rules.aspects_per_theme:
+            found.append(f"o Tema '{theme.name}' precisa de {rules.aspects_per_theme} Aspectos")
+        if theme.flaw.level != rules.theme_flaw_level:
+            found.append(f"o Defeito de '{theme.name}' começa no Nível {rules.theme_flaw_level}")
+    traits = character.aspects()
+    ids = [trait.id for trait in traits]
+    found += [f"o Aspecto '{i}' não existe" for i in ids if i not in aspects]
+    if len(set(ids)) != len(ids):
+        found.append("um Aspecto se repete")
+    found += [
+        f"'{t.id}' passa do Nível {rules.creation_max_level}"
+        for t in traits
+        if t.level > rules.creation_max_level
+    ]
+    flaw_ids = [trait.id for trait in character.flaws()]
+    found += [f"o Defeito '{i}' não existe" for i in flaw_ids if i not in flaws]
+    if len(set(flaw_ids)) != len(flaw_ids):
+        found.append("um Defeito se repete")
+    if len(character.age_flaws) != age.flaws:
+        found.append(f"a Idade traz {age.flaws} Defeito(s)")
+    found += [
+        f"o Defeito da Idade '{t.id}' começa no Nível {rules.age_flaw_level}"
+        for t in character.age_flaws
+        if t.level != rules.age_flaw_level
+    ]
+    extra = 0
+    voluntary = character.voluntary
+    if voluntary is not None:
+        extra = voluntary.level
+        if voluntary.level > rules.voluntary_max_level:
+            found.append(f"o Defeito voluntário vai até o Nível {rules.voluntary_max_level}")
+        definition = flaws.get(voluntary.id)
+        if definition is not None and not definition.voluntary:
+            found.append(f"'{voluntary.id}' não serve de Defeito voluntário")
+    spent = sum(trait.level - 1 for trait in traits)
+    if spent != age.points + extra:
+        found.append(f"usou {spent} pontos de {age.points + extra}")
+    picks = [pick.id for pick in character.backgrounds]
+    if len(picks) != rules.backgrounds or len(set(picks)) != len(picks):
+        found.append(f"precisa de {rules.backgrounds} Backgrounds diferentes")
+    found += [f"o Background '{i}' não existe" for i in picks if i not in backgrounds]
+    return found

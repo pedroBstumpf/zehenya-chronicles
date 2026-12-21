@@ -170,6 +170,155 @@
         "perceive",
         "magic"
       ]
+    },
+    {
+      "id": "beast",
+      "name_key": "tag.beast.name"
+    },
+    {
+      "id": "person",
+      "name_key": "tag.person.name"
+    },
+    {
+      "id": "soldier",
+      "name_key": "tag.soldier.name"
+    },
+    {
+      "id": "noble",
+      "name_key": "tag.noble.name"
+    },
+    {
+      "id": "forest",
+      "name_key": "tag.forest.name"
+    },
+    {
+      "id": "cave",
+      "name_key": "tag.cave.name"
+    },
+    {
+      "id": "dark",
+      "name_key": "tag.dark.name"
+    },
+    {
+      "id": "night",
+      "name_key": "tag.night.name"
+    },
+    {
+      "id": "crowd",
+      "name_key": "tag.crowd.name"
+    },
+    {
+      "id": "tavern",
+      "name_key": "tag.tavern.name"
+    },
+    {
+      "id": "thrown",
+      "name_key": "tag.thrown.name"
+    },
+    {
+      "id": "bomb",
+      "name_key": "tag.bomb.name"
+    },
+    {
+      "id": "kit",
+      "name_key": "tag.kit.name"
+    },
+    {
+      "id": "improvised",
+      "name_key": "tag.improvised.name"
+    },
+    {
+      "id": "challenge",
+      "name_key": "tag.challenge.name"
+    },
+    {
+      "id": "travel",
+      "name_key": "tag.travel.name"
+    },
+    {
+      "id": "mind",
+      "name_key": "tag.mind.name"
+    },
+    {
+      "id": "wooden",
+      "name_key": "tag.wooden.name"
+    },
+    {
+      "id": "document",
+      "name_key": "tag.document.name"
+    },
+    {
+      "id": "plant",
+      "name_key": "tag.plant.name"
+    },
+    {
+      "id": "heal",
+      "name_key": "tag.heal.name"
+    },
+    {
+      "id": "barrier",
+      "name_key": "tag.barrier.name"
+    },
+    {
+      "id": "telekinesis",
+      "name_key": "tag.telekinesis.name"
+    },
+    {
+      "id": "time",
+      "name_key": "tag.time.name"
+    },
+    {
+      "id": "space",
+      "name_key": "tag.space.name"
+    },
+    {
+      "id": "shadow",
+      "name_key": "tag.shadow.name"
+    },
+    {
+      "id": "poison",
+      "name_key": "tag.poison.name"
+    },
+    {
+      "id": "blind",
+      "name_key": "tag.blind.name",
+      "situations": [
+        "strike",
+        "shoot",
+        "perceive",
+        "dodge"
+      ]
+    },
+    {
+      "id": "fury",
+      "name_key": "tag.fury.name",
+      "situations": [
+        "strike",
+        "shoot"
+      ]
+    },
+    {
+      "id": "exposed",
+      "name_key": "tag.exposed.name",
+      "situations": [
+        "block",
+        "dodge"
+      ]
+    },
+    {
+      "id": "transformed",
+      "name_key": "tag.transformed.name",
+      "situations": [
+        "strike",
+        "walk"
+      ]
+    },
+    {
+      "id": "blessed",
+      "name_key": "tag.blessed.name",
+      "situations": [
+        "resist"
+      ]
     }
   ]
 }

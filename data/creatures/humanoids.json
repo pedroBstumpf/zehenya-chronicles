@@ -35,7 +35,10 @@
         "id": "dagger",
         "level": 2
       },
-      "behavior": "hunter"
+      "behavior": "hunter",
+      "tags": [
+        "person"
+      ]
     },
     {
       "id": "raider",
@@ -72,7 +75,10 @@
         "level": 1
       },
       "behavior": "coward",
-      "armor": 1
+      "armor": 1,
+      "tags": [
+        "person"
+      ]
     },
     {
       "id": "soldier",
@@ -110,7 +116,9 @@
       },
       "behavior": "brute",
       "tags": [
-        "metallic"
+        "metallic",
+        "person",
+        "soldier"
       ],
       "armor": 1
     }

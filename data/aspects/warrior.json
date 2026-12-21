@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "swordsman",
+      "archetype": "warrior",
+      "name_key": "aspect.swordsman.name",
+      "text_key": "aspect.swordsman.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "sword"
+          ]
+        },
+        {
+          "situation": "block",
+          "weapons": [
+            "sword"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "axeman",
+      "archetype": "warrior",
+      "name_key": "aspect.axeman.name",
+      "text_key": "aspect.axeman.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "axe"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spearman",
+      "archetype": "warrior",
+      "name_key": "aspect.spearman.name",
+      "text_key": "aspect.spearman.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "spear"
+          ]
+        },
+        {
+          "situation": "dodge",
+          "weapons": [
+            "spear"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shieldbearer",
+      "archetype": "warrior",
+      "name_key": "aspect.shieldbearer.name",
+      "text_key": "aspect.shieldbearer.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "worn": [
+            "shield"
+          ]
+        },
+        {
+          "situation": "block",
+          "worn": [
+            "shield"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "armored",
+      "archetype": "warrior",
+      "name_key": "aspect.armored.name",
+      "text_key": "aspect.armored.text",
+      "supports": [
+        {
+          "situation": "block",
+          "worn": [
+            "armor"
+          ]
+        },
+        {
+          "situation": "resist",
+          "worn": [
+            "armor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "survivor",
+      "archetype": "warrior",
+      "name_key": "aspect.survivor.name",
+      "text_key": "aspect.survivor.text",
+      "supports": [
+        {
+          "situation": "treat"
+        },
+        {
+          "situation": "perceive"
+        }
+      ]
+    },
+    {
+      "id": "commander",
+      "archetype": "warrior",
+      "name_key": "aspect.commander.name",
+      "text_key": "aspect.commander.text",
+      "supports": [
+        {
+          "situation": "talk"
+        },
+        {
+          "situation": "resist"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "inspired",
+          "to": "allies"
+        }
+      ]
+    },
+    {
+      "id": "choleric",
+      "archetype": "warrior",
+      "name_key": "aspect.choleric.name",
+      "text_key": "aspect.choleric.text",
+      "supports": [
+        {
+          "situation": "strike"
+        },
+        {
+          "situation": "resist"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "furious",
+          "to": "self"
+        },
+        {
+          "condition": "exposed",
+          "to": "self"
+        }
+      ]
+    }
+  ]
+}

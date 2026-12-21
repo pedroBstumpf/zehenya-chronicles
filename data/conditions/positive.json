@@ -43,6 +43,34 @@
         "aiming"
       ],
       "duration": "fades"
+    },
+    {
+      "id": "furious",
+      "name_key": "condition.furious.name",
+      "positive": true,
+      "tags": [
+        "fury"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "transformed",
+      "name_key": "condition.transformed.name",
+      "positive": true,
+      "tags": [
+        "transformed"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "blessed",
+      "name_key": "condition.blessed.name",
+      "positive": true,
+      "limit": "spirit",
+      "tags": [
+        "blessed"
+      ],
+      "duration": "fades"
     }
   ]
 }

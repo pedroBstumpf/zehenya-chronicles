@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "telekinetic",
+      "archetype": "mage",
+      "name_key": "aspect.telekinetic.name",
+      "text_key": "aspect.telekinetic.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "telekinesis"
+          ]
+        },
+        {
+          "situation": "dodge"
+        }
+      ]
+    },
+    {
+      "id": "abjurer",
+      "archetype": "mage",
+      "name_key": "aspect.abjurer.name",
+      "text_key": "aspect.abjurer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "barrier"
+          ]
+        },
+        {
+          "situation": "block"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "protected",
+          "to": "allies"
+        }
+      ]
+    },
+    {
+      "id": "chronomancer",
+      "archetype": "mage",
+      "name_key": "aspect.chronomancer.name",
+      "text_key": "aspect.chronomancer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "time"
+          ]
+        }
+      ],
+      "applies": [
+        {
+          "condition": "hastened",
+          "to": "allies"
+        }
+      ]
+    },
+    {
+      "id": "teleporter",
+      "archetype": "mage",
+      "name_key": "aspect.teleporter.name",
+      "text_key": "aspect.teleporter.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "space"
+          ]
+        },
+        {
+          "situation": "dodge"
+        }
+      ]
+    },
+    {
+      "id": "runist",
+      "archetype": "mage",
+      "name_key": "aspect.runist.name",
+      "text_key": "aspect.runist.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "school": "conjuration"
+        },
+        {
+          "situation": "create"
+        }
+      ]
+    },
+    {
+      "id": "drainer",
+      "archetype": "mage",
+      "name_key": "aspect.drainer.name",
+      "text_key": "aspect.drainer.text",
+      "supports": [
+        {
+          "situation": "magic",
+          "school": "arcanism"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "cursed"
+        }
+      ]
+    },
+    {
+      "id": "scholar",
+      "archetype": "mage",
+      "name_key": "aspect.scholar.name",
+      "text_key": "aspect.scholar.text",
+      "supports": [
+        {
+          "situation": "study"
+        },
+        {
+          "situation": "perceive"
+        }
+      ]
+    }
+  ]
+}

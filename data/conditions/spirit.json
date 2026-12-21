@@ -6,6 +6,12 @@
       "name_key": "condition.drained.name",
       "limit": "spirit",
       "duration": "treat"
+    },
+    {
+      "id": "cursed",
+      "name_key": "condition.cursed.name",
+      "limit": "spirit",
+      "duration": "treat"
     }
   ]
 }

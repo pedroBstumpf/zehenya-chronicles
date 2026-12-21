@@ -13,6 +13,8 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
+from zehenya.domain.aspects import Support
+from zehenya.domain.characters import AspectDef, BackgroundDef, Character, CharacterRules, FlawDef
 from zehenya.domain.combat import CombatBook
 from zehenya.domain.combat_rules import (
     ActionDef,
@@ -25,6 +27,7 @@ from zehenya.domain.combat_rules import (
 from zehenya.domain.combinations import ApplyCondition, Burst, Combination, RemoveCondition
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.encounters import EncounterDef
+from zehenya.domain.items import ItemDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
 from zehenya.domain.magic import FormDef, MagicRules
 from zehenya.domain.maps import MapDef, PropDef
@@ -33,6 +36,7 @@ from zehenya.domain.npcs import NpcDef
 
 SCHEMA = 1
 TEXTS = "text/pt_br.json"
+FLAWS = "aspects/flaws.json"
 DOCUMENT_FOLDERS = ("config", "rules", "ui")
 
 
@@ -61,6 +65,10 @@ class ContentRepository:
     npcs: Mapping[str, NpcDef]
     encounters: Mapping[str, EncounterDef]
     dialogues: Mapping[str, DialogueDef]
+    aspects: Mapping[str, AspectDef]
+    flaws: Mapping[str, FlawDef]
+    backgrounds: Mapping[str, BackgroundDef]
+    items: Mapping[str, ItemDef]
     texts: Mapping[str, str]
     documents: Mapping[str, Any]
 
@@ -84,6 +92,10 @@ class ContentRepository:
             ("npcs", self.npcs.values()),
             ("encounters", self.encounters.values()),
             ("dialogues", self.dialogues.values()),
+            ("aspects", self.aspects.values()),
+            ("flaws", self.flaws.values()),
+            ("backgrounds", self.backgrounds.values()),
+            ("items", self.items.values()),
         ):
             for entry in entries:
                 yield kind, entry
@@ -106,6 +118,10 @@ def load(data: Path) -> ContentRepository:
         npcs=reader.definitions("npcs/*.json", NpcDef),
         encounters=reader.definitions("encounters/*.json", EncounterDef),
         dialogues=reader.definitions("dialogues/*.json", DialogueDef),
+        aspects=reader.definitions("aspects/*.json", AspectDef, skip=FLAWS),
+        flaws=reader.definitions(FLAWS, FlawDef),
+        backgrounds=reader.definitions("backgrounds/*.json", BackgroundDef),
+        items=reader.definitions("items/items.json", ItemDef),
         texts=reader.texts(),
         documents=reader.documents(),
     )
@@ -120,6 +136,7 @@ def load(data: Path) -> ContentRepository:
 def combat_book(content: ContentRepository) -> CombatBook:
     """O que o combate lê, com as regras de `rules/` já validadas."""
     movement = MovementRules.model_validate(content.document("rules/movement"))
+    characters = character_rules(content)
     return CombatBook(
         rules=CombatRules.model_validate(content.document("rules/combat")),
         bosses=BossesRules.model_validate(content.document("rules/bosses")),
@@ -132,7 +149,31 @@ def combat_book(content: ContentRepository) -> CombatBook:
         magic=MagicRules.model_validate(content.document("rules/magic")),
         behaviors=content.behaviors,
         fall_power=movement.fall_power_per_floor,
+        aspects=content.aspects,
+        flaws=content.flaws,
+        backgrounds=content.backgrounds,
+        items=content.items,
+        background_bonus=characters.background_bonus,
+        species=characters.species,
     )
+
+
+def character_rules(content: ContentRepository) -> CharacterRules:
+    return CharacterRules.model_validate(content.document("rules/characters"))
+
+
+def starting_party(content: ContentRepository) -> tuple[tuple[Character, ...], int]:
+    """O grupo do novo jogo e as Pratas dele, de `config/test_party.json`, até a criação de
+    personagem (F2-03b). O nome vem da chave de texto."""
+    raw = content.document("config/test_party")
+    members = tuple(
+        Character.model_validate(
+            {key: value for key, value in member.items() if key != "name_key"}
+            | {"name": content.texts[member["name_key"]]}
+        )
+        for member in raw["members"]
+    )
+    return members, int(raw.get("silver", 0))
 
 
 def text_keys(content: ContentRepository) -> set[str]:
@@ -156,9 +197,14 @@ class _Reader:
         self.problems: list[str] = []
         self._read: set[Path] = set()
 
-    def definitions[M: Entry](self, pattern: str, model: type[M]) -> dict[str, M]:
+    def definitions[M: Entry](
+        self, pattern: str, model: type[M], *, skip: str | None = None
+    ) -> dict[str, M]:
+        """`skip`: um arquivo da pasta que tem outro leitor, como o `flaws.json`."""
         result: dict[str, M] = {}
         for path in sorted(self.data.glob(pattern)):
+            if skip is not None and self._name(path) == skip:
+                continue
             raw = self._json(path)
             if raw is None:
                 continue
@@ -249,7 +295,37 @@ def _missing_ids(content: ContentRepository) -> list[str]:
         tags: tuple[str | None, ...] = ()
         conditions: tuple[str, ...] = ()
         props: tuple[str, ...] = ()
-        if isinstance(entry, ConditionDef):
+        if isinstance(entry, AspectDef):
+            tags = (
+                *_support_tags(entry.supports),
+                *entry.adds,
+                *(t for a in entry.applies for t in a.only_if),
+            )
+            conditions = tuple(applied.condition for applied in entry.applies)
+            problems += _weapon_problems(f"aspects '{entry.id}'", entry.supports, content)
+        elif isinstance(entry, FlawDef):
+            tags = tuple(t for check in entry.when for t in check.tags)
+            conditions = tuple(c for check in entry.when for c in check.conditions)
+        elif isinstance(entry, BackgroundDef):
+            tags = _support_tags(entry.supports)
+            problems += _weapon_problems(f"backgrounds '{entry.id}'", entry.supports, content)
+            problems += [
+                f"backgrounds '{entry.id}': o item '{i}' não existe"
+                for i in entry.items
+                if i not in content.items
+            ]
+        elif isinstance(entry, ItemDef):
+            tags = (*entry.tags, *(t for label in entry.labels for t in label.tags))
+            if entry.treats is not None:
+                tags += entry.treats.tags
+            if entry.throw is not None:
+                tags += entry.throw.tags
+                conditions = (entry.throw.condition,)
+            if entry.trap is not None:
+                conditions += (entry.trap.condition,)
+            if entry.weapon is not None and entry.weapon not in content.weapons:
+                problems.append(f"items '{entry.id}': a arma '{entry.weapon}' não existe")
+        elif isinstance(entry, ConditionDef):
             tags = (*entry.tags, *entry.treated_by)
             problems += _opposite_problems(entry, content)
         elif isinstance(entry, ActionDef):
@@ -317,6 +393,18 @@ def _missing_ids(content: ContentRepository) -> list[str]:
     if isinstance(new_game, dict) and new_game.get("map") not in content.maps:
         problems.append(f"config/new_game: o mapa '{new_game.get('map')}' não existe")
     return problems
+
+
+def _support_tags(supports: Sequence[Support]) -> tuple[str, ...]:
+    """As tags que os filtros citam: da ação, de quem está do outro lado e do chão."""
+    return tuple(t for s in supports for t in (*s.tags, *s.targets, *s.places))
+
+
+def _weapon_problems(
+    owner: str, supports: Sequence[Support], content: ContentRepository
+) -> list[str]:
+    weapons = dict.fromkeys(w for s in supports for w in s.weapons)
+    return [f"{owner}: a arma '{w}' não existe" for w in weapons if w not in content.weapons]
 
 
 def _opposite_problems(condition: ConditionDef, content: ContentRepository) -> list[str]:

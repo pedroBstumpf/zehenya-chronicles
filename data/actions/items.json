@@ -6,6 +6,41 @@
       "group": "items",
       "name_key": "action.swap_weapon.name",
       "kind": "swap_weapon"
+    },
+    {
+      "id": "use_item",
+      "group": "items",
+      "name_key": "action.use_item.name",
+      "kind": "use_item",
+      "situation": "treat",
+      "range": 2
+    },
+    {
+      "id": "throw",
+      "group": "items",
+      "name_key": "action.throw.name",
+      "kind": "throw",
+      "situation": "shoot",
+      "tags": [
+        "thrown"
+      ],
+      "range": 8
+    },
+    {
+      "id": "set_trap",
+      "group": "items",
+      "name_key": "action.set_trap.name",
+      "kind": "trap",
+      "situation": "create",
+      "range": 2
+    },
+    {
+      "id": "steal",
+      "group": "items",
+      "name_key": "action.steal.name",
+      "kind": "steal",
+      "situation": "hide",
+      "range": 1
     }
   ]
 }

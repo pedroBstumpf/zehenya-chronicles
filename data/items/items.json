@@ -1,0 +1,387 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "dagger",
+      "name_key": "item.dagger.name",
+      "text_key": "item.dagger.text",
+      "slot": "weapon",
+      "weapon": "dagger",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.slashing.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "sword",
+      "name_key": "item.sword.name",
+      "text_key": "item.sword.text",
+      "slot": "weapon",
+      "weapon": "sword",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.slashing.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "sharp_sword",
+      "name_key": "item.sharp_sword.name",
+      "text_key": "item.sharp_sword.text",
+      "slot": "weapon",
+      "weapon": "sword",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.slashing.name",
+          "level": 1,
+          "mode": "boost"
+        },
+        {
+          "name_key": "label.sharp.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "axe",
+      "name_key": "item.axe.name",
+      "text_key": "item.axe.text",
+      "slot": "weapon",
+      "weapon": "axe",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.slashing.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "mace",
+      "name_key": "item.mace.name",
+      "text_key": "item.mace.text",
+      "slot": "weapon",
+      "weapon": "mace",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.crushing.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "spear",
+      "name_key": "item.spear.name",
+      "text_key": "item.spear.text",
+      "slot": "weapon",
+      "weapon": "spear",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.piercing.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "bow",
+      "name_key": "item.bow.name",
+      "text_key": "item.bow.text",
+      "slot": "weapon",
+      "weapon": "bow",
+      "tags": [
+        "wooden"
+      ],
+      "labels": [
+        {
+          "name_key": "label.shot.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "crossbow",
+      "name_key": "item.crossbow.name",
+      "text_key": "item.crossbow.text",
+      "slot": "weapon",
+      "weapon": "crossbow",
+      "tags": [
+        "wooden"
+      ],
+      "labels": [
+        {
+          "name_key": "label.shot.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "whip",
+      "name_key": "item.whip.name",
+      "text_key": "item.whip.text",
+      "slot": "weapon",
+      "weapon": "whip",
+      "labels": [
+        {
+          "name_key": "label.slashing.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "leather_armor",
+      "name_key": "item.leather_armor.name",
+      "text_key": "item.leather_armor.text",
+      "slot": "armor",
+      "labels": [
+        {
+          "name_key": "label.sturdy.name",
+          "level": 1,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "chain_armor",
+      "name_key": "item.chain_armor.name",
+      "text_key": "item.chain_armor.text",
+      "slot": "armor",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.sturdy.name",
+          "level": 2,
+          "mode": "boost"
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "name_key": "item.shield.name",
+      "text_key": "item.shield.text",
+      "slot": "shield",
+      "tags": [
+        "wooden"
+      ],
+      "labels": [
+        {
+          "name_key": "label.guard.name",
+          "level": 1,
+          "mode": "help",
+          "situations": [
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lucky_charm",
+      "name_key": "item.lucky_charm.name",
+      "text_key": "item.lucky_charm.text",
+      "slot": "amulet",
+      "labels": [
+        {
+          "name_key": "label.lucky.name",
+          "level": 1,
+          "mode": "help",
+          "situations": [
+            "resist"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "healing_potion",
+      "name_key": "item.healing_potion.name",
+      "text_key": "item.healing_potion.text",
+      "labels": [
+        {
+          "name_key": "label.healing.name",
+          "level": 4,
+          "mode": "boost"
+        }
+      ],
+      "treats": {
+        "tags": [
+          "wound"
+        ],
+        "power": 4
+      }
+    },
+    {
+      "id": "healer_kit",
+      "name_key": "item.healer_kit.name",
+      "text_key": "item.healer_kit.text",
+      "uses": 5,
+      "trade": "healer",
+      "tags": [
+        "kit"
+      ],
+      "treats": {
+        "tags": [
+          "wound"
+        ]
+      }
+    },
+    {
+      "id": "herbalist_kit",
+      "name_key": "item.herbalist_kit.name",
+      "text_key": "item.herbalist_kit.text",
+      "uses": 5,
+      "trade": "herbalist",
+      "tags": [
+        "kit"
+      ],
+      "treats": {
+        "tags": [
+          "wound",
+          "poison"
+        ]
+      }
+    },
+    {
+      "id": "adventurer_kit",
+      "name_key": "item.adventurer_kit.name",
+      "text_key": "item.adventurer_kit.text",
+      "uses": 5,
+      "trade": "adventurer",
+      "tags": [
+        "kit"
+      ]
+    },
+    {
+      "id": "hunter_kit",
+      "name_key": "item.hunter_kit.name",
+      "text_key": "item.hunter_kit.text",
+      "uses": 5,
+      "trade": "hunter",
+      "tags": [
+        "kit"
+      ]
+    },
+    {
+      "id": "smith_kit",
+      "name_key": "item.smith_kit.name",
+      "text_key": "item.smith_kit.text",
+      "uses": 5,
+      "trade": "smith",
+      "tags": [
+        "kit",
+        "metallic"
+      ]
+    },
+    {
+      "id": "stone",
+      "name_key": "item.stone.name",
+      "text_key": "item.stone.text",
+      "tags": [
+        "stone"
+      ],
+      "throw": {
+        "condition": "bruise",
+        "tags": [
+          "impact"
+        ]
+      }
+    },
+    {
+      "id": "throwing_knife",
+      "name_key": "item.throwing_knife.name",
+      "text_key": "item.throwing_knife.text",
+      "tags": [
+        "metallic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.piercing.name",
+          "level": 1,
+          "mode": "boost"
+        },
+        {
+          "name_key": "label.returning.name",
+          "level": 1,
+          "mode": "allow"
+        }
+      ],
+      "throw": {
+        "condition": "puncture",
+        "returns": true
+      }
+    },
+    {
+      "id": "fire_bomb",
+      "name_key": "item.fire_bomb.name",
+      "text_key": "item.fire_bomb.text",
+      "labels": [
+        {
+          "name_key": "label.flaming.name",
+          "level": 2,
+          "mode": "boost",
+          "tags": [
+            "fire"
+          ]
+        }
+      ],
+      "throw": {
+        "condition": "burn",
+        "area": 2,
+        "tags": [
+          "fire",
+          "bomb"
+        ]
+      }
+    },
+    {
+      "id": "snare",
+      "name_key": "item.snare.name",
+      "text_key": "item.snare.text",
+      "tags": [
+        "organic"
+      ],
+      "trap": {
+        "condition": "stuck"
+      }
+    },
+    {
+      "id": "spike_trap",
+      "name_key": "item.spike_trap.name",
+      "text_key": "item.spike_trap.text",
+      "tags": [
+        "metallic"
+      ],
+      "trap": {
+        "condition": "puncture"
+      }
+    }
+  ]
+}
