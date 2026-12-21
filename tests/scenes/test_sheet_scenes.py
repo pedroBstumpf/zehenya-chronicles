@@ -160,6 +160,19 @@ def test_i_opens_the_backpack_and_enter_equips(game: app.Game) -> None:
     top(game, ExplorationScene)
 
 
+def test_z_x_and_the_numbers_put_the_item_in_a_hand_or_in_the_bar(game: app.Game) -> None:
+    sheet = open_party(game, "inventory")
+    items = [c.item for c in sheet.character.items]
+    for _ in range(items.index("sharp_sword")):
+        act(game, "move_down")
+
+    act(game, "hand_left")
+    assert sheet.character.items[sheet._items.focus].hand == "left"
+    act(game, "quick_6")
+    assert sheet.character.items[sheet._items.focus].bar == 5
+    draw(game)  # a barra aparece embaixo da Mochila
+
+
 def test_g_gives_the_item_to_another_in_the_party(game: app.Game) -> None:
     open_party(game, "inventory")
     first = game.context.state.party[0].items[0]

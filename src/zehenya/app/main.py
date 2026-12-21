@@ -80,7 +80,8 @@ def build_game(
     keys = content.document("config/input")
     editor = Bindings(keys["editor"]["keys"], keys["editor"]["mouse"])
     menus = Bindings(keys["menus"]["keys"])
-    inputs = InputMap(keys["keys"], keys["mouse"], [editor, menus])
+    combat = Bindings(keys["combat"]["keys"])
+    inputs = InputMap(keys["keys"], keys["mouse"], [editor, menus, combat])
     slots = [f"slot_{n}" for n in range(1, content.document("rules/saves")["slots"] + 1)]
     saves = SaveRepository(saves_folder or default_folder(), slots)
     context = GameContext(content, SceneManager(), theme, inputs, saves)

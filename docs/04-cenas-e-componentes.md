@@ -9,7 +9,7 @@
 | `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
 | `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
 | `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
-| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Mochila, Enter equipa e G dá a outro do grupo | F2-03b |
+| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-03c |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
 | `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
@@ -22,7 +22,7 @@
 O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca o topo e `reset` troca a pilha inteira, como ao carregar um save. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
 
 ## Controles padrão
-O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)); as `menu_*`, na seção `menus`.
+O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)); as `menu_*`, na seção `menus`; as do combate e da Mochila (`quick_*`, `react_*`), na seção `combat`.
 
 Num campo de texto, como o nome do personagem, as letras viram texto e as teclas não fazem o de sempre: só Enter (termina), Esc (desfaz) e Backspace valem.
 
@@ -32,7 +32,7 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `zoom_in`, `zoom_out` | + e − | Roda do mouse |
 | `look_up`, `look_down` | PageUp e PageDown | Selo ▲ ▼ do token |
 | `confirm` | Enter, Espaço ou E | Botão esquerdo |
-| `cancel` | Esc ou X | Botão direito |
+| `cancel` | Esc | Botão direito |
 | `party` | C | Botão na tela |
 | `inventory` | I | Botão na tela |
 | `journal` | J | Botão na tela |
@@ -42,7 +42,11 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `inspect` | Tab | Passar o cursor. Na criação, passa da lista aos espaços (Temas, Defeitos, frases do Histórico) |
 | `end_turn` | R | Botão na tela |
 | `undo_move` | Backspace | — |
-| `group_1` a `group_5` | F1 a F5 | Clique na aba |
+| `group_1` a `group_5` | F1 a F5. No combate, F1 a F3: Magia, Movimento e Interação | Clique na aba |
+| `hand_left`, `hand_right` | Z e X: ações da mão no turno, Bloquear ou Aparar com ela na Reação; na Mochila, põe o item na mão | Clique na mão |
+| `quick_1` a `quick_6` | 1 a 6: usa o item do espaço; na Mochila, põe o item no espaço | Clique no espaço |
+| `react_dodge` | Shift: Esquivar, na Reação | Clique na linha |
+| `react_resist` | R: Resistir, na Reação | Clique na linha |
 | `choose_1` a `choose_3` | 1 a 3 | Clique na opção |
 | `timing_mode` | F8 | — |
 | `swap_aspects` | Q | Clique na linha do par, na prévia |
@@ -58,38 +62,36 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 │                                                          │
 │     ilustração, com a grade fina perto de quem age, os   │
 │     quadrados alcançáveis pintados e a área do golpe     │
-│                                                          │
-│                                  ┌─────────────────────┐ │
-│                                  │ Esmagar · Cruzado 3 │ │
-│                                  │ com [Colérico 2] ▾  │ │
-│                                  │ +2 um andar acima   │ │
-│                                  │ Poder 7 · Parc.+ 93%│ │
-│                                  │ ! Congelado quebra  │ │
-│ Pedro C 9/12 M 12/12 E 8/12 ◆ ◆  └─────────────────────┘ │
-│ [Itens] [Combate] [Magia] [Movimento] [Interação]        │
+│ ┌──────────────┐                 ┌─────────────────────┐ │
+│ │ › Cortar     │                 │ Cortar · Cruzado 3  │ │
+│ │   Perfurar   │                 │ com [Colérico 2] ▾  │ │
+│ │   Mirar  ... │                 │ Poder 7 · Parc.+ 93%│ │
+│ └──────────────┘                 └─────────────────────┘ │
+│ [Magia][Movimento][Interação] ┌Z──┐ 1  2  3  4  5  6 ┌X──┐│
+│                               │ ▣ │ ▪  ▪  ·  ·  ·  · │ ▣ ││
 └──────────────────────────────────────────────────────────┘
 ```
 **Regra de ouro**: antes de confirmar, o jogador vê a chance, o Poder e **cada tag que vai reagir**, com o motivo. É assim que ele aprende o sistema. A tela também mostra **distância, alcance, cobertura e andar**, sempre antes do clique. O movimento pode ser desfeito até a próxima ação.
 
-**Ações**: as mesmas para todos, nos cinco grupos da barra de baixo ([docs/06 §4](06-sistemas-de-jogo.md#ações)); em Combate, só os ataques que a arma permite. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. **Itens**: uma linha por item da mochila que serve (Usar, Arremessar, Armar); Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam.
+**Ações**: as mesmas para todos ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Embaixo, as duas mãos nas pontas e seis espaços de uso rápido no meio (`QuickBar`). Z e X abrem a lista da mão: os ataques do que ela segura (com escudo, primeiro Preparar defesa), depois Preparar defesa, Mirar, Empurrar, Furtar e Magia. De 1 a 6, o item do espaço: arma ou escudo vai para a mão na hora (Trocar a arma); o resto mostra Usar, Arremessar ou Armar. Magia, Movimento e Interação ficam nas abas, em F1 a F3. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam.
 
 O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa e sem salvamento automático até o fim da luta.
 
-### Painel de Reação
-Abre quando um personagem do jogador é alvo. O jogo espera o tempo que for preciso pela escolha.
+### Reação
+Quando um personagem do jogador é alvo, a mesma barra de baixo vira a Reação, sem painel. O jogo espera o tempo que for preciso.
 
 ```text
-┌────────────────────────────────────────────────┐
-│ Iara reage (2ª na rodada: −2). Mordida: 5      │
-│ [1 Resistir]   [2 Bloquear]     [3 Esquivar]   │
-│  recebe 4       recebe 3/2/0/0   35% ilesa     │
-│                        Teste de tempo: normal  │
-└────────────────────────────────────────────────┘
-        ▒▒▒▒▒▒▒▒▒▒▒▒░░░░██░░░░▒▒▒▒▒▒▒▒▒▒   ← depois da escolha
+┌──────────────────────────────────────────────────┐
+│ Iara reage a Lobo: Ameaça 5     Tempo: normal · F8│
+│ Shift Esquivar · 35% ilesa   R Resistir · recebe 4│
+│ Magia: nenhuma Forma do Grimório serve de Reação │
+└──────────────────────────────────────────────────┘
+ Bloquear · recebe 3/2/0/0        Aparar · recebe 3/1/0/0
+ ┌Z──┐ 1  2  3  4  5  6 ┌X──┐
 ```
-- As três Reações são as mesmas para todos. Teclas `1` a `3` escolhem; `Espaço` repete a última Reação e também para o marcador.
-- Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e já conta o cansaço da Reação. O resultado do tempo aparece em palavras e em número, não só em cor.
-- O teste de tempo vale para toda Reação que rola; Resistir a um golpe físico é fixo e não tem marcador. F8 troca o modo (normal, calmo, desligado), também no meio da luta.
+- Z ou X bloqueia com o que a mão segura: com escudo, Bloquear; com arma, Aparar. Shift esquiva; R resiste. Contra a Mente e o Espírito, só R. O motivo aparece quando a Reação não cabe ([docs/09](09-combate.md#reação)).
+- Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e já conta o cansaço da Reação. A barra marca a última Reação, se ainda cabe, ou a sugerida. O resultado do tempo aparece em palavras e em número, não só em cor.
+- O teste de tempo vale para toda Reação que rola; Resistir a um golpe físico é fixo e não tem marcador. Espaço para o marcador; F8 troca o modo (normal, calmo, desligado), também no meio da luta.
 
 ## Catálogo de componentes
 Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A coluna "Tarefa" diz quando ele nasce; marque ✓ quando existir.
@@ -136,8 +138,8 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `AspectList` | Aspectos de um arquétipo, que ‹ › trocam, com o Nível, a escolha e uma nota ("par") | Ficha, criação | F2-03b | ✓ |
 | `ThemeCard` | Tema: nome, Aspectos e Defeito com o Nível; diz a linha sob o cursor. Objetivo e Treinos entram com a F2-04 | Ficha, criação, combate | F2-03b | ✓ |
 | `LevelDiamond` | Número do nível num losango (`ui/diamond`, pintado): dourado, vermelho ou apagado | Ficha, criação | F2-03b | ✓ |
-| `TabBar` | Abas com filete dourado na ativa; fonte por papel | Grupos de ações no combate, ficha, opções | F2-02 | ✓ |
-| `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F2-02 | ✓ |
+| `TabBar` | Abas com filete dourado na ativa; fonte por papel | Magia, Movimento e Interação no combate, ficha, opções | F2-02 | ✓ |
+| `QuickBar` | Duas mãos nas pontas e seis espaços no meio: tecla, ícone, nota no canto, legenda em cima, moldura dourada no marcado, cinza com motivo | Combate, Mochila | F2-03c | ✓ |
 | `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | ✓ |
 | `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F3-02 | |
 | `TimingBar` | Marcador e faixas; devolve o grau (`center`, `band`, `miss`), nunca segundos | Combate, opções | F2-02 | ✓ |

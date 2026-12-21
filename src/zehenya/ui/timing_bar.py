@@ -18,7 +18,7 @@ SPOT = 0.62
 class TimingBar:
     def __init__(self, theme: Theme, area: Area) -> None:
         self._theme = theme
-        self._area = area
+        self.area = area
         self._label = Label(theme, "", role="measure", color="parchment_50")
         self._seconds = 1.0
         self._band = 0.2
@@ -53,8 +53,8 @@ class TimingBar:
 
     def draw(self, caption: str) -> None:
         canvas, theme = self._theme.canvas, self._theme
-        x, y, w, h = self._area
-        canvas.fill_rect(self._area, theme.color("leather_700"))
+        x, y, w, h = self.area
+        canvas.fill_rect(self.area, theme.color("leather_700"))
         band = (x + w * (SPOT - self._band / 2), y, w * self._band, h)
         canvas.fill_rect(band, theme.color("parchment_200"))
         middle = (x + w * (SPOT - self._center / 2), y, w * self._center, h)

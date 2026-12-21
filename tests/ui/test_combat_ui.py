@@ -12,7 +12,7 @@ from zehenya.ui.dice_tray import DiceTray
 from zehenya.ui.limit_bar import BarValue, LimitBar
 from zehenya.ui.panel import Panel
 from zehenya.ui.power_slider import PowerSlider
-from zehenya.ui.reaction_panel import ReactionOption, ReactionPanel
+from zehenya.ui.quick_bar import QuickBar, Slot
 from zehenya.ui.tab_bar import TabBar
 from zehenya.ui.theme import FontRole, Theme
 from zehenya.ui.timing_bar import SPOT, TimingBar
@@ -73,14 +73,20 @@ def test_the_power_slider_stays_between_one_and_the_cap(theme: Theme) -> None:
     assert slider.value == 1
 
 
-def test_the_reaction_panel_takes_numbers_arrows_and_enter(theme: Theme, panel: Panel) -> None:
-    reactions = ReactionPanel(theme, panel, (0, 0, 1100, 250))
-    options = [ReactionOption(k, k, "recebe 2") for k in ("resist", "block", "dodge")]
-    reactions.show("Iara reage", options, "Teste de tempo: normal", focus=1)
+def test_the_quick_bar_has_the_hands_at_the_ends_and_says_what_is_under_the_cursor(
+    theme: Theme, panel: Panel
+) -> None:
+    bar = QuickBar(theme, panel, bottom=1048, hand=136, cell=96)
+    bar.set([Slot("left", "Z"), *(Slot(str(n), str(n + 1)) for n in range(6)), Slot("right", "X")])
 
-    assert reactions.handle(Action("choose_3")) == "dodge"
-    assert reactions.handle(Action("move_right")) is None
-    assert reactions.handle(Action("confirm")) == "dodge"
+    left, first, right = bar.slot_rect("left"), bar.slot_rect("0"), bar.slot_rect("right")
+    assert left[0] < first[0] < right[0]
+    assert left[2] > first[2]
+    x, y, w, h = bar.area
+    assert x + w / 2 == 960 and y + h == 1048
+    assert bar.hit((round(right[0] + 10), round(right[1] + 10))) == "right"
+    assert bar.hit((0, 0)) is None
+    bar.draw()
 
 
 def test_a_click_on_a_tab_makes_it_active(theme: Theme) -> None:
