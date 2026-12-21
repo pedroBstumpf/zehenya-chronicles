@@ -5,11 +5,11 @@
 |------|--------|:----:|
 | `title` | Novo jogo, continuar (o save mais recente), carregar, opções | F0-04 |
 | `map_editor` | Ferramenta de produção, aberta com `--editor <id>` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
-| `character_creation` | Cartão, Histórico, 3 Temas, pontos, mochila e ponto de partida | F2-03b |
+| `character_creation` | Aberta pelo Novo jogo: Cartão, Histórico, Temas e pontos, Defeitos, Magia, Mochila e Resumo, em abas; Sortear; um companheiro opcional ([docs/06 §12](06-sistemas-de-jogo.md#12-protagonista-e-criação)) | F2-03b |
 | `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
 | `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
 | `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
-| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | F2-03b |
+| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Mochila, Enter equipa e G dá a outro do grupo | F2-03b |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
 | `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
@@ -22,7 +22,9 @@
 O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca o topo e `reset` troca a pilha inteira, como ao carregar um save. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
 
 ## Controles padrão
-O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)).
+O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)); as `menu_*`, na seção `menus`.
+
+Num campo de texto, como o nome do personagem, as letras viram texto e as teclas não fazem o de sempre: só Enter (termina), Esc (desfaz) e Backspace valem.
 
 | Ação | Teclado | Mouse |
 |------|---------|-------|
@@ -37,7 +39,7 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 | `run` | segurar Shift | Botão na tela |
 | `wait` | T | Botão na tela |
 | `world_map` | M | Botão na tela |
-| `inspect` | Tab | Passar o cursor |
+| `inspect` | Tab | Passar o cursor. Na criação, passa da lista aos espaços (Temas, Defeitos, frases do Histórico) |
 | `end_turn` | R | Botão na tela |
 | `undo_move` | Backspace | — |
 | `group_1` a `group_5` | F1 a F5 | Clique na aba |
@@ -45,6 +47,9 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 | `timing_mode` | F8 | — |
 | `swap_aspects` | Q | Clique na linha do par, na prévia |
 | `split` | F | Clique na linha da divisão, na prévia |
+| `menu_prev`, `menu_next` | PgUp e PgDn | Clique na aba ou no retrato: passos da criação, personagem da ficha |
+| `menu_random` | Ctrl+R | Sortear, na criação |
+| `menu_give` | G | "Dar para", na Mochila |
 
 ## Tela de combate
 ```text
@@ -118,24 +123,25 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `Theme` | Cores da paleta e fontes por papel (`title`, `ui`, `reading`…) | Todos | F0-04 | ✓ |
 | `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | ✓ |
 | `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | ✓ |
-| `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; fonte por papel | Título, diálogo, itens, loja, editor | F0-04 | ✓ |
+| `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; escolhida com • e ouro; nota à direita; colunas; fonte por papel | Título, diálogo, itens, loja, editor, criação, ficha | F0-04 | ✓ |
+| `TextField` | Campo de uma linha: digita, apaga, Enter termina e Esc volta ao texto de antes; vazio, mostra a dica | Criação | F2-03b | ✓ |
 | `DialogueBox` | Retrato, nome, fala e escolhas (um `MenuList`), embaixo da tela; recebe o texto pronto e devolve a escolha | Diálogo, eventos | F1-05 | ✓ |
 | `LimitBar` | Corpo, Mente e Espírito: quanto resta; diz que barra está sob o cursor, e o `Tooltip` lista as Condições | Combate, ficha | F2-02 | ✓ |
 | `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | ✓ |
-| `ProgressPips` | Marcos e usos de Kit | Ficha, diário, mochila | F2-03b | |
-| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F2-03b | |
+| `ProgressPips` | Marcos e usos de Kit, com o número ao lado | Ficha, diário, mochila | F2-03b | ✓ |
+| `TagChip` | Pílula com ícone (se houver) e nome; a explicação vai no `Tooltip` (`hit`) | Combate, ficha, inspeção, criação | F2-03b | ✓ |
 | `Tooltip` | Explicação sob foco, sem sair da tela | Todos | F2-02 | ✓ |
 | `ConfirmDialog` | Pergunta e Sim/Não no meio da tela; foco começa no não, e Esc responde não | Saves, viagem, missões | F1-06 | ✓ |
-| `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F2-03b | |
-| `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F2-03b | |
-| `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F2-03b | |
-| `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F2-03b | |
+| `GridPicker` | Grade de ícones com foco, escolha (moldura de ouro), selo de sugerido e busca por nome | Criação, inventário, loja, biblioteca de assets | F2-03b | ✓ |
+| `AspectList` | Aspectos de um arquétipo, que ‹ › trocam, com o Nível, a escolha e uma nota ("par") | Ficha, criação | F2-03b | ✓ |
+| `ThemeCard` | Tema: nome, Aspectos e Defeito com o Nível; diz a linha sob o cursor. Objetivo e Treinos entram com a F2-04 | Ficha, criação, combate | F2-03b | ✓ |
+| `LevelDiamond` | Número do nível num losango (`ui/diamond`, pintado): dourado, vermelho ou apagado | Ficha, criação | F2-03b | ✓ |
 | `TabBar` | Abas com filete dourado na ativa; fonte por papel | Grupos de ações no combate, ficha, opções | F2-02 | ✓ |
 | `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F2-02 | ✓ |
 | `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | ✓ |
 | `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F3-02 | |
 | `TimingBar` | Marcador e faixas; devolve o grau (`center`, `band`, `miss`), nunca segundos | Combate, opções | F2-02 | ✓ |
-| `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos e Limite | Mochila, loja, saque, criação | F2-03b | |
+| `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos (`TagChip`, com o modo de cada um) e usos. O Limite do item entra quando itens se estragarem | Mochila, loja, saque, criação | F2-03b | ✓ |
 
 ### Apresentação (`presentation/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
@@ -144,6 +150,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `CharacterView` | Personagem do domínio → `TokenSprite`, com o balanço do passo e a queda; o token sem anel é o retrato do diálogo | Exploração, ficha, criação, loja, diálogo | F1-03 | ✓ |
 | `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, portas, objetos vivos (usados com a outra imagem), tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento e a visão; a névoa no andar em foco e nos de baixo | Exploração, editor | F1-01 | ✓ |
 | `EventAnimator` | Evento do domínio → animação, em fila e por `dt`: passo, investida, tremor, queda, números, efeitos e o registro; o som entra com o `AudioPlayer` | Combate, terreno | F2-02 | ✓ |
+| `item_card` | Item do domínio → `ItemCard`: Rótulos com o modo, espaço e usos (`presentation/item_view.py`) | Criação, ficha, loja, saque | F2-03b | ✓ |
 | `ActionPreview` | Prévia do domínio → linhas do painel: Poder, chances, média, distância, cobertura, andar e o motivo de cada tag que reage | Combate, testes em eventos | F2-02 | ✓ |
 
 ### Peças do mapa
