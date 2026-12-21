@@ -297,6 +297,39 @@ class EventAnimator:
         side = self.texts[f"combat.side.{event.detail}"]
         return [_Step(self._time.pause_seconds, lambda: self._log("join", name=name, side=side))]
 
+    def _on_treat(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        condition = self.texts[self.battle.book.conditions[event.detail].name_key]
+        text = self.texts["combat.popup.loss"].format(value=event.value, name=condition)
+
+        def begin() -> None:
+            self._popup(event.fighter, text, "moss")
+            self._log("treat", name=name, value=event.value, condition=condition)
+
+        return [_Step(self._time.pause_seconds, begin=begin)]
+
+    def _on_trap(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        return [
+            _Step(self._time.pause_seconds, lambda: self._log("trap", name=name, power=event.value))
+        ]
+
+    def _on_spring(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        return [
+            _Step(
+                self._time.pause_seconds, lambda: self._log("spring", name=name, threat=event.value)
+            )
+        ]
+
+    def _on_steal(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        return [
+            _Step(
+                self._time.pause_seconds, lambda: self._log("steal", name=name, silver=event.value)
+            )
+        ]
+
     # --- Peças dos passos -----------------------------------------------------------
 
     def _slide(self, fighter_id: str, square: Square) -> _Step:

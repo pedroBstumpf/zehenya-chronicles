@@ -132,3 +132,35 @@ def test_losing_goes_back_to_the_title(game: app.Game) -> None:
     game.scenes.update(0.01)
 
     assert isinstance(game.scenes.top, TitleScene)
+
+
+def test_the_items_tab_lists_what_the_bag_can_do(game: app.Game) -> None:
+    _, combat = fight(game)
+    combat.chosen = "test_1"
+    press(game, "f1")
+    game.scenes.draw(game.context.theme.canvas)
+    bag = combat.battle.fighters["test_1"].bag
+
+    used = {bag[c.order.item].item for c in combat._choices if c.order.item is not None}
+
+    assert used == {"healing_potion", "healer_kit"}  # a espada e a armadura não se usam
+
+
+def test_q_swaps_the_pair_of_aspects(game: app.Game) -> None:
+    _, combat = fight(game)
+    combat.chosen = "test_1"
+    press(game, "f2")
+    game.scenes.draw(game.context.theme.canvas)
+    assert combat._menu is not None
+    combat._menu.focus = next(i for i, c in enumerate(combat._choices) if c.key == "defend")
+    choice = combat._focused()
+    assert choice is not None
+    order = combat._order(choice)
+    assert order is not None and order.aspects is None  # o par que mais soma
+    pairs = combat._pairs(order)
+    assert len(pairs) > 1
+
+    press(game, "q")
+
+    swapped = combat._order(choice)
+    assert swapped is not None and swapped.aspects == pairs[1]
