@@ -8,13 +8,16 @@ bando não volta: o `GameState` guarda a flag `"<mapa>.<bando>"`.
 Ao começar, cada token se encaixa no espaço livre mais perto da grade (`snap`).
 """
 
+import math
+from collections.abc import Sequence
 from typing import Annotated
 
 from pydantic import Field
 
+from zehenya.domain.combat import Fighter
 from zehenya.domain.grid import CombatGrid, Square, footprint
 from zehenya.domain.labels import Definition, Entry
-from zehenya.domain.maps import Point
+from zehenya.domain.maps import Place, Point
 from zehenya.domain.movement import SQUARE
 
 
@@ -39,8 +42,12 @@ def defeated_flag(map_id: str, encounter_id: str) -> str:
 
 
 def corner_at(floor: int, at: Point, side: int) -> Square:
-    """O canto de cima à esquerda de um espaço de `side` centrado em `at` (metros)."""
-    return floor, round(at[0] / SQUARE - side / 2), round(at[1] / SQUARE - side / 2)
+    """O canto de cima à esquerda de um espaço de `side` centrado em `at` (metros).
+
+    Meio quadrado arredonda sempre para cima: o `round` do Python iria para o par, e o
+    mesmo ponto na linha da grade cairia ora num quadrado, ora no outro."""
+    x, y = at[0] / SQUARE - side / 2, at[1] / SQUARE - side / 2
+    return floor, math.floor(x + 0.5), math.floor(y + 0.5)
 
 
 def snap(grid: CombatGrid, wanted: Square, side: int, taken: set[Square]) -> Square | None:
@@ -58,3 +65,19 @@ def snap(grid: CombatGrid, wanted: Square, side: int, taken: set[Square]) -> Squ
             if grid.fits(square, side) and not set(footprint(square, side)) & taken:
                 return square
     return None
+
+
+def enlist(grid: CombatGrid, wanted: Sequence[tuple[Fighter, Place]]) -> list[Fighter]:
+    """Põe cada lutador no espaço livre mais perto de onde estava, na ordem dada.
+    Quem não cabe em lugar nenhum fica de fora da luta."""
+    taken: set[Square] = set()
+    placed = []
+    for fighter, place in wanted:
+        side = fighter.side_len
+        square = snap(grid, corner_at(place.floor, place.at, side), side, taken)
+        if square is None:
+            continue
+        fighter.square = square
+        taken |= set(footprint(square, side))
+        placed.append(fighter)
+    return placed

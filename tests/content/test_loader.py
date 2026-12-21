@@ -376,6 +376,7 @@ def test_a_creature_cites_a_weapon_and_a_behavior_that_exist(data: Path) -> None
     creature = {
         "id": "wolf",
         "name_key": "creature.wolf.name",
+        "portrait": "portraits/creature/wolf",
         "size": 3,
         "level": 2,
         "limits": {"body": 4, "mind": 3, "spirit": 4},

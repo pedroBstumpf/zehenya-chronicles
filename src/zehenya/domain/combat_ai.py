@@ -99,17 +99,27 @@ def run(battle: Battle, rng: Rng, max_rounds: int = 30) -> None:
     while battle.winner is None and battle.round <= max_rounds:
         if battle.pending:
             battle.respond(Reply(battle.suggest()))
-        elif battle.active is not None:
-            act(battle, rng)
-        elif last == "party" and (boss := _legendary_ready(battle)) is not None:
-            battle.legendary(boss)
-            last = "foes"
-        else:
-            fighter_id = choose_fighter(battle)
-            if fighter_id is None:
-                break
-            last = battle.fighters[fighter_id].side
-            battle.begin(fighter_id)
+            continue
+        last = step(battle, rng, last)
+        if last is None:
+            break
+
+
+def step(battle: Battle, rng: Rng, last: Side | None) -> Side | None:
+    """Um passo da IA: uma decisão do lutador ativo, a Ação Lendária ou o começo de um
+    turno. `last`: o lado do último turno começado; volta o novo, ou None se ninguém pode
+    agir. A tela chama um passo por vez e espera a animação entre eles."""
+    if battle.active is not None:
+        act(battle, rng)
+        return last
+    if last == "party" and (boss := legendary_ready(battle)) is not None:
+        battle.legendary(boss)
+        return "foes"
+    fighter_id = choose_fighter(battle)
+    if fighter_id is None:
+        return None
+    battle.begin(fighter_id)
+    return battle.fighters[fighter_id].side
 
 
 # --- Opções -------------------------------------------------------------------------
@@ -302,7 +312,8 @@ def _seen_from(battle: Battle, watcher: Fighter, square: Square, side: int) -> b
     )
 
 
-def _legendary_ready(battle: Battle) -> str | None:
+def legendary_ready(battle: Battle) -> str | None:
+    """O chefe de pé com Ação Lendária guardada, se houver."""
     for fighter in battle.fighters.values():
         if fighter.standing and fighter.boss is not None and fighter.boss.legendary > 0:
             return fighter.id

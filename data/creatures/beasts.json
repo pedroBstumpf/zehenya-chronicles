@@ -4,6 +4,7 @@
     {
       "id": "wolf",
       "name_key": "creature.wolf.name",
+      "portrait": "portraits/creature/wolf",
       "size": 3,
       "level": 2,
       "limits": {
@@ -39,6 +40,7 @@
     {
       "id": "bear",
       "name_key": "creature.bear.name",
+      "portrait": "portraits/creature/bear",
       "size": 4,
       "level": 5,
       "limits": {
