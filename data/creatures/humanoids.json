@@ -103,9 +103,9 @@
       ],
       "weapon": {
         "id": "sword",
-        "level": 2
+        "level": 1
       },
-      "behavior": "hunter",
+      "behavior": "brute",
       "tags": [
         "metallic"
       ],
