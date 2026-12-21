@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "elementalism",
+      "archetype": "schools",
+      "name_key": "aspect.elementalism.name",
+      "text_key": "aspect.elementalism.text",
+      "magic": true,
+      "school": "elementalism"
+    },
+    {
+      "id": "illusion",
+      "archetype": "schools",
+      "name_key": "aspect.illusion.name",
+      "text_key": "aspect.illusion.text",
+      "magic": true,
+      "school": "illusion"
+    },
+    {
+      "id": "arcanism",
+      "archetype": "schools",
+      "name_key": "aspect.arcanism.name",
+      "text_key": "aspect.arcanism.text",
+      "magic": true,
+      "school": "arcanism"
+    },
+    {
+      "id": "conjuration",
+      "archetype": "schools",
+      "name_key": "aspect.conjuration.name",
+      "text_key": "aspect.conjuration.text",
+      "magic": true,
+      "school": "conjuration"
+    },
+    {
+      "id": "thaumaturgy",
+      "archetype": "schools",
+      "name_key": "aspect.thaumaturgy.name",
+      "text_key": "aspect.thaumaturgy.text",
+      "magic": true,
+      "school": "thaumaturgy"
+    }
+  ]
+}

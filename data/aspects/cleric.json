@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "healer",
+      "archetype": "cleric",
+      "name_key": "aspect.healer.name",
+      "text_key": "aspect.healer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "treat"
+        },
+        {
+          "situation": "magic",
+          "tags": [
+            "heal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "illuminated",
+      "archetype": "cleric",
+      "name_key": "aspect.illuminated.name",
+      "text_key": "aspect.illuminated.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "light"
+          ]
+        },
+        {
+          "situation": "perceive"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "blinded"
+        }
+      ]
+    },
+    {
+      "id": "blesser",
+      "archetype": "cleric",
+      "name_key": "aspect.blesser.name",
+      "text_key": "aspect.blesser.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "school": "thaumaturgy"
+        },
+        {
+          "situation": "resist"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "blessed",
+          "to": "allies"
+        }
+      ]
+    },
+    {
+      "id": "exorcist",
+      "archetype": "cleric",
+      "name_key": "aspect.exorcist.name",
+      "text_key": "aspect.exorcist.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "light"
+          ]
+        },
+        {
+          "situation": "resist"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "cursed"
+        }
+      ]
+    },
+    {
+      "id": "crusader",
+      "archetype": "cleric",
+      "name_key": "aspect.crusader.name",
+      "text_key": "aspect.crusader.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "mace"
+          ]
+        }
+      ],
+      "adds": [
+        "light"
+      ]
+    },
+    {
+      "id": "protector",
+      "archetype": "cleric",
+      "name_key": "aspect.protector.name",
+      "text_key": "aspect.protector.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "barrier"
+          ]
+        },
+        {
+          "situation": "block"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "protected",
+          "to": "allies"
+        }
+      ]
+    },
+    {
+      "id": "confessor",
+      "archetype": "cleric",
+      "name_key": "aspect.confessor.name",
+      "text_key": "aspect.confessor.text",
+      "supports": [
+        {
+          "situation": "treat",
+          "tags": [
+            "mind"
+          ]
+        },
+        {
+          "situation": "talk"
+        }
+      ]
+    },
+    {
+      "id": "devout",
+      "archetype": "cleric",
+      "name_key": "aspect.devout.name",
+      "text_key": "aspect.devout.text",
+      "supports": [
+        {
+          "situation": "resist"
+        },
+        {
+          "situation": "magic",
+          "school": "thaumaturgy"
+        }
+      ]
+    }
+  ]
+}

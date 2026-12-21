@@ -1,45 +1,328 @@
 {
+  "silver": 300,
   "members": [
     {
       "id": "test_1",
       "name_key": "test_party.test_1",
       "portrait": "portraits/test/test_1",
-      "combat": {
-        "limits": {"body": 12, "mind": 12, "spirit": 12},
-        "aspects": [
-          {"name_key": "creature.label.attack", "level": 6, "supports": ["strike", "shoot"]},
-          {"name_key": "creature.label.defense", "level": 4, "supports": ["block", "dodge", "resist"]}
-        ],
-        "weapons": [{"id": "sword", "level": 1}]
-      }
+      "backgrounds": [
+        {
+          "id": "smith_child"
+        },
+        {
+          "id": "deserter"
+        },
+        {
+          "id": "wanderer"
+        }
+      ],
+      "themes": [
+        {
+          "name": "Soldado da vila",
+          "aspects": [
+            {
+              "id": "swordsman",
+              "level": 4
+            },
+            {
+              "id": "armored",
+              "level": 2
+            },
+            {
+              "id": "choleric",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "winded",
+            "level": 2
+          }
+        },
+        {
+          "name": "Filho do moleiro",
+          "aspects": [
+            {
+              "id": "survivor",
+              "level": 1
+            },
+            {
+              "id": "commander",
+              "level": 2
+            },
+            {
+              "id": "runner",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "proud",
+            "level": 2
+          }
+        },
+        {
+          "name": "Teimoso",
+          "aspects": [
+            {
+              "id": "lucky",
+              "level": 2
+            },
+            {
+              "id": "tireless",
+              "level": 1
+            },
+            {
+              "id": "elusive",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "overconfident",
+            "level": 2
+          }
+        }
+      ],
+      "limits": {
+        "body": 12,
+        "mind": 12,
+        "spirit": 12
+      },
+      "items": [
+        {
+          "item": "sharp_sword",
+          "equipped": true
+        },
+        {
+          "item": "leather_armor",
+          "equipped": true
+        },
+        {
+          "item": "shield",
+          "equipped": true
+        },
+        {
+          "item": "healing_potion"
+        },
+        {
+          "item": "healer_kit",
+          "uses": 5
+        }
+      ]
     },
     {
       "id": "test_2",
       "name_key": "test_party.test_2",
       "portrait": "portraits/test/test_2",
-      "combat": {
-        "limits": {"body": 12, "mind": 12, "spirit": 12},
-        "aspects": [
-          {"name_key": "creature.label.attack", "level": 6, "supports": ["strike", "shoot"]},
-          {"name_key": "creature.label.defense", "level": 4, "supports": ["block", "dodge", "resist"]}
-        ],
-        "weapons": [{"id": "spear", "level": 1}, {"id": "bow", "level": 1}]
-      }
+      "backgrounds": [
+        {
+          "id": "shepherd_child"
+        },
+        {
+          "id": "poacher"
+        },
+        {
+          "id": "fisher"
+        }
+      ],
+      "themes": [
+        {
+          "name": "Caçador da serra",
+          "aspects": [
+            {
+              "id": "archer",
+              "level": 4
+            },
+            {
+              "id": "spearman",
+              "level": 3
+            },
+            {
+              "id": "marksman",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "shaky_hands",
+            "level": 2
+          }
+        },
+        {
+          "name": "Andarilho",
+          "aspects": [
+            {
+              "id": "scout",
+              "level": 1
+            },
+            {
+              "id": "acrobat",
+              "level": 2
+            },
+            {
+              "id": "elusive",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "dependent",
+            "level": 2
+          }
+        },
+        {
+          "name": "Coração da floresta",
+          "aspects": [
+            {
+              "id": "beastfriend",
+              "level": 1
+            },
+            {
+              "id": "medic",
+              "level": 1
+            },
+            {
+              "id": "explorer",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "soft_heart",
+            "level": 2
+          }
+        }
+      ],
+      "limits": {
+        "body": 12,
+        "mind": 12,
+        "spirit": 12
+      },
+      "items": [
+        {
+          "item": "spear",
+          "equipped": true
+        },
+        {
+          "item": "bow"
+        },
+        {
+          "item": "leather_armor",
+          "equipped": true
+        },
+        {
+          "item": "throwing_knife"
+        },
+        {
+          "item": "snare"
+        },
+        {
+          "item": "hunter_kit",
+          "uses": 5
+        }
+      ]
     },
     {
       "id": "test_3",
       "name_key": "test_party.test_3",
       "portrait": "portraits/test/test_3",
-      "combat": {
-        "limits": {"body": 12, "mind": 12, "spirit": 12},
-        "aspects": [
-          {"name_key": "creature.label.attack", "level": 4, "supports": ["strike", "shoot"]},
-          {"name_key": "creature.label.defense", "level": 4, "supports": ["block", "dodge", "resist"]}
-        ],
-        "weapons": [{"id": "dagger", "level": 1}],
-        "schools": {"elementalism": 3},
-        "forms": ["fire", "water", "ice", "earth", "air", "lightning"]
-      }
+      "backgrounds": [
+        {
+          "id": "temple_orphan"
+        },
+        {
+          "id": "healer_child"
+        },
+        {
+          "id": "market_thief"
+        }
+      ],
+      "themes": [
+        {
+          "name": "Aprendiz de magia",
+          "aspects": [
+            {
+              "id": "elementalism",
+              "level": 3
+            },
+            {
+              "id": "pyromancer",
+              "level": 2
+            },
+            {
+              "id": "scholar",
+              "level": 2
+            }
+          ],
+          "flaw": {
+            "id": "unstable_magic",
+            "level": 2
+          }
+        },
+        {
+          "name": "Ladra de feira",
+          "aspects": [
+            {
+              "id": "backstabber",
+              "level": 2
+            },
+            {
+              "id": "burglar",
+              "level": 1
+            },
+            {
+              "id": "acrobat",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "slow_to_react",
+            "level": 2
+          }
+        },
+        {
+          "name": "Neta da curandeira",
+          "aspects": [
+            {
+              "id": "herbalist",
+              "level": 2
+            },
+            {
+              "id": "healer",
+              "level": 1
+            },
+            {
+              "id": "storyteller",
+              "level": 1
+            }
+          ],
+          "flaw": {
+            "id": "sensitive",
+            "level": 2
+          }
+        }
+      ],
+      "limits": {
+        "body": 12,
+        "mind": 12,
+        "spirit": 12
+      },
+      "items": [
+        {
+          "item": "dagger",
+          "equipped": true
+        },
+        {
+          "item": "fire_bomb"
+        },
+        {
+          "item": "herbalist_kit",
+          "uses": 5
+        },
+        {
+          "item": "healing_potion"
+        }
+      ],
+      "forms": [
+        "fire",
+        "water",
+        "lightning"
+      ]
     }
   ]
 }

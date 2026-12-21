@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "electromancer",
+      "archetype": "sorcerer",
+      "name_key": "aspect.electromancer.name",
+      "text_key": "aspect.electromancer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "lightning"
+          ]
+        }
+      ],
+      "adds": [
+        "lightning"
+      ]
+    },
+    {
+      "id": "pyromancer",
+      "archetype": "sorcerer",
+      "name_key": "aspect.pyromancer.name",
+      "text_key": "aspect.pyromancer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "fire"
+          ]
+        }
+      ],
+      "applies": [
+        {
+          "condition": "burn"
+        }
+      ],
+      "adds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "cryomancer",
+      "archetype": "sorcerer",
+      "name_key": "aspect.cryomancer.name",
+      "text_key": "aspect.cryomancer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "ice"
+          ]
+        },
+        {
+          "situation": "block"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "frozen",
+          "only_if": [
+            "wet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aeromancer",
+      "archetype": "sorcerer",
+      "name_key": "aspect.aeromancer.name",
+      "text_key": "aspect.aeromancer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "air"
+          ]
+        },
+        {
+          "situation": "dodge"
+        }
+      ]
+    },
+    {
+      "id": "shadowy",
+      "archetype": "sorcerer",
+      "name_key": "aspect.shadowy.name",
+      "text_key": "aspect.shadowy.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "shadow"
+          ]
+        },
+        {
+          "situation": "hide"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "blinded"
+        },
+        {
+          "condition": "cursed"
+        }
+      ]
+    },
+    {
+      "id": "alchemist",
+      "archetype": "sorcerer",
+      "name_key": "aspect.alchemist.name",
+      "text_key": "aspect.alchemist.text",
+      "supports": [
+        {
+          "situation": "create"
+        },
+        {
+          "situation": "study"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "improviser",
+      "archetype": "adventurer",
+      "name_key": "aspect.improviser.name",
+      "text_key": "aspect.improviser.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "tags": [
+            "improvised"
+          ]
+        },
+        {
+          "situation": "block",
+          "tags": [
+            "improvised"
+          ]
+        },
+        {
+          "situation": "create",
+          "tags": [
+            "improvised"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whipper",
+      "archetype": "adventurer",
+      "name_key": "aspect.whipper.name",
+      "text_key": "aspect.whipper.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "whip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grenadier",
+      "archetype": "adventurer",
+      "name_key": "aspect.grenadier.name",
+      "text_key": "aspect.grenadier.text",
+      "supports": [
+        {
+          "situation": "shoot",
+          "tags": [
+            "bomb"
+          ]
+        },
+        {
+          "situation": "create"
+        }
+      ],
+      "adds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "medic",
+      "archetype": "adventurer",
+      "name_key": "aspect.medic.name",
+      "text_key": "aspect.medic.text",
+      "supports": [
+        {
+          "situation": "treat"
+        }
+      ]
+    },
+    {
+      "id": "storyteller",
+      "archetype": "adventurer",
+      "name_key": "aspect.storyteller.name",
+      "text_key": "aspect.storyteller.text",
+      "supports": [
+        {
+          "situation": "talk"
+        },
+        {
+          "situation": "treat",
+          "tags": [
+            "mind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explorer",
+      "archetype": "adventurer",
+      "name_key": "aspect.explorer.name",
+      "text_key": "aspect.explorer.text",
+      "supports": [
+        {
+          "situation": "walk",
+          "tags": [
+            "travel"
+          ]
+        },
+        {
+          "situation": "perceive",
+          "tags": [
+            "travel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dealer",
+      "archetype": "adventurer",
+      "name_key": "aspect.dealer.name",
+      "text_key": "aspect.dealer.text",
+      "supports": [
+        {
+          "situation": "negotiate"
+        }
+      ]
+    },
+    {
+      "id": "lucky",
+      "archetype": "adventurer",
+      "name_key": "aspect.lucky.name",
+      "text_key": "aspect.lucky.text",
+      "supports": [
+        {
+          "situation": "block"
+        },
+        {
+          "situation": "dodge"
+        },
+        {
+          "situation": "resist"
+        },
+        {
+          "situation": "walk",
+          "tags": [
+            "challenge"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -38,7 +38,8 @@
       "behavior": "brute",
       "tags": [
         "corrupted",
-        "metallic"
+        "metallic",
+        "person"
       ],
       "armor": 2
     }

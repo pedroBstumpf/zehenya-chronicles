@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "archer",
+      "archetype": "hunter",
+      "name_key": "aspect.archer.name",
+      "text_key": "aspect.archer.text",
+      "supports": [
+        {
+          "situation": "shoot",
+          "weapons": [
+            "bow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crossbowman",
+      "archetype": "hunter",
+      "name_key": "aspect.crossbowman.name",
+      "text_key": "aspect.crossbowman.text",
+      "supports": [
+        {
+          "situation": "shoot",
+          "weapons": [
+            "crossbow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thrower",
+      "archetype": "hunter",
+      "name_key": "aspect.thrower.name",
+      "text_key": "aspect.thrower.text",
+      "supports": [
+        {
+          "situation": "shoot",
+          "tags": [
+            "thrown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marksman",
+      "archetype": "hunter",
+      "name_key": "aspect.marksman.name",
+      "text_key": "aspect.marksman.text",
+      "supports": [
+        {
+          "situation": "shoot"
+        },
+        {
+          "situation": "perceive"
+        }
+      ]
+    },
+    {
+      "id": "falconer",
+      "archetype": "hunter",
+      "name_key": "aspect.falconer.name",
+      "text_key": "aspect.falconer.text",
+      "supports": [
+        {
+          "situation": "perceive"
+        },
+        {
+          "situation": "talk",
+          "targets": [
+            "beast"
+          ]
+        },
+        {
+          "situation": "treat",
+          "targets": [
+            "beast"
+          ]
+        }
+      ],
+      "applies": [
+        {
+          "condition": "blinded"
+        }
+      ]
+    },
+    {
+      "id": "incendiary",
+      "archetype": "hunter",
+      "name_key": "aspect.incendiary.name",
+      "text_key": "aspect.incendiary.text",
+      "supports": [
+        {
+          "situation": "shoot"
+        }
+      ],
+      "adds": [
+        "fire"
+      ]
+    },
+    {
+      "id": "scout",
+      "archetype": "hunter",
+      "name_key": "aspect.scout.name",
+      "text_key": "aspect.scout.text",
+      "supports": [
+        {
+          "situation": "perceive"
+        },
+        {
+          "situation": "talk",
+          "targets": [
+            "beast"
+          ]
+        },
+        {
+          "situation": "treat",
+          "targets": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ambusher",
+      "archetype": "hunter",
+      "name_key": "aspect.ambusher.name",
+      "text_key": "aspect.ambusher.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "hidden": true
+        },
+        {
+          "situation": "shoot",
+          "hidden": true
+        }
+      ]
+    }
+  ]
+}

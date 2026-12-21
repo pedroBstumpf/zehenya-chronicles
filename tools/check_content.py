@@ -10,8 +10,9 @@ num ponto livre. Para saber onde há chão, funde os andares, como o jogo ao
 abrir o mapa, sem mostrar janela. Nos diálogos, todo nó se alcança do começo e chega a
 um fim. Toda tag de Forma de Magia chega em ao menos 2 combinações. As regras do
 combate (`rules/combat.json` e `rules/bosses.json`) citam Condições e tags que existem,
-e cada chefe tem as Fases da sua categoria. Os outros itens dependem de dados que ainda
-não existem e entram com eles.
+e cada chefe tem as Fases da sua categoria. As fichas de `config/test_party.json`
+seguem as regras da criação (`rules/characters.json`) e citam itens, Formas e Condições
+que existem. Os outros itens dependem de dados que ainda não existem e entram com eles.
 """
 
 import os
@@ -21,7 +22,15 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from zehenya.content.loader import ContentError, ContentRepository, load, unused_texts
+from zehenya.content.loader import (
+    ContentError,
+    ContentRepository,
+    character_rules,
+    load,
+    starting_party,
+    unused_texts,
+)
+from zehenya.domain.characters import problems as sheet_problems
 from zehenya.domain.combat_rules import BossesRules, CombatRules
 from zehenya.domain.dialogue import problems as dialogue_problems
 from zehenya.domain.maps import MapDef, Place
@@ -42,6 +51,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
         *check_dialogues(content),
         *check_forms(content),
         *check_combat(content),
+        *check_party(content),
         *check_maps(content, root / "assets"),
     ]
     return errors, warnings
@@ -83,6 +93,7 @@ def check_combat(content: ContentRepository) -> list[str]:
         *(hazard.unless for hazard in rules.zone_hazards if hazard.unless),
         rules.fire_spread.tag,
         rules.fire_spread.fuel,
+        rules.steal.tag,
     ]
     problems = [
         f"rules/combat: a Condição '{c}' não existe"
@@ -97,6 +108,38 @@ def check_combat(content: ContentRepository) -> list[str]:
         if len(creature.boss.phases) != wanted:
             problems.append(f"creatures '{creature.id}': a categoria pede {wanted} Fases")
     return problems
+
+
+def check_party(content: ContentRepository) -> list[str]:
+    """As fichas do grupo de teste valem como fichas criadas (docs/06 §2)."""
+    try:
+        rules = character_rules(content)
+        party, _ = starting_party(content)
+    except (ValidationError, KeyError) as error:
+        return [f"config/test_party ou rules/characters: {error}"]
+    found: list[str] = []
+    for member in party:
+        where = f"config/test_party '{member.id}'"
+        found += [
+            f"{where}: {problem}"
+            for problem in sheet_problems(
+                member, rules, content.aspects, content.flaws, content.backgrounds
+            )
+        ]
+        found += [
+            f"{where}: o item '{c.item}' não existe"
+            for c in member.items
+            if c.item not in content.items
+        ]
+        found += [
+            f"{where}: a Forma '{f}' não existe" for f in member.forms if f not in content.forms
+        ]
+        found += [
+            f"{where}: a Condição '{c.definition}' não existe"
+            for c in member.conditions
+            if c.definition not in content.conditions
+        ]
+    return found
 
 
 def check_forms(content: ContentRepository) -> list[str]:

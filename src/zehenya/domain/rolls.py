@@ -107,7 +107,9 @@ def advantage_bonus(steps: int, *, cap: int, size_steps: int = 0) -> int:
     return max(-cap, min(cap, 2 * steps)) + 2 * size_steps
 
 
-TermKind = Literal["aspect", "condition", "flaw", "item", "bond", "species", "title", "advantage"]
+TermKind = Literal[
+    "aspect", "condition", "flaw", "item", "bond", "species", "background", "title", "advantage"
+]
 
 
 @dataclass(frozen=True)

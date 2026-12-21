@@ -77,5 +77,11 @@
   ],
   "lose_action_tags": [
     "stunned"
-  ]
+  ],
+  "allies_squares": 4,
+  "trap_reaction": -2,
+  "steal": {
+    "tag": "person",
+    "silver": 10
+  }
 }

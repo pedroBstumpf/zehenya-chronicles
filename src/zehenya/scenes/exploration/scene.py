@@ -27,8 +27,9 @@ está à vista fica calmo até sair da vista. Na derrota, o jogo volta ao títul
 
 Aberta pelo novo jogo, por um save, com `--map <id>`, ou pelo F5 do editor (`saving`
 falso), com o mapa ainda não gravado e o ponto que ele mostrava: aí Esc volta ao editor
-e nada é salvo. Até a criação de personagem (F2-03), o grupo é o de
-`data/config/test_party.json`.
+e nada é salvo. O grupo são as fichas do `GameState`; sem elas, o do novo jogo
+(`GameContext.ensure_party`). Depois da luta, cada ficha guarda o que ficou dela: os
+ferimentos, os itens gastos e a arma na mão; e as Pratas furtadas vão para o grupo.
 """
 
 from collections import Counter
@@ -38,8 +39,14 @@ from dataclasses import dataclass
 import numpy as np
 
 from zehenya.content.loader import combat_book
-from zehenya.domain.combat import Battle, Fighter, Winner, fighter_from, fighter_from_profile
-from zehenya.domain.combat_rules import CombatProfile
+from zehenya.domain.combat import (
+    Battle,
+    Fighter,
+    Winner,
+    fighter_from,
+    fighter_from_character,
+    sheet_after,
+)
 from zehenya.domain.dialogue import Conversation
 from zehenya.domain.encounters import EncounterDef, defeated_flag, enlist
 from zehenya.domain.exploration import Member, Party
@@ -111,6 +118,7 @@ class ExplorationScene:
         primeira entrada.
         """
         self._context = context
+        context.ensure_party()
         self._map_id = game_map.id
         self._saving = saving
         content, theme = context.content, context.theme
@@ -184,12 +192,12 @@ class ExplorationScene:
         )
         self._seen: list[np.ndarray] = []
         self._visible: set[str] = set()
-        members = content.document("config/test_party")["members"]
-        self.party = Party(navigator, self._rules, [m["id"] for m in members], start, places)
+        members = context.state.party
+        self.party = Party(navigator, self._rules, [m.id for m in members], start, places)
         if saved is not None and saved.leader in places:
             self.party.select(saved.leader)
-        self._names = {m["id"]: context.text(m["name_key"]) for m in members}
-        self._views = {m["id"]: character(m["portrait"], "ally") for m in members}
+        self._names = {m.id: m.name for m in members}
+        self._views = {m.id: character(m.portrait, "ally") for m in members}
         self.focus = start.floor
         self._leader_floor = start.floor
         self.camera.look_at(self.party.leader.at)
@@ -577,12 +585,11 @@ class ExplorationScene:
         self.party.stop()
         self._pending = None
         grid = CombatGrid.from_map(self._live, content.props, self._grounds)
+        book = combat_book(content)
         wanted: list[tuple[Fighter, Place]] = []
-        for spec in content.document("config/test_party")["members"]:
-            profile = CombatProfile.model_validate(spec["combat"])
-            member = next(m for m in self.party.members if m.id == spec["id"])
-            fighter = fighter_from_profile(profile, member.id, (0, 0, 0), spec["name_key"])
-            wanted.append((fighter, member.place))
+        for sheet in self.state.party:
+            member = next(m for m in self.party.members if m.id == sheet.id)
+            wanted.append((fighter_from_character(sheet, book, (0, 0, 0)), member.place))
         names, views = dict(self._names), dict(self._views)
         recruits = [r for band in self._bands.values() for r in band.members]
         repeated = Counter(r.creature for r in recruits)
@@ -600,7 +607,7 @@ class ExplorationScene:
                     name = f"{name} {numbers[recruit.creature]}"
                 names[recruit.id] = name
         rng = context.rng("combat")
-        battle = Battle(enlist(grid, wanted), grid, combat_book(content), rng)
+        battle = Battle(enlist(grid, wanted), grid, book, rng)
         self.combat = CombatMode(context, battle, rng, self.camera, views, names, self._panel)
         self.combat.animator.say(context.text("combat.log.start"))
         self._update_combat(self.combat, 0.0)  # já no primeiro quadro, quem o grupo vê
@@ -639,7 +646,8 @@ class ExplorationScene:
 
     def _end_combat(self, combat: CombatMode, winner: Winner) -> None:
         """Vencido, o bando não volta; o objeto destruído também não. Cada um fica onde a
-        luta o deixou. Na derrota, volta ao título (no teste do editor, ao editor)."""
+        luta o deixou, e a ficha guarda o que ficou da luta. Na derrota, volta ao título
+        (no teste do editor, ao editor)."""
         battle = combat.battle
         self.combat = None
         self._hidden = frozenset()
@@ -670,7 +678,11 @@ class ExplorationScene:
         ids = [m.id for m in self.party.members]
         self.party = Party(self.party.navigator, self._rules, ids, places[leader], places)
         self.party.select(leader)
-        self._apply(self.state.model_copy(update={"flags": frozenset(flags)}))
+        book = battle.book
+        party = tuple(sheet_after(s, battle.fighters[s.id], book) for s in self.state.party)
+        silver = self.state.silver + battle.silver
+        update = {"flags": frozenset(flags), "party": party, "silver": silver}
+        self._apply(self.state.model_copy(update=update))
         self._view.set_map(self._live)
         self._seen = []
         self._look()

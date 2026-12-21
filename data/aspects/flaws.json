@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "fear_of_heights",
+      "name_key": "flaw.fear_of_heights.name",
+      "text_key": "flaw.fear_of_heights.text",
+      "when": [
+        {
+          "type": "near_ledge"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "fire_dread",
+      "name_key": "flaw.fire_dread.name",
+      "text_key": "flaw.fire_dread.text",
+      "when": [
+        {
+          "type": "fire_within",
+          "squares": 4
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "fear_of_water",
+      "name_key": "flaw.fear_of_water.name",
+      "text_key": "flaw.fear_of_water.text",
+      "when": [
+        {
+          "type": "self_has_tag",
+          "tags": [
+            "wet",
+            "water"
+          ]
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "fear_of_dark",
+      "name_key": "flaw.fear_of_dark.name",
+      "text_key": "flaw.fear_of_dark.text",
+      "when": [
+        {
+          "type": "period",
+          "period": "night"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "beast_trauma",
+      "name_key": "flaw.beast_trauma.name",
+      "text_key": "flaw.beast_trauma.text",
+      "when": [
+        {
+          "type": "target_has_tag",
+          "tags": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "soft_heart",
+      "name_key": "flaw.soft_heart.name",
+      "text_key": "flaw.soft_heart.text",
+      "when": [
+        {
+          "type": "target_has_tag",
+          "tags": [
+            "person"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intimidated",
+      "name_key": "flaw.intimidated.name",
+      "text_key": "flaw.intimidated.text",
+      "when": [
+        {
+          "type": "target_larger"
+        }
+      ]
+    },
+    {
+      "id": "squeamish",
+      "name_key": "flaw.squeamish.name",
+      "text_key": "flaw.squeamish.text",
+      "when": [
+        {
+          "type": "target_smaller"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "fatalist",
+      "name_key": "flaw.fatalist.name",
+      "text_key": "flaw.fatalist.text",
+      "when": [
+        {
+          "type": "target_boss"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "merciful",
+      "name_key": "flaw.merciful.name",
+      "text_key": "flaw.merciful.text",
+      "when": [
+        {
+          "type": "target_hurt"
+        }
+      ]
+    },
+    {
+      "id": "vengeful",
+      "name_key": "flaw.vengeful.name",
+      "text_key": "flaw.vengeful.text",
+      "when": [
+        {
+          "type": "attacking"
+        },
+        {
+          "type": "target_not_last_attacker"
+        }
+      ]
+    },
+    {
+      "id": "shaky_hands",
+      "name_key": "flaw.shaky_hands.name",
+      "text_key": "flaw.shaky_hands.text",
+      "when": [
+        {
+          "type": "attacking"
+        },
+        {
+          "type": "target_beyond",
+          "squares": 8
+        }
+      ]
+    },
+    {
+      "id": "avoids_contact",
+      "name_key": "flaw.avoids_contact.name",
+      "text_key": "flaw.avoids_contact.text",
+      "when": [
+        {
+          "type": "attacking"
+        },
+        {
+          "type": "target_adjacent"
+        }
+      ]
+    },
+    {
+      "id": "proud",
+      "name_key": "flaw.proud.name",
+      "text_key": "flaw.proud.text",
+      "when": [
+        {
+          "type": "ally_adjacent"
+        }
+      ]
+    },
+    {
+      "id": "dependent",
+      "name_key": "flaw.dependent.name",
+      "text_key": "flaw.dependent.text",
+      "when": [
+        {
+          "type": "no_ally_within",
+          "squares": 6
+        }
+      ]
+    },
+    {
+      "id": "siege_panic",
+      "name_key": "flaw.siege_panic.name",
+      "text_key": "flaw.siege_panic.text",
+      "when": [
+        {
+          "type": "enemies_within",
+          "count": 3,
+          "squares": 6
+        }
+      ]
+    },
+    {
+      "id": "coward",
+      "name_key": "flaw.coward.name",
+      "text_key": "flaw.coward.text",
+      "when": [
+        {
+          "type": "body_below_half"
+        }
+      ]
+    },
+    {
+      "id": "overconfident",
+      "name_key": "flaw.overconfident.name",
+      "text_key": "flaw.overconfident.text",
+      "when": [
+        {
+          "type": "bars_full"
+        }
+      ]
+    },
+    {
+      "id": "predictable",
+      "name_key": "flaw.predictable.name",
+      "text_key": "flaw.predictable.text",
+      "when": [
+        {
+          "type": "repeated_action"
+        }
+      ]
+    },
+    {
+      "id": "winded",
+      "name_key": "flaw.winded.name",
+      "text_key": "flaw.winded.text",
+      "when": [
+        {
+          "type": "attacking"
+        },
+        {
+          "type": "moved"
+        }
+      ]
+    },
+    {
+      "id": "restless",
+      "name_key": "flaw.restless.name",
+      "text_key": "flaw.restless.text",
+      "when": [
+        {
+          "type": "attacking"
+        },
+        {
+          "type": "still"
+        }
+      ]
+    },
+    {
+      "id": "slow_to_react",
+      "name_key": "flaw.slow_to_react.name",
+      "text_key": "flaw.slow_to_react.text",
+      "when": [
+        {
+          "type": "round_at_most",
+          "round": 1
+        }
+      ]
+    },
+    {
+      "id": "short_breath",
+      "name_key": "flaw.short_breath.name",
+      "text_key": "flaw.short_breath.text",
+      "when": [
+        {
+          "type": "round_at_least",
+          "round": 5
+        }
+      ]
+    },
+    {
+      "id": "unstable_magic",
+      "name_key": "flaw.unstable_magic.name",
+      "text_key": "flaw.unstable_magic.text",
+      "when": [
+        {
+          "type": "magic_used"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "blunt",
+      "name_key": "flaw.blunt.name",
+      "text_key": "flaw.blunt.text",
+      "when": [
+        {
+          "type": "attacking"
+        },
+        {
+          "type": "threat_to_mind"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "late_sleeper",
+      "name_key": "flaw.late_sleeper.name",
+      "text_key": "flaw.late_sleeper.text",
+      "when": [
+        {
+          "type": "period",
+          "period": "morning"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "drowsy",
+      "name_key": "flaw.drowsy.name",
+      "text_key": "flaw.drowsy.text",
+      "when": [
+        {
+          "type": "period",
+          "period": "dawn"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "clumsy_with_metal",
+      "name_key": "flaw.clumsy_with_metal.name",
+      "text_key": "flaw.clumsy_with_metal.text",
+      "when": [
+        {
+          "type": "wears_tag",
+          "tags": [
+            "metallic"
+          ]
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "unarmed_insecure",
+      "name_key": "flaw.unarmed_insecure.name",
+      "text_key": "flaw.unarmed_insecure.text",
+      "when": [
+        {
+          "type": "unarmed"
+        }
+      ],
+      "voluntary": false
+    },
+    {
+      "id": "sensitive",
+      "name_key": "flaw.sensitive.name",
+      "text_key": "flaw.sensitive.text",
+      "when": [
+        {
+          "type": "has_condition",
+          "conditions": [
+            "frightened",
+            "blinded",
+            "poisoned"
+          ]
+        }
+      ]
+    }
+  ]
+}

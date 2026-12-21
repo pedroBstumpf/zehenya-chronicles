@@ -22,10 +22,10 @@ def test_orphan_id_fails(tmp_path: Path) -> None:
     root = copy_data(tmp_path)
     path = root / "data" / "conditions" / "body.json"
     body = json.loads(path.read_text(encoding="utf-8"))
-    body["entries"][0]["treated_by"] = ["heal"]
+    body["entries"][0]["treated_by"] = ["nothing"]
     path.write_text(json.dumps(body), encoding="utf-8")
 
-    assert check_content.check(root) == (["conditions 'burning': a tag 'heal' não existe"], [])
+    assert check_content.check(root) == (["conditions 'burning': a tag 'nothing' não existe"], [])
 
 
 def test_unused_text_is_only_a_warning(tmp_path: Path) -> None:
@@ -53,7 +53,8 @@ def test_a_form_tag_needs_two_combinations(tmp_path: Path) -> None:
 
     errors, _ = check_content.check(root)
 
-    assert errors == ["forms 'fire': a tag 'fire' precisa de 2 combinações"]
+    forms = [error for error in errors if error.startswith("forms")]
+    assert forms == ["forms 'fire': a tag 'fire' precisa de 2 combinações"]
 
 
 def test_dialogue_node_out_of_reach_fails(tmp_path: Path) -> None:
@@ -134,3 +135,20 @@ def test_a_boss_has_the_phases_of_its_category(tmp_path: Path) -> None:
     errors, _ = check_content.check(root)
 
     assert f"creatures '{raw['entries'][0]['id']}': a categoria pede 3 Fases" in errors
+
+
+def test_the_test_party_follows_the_creation_rules(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "config" / "test_party.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    first = raw["members"][0]
+    first["themes"][1]["aspects"][0]["level"] += 1
+    first["items"].append({"item": "nothing"})
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert errors == [
+        "config/test_party 'test_1': usou 7 pontos de 6",
+        "config/test_party 'test_1': o item 'nothing' não existe",
+    ]

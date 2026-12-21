@@ -26,13 +26,24 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationErro
 from zehenya.domain.rng import RngState
 from zehenya.domain.state import GameState
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 # Bem acima de um jogo inteiro (dezenas de mapas com memória da névoa, ~1 MB).
 MAX_BYTES = 16 * 1024 * 1024
 AUTO = "auto"
 
 Migration = Callable[[dict[str, Any]], dict[str, Any]]
-MIGRATIONS: dict[int, Migration] = {}
+
+
+def _v1_to_v2(raw: dict[str, Any]) -> dict[str, Any]:
+    """O formato 2 guarda as fichas do grupo e as Pratas (F2-03). O save antigo chega sem
+    fichas, e o jogo põe nele o grupo do novo jogo (`GameContext.ensure_party`)."""
+    state = dict(raw.get("state") or {})
+    state.setdefault("party", [])
+    state.setdefault("silver", 0)
+    return {**raw, "state": state}
+
+
+MIGRATIONS: dict[int, Migration] = {1: _v1_to_v2}
 """`MIGRATIONS[n]` leva um save do formato n ao n + 1."""
 
 Problem = Literal["save_corrupted", "save_newer"]

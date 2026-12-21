@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "pugilist",
+      "archetype": "monk",
+      "name_key": "aspect.pugilist.name",
+      "text_key": "aspect.pugilist.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "unarmed"
+          ]
+        },
+        {
+          "situation": "block",
+          "weapons": [
+            "unarmed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kicker",
+      "archetype": "monk",
+      "name_key": "aspect.kicker.name",
+      "text_key": "aspect.kicker.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "unarmed"
+          ]
+        },
+        {
+          "situation": "walk"
+        }
+      ]
+    },
+    {
+      "id": "anatomist",
+      "archetype": "monk",
+      "name_key": "aspect.anatomist.name",
+      "text_key": "aspect.anatomist.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "unarmed"
+          ]
+        }
+      ],
+      "applies": [
+        {
+          "condition": "stunned"
+        }
+      ]
+    },
+    {
+      "id": "elusive",
+      "archetype": "monk",
+      "name_key": "aspect.elusive.name",
+      "text_key": "aspect.elusive.text",
+      "supports": [
+        {
+          "situation": "dodge"
+        }
+      ]
+    },
+    {
+      "id": "ascetic",
+      "archetype": "monk",
+      "name_key": "aspect.ascetic.name",
+      "text_key": "aspect.ascetic.text",
+      "supports": [
+        {
+          "situation": "resist"
+        }
+      ]
+    },
+    {
+      "id": "tireless",
+      "archetype": "monk",
+      "name_key": "aspect.tireless.name",
+      "text_key": "aspect.tireless.text",
+      "supports": [
+        {
+          "situation": "resist"
+        },
+        {
+          "situation": "walk"
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "archetype": "monk",
+      "name_key": "aspect.runner.name",
+      "text_key": "aspect.runner.text",
+      "supports": [
+        {
+          "situation": "walk"
+        },
+        {
+          "situation": "dodge"
+        }
+      ]
+    },
+    {
+      "id": "serene",
+      "archetype": "monk",
+      "name_key": "aspect.serene.name",
+      "text_key": "aspect.serene.text",
+      "supports": [
+        {
+          "situation": "resist"
+        },
+        {
+          "situation": "treat",
+          "tags": [
+            "mind"
+          ]
+        }
+      ]
+    }
+  ]
+}

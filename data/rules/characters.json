@@ -1,0 +1,52 @@
+{
+  "themes": 3,
+  "aspects_per_theme": 3,
+  "creation_max_level": 4,
+  "theme_flaw_level": 2,
+  "age_flaw_level": 2,
+  "voluntary_max_level": 3,
+  "backgrounds": 3,
+  "background_bonus": 2,
+  "limits": {
+    "body": 12,
+    "mind": 12,
+    "spirit": 12
+  },
+  "ages": {
+    "child": {
+      "points": 2,
+      "flaws": 1,
+      "playable": false
+    },
+    "young": {
+      "points": 4,
+      "flaws": 0,
+      "playable": true
+    },
+    "adult": {
+      "points": 6,
+      "flaws": 0,
+      "playable": true
+    },
+    "old": {
+      "points": 8,
+      "flaws": 1,
+      "playable": true
+    },
+    "venerable": {
+      "points": 10,
+      "flaws": 2,
+      "playable": true
+    },
+    "ancestral": {
+      "points": 12,
+      "flaws": 3,
+      "playable": false
+    }
+  },
+  "species": {
+    "human": [
+      "person"
+    ]
+  }
+}

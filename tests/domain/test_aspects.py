@@ -1,4 +1,4 @@
-from zehenya.domain.aspects import Aspect, best_aspects
+from zehenya.domain.aspects import Aspect, Context, Support, best_aspects, pick_aspects
 from zehenya.domain.rolls import Term
 
 SWORDSMAN = Aspect("swordsman", 3, frozenset({"strike"}), needs=frozenset({"sword"}))
@@ -36,3 +36,56 @@ def test_the_player_can_swap_the_pair() -> None:
     chosen = best_aspects(ASPECTS, "strike", {"sword"}, chosen=["angry"])
 
     assert chosen == (Term("aspect", "angry", 2),)
+
+
+# --- Filtros dos Aspectos de data/aspects/ (docs/07, "Aspecto") ------------------------
+
+
+def test_a_support_filters_by_the_weapon_in_hand() -> None:
+    swordsman = Aspect("s", 3, filtered=(Support(situation="strike", weapons=("sword",)),))
+
+    assert swordsman.fits("strike", Context(weapon="sword"))
+    assert not swordsman.fits("strike", Context(weapon="spear"))
+    assert not swordsman.fits("block", Context(weapon="sword"))
+
+
+def test_a_support_filters_by_gear_target_and_ground() -> None:
+    shield = Support(situation="block", worn=("shield",))
+    beasts = Support(situation="talk", targets=("beast",))
+    forest = Support(situation="hide", places=("forest",))
+
+    assert shield.fits("block", Context(worn=frozenset({"shield", "armor"})))
+    assert not shield.fits("block", Context(worn=frozenset({"armor"})))
+    assert beasts.fits("talk", Context(target=frozenset({"beast"})))
+    assert not beasts.fits("talk", Context(target=frozenset({"person"})))
+    assert forest.fits("hide", Context(place=frozenset({"forest", "water"})))
+    assert not forest.fits("hide", Context())
+
+
+def test_a_support_filters_by_any_of_the_tags_and_by_the_magic() -> None:
+    rooter = Support(situation="magic", tags=("earth", "plant"))
+    shapeshifter = Support(situation="magic", method="en")
+    devout = Support(situation="magic", school="thaumaturgy")
+
+    assert rooter.fits("magic", Context(tags=frozenset({"plant"})))
+    assert not rooter.fits("magic", Context(tags=frozenset({"fire"})))
+    assert shapeshifter.fits("magic", Context(method="en"))
+    assert not shapeshifter.fits("magic", Context(method="po"))
+    assert devout.fits("magic", Context(school="thaumaturgy"))
+    assert not devout.fits("magic", Context(school="arcanism"))
+
+
+def test_hidden_supports_need_the_roller_hidden() -> None:
+    sneak = Support(situation="strike", hidden=True)
+
+    assert not sneak.fits("strike", Context())
+    assert sneak.fits("strike", Context(hidden=True))
+
+
+def test_filtered_and_plain_aspects_compete_for_the_pair() -> None:
+    swordsman = Aspect("s", 4, filtered=(Support(situation="strike", weapons=("sword",)),))
+    context = Context(weapon="sword")
+
+    picked = pick_aspects((swordsman, ANGRY, GIANT), "strike", context)
+
+    assert [a.key for a in picked] == ["giant", "s"]

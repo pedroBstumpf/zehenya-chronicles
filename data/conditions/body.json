@@ -105,6 +105,39 @@
         "wound"
       ],
       "duration": "treat"
+    },
+    {
+      "id": "poisoned",
+      "name_key": "condition.poisoned.name",
+      "limit": "body",
+      "tags": [
+        "poison"
+      ],
+      "duration": "growing",
+      "growth": {
+        "every": "round",
+        "amount": 1
+      }
+    },
+    {
+      "id": "blinded",
+      "name_key": "condition.blinded.name",
+      "limit": "body",
+      "affects_bar": false,
+      "tags": [
+        "blind"
+      ],
+      "duration": "fades"
+    },
+    {
+      "id": "exposed",
+      "name_key": "condition.exposed.name",
+      "limit": "body",
+      "affects_bar": false,
+      "tags": [
+        "exposed"
+      ],
+      "duration": "fades"
     }
   ]
 }

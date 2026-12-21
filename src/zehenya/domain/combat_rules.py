@@ -10,7 +10,6 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from zehenya.domain.labels import Definition, Entry, LimitName, Situation
-from zehenya.domain.magic import School
 
 # Os jeitos de atacar que uma arma permite (docs/06 §4, "Os ataques vêm da arma").
 AttackKind = Literal["slash", "pierce", "crush", "shoot"]
@@ -28,7 +27,14 @@ ActionKind = Literal[
     "move",
     "break_free",
     "cast",
+    "use_item",
+    "throw",
+    "trap",
+    "steal",
 ]
+# Como o Poder se divide entre a Condição da ação e as dos Aspectos (docs/06 §2): tudo
+# na primeira, metade e metade, tudo nas dos Aspectos.
+Split = Literal["first", "half", "second"]
 BossCategory = Literal["minor", "boss", "legendary"]
 Timing = Literal["center", "band", "miss", "off"]
 Squares = Annotated[int, Field(ge=0)]
@@ -153,26 +159,6 @@ class CreatureDef(Entry):
         return self
 
 
-class CombatProfile(Definition):
-    """Os números de luta de um personagem do grupo de teste (`config/test_party.json`),
-    até a ficha chegar (F2-03). Os Aspectos podem valer o par inteiro, como nas criaturas."""
-
-    size: Annotated[int, Field(ge=1, le=7)] = 3
-    limits: dict[LimitName, Annotated[int, Field(ge=1)]]
-    aspects: tuple[CreatureAspect, ...] = ()
-    weapons: tuple[Equipped, ...] = Field(min_length=1)
-    armor: Annotated[int, Field(ge=0)] = 0
-    shield: Annotated[int, Field(ge=0)] = 0
-    schools: dict[School, Annotated[int, Field(ge=1, le=6)]] = Field(default_factory=dict)
-    forms: tuple[str, ...] = ()
-
-    @model_validator(mode="after")
-    def _all_limits(self) -> Self:
-        if set(self.limits) != {"body", "mind", "spirit"}:
-            raise ValueError("limits: precisa de body, mind e spirit")
-        return self
-
-
 class BehaviorDef(Entry):
     """Um comportamento da IA (docs/09, "IA dos inimigos").
 
@@ -212,6 +198,14 @@ class BodyPart(Definition):
     weight: Annotated[int, Field(ge=1)]
 
 
+class StealRules(Definition):
+    """Furtar (docs/06 §4): só de quem tem a `tag`; cada ponto de Poder final vale
+    `silver` Pratas."""
+
+    tag: str
+    silver: Annotated[int, Field(ge=1)]
+
+
 class CombatRules(Definition):
     """`data/rules/combat.json`: os números do combate, em quadrados quando são distância."""
 
@@ -239,6 +233,9 @@ class CombatRules(Definition):
     consumed_on_reaction: tuple[str, ...] = ()
     hold_tags: tuple[str, ...] = ()
     lose_action_tags: tuple[str, ...] = ()
+    allies_squares: Squares
+    trap_reaction: int
+    steal: StealRules
 
     @model_validator(mode="after")
     def _every_timing(self) -> Self:

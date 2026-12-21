@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "backstabber",
+      "archetype": "thief",
+      "name_key": "aspect.backstabber.name",
+      "text_key": "aspect.backstabber.text",
+      "supports": [
+        {
+          "situation": "strike",
+          "weapons": [
+            "dagger"
+          ]
+        },
+        {
+          "situation": "dodge",
+          "weapons": [
+            "dagger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poisoner",
+      "archetype": "thief",
+      "name_key": "aspect.poisoner.name",
+      "text_key": "aspect.poisoner.text",
+      "supports": [
+        {
+          "situation": "strike"
+        },
+        {
+          "situation": "shoot"
+        },
+        {
+          "situation": "create"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "poisoned"
+        }
+      ]
+    },
+    {
+      "id": "acrobat",
+      "archetype": "thief",
+      "name_key": "aspect.acrobat.name",
+      "text_key": "aspect.acrobat.text",
+      "supports": [
+        {
+          "situation": "dodge"
+        },
+        {
+          "situation": "walk"
+        }
+      ]
+    },
+    {
+      "id": "burglar",
+      "archetype": "thief",
+      "name_key": "aspect.burglar.name",
+      "text_key": "aspect.burglar.text",
+      "supports": [
+        {
+          "situation": "hide"
+        }
+      ]
+    },
+    {
+      "id": "sneak",
+      "archetype": "thief",
+      "name_key": "aspect.sneak.name",
+      "text_key": "aspect.sneak.text",
+      "supports": [
+        {
+          "situation": "hide"
+        },
+        {
+          "situation": "strike",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "id": "trickster",
+      "archetype": "thief",
+      "name_key": "aspect.trickster.name",
+      "text_key": "aspect.trickster.text",
+      "supports": [
+        {
+          "situation": "talk"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "distracted"
+        }
+      ]
+    },
+    {
+      "id": "trapper",
+      "archetype": "thief",
+      "name_key": "aspect.trapper.name",
+      "text_key": "aspect.trapper.text",
+      "supports": [
+        {
+          "situation": "create"
+        },
+        {
+          "situation": "perceive"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "stuck"
+        }
+      ]
+    },
+    {
+      "id": "impostor",
+      "archetype": "thief",
+      "name_key": "aspect.impostor.name",
+      "text_key": "aspect.impostor.text",
+      "supports": [
+        {
+          "situation": "hide"
+        },
+        {
+          "situation": "talk"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "smith_child",
+      "name_key": "background.smith_child.name",
+      "text_key": "background.smith_child.text",
+      "supports": [
+        {
+          "situation": "create",
+          "tags": [
+            "metallic"
+          ]
+        }
+      ],
+      "items": [
+        "sharp_sword"
+      ]
+    },
+    {
+      "id": "deserter",
+      "name_key": "background.deserter.name",
+      "text_key": "background.deserter.text",
+      "supports": [
+        {
+          "situation": "talk",
+          "targets": [
+            "soldier"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wolf_raised",
+      "name_key": "background.wolf_raised.name",
+      "text_key": "background.wolf_raised.text",
+      "supports": [
+        {
+          "situation": "perceive",
+          "places": [
+            "forest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "temple_orphan",
+      "name_key": "background.temple_orphan.name",
+      "text_key": "background.temple_orphan.text",
+      "supports": [
+        {
+          "situation": "study"
+        }
+      ]
+    },
+    {
+      "id": "smuggler",
+      "name_key": "background.smuggler.name",
+      "text_key": "background.smuggler.text",
+      "supports": [
+        {
+          "situation": "walk",
+          "tags": [
+            "travel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shepherd_child",
+      "name_key": "background.shepherd_child.name",
+      "text_key": "background.shepherd_child.text",
+      "supports": [
+        {
+          "situation": "perceive",
+          "targets": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "woodcutter",
+      "name_key": "background.woodcutter.name",
+      "text_key": "background.woodcutter.text",
+      "supports": [
+        {
+          "situation": "create",
+          "tags": [
+            "wooden"
+          ]
+        }
+      ],
+      "items": [
+        "axe"
+      ]
+    },
+    {
+      "id": "healer_child",
+      "name_key": "background.healer_child.name",
+      "text_key": "background.healer_child.text",
+      "supports": [
+        {
+          "situation": "treat",
+          "tags": [
+            "kit"
+          ]
+        }
+      ],
+      "items": [
+        "herbalist_kit"
+      ]
+    },
+    {
+      "id": "poacher",
+      "name_key": "background.poacher.name",
+      "text_key": "background.poacher.text",
+      "supports": [
+        {
+          "situation": "hide",
+          "places": [
+            "forest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fisher",
+      "name_key": "background.fisher.name",
+      "text_key": "background.fisher.text",
+      "supports": [
+        {
+          "situation": "walk",
+          "places": [
+            "water"
+          ]
+        },
+        {
+          "situation": "hide",
+          "places": [
+            "water"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "miner",
+      "name_key": "background.miner.name",
+      "text_key": "background.miner.text",
+      "supports": [
+        {
+          "situation": "perceive",
+          "places": [
+            "cave",
+            "dark"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merchant_child",
+      "name_key": "background.merchant_child.name",
+      "text_key": "background.merchant_child.text",
+      "supports": [
+        {
+          "situation": "negotiate"
+        }
+      ],
+      "silver": 100
+    },
+    {
+      "id": "dismissed_squire",
+      "name_key": "background.dismissed_squire.name",
+      "text_key": "background.dismissed_squire.text",
+      "supports": [
+        {
+          "situation": "talk",
+          "targets": [
+            "noble"
+          ]
+        }
+      ],
+      "items": [
+        "shield"
+      ]
+    },
+    {
+      "id": "wanderer",
+      "name_key": "background.wanderer.name",
+      "text_key": "background.wanderer.text",
+      "supports": [
+        {
+          "situation": "resist",
+          "tags": [
+            "travel"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gravedigger",
+      "name_key": "background.gravedigger.name",
+      "text_key": "background.gravedigger.text",
+      "supports": [
+        {
+          "situation": "resist",
+          "targets": [
+            "corrupted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corruption_touched",
+      "name_key": "background.corruption_touched.name",
+      "text_key": "background.corruption_touched.text",
+      "supports": [
+        {
+          "situation": "perceive",
+          "targets": [
+            "corrupted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scribe_apprentice",
+      "name_key": "background.scribe_apprentice.name",
+      "text_key": "background.scribe_apprentice.text",
+      "supports": [
+        {
+          "situation": "study",
+          "tags": [
+            "document"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "market_thief",
+      "name_key": "background.market_thief.name",
+      "text_key": "background.market_thief.text",
+      "supports": [
+        {
+          "situation": "hide",
+          "places": [
+            "crowd"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "innkeeper_child",
+      "name_key": "background.innkeeper_child.name",
+      "text_key": "background.innkeeper_child.text",
+      "supports": [
+        {
+          "situation": "talk",
+          "places": [
+            "tavern"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "militia_watch",
+      "name_key": "background.militia_watch.name",
+      "text_key": "background.militia_watch.text",
+      "supports": [
+        {
+          "situation": "perceive",
+          "places": [
+            "night"
+          ]
+        }
+      ]
+    }
+  ]
+}

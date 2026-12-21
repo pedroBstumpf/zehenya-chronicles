@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "rooter",
+      "archetype": "druid",
+      "name_key": "aspect.rooter.name",
+      "text_key": "aspect.rooter.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "earth",
+            "plant"
+          ]
+        },
+        {
+          "situation": "block"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "stuck"
+        }
+      ]
+    },
+    {
+      "id": "herbalist",
+      "archetype": "druid",
+      "name_key": "aspect.herbalist.name",
+      "text_key": "aspect.herbalist.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "treat"
+        },
+        {
+          "situation": "create"
+        }
+      ]
+    },
+    {
+      "id": "sower",
+      "archetype": "druid",
+      "name_key": "aspect.sower.name",
+      "text_key": "aspect.sower.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "earth",
+            "plant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rainmaker",
+      "archetype": "druid",
+      "name_key": "aspect.rainmaker.name",
+      "text_key": "aspect.rainmaker.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "water",
+            "air"
+          ]
+        }
+      ],
+      "applies": [
+        {
+          "condition": "wet"
+        }
+      ]
+    },
+    {
+      "id": "swarmer",
+      "archetype": "druid",
+      "name_key": "aspect.swarmer.name",
+      "text_key": "aspect.swarmer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "tags": [
+            "beast"
+          ]
+        }
+      ],
+      "applies": [
+        {
+          "condition": "blinded"
+        }
+      ]
+    },
+    {
+      "id": "tamer",
+      "archetype": "druid",
+      "name_key": "aspect.tamer.name",
+      "text_key": "aspect.tamer.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "talk",
+          "targets": [
+            "beast"
+          ]
+        },
+        {
+          "situation": "treat",
+          "targets": [
+            "beast"
+          ]
+        },
+        {
+          "situation": "magic",
+          "tags": [
+            "beast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shapeshifter",
+      "archetype": "druid",
+      "name_key": "aspect.shapeshifter.name",
+      "text_key": "aspect.shapeshifter.text",
+      "magic": true,
+      "supports": [
+        {
+          "situation": "magic",
+          "method": "en"
+        },
+        {
+          "situation": "strike"
+        },
+        {
+          "situation": "walk"
+        }
+      ],
+      "applies": [
+        {
+          "condition": "transformed",
+          "to": "self"
+        }
+      ]
+    },
+    {
+      "id": "beastfriend",
+      "archetype": "druid",
+      "name_key": "aspect.beastfriend.name",
+      "text_key": "aspect.beastfriend.text",
+      "supports": [
+        {
+          "situation": "talk"
+        },
+        {
+          "situation": "talk",
+          "targets": [
+            "beast"
+          ]
+        },
+        {
+          "situation": "treat",
+          "targets": [
+            "beast"
+          ]
+        }
+      ]
+    }
+  ]
+}

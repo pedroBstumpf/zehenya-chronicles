@@ -35,7 +35,10 @@
         "id": "bite",
         "level": 1
       },
-      "behavior": "hunter"
+      "behavior": "hunter",
+      "tags": [
+        "beast"
+      ]
     },
     {
       "id": "bear",
@@ -72,7 +75,10 @@
         "level": 2
       },
       "behavior": "brute",
-      "armor": 1
+      "armor": 1,
+      "tags": [
+        "beast"
+      ]
     }
   ]
 }

@@ -173,3 +173,17 @@ def test_the_default_folder_is_under_appdata(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setenv("APPDATA", "C:/Users/x/AppData/Roaming")
 
     assert saves.default_folder() == Path("C:/Users/x/AppData/Roaming/ZehenyaChronicles/saves")
+
+
+def test_a_save_from_version_1_loads_with_an_empty_party(repo: SaveRepository) -> None:
+    raw = json.loads(save_file().model_dump_json())
+    raw["format_version"] = 1
+    del raw["state"]["party"]
+    del raw["state"]["silver"]
+    repo.folder.mkdir(parents=True, exist_ok=True)
+    repo.path("slot_1").write_text(json.dumps(raw), encoding="utf-8")
+
+    state = repo.read("slot_1").state
+
+    assert state.party == ()
+    assert state.silver == 0
