@@ -69,7 +69,6 @@ No Cursor: *File › Open Folder* → a pasta do projeto → painel do Claude Co
 | F1-02 em diante | Montar os mapas no editor |
 | **Antes de cada Escola (F3-09 a F3-13)** | Aprovar o que cada Forma faz, por Método, e quais servem de Ação Extra, a partir da proposta do Claude |
 | **Antes da F2-01** | Recomendado: uma sessão de teste das regras na mesa (abaixo) |
-| **Antes da F2-03** | Revisar Aspectos e Defeitos ([docs/12](12-aspectos-e-defeitos.md)) e escrever os Backgrounds |
 | Fim da Fase 2 | Organizar o teste com 3 pessoas |
 | **Antes da F3-06** | Definir os 4 companheiros prontos |
 | **Antes da F3-07** | Definir o preço das montarias |

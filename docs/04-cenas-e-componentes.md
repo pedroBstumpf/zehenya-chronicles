@@ -5,11 +5,11 @@
 |------|--------|:----:|
 | `title` | Novo jogo, continuar (o save mais recente), carregar, opções | F0-04 |
 | `map_editor` | Ferramenta de produção, aberta com `--editor <id>` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
-| `character_creation` | Cartão, Histórico, 3 Temas, pontos, mochila e ponto de partida | F2-03 |
+| `character_creation` | Cartão, Histórico, 3 Temas, pontos, mochila e ponto de partida | F2-03b |
 | `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
 | `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
 | `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
-| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | F2-03 |
+| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)) | F2-03b |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
 | `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
@@ -43,6 +43,8 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 | `group_1` a `group_5` | F1 a F5 | Clique na aba |
 | `choose_1` a `choose_3` | 1 a 3 | Clique na opção |
 | `timing_mode` | F8 | — |
+| `swap_aspects` | Q | Clique na linha do par, na prévia |
+| `split` | F | Clique na linha da divisão, na prévia |
 
 ## Tela de combate
 ```text
@@ -64,7 +66,7 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 ```
 **Regra de ouro**: antes de confirmar, o jogador vê a chance, o Poder e **cada tag que vai reagir**, com o motivo. É assim que ele aprende o sistema. A tela também mostra **distância, alcance, cobertura e andar**, sempre antes do clique. O movimento pode ser desfeito até a próxima ação.
 
-**Ações**: as mesmas para todos, nos cinco grupos da barra de baixo ([docs/06 §4](06-sistemas-de-jogo.md#ações)); em Combate, só os ataques que a arma permite. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; a troca (`▾`) entra com a ficha (F2-03). **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam.
+**Ações**: as mesmas para todos, nos cinco grupos da barra de baixo ([docs/06 §4](06-sistemas-de-jogo.md#ações)); em Combate, só os ataques que a arma permite. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. **Itens**: uma linha por item da mochila que serve (Usar, Arremessar, Armar); Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam.
 
 O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa e sem salvamento automático até o fim da luta.
 
@@ -120,20 +122,20 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `DialogueBox` | Retrato, nome, fala e escolhas (um `MenuList`), embaixo da tela; recebe o texto pronto e devolve a escolha | Diálogo, eventos | F1-05 | ✓ |
 | `LimitBar` | Corpo, Mente e Espírito: quanto resta; diz que barra está sob o cursor, e o `Tooltip` lista as Condições | Combate, ficha | F2-02 | ✓ |
 | `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | ✓ |
-| `ProgressPips` | Marcos e usos de Kit | Ficha, diário, mochila | F2-03 | |
-| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F2-03 | |
+| `ProgressPips` | Marcos e usos de Kit | Ficha, diário, mochila | F2-03b | |
+| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F2-03b | |
 | `Tooltip` | Explicação sob foco, sem sair da tela | Todos | F2-02 | ✓ |
 | `ConfirmDialog` | Pergunta e Sim/Não no meio da tela; foco começa no não, e Esc responde não | Saves, viagem, missões | F1-06 | ✓ |
-| `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F2-03 | |
-| `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F2-03 | |
-| `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F2-03 | |
-| `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F2-03 | |
+| `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F2-03b | |
+| `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F2-03b | |
+| `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F2-03b | |
+| `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F2-03b | |
 | `TabBar` | Abas com filete dourado na ativa; fonte por papel | Grupos de ações no combate, ficha, opções | F2-02 | ✓ |
 | `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F2-02 | ✓ |
 | `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | ✓ |
 | `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F3-02 | |
 | `TimingBar` | Marcador e faixas; devolve o grau (`center`, `band`, `miss`), nunca segundos | Combate, opções | F2-02 | ✓ |
-| `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos e Limite | Mochila, loja, saque, criação | F2-03 | |
+| `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos e Limite | Mochila, loja, saque, criação | F2-03b | |
 
 ### Apresentação (`presentation/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |
