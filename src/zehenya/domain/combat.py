@@ -762,7 +762,7 @@ class Battle:
         ignore_armor: bool = False,
     ) -> Ask:
         """Todo alvo pode reagir (docs/09, "Reação"). Se a armadura segura tudo, o jogo
-        resolve sozinho."""
+        resolve sozinho. O `Protegido` soma só nesta Reação."""
         armor = 0 if ignore_armor else target.armor
         options: tuple[ReactionKind, ...] = (
             ("resist", "block", "dodge") if physical else ("resist",)
@@ -774,6 +774,8 @@ class Battle:
         else:
             reply = Reply(self._best_reaction(target, attacker, threat, physical, ignore_armor))
         defense = self._defend(target, attacker, reply, physical, armor, squares, threat)
+        spent = set(self.book.rules.consumed_on_reaction)
+        target.conditions = tuple(c for c in target.conditions if c.definition not in spent)
         self.log.append(Event("reaction", target.id, defense.final, reply.kind))
         return defense
 

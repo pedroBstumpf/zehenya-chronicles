@@ -376,6 +376,22 @@ def test_preparing_a_defense_does_not_feed_on_its_own_protection() -> None:
     assert kinds(fight.log, "roll")[0].value == 4
 
 
+def test_the_protection_adds_to_the_next_reaction_only() -> None:
+    fight, hero = wolf_attacks(
+        {"conditions": (Condition("protected", 4),)}, (10, 10, 5, 6, 4, 10, 10, 5, 6, 4)
+    )
+
+    # Ameaça 9. Bloquear: 5 + 6 + 4 + 4 do Protegido = 19, Sucesso: 8. Sobra 1.
+    fight.perform(Order("pierce", (0, 2, 2)))
+    fight.respond(Reply("block"))
+    assert hero.conditions == (Condition("puncture", 1),)
+
+    # Sem o Protegido e com o cansaço, os mesmos dados dão 5 + 6 + 4 - 2 = 13: Parcial, 1.
+    fight.perform(Order("pierce", (0, 2, 2)))
+    fight.respond(Reply("block"))
+    assert hero.conditions == (Condition("puncture", 1), Condition("puncture", 8))
+
+
 def test_aiming_adds_to_the_next_attack_only() -> None:
     hero = fighter("a", (0, 2, 2))
     fight = battle(hero, foe("x", (0, 4, 2), armor=12), rng=FixedRng(9, 7, 9, 7))
