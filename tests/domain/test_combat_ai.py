@@ -1,6 +1,7 @@
 from combat_fakes import battle, fighter, foe
 
-from zehenya.domain.combat_ai import act
+from zehenya.domain.combat import Battle, Reply
+from zehenya.domain.combat_ai import act, run, step
 from zehenya.domain.labels import Condition
 from zehenya.domain.rng import Rng
 
@@ -43,3 +44,25 @@ def test_the_ai_leaves_alone_who_is_outside_the_fight() -> None:
 
     assert not bystander.joined
     assert fight.log[-1].kind == "move"
+
+
+def test_one_step_at_a_time_plays_the_same_fight_as_the_whole_run() -> None:
+    def setup() -> Battle:
+        return battle(
+            fighter("a", (0, 2, 2)), foe("x", (0, 12, 4)), foe("y", (0, 14, 8)), rng=Rng(7)
+        )
+
+    whole = setup()
+    run(whole, Rng(3))
+    stepped = setup()
+    rng, last = Rng(3), None
+    while stepped.winner is None and stepped.round <= 30:
+        if stepped.pending:
+            stepped.respond(Reply(stepped.suggest()))
+            continue
+        last = step(stepped, rng, last)
+        if last is None:
+            break
+
+    assert stepped.log == whole.log
+    assert stepped.winner == whole.winner

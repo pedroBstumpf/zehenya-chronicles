@@ -4,6 +4,7 @@
     {
       "id": "corrupted_elite",
       "name_key": "creature.corrupted_elite.name",
+      "portrait": "portraits/creature/corrupted_elite",
       "size": 3,
       "level": 7,
       "limits": {

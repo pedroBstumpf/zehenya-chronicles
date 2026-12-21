@@ -116,7 +116,8 @@ class Interactions:
         )
 
     def live_map(self, state: GameState) -> MapDef:
-        """O mapa com as portas como o estado diz: é ele que o movimento e a visão usam."""
+        """O mapa com as portas como o estado diz: é ele que o movimento e a visão usam.
+        Sem os objetos que uma luta destruiu, como o barril que explodiu."""
         floors = []
         for floor in self.map.floors:
             walls = tuple(
@@ -125,7 +126,8 @@ class Interactions:
                 else wall
                 for wall in floor.walls
             )
-            floors.append(floor.model_copy(update={"walls": walls}))
+            props = tuple(p for p in floor.props if gone_flag(self.map.id, p.id) not in state.flags)
+            floors.append(floor.model_copy(update={"walls": walls, "props": props}))
         return self.map.model_copy(update={"floors": tuple(floors)})
 
     # Alvos.
@@ -232,6 +234,11 @@ class Interactions:
     def _door_line(self, door_id: str) -> tuple[Point, Point]:
         points = self._doors[door_id][1].points
         return points[0], points[-1]
+
+
+def gone_flag(map_id: str, prop_id: str) -> str:
+    """A flag do objeto que uma luta destruiu: ele não volta ao mapa."""
+    return f"{map_id}.{prop_id}.gone"
 
 
 def _toggled(state: GameState, flag: str) -> GameState:

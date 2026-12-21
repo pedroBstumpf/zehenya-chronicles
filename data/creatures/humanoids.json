@@ -4,6 +4,7 @@
     {
       "id": "goblin",
       "name_key": "creature.goblin.name",
+      "portrait": "portraits/creature/goblin",
       "size": 2,
       "level": 1,
       "limits": {
@@ -39,6 +40,7 @@
     {
       "id": "raider",
       "name_key": "creature.raider.name",
+      "portrait": "portraits/creature/raider",
       "size": 3,
       "level": 3,
       "limits": {
@@ -75,6 +77,7 @@
     {
       "id": "soldier",
       "name_key": "creature.soldier.name",
+      "portrait": "portraits/creature/soldier",
       "size": 3,
       "level": 5,
       "limits": {

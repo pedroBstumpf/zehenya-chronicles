@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from zehenya.domain.interaction import Interactions, Npc, Target
+from zehenya.domain.interaction import Interactions, Npc, Target, gone_flag
 from zehenya.domain.maps import MapDef, Place, PropDef, Wall
 from zehenya.domain.state import GameState
 
@@ -103,6 +103,15 @@ def test_the_live_map_has_the_doors_as_the_state_says() -> None:
     assert door(live, "d1").open
     assert not door(live, "d2").open
     assert things.live_map(EMPTY) == game_map()
+
+
+def test_a_prop_destroyed_in_a_fight_leaves_the_live_map() -> None:
+    things = interactions()
+    state = GameState(flags=frozenset({gone_flag("test", "p3")}))
+
+    live = things.live_map(state)
+
+    assert [p.id for p in live.floors[0].props] == ["p1", "p2"]
 
 
 def test_a_locked_door_does_not_open_by_hand_but_the_lever_with_its_flag_opens_it() -> None:

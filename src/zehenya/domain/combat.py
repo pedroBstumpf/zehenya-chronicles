@@ -274,12 +274,14 @@ class Event:
     `down`, `fled`, `phase`, `drain`, `backfire`; do cenário, `ignite` (pegou fogo),
     `burnt` (o fogo acabou), `burst` (explodiu, com a Ameaça), `jump` (o raio saltou,
     com o Poder; `detail` diz de quem) e `join` (entrou na luta; `detail`, o lado).
+    `dice`: os dados rolados, nas rolagens (`roll`, `reaction`), para a tela mostrar.
     """
 
     kind: str
     fighter: str
     value: int = 0
     detail: str = ""
+    dice: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -313,6 +315,17 @@ class Piece:
 class Defense:
     final: int
     escaped: bool = False
+    dice: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True)
+class ReactionRow:
+    """O que uma Reação deixa no alvo, para o painel: em cada grau, os Níveis que ficam e
+    a chance. `unharmed`: a chance de não receber nada. Já conta o cansaço."""
+
+    kind: ReactionKind
+    left: tuple[tuple[Outcome, int, float], ...]
+    unharmed: float
 
 
 @dataclass(frozen=True)
@@ -476,6 +489,46 @@ class Battle:
             if zone.squares & here:
                 found |= zone.tags
         return frozenset(found)
+
+    def line(self, actor_id: str, target_id: str) -> str:
+        """A linha de um a outro: `clear`, `cover` ou `blocked`, para a prévia."""
+        return self._sight_to(self.fighters[actor_id], self.fighters[target_id])
+
+    def reaction_rows(self) -> list[ReactionRow]:
+        """Cada Reação possível para a `pending`, com o que deixa em cada grau (docs/04,
+        "Painel de Reação"). Sem o teste de tempo, que só se sabe depois."""
+        if self.pending is None:
+            raise CombatError("nenhuma Reação pendente")
+        pending = self.pending
+        target = self.fighters[pending.target]
+        attacker = self.fighters[pending.attacker]
+        physical = "block" in pending.options
+        armor = 0 if pending.ignore_armor else target.armor
+        threat = pending.threat
+        rows = []
+        for kind in pending.options:
+            if physical and kind == "resist":
+                left = max(threat - self._resist(target, armor), 0)
+                rows.append(ReactionRow(kind, ((Outcome.SUCCESS, left, 1.0),), float(left == 0)))
+                continue
+            situation: Situation = "resist" if kind == "resist" else kind
+            power = self._sum(target, situation, ()) + self._fatigue(target)
+            if kind == "dodge":
+                power += 2 * max(attacker.size - target.size, 0)
+            boost = armor if kind == "block" else 0
+            found = []
+            for outcome, chance in outcome_odds(power, self._dice(target)):
+                result = power_result(outcome, power)
+                final = 0 if result < 0 else final_power(outcome, result, boost)
+                found.append((outcome, max(threat - final, 0), chance))
+            unharmed = sum(chance for _, left, chance in found if left == 0)
+            rows.append(ReactionRow(kind, tuple(found), unharmed))
+        return rows
+
+    def cast_cap(self, fighter_id: str, form_id: str) -> int:
+        """O Poder máximo dessa Forma para o lutador: a Escola mais um Aspecto mágico."""
+        actor, form = self.fighters[fighter_id], self.book.forms[form_id]
+        return max_power(actor.schools.get(form.school, 0), self._helper(actor, form))
 
     def on_fire(self, piece: Piece) -> bool:
         return any(c.definition == self.book.rules.fire_spread.condition for c in piece.conditions)
@@ -724,7 +777,7 @@ class Battle:
             final = final_power(outcome, result, boost)
             if final > 0:
                 final += reaction.power_bonus
-            self.log.append(Event("roll", actor.id, final, f"{target.id}:{total}:{outcome}"))
+            self.log.append(Event("roll", actor.id, final, f"{target.id}:{total}:{outcome}", dice))
             if final <= 0:
                 continue
             defense = yield from self._react(
@@ -743,10 +796,11 @@ class Battle:
         tags = frozenset(definition.tags)
         power = sum(t.value for t in self._terms(actor, "strike", tags, order.aspects))
         power += self._advantage(actor, target, definition)
-        roll_total = kept_sum(self.rng.roll(self._dice(actor), SIDES)) + power
+        dice = self.rng.roll(self._dice(actor), SIDES)
+        roll_total = kept_sum(dice) + power
         outcome = outcome_of(roll_total)
         final = power_result(outcome, power)
-        self.log.append(Event("roll", actor.id, final, f"{target.id}:{roll_total}:{outcome}"))
+        self.log.append(Event("roll", actor.id, final, f"{target.id}:{roll_total}:{outcome}", dice))
         if final < 0:
             self._afflict(actor, self.book.rules.fumble, -final)
         if final > 0:
@@ -806,7 +860,7 @@ class Battle:
     def _cast(self, actor: Fighter, order: Order) -> Job:
         form, method = self._form(actor, order)
         definition = form.methods[method]
-        cap = max_power(actor.schools.get(form.school, 0), self._helper(actor, form))
+        cap = self.cast_cap(actor.id, form.id)
         if not 1 <= order.power <= cap:
             raise CombatError(f"Poder {order.power} fora de 1 a {cap}")
         targets, squares = self._cast_targets(actor, form, method, order)
@@ -837,7 +891,7 @@ class Battle:
             if reaction is not None:
                 steps += self._steps_bonus(reaction.advantage_steps)
             cast = resolve_cast(dice, order.power, modifier + steps, self.book.magic)
-            self.log.append(Event("roll", actor.id, cast.power, f"{target.id}:{cast.total}"))
+            self.log.append(Event("roll", actor.id, cast.power, f"{target.id}:{cast.total}", dice))
             if cast.power <= 0:
                 continue
             final = cast.power + (reaction.power_bonus if reaction else 0)
@@ -895,7 +949,7 @@ class Battle:
         defense = self._defend(target, attacker, reply, physical, armor, squares, threat)
         spent = set(self.book.rules.consumed_on_reaction)
         target.conditions = tuple(c for c in target.conditions if c.definition not in spent)
-        self.log.append(Event("reaction", target.id, defense.final, reply.kind))
+        self.log.append(Event("reaction", target.id, defense.final, reply.kind, defense.dice))
         return defense
 
     def _defend(
@@ -925,18 +979,19 @@ class Battle:
             power += 2 * max(attacker.size - target.size, 0)
         target.reactions += 1
         timing = self.book.rules.timing[reply.timing] if reply.timing else 0
-        total = kept_sum(self.rng.roll(self._dice(target), SIDES)) + power + timing
+        dice = self.rng.roll(self._dice(target), SIDES)
+        total = kept_sum(dice) + power + timing
         outcome = outcome_of(total)
         result = power_result(outcome, power)
         if result < 0:
             self._afflict(target, self.book.rules.fumble, -result)
-            return Defense(0)
+            return Defense(0, dice=dice)
         final = final_power(outcome, result, armor if kind == "block" else 0)
         if exit_square is not None and final >= threat:
             target.square = exit_square
             self.log.append(Event("move", target.id, 0, str(exit_square)))
-            return Defense(final, escaped=True)
-        return Defense(final)
+            return Defense(final, escaped=True, dice=dice)
+        return Defense(final, dice=dice)
 
     def _best_reaction(
         self, target: Fighter, attacker: Fighter, threat: int, physical: bool, ignore: bool
@@ -1602,10 +1657,11 @@ class Battle:
         power = sum(t.value for t in terms if t.key != definition.condition)
         if target is not None:
             power += self._advantage(actor, target, definition)
-        total = kept_sum(self.rng.roll(self._dice(actor), SIDES)) + power
+        dice = self.rng.roll(self._dice(actor), SIDES)
+        total = kept_sum(dice) + power
         outcome = outcome_of(total)
         final = power_result(outcome, power)
-        self.log.append(Event("roll", actor.id, final, f"{definition.id}:{total}:{outcome}"))
+        self.log.append(Event("roll", actor.id, final, f"{definition.id}:{total}:{outcome}", dice))
         if final < 0:
             self._afflict(actor, self.book.rules.fumble, -final)
         return final

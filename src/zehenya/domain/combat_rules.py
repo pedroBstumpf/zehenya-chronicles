@@ -130,9 +130,11 @@ class BossDef(Definition):
 
 
 class CreatureDef(Entry):
-    """Uma criatura de `data/creatures/`. `level` é o Nível de referência do docs/09."""
+    """Uma criatura de `data/creatures/`. `level` é o Nível de referência do docs/09;
+    `portrait`, o id do retrato do token."""
 
     name_key: str
+    portrait: str
     size: Annotated[int, Field(ge=1, le=7)]
     level: Annotated[int, Field(ge=1)]
     tags: tuple[str, ...] = ()

@@ -7,6 +7,7 @@ from zehenya.domain.combat_rules import Gain, Phase
 from zehenya.domain.grid import CELLS, CombatGrid, Layer
 from zehenya.domain.labels import Condition
 from zehenya.domain.rng import Rng
+from zehenya.domain.rolls import Outcome
 
 
 def two_floors(columns: int = 20, rows: int = 12, edge: int = 5) -> CombatGrid:
@@ -192,6 +193,30 @@ def test_the_player_chooses_the_reaction_and_the_timing_test_helps_only_the_roll
 
     assert fight.pending is None
     assert hero.conditions == (Condition("puncture", 5),)
+
+
+def test_the_panel_shows_what_each_reaction_leaves_in_each_outcome() -> None:
+    fight, _ = wolf_attacks({}, (10, 10))
+    fight.perform(Order("pierce", (0, 2, 2)))
+
+    rows = {row.kind: row for row in fight.reaction_rows()}
+
+    # Resistir não rola: sem armadura, fica a Ameaça inteira.
+    assert rows["resist"].left == ((Outcome.SUCCESS, 9, 1.0),)
+    block = {outcome: left for outcome, left, _ in rows["block"].left}
+    # Bloquear com 4: no Crítico, 8 anulam 8; na Falha Crítica, nada se anula.
+    assert block[Outcome.CRITICAL_SUCCESS] == 1
+    assert block[Outcome.CRITICAL_FAILURE] == 9
+    assert sum(chance for _, _, chance in rows["dodge"].left) == pytest.approx(1)
+
+
+def test_each_roll_tells_its_dice() -> None:
+    fight, _ = wolf_attacks({}, (10, 10, 5, 5, 4))
+    fight.perform(Order("pierce", (0, 2, 2)))
+    fight.respond(Reply("block"))
+
+    roll, reaction = kinds(fight.log, "roll")[0], kinds(fight.log, "reaction")[0]
+    assert (roll.dice, reaction.dice) == ((10, 10), (5, 5))  # type: ignore[attr-defined]
 
 
 def test_without_the_timing_bonus_the_same_dice_give_less() -> None:
@@ -461,6 +486,12 @@ def test_the_power_cannot_pass_the_school_plus_a_magic_aspect() -> None:
 
     with pytest.raises(CombatError, match="fora de 1 a 2"):
         fight.perform(Order("cast", (0, 8, 2), form="fire", method="po", power=3))
+
+
+def test_the_screen_asks_the_cap_of_the_power_before_casting() -> None:
+    fight = battle(mage(), foe("x", (0, 8, 2)), rng=Rng(1))
+
+    assert fight.cast_cap("m", "fire") == 2
 
 
 def test_the_extra_action_spell_is_free_once_per_round() -> None:
