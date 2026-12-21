@@ -5,6 +5,7 @@
       "id": "dagger",
       "name_key": "item.dagger.name",
       "text_key": "item.dagger.text",
+      "icon": "icons/items/dagger",
       "slot": "weapon",
       "weapon": "dagger",
       "tags": [
@@ -22,6 +23,7 @@
       "id": "sword",
       "name_key": "item.sword.name",
       "text_key": "item.sword.text",
+      "icon": "icons/items/sword",
       "slot": "weapon",
       "weapon": "sword",
       "tags": [
@@ -39,6 +41,7 @@
       "id": "sharp_sword",
       "name_key": "item.sharp_sword.name",
       "text_key": "item.sharp_sword.text",
+      "icon": "icons/items/sharp_sword",
       "slot": "weapon",
       "weapon": "sword",
       "tags": [
@@ -61,6 +64,7 @@
       "id": "axe",
       "name_key": "item.axe.name",
       "text_key": "item.axe.text",
+      "icon": "icons/items/axe",
       "slot": "weapon",
       "weapon": "axe",
       "tags": [
@@ -78,6 +82,7 @@
       "id": "mace",
       "name_key": "item.mace.name",
       "text_key": "item.mace.text",
+      "icon": "icons/items/mace",
       "slot": "weapon",
       "weapon": "mace",
       "tags": [
@@ -95,6 +100,7 @@
       "id": "spear",
       "name_key": "item.spear.name",
       "text_key": "item.spear.text",
+      "icon": "icons/items/spear",
       "slot": "weapon",
       "weapon": "spear",
       "tags": [
@@ -112,6 +118,7 @@
       "id": "bow",
       "name_key": "item.bow.name",
       "text_key": "item.bow.text",
+      "icon": "icons/items/bow",
       "slot": "weapon",
       "weapon": "bow",
       "tags": [
@@ -129,6 +136,7 @@
       "id": "crossbow",
       "name_key": "item.crossbow.name",
       "text_key": "item.crossbow.text",
+      "icon": "icons/items/crossbow",
       "slot": "weapon",
       "weapon": "crossbow",
       "tags": [
@@ -146,6 +154,7 @@
       "id": "whip",
       "name_key": "item.whip.name",
       "text_key": "item.whip.text",
+      "icon": "icons/items/whip",
       "slot": "weapon",
       "weapon": "whip",
       "labels": [
@@ -160,6 +169,7 @@
       "id": "leather_armor",
       "name_key": "item.leather_armor.name",
       "text_key": "item.leather_armor.text",
+      "icon": "icons/items/leather_armor",
       "slot": "armor",
       "labels": [
         {
@@ -173,6 +183,7 @@
       "id": "chain_armor",
       "name_key": "item.chain_armor.name",
       "text_key": "item.chain_armor.text",
+      "icon": "icons/items/chain_armor",
       "slot": "armor",
       "tags": [
         "metallic"
@@ -189,6 +200,7 @@
       "id": "shield",
       "name_key": "item.shield.name",
       "text_key": "item.shield.text",
+      "icon": "icons/items/shield",
       "slot": "shield",
       "tags": [
         "wooden"
@@ -208,6 +220,7 @@
       "id": "lucky_charm",
       "name_key": "item.lucky_charm.name",
       "text_key": "item.lucky_charm.text",
+      "icon": "icons/items/lucky_charm",
       "slot": "amulet",
       "labels": [
         {
@@ -224,6 +237,7 @@
       "id": "healing_potion",
       "name_key": "item.healing_potion.name",
       "text_key": "item.healing_potion.text",
+      "icon": "icons/items/healing_potion",
       "labels": [
         {
           "name_key": "label.healing.name",
@@ -242,8 +256,12 @@
       "id": "healer_kit",
       "name_key": "item.healer_kit.name",
       "text_key": "item.healer_kit.text",
+      "icon": "icons/items/healer_kit",
       "uses": 5,
       "trade": "healer",
+      "tool_for": [
+        "treat"
+      ],
       "tags": [
         "kit"
       ],
@@ -257,8 +275,13 @@
       "id": "herbalist_kit",
       "name_key": "item.herbalist_kit.name",
       "text_key": "item.herbalist_kit.text",
+      "icon": "icons/items/herbalist_kit",
       "uses": 5,
       "trade": "herbalist",
+      "tool_for": [
+        "treat",
+        "create"
+      ],
       "tags": [
         "kit"
       ],
@@ -273,8 +296,13 @@
       "id": "adventurer_kit",
       "name_key": "item.adventurer_kit.name",
       "text_key": "item.adventurer_kit.text",
+      "icon": "icons/items/adventurer_kit",
       "uses": 5,
       "trade": "adventurer",
+      "tool_for": [
+        "walk",
+        "perceive"
+      ],
       "tags": [
         "kit"
       ]
@@ -283,8 +311,13 @@
       "id": "hunter_kit",
       "name_key": "item.hunter_kit.name",
       "text_key": "item.hunter_kit.text",
+      "icon": "icons/items/hunter_kit",
       "uses": 5,
       "trade": "hunter",
+      "tool_for": [
+        "perceive",
+        "hide"
+      ],
       "tags": [
         "kit"
       ]
@@ -293,8 +326,12 @@
       "id": "smith_kit",
       "name_key": "item.smith_kit.name",
       "text_key": "item.smith_kit.text",
+      "icon": "icons/items/smith_kit",
       "uses": 5,
       "trade": "smith",
+      "tool_for": [
+        "create"
+      ],
       "tags": [
         "kit",
         "metallic"
@@ -304,6 +341,7 @@
       "id": "stone",
       "name_key": "item.stone.name",
       "text_key": "item.stone.text",
+      "icon": "icons/items/stone",
       "tags": [
         "stone"
       ],
@@ -318,6 +356,7 @@
       "id": "throwing_knife",
       "name_key": "item.throwing_knife.name",
       "text_key": "item.throwing_knife.text",
+      "icon": "icons/items/throwing_knife",
       "tags": [
         "metallic"
       ],
@@ -342,6 +381,7 @@
       "id": "fire_bomb",
       "name_key": "item.fire_bomb.name",
       "text_key": "item.fire_bomb.text",
+      "icon": "icons/items/fire_bomb",
       "labels": [
         {
           "name_key": "label.flaming.name",
@@ -365,6 +405,7 @@
       "id": "snare",
       "name_key": "item.snare.name",
       "text_key": "item.snare.text",
+      "icon": "icons/items/snare",
       "tags": [
         "organic"
       ],
@@ -376,6 +417,7 @@
       "id": "spike_trap",
       "name_key": "item.spike_trap.name",
       "text_key": "item.spike_trap.text",
+      "icon": "icons/items/spike_trap",
       "tags": [
         "metallic"
       ],

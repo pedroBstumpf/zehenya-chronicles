@@ -111,13 +111,23 @@ def check_combat(content: ContentRepository) -> list[str]:
 
 
 def check_party(content: ContentRepository) -> list[str]:
-    """As fichas do grupo de teste valem como fichas criadas (docs/06 §2)."""
+    """As fichas do grupo de teste valem como fichas criadas (docs/06 §2), e os itens
+    comuns da criação existem."""
     try:
         rules = character_rules(content)
         party, _ = starting_party(content)
     except (ValidationError, KeyError) as error:
         return [f"config/test_party ou rules/characters: {error}"]
-    found: list[str] = []
+    found = [
+        f"rules/characters: o item comum '{i}' não existe"
+        for i in rules.starting_items
+        if i not in content.items
+    ]
+    found += [
+        f"rules/characters: o item comum '{i}' é um Kit, que tem escolha própria"
+        for i in rules.starting_items
+        if i in content.items and content.items[i].kit
+    ]
     for member in party:
         where = f"config/test_party '{member.id}'"
         found += [

@@ -13,6 +13,7 @@ from typing import Annotated, Literal, Self, get_args
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from zehenya.domain.aspects import Applies, Support
+from zehenya.domain.items import ItemDef
 from zehenya.domain.labels import Condition, Definition, Entry, LimitName
 from zehenya.domain.magic import School
 
@@ -166,7 +167,13 @@ class AgeRules(Definition):
 
 
 class CharacterRules(Definition):
-    """`data/rules/characters.json`: os números da criação e da ficha (docs/06 §3, §12)."""
+    """`data/rules/characters.json`: os números da criação e da ficha (docs/06 §3, §12).
+
+    `starting_items`: os itens comuns que a criação oferece, `item_picks` deles e
+    `kit_picks` Kits. `silver_per_die`: as Pratas são o segundo menor de 3d6 vezes isto.
+    `companions`: quantos se criam junto com o protagonista, com Laço `bond_level`.
+    `portraits`: os retratos que o Cartão oferece.
+    """
 
     themes: Annotated[int, Field(ge=1)]
     aspects_per_theme: Annotated[int, Field(ge=1)]
@@ -179,6 +186,13 @@ class CharacterRules(Definition):
     limits: dict[LimitName, Annotated[int, Field(ge=1)]]
     ages: dict[Age, AgeRules]
     species: dict[str, tuple[str, ...]]
+    starting_items: tuple[str, ...] = Field(min_length=1)
+    item_picks: Annotated[int, Field(ge=0)]
+    kit_picks: Annotated[int, Field(ge=0)]
+    silver_per_die: Annotated[int, Field(ge=0)]
+    companions: Annotated[int, Field(ge=0)]
+    bond_level: Annotated[int, Field(ge=-6, le=6)]
+    portraits: tuple[str, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _complete(self) -> Self:
@@ -243,11 +257,18 @@ class Lasting(_State):
         return Condition(self.definition, self.level, frozenset(self.extra_tags))
 
 
+class Bond(_State):
+    """Um Laço com outro personagem, pelo id dele (docs/06 §8). Cada lado tem o seu."""
+
+    id: str
+    level: Annotated[int, Field(ge=-6, le=6)]
+
+
 class Character(_State):
     """A ficha de um personagem do grupo, no `GameState`.
 
     `age_flaws`: os Defeitos que a Idade traz; `voluntary`: o Defeito escolhido em troca
-    de pontos. `forms`: o Grimório. `conditions`: o que ficou das lutas.
+    de pontos. `forms`: o Grimório. `conditions`: o que ficou das lutas. `bonds`: os Laços.
     """
 
     id: str
@@ -264,6 +285,7 @@ class Character(_State):
     items: tuple[Carried, ...] = ()
     forms: tuple[str, ...] = ()
     conditions: tuple[Lasting, ...] = ()
+    bonds: tuple[Bond, ...] = ()
 
     def aspects(self) -> tuple[Trait, ...]:
         return tuple(aspect for theme in self.themes for aspect in theme.aspects)
@@ -272,6 +294,35 @@ class Character(_State):
         """Todos os Defeitos: dos Temas, da Idade e o voluntário."""
         voluntary = (self.voluntary,) if self.voluntary else ()
         return (*(theme.flaw for theme in self.themes), *self.age_flaws, *voluntary)
+
+
+def equip(character: Character, index: int, items: Mapping[str, ItemDef]) -> Character:
+    """Põe ou tira o item `index` da mochila do espaço dele (docs/06 §7). Um item por
+    espaço: o que estava lá sai. Item sem espaço, como a poção, fica como está."""
+    chosen = character.items[index]
+    slot = items[chosen.item].slot
+    if slot is None:
+        return character
+    wear = not chosen.equipped
+    carried = tuple(
+        c.model_copy(update={"equipped": wear})
+        if i == index
+        else c.model_copy(update={"equipped": False})
+        if wear and c.equipped and items[c.item].slot == slot
+        else c
+        for i, c in enumerate(character.items)
+    )
+    return character.model_copy(update={"items": carried})
+
+
+def give(giver: Character, index: int, receiver: Character) -> tuple[Character, Character]:
+    """ "Dar para" (docs/06 §7): o item sai da mochila de um, desequipado, e entra na do outro."""
+    moved = giver.items[index].model_copy(update={"equipped": False})
+    kept = giver.items[:index] + giver.items[index + 1 :]
+    return (
+        giver.model_copy(update={"items": kept}),
+        receiver.model_copy(update={"items": (*receiver.items, moved)}),
+    )
 
 
 def problems(

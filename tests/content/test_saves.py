@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from zehenya.content import saves
+from zehenya.content.loader import load, starting_party
 from zehenya.content.saves import (
     AUTO,
     FORMAT_VERSION,
@@ -22,6 +23,7 @@ from zehenya.domain.rng import Rng
 from zehenya.domain.state import GameState, Location, Spot
 
 SLOTS = ("slot_1", "slot_2", "slot_3")
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def save_file(flag: str = "sandbox.gate", seconds: float = 60) -> SaveFile:
@@ -187,3 +189,21 @@ def test_a_save_from_version_1_loads_with_an_empty_party(repo: SaveRepository) -
 
     assert state.party == ()
     assert state.silver == 0
+
+
+def test_a_save_from_version_2_loads_its_party_without_bonds(repo: SaveRepository) -> None:
+    party, silver = starting_party(load(ROOT / "data"))
+    raw = json.loads(save_file().model_dump_json())
+    raw["format_version"] = 2
+    raw["state"]["party"] = [
+        {k: v for k, v in json.loads(member.model_dump_json()).items() if k != "bonds"}
+        for member in party
+    ]
+    raw["state"]["silver"] = silver
+    repo.folder.mkdir(parents=True, exist_ok=True)
+    repo.path("slot_1").write_text(json.dumps(raw), encoding="utf-8")
+
+    state = repo.read("slot_1").state
+
+    assert [m.id for m in state.party] == [m.id for m in party]
+    assert all(m.bonds == () for m in state.party)
