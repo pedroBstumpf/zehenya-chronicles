@@ -201,6 +201,7 @@ class CombatRules(Definition):
     fall_condition: str
     surprise: Gain
     consumed_on_attack: tuple[str, ...] = ()
+    consumed_on_reaction: tuple[str, ...] = ()
     hold_tags: tuple[str, ...] = ()
     lose_action_tags: tuple[str, ...] = ()
 

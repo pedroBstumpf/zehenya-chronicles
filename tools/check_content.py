@@ -69,6 +69,7 @@ def check_combat(content: ContentRepository) -> list[str]:
         rules.fall_condition,
         rules.surprise.condition,
         *rules.consumed_on_attack,
+        *rules.consumed_on_reaction,
         *(hazard.condition for hazard in rules.zone_hazards),
     ]
     tags = [

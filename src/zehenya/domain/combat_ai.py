@@ -72,10 +72,18 @@ def act(battle: Battle, rng: Rng) -> None:
         if spot is not None and spot != actor.square:
             battle.perform(Order("move", spot))
             return
-    if actor.actions > 0 and "defend" in battle.book.actions:
+    if actor.actions > 0 and _worth_defending(battle, actor):
         battle.perform(Order("defend", actor.id))
         return
     battle.end_turn()
+
+
+def _worth_defending(battle: Battle, actor: Fighter) -> bool:
+    """Preparar defesa de novo não soma: fica o maior `Protegido`."""
+    defend = battle.book.actions.get("defend")
+    if defend is None:
+        return False
+    return all(c.definition != defend.condition for c in actor.conditions)
 
 
 def play_turn(battle: Battle, rng: Rng, fighter_id: str) -> None:
@@ -127,7 +135,7 @@ def _options(battle: Battle, actor: Fighter, behavior: BehaviorDef) -> Iterator[
         a for a in battle.book.actions.values() if a.kind == "attack" and a.attack in weapon.attacks
     ]
     for target in targets:
-        corner = _corner(target, weapon.area)
+        corner = _corner(actor, target, weapon.area)
         for action in attacks:
             order = Order(action.id, corner)
             score = _score(battle, actor, order)
@@ -147,7 +155,9 @@ def _spells(battle: Battle, actor: Fighter, target: Fighter) -> Iterator[Choice]
         power = min(cap, spirit - 2)
         if power < 1:
             continue
-        order = Order("cast", _corner(target, method.area), form=form_id, method="po", power=power)
+        order = Order(
+            "cast", _corner(actor, target, method.area), form=form_id, method="po", power=power
+        )
         score = _score(battle, actor, order)
         if score is not None:
             yield Choice(order, score - MANA_WEIGHT * power)
@@ -245,11 +255,20 @@ def _targets(battle: Battle, actor: Fighter, behavior: BehaviorDef) -> list[Figh
     return enemies
 
 
-def _corner(target: Fighter, area: int) -> Square:
-    """O canto da área que cobre o meio do alvo."""
+def _corner(actor: Fighter, target: Fighter, area: int) -> Square:
+    """O canto da área que ainda pega o alvo e fica mais perto de quem ataca; no empate, o
+    que cobre o meio do alvo. Num alvo grande, o meio pode estar fora do alcance."""
     floor, column, row = target.square
     shift = (target.side_len - area) // 2
-    return floor, column + shift, row + shift
+
+    def axis(start: int, own: int) -> int:
+        def key(corner: int) -> tuple[int, int]:
+            gap = max(corner - (own + actor.side_len - 1), own - (corner + area - 1), 0)
+            return gap, abs(corner - (start + shift))
+
+        return min(range(start - area + 1, start + target.side_len), key=key)
+
+    return floor, axis(column, actor.square[1]), axis(row, actor.square[2])
 
 
 def _fleeing(battle: Battle, actor: Fighter, behavior: BehaviorDef) -> bool:
