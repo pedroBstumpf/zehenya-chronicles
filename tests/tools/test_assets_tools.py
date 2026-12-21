@@ -112,7 +112,7 @@ def test_missing_lists_what_is_still_placeholder(root: Path) -> None:
 
     lines = check_assets.missing(root)
 
-    assert lines[0] == "ui/title_background  (1920 x 1080 px)"
+    assert lines[:2] == ["ui/diamond  (96 x 96 px)", "ui/title_background  (1920 x 1080 px)"]
     assert not any(line.startswith("ui/panel") for line in lines)
 
 

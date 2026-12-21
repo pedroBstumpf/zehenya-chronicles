@@ -324,9 +324,19 @@ def paint_mask(asset_id: str, size: tuple[int, int], textures: int) -> Image.Ima
     return Image.fromarray(channels, "RGBA")
 
 
+def diamond(colors: dict[str, RGB]) -> Image.Image:
+    """Losango branco com borda escura, que o jogo pinta na cor do Nível (`LevelDiamond`)."""
+    side = 96
+    image = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    points = [(side / 2, 2), (side - 3, side / 2), (side / 2, side - 3), (2, side / 2)]
+    ImageDraw.Draw(image).polygon(points, fill=(255, 255, 255, 255), outline=(40, 40, 40, 255))
+    return image
+
+
 RECIPES: dict[str, Recipe] = {
     "ui/panel": panel,
     "ui/title_background": title_background,
+    "ui/diamond": diamond,
 }
 
 
