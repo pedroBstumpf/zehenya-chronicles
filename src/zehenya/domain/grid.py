@@ -20,8 +20,8 @@ from typing import Literal
 import numpy as np
 
 from zehenya.domain.map_editing import inside_polygon
-from zehenya.domain.maps import MapDef, Point, PropDef, Zone
-from zehenya.domain.movement import BLOCKS_STEP, CELL, SQUARE, Ground, floor_obstacles
+from zehenya.domain.maps import MapDef, PlacedProp, Point, PropDef, Zone
+from zehenya.domain.movement import BLOCKS_STEP, CELL, SQUARE, Ground, floor_obstacles, inside_box
 from zehenya.domain.vision import BLOCKS_SIGHT
 
 Square = tuple[int, int, int]
@@ -131,9 +131,23 @@ class GridLink:
     cost: int
 
 
+@dataclass(frozen=True)
+class Scenery:
+    """Uma zona do mapa, ou um objeto vivo com tags, em quadrados (docs/06 §1, "Tags no
+    espaço"). Reage inteiro às ações que tocam algum quadrado dele."""
+
+    id: str
+    kind: Literal["zone", "object"]
+    squares: frozenset[Square]
+    tags: frozenset[str]
+
+
 @dataclass
 class CombatGrid:
-    """A grade de uma luta. `zones` dá as tags de cada quadrado; `exits`, por onde se foge."""
+    """A grade de uma luta. `zones` dá as tags de cada quadrado; `exits`, por onde se foge.
+
+    `scenery`: as zonas e os objetos com tags, que o combate muda (fogo, explosão).
+    """
 
     columns: int
     rows: int
@@ -141,6 +155,7 @@ class CombatGrid:
     zones: dict[Square, frozenset[str]] = field(default_factory=dict)
     links: tuple[GridLink, ...] = ()
     exits: frozenset[Square] = frozenset()
+    scenery: tuple[Scenery, ...] = ()
     _fits: dict[int, frozenset[Square]] = field(default_factory=dict, init=False, repr=False)
     _lines: dict[tuple[int, str, Point, Point], bool] = field(
         default_factory=dict, init=False, repr=False
@@ -170,6 +185,7 @@ class CombatGrid:
         x, y = np.meshgrid(xs, ys)
         layers: list[Layer] = []
         zones: dict[Square, frozenset[str]] = {}
+        scenery: list[Scenery] = []
         for number, floor in enumerate(map_def.floors):
             step = np.zeros_like(x, dtype=bool)
             sight = np.zeros_like(step)
@@ -186,8 +202,15 @@ class CombatGrid:
                     low |= near
             layers.append(Layer(step, sight, low, _ground_cells(grounds[number], x, y)))
             for zone in floor.zones:
-                for square in _zone_squares(zone, number, columns, rows):
+                squares = frozenset(_zone_squares(zone, number, columns, rows))
+                for square in squares:
                     zones[square] = zones.get(square, frozenset()) | frozenset(zone.tags)
+                scenery.append(Scenery(zone.id, "zone", squares, frozenset(zone.tags)))
+            for placed in floor.props:
+                prop = props[placed.prop]
+                if prop.tags and not prop.cover:
+                    squares = frozenset(_prop_squares(placed, prop, number, columns, rows))
+                    scenery.append(Scenery(placed.id, "object", squares, frozenset(prop.tags)))
         links = tuple(
             GridLink(
                 _square_at(link.from_.floor, link.from_.at),
@@ -197,7 +220,7 @@ class CombatGrid:
             for link in map_def.links
         )
         exits = frozenset(_square_at(place.floor, place.at) for place in map_def.entries.values())
-        return cls(columns, rows, layers, zones, links, exits)
+        return cls(columns, rows, layers, zones, links, exits, tuple(scenery))
 
     @property
     def floors(self) -> int:
@@ -402,6 +425,20 @@ def _zone_squares(zone: Zone, floor: int, columns: int, rows: int) -> Iterator[S
                 inside = inside_polygon(p, zone.points)
             if inside:
                 yield floor, column, row
+
+
+def _prop_squares(
+    placed: PlacedProp, prop: PropDef, floor: int, columns: int, rows: int
+) -> Iterator[Square]:
+    """O quadrado do centro do objeto e os que têm o centro dentro dele."""
+    yield _square_at(floor, placed.at)
+    reach = math.ceil(max(prop.size) / SQUARE)
+    _, column, row = _square_at(floor, placed.at)
+    for r in range(max(row - reach, 0), min(row + reach + 1, rows)):
+        for c in range(max(column - reach, 0), min(column + reach + 1, columns)):
+            middle = ((c + 0.5) * SQUARE, (r + 0.5) * SQUARE)
+            if inside_box(middle, placed.at, prop.size, placed.rotation):
+                yield floor, c, r
 
 
 def _square_at(floor: int, p: Point) -> Square:

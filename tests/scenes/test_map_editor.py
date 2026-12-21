@@ -169,7 +169,7 @@ def test_zone_with_tags_and_point_and_live_asset(session: Session) -> None:
     assert floor.zones[-1].tags == ("water",)
     assert (floor.points[-1].id, floor.points[-1].at) == ("bed_1", (40, 30))
     assert floor.props[-1].prop == "campfire"
-    assert floor.props[-1].id == "p6"
+    assert floor.props[-1].id == "p7"
 
 
 def test_a_cover_is_always_placed_as_live_object(session: Session) -> None:

@@ -8,10 +8,20 @@ Quem não é do jogador reage sozinho, pela conta da prévia.
 
 A ordem que espera uma Reação é um gerador: ele para no `yield` e continua de onde
 estava quando a escolha chega. Assim a regra fica escrita em ordem, de cima a baixo.
+
+**O cenário reage** (docs/06 §1): zonas e objetos com tags (`Scenery`) recebem as tags
+das ações que os tocam, pelas mesmas combinações dos lutadores. A grama pega fogo
+inteira e passa o fogo às zonas vizinhas uma vez por rodada; o barril explode em volta;
+o raio salta de molhado em molhado. Cada um, lutador, zona ou objeto, é atingido no
+máximo uma vez por ação.
+
+**Quem está de fora** (`joined` falso, como outro bando no mapa) não age nem conta para
+o fim da luta. Atingido, entra contra quem o atingiu, com o bando, e age na rodada
+seguinte (docs/09, "IA dos inimigos").
 """
 
 import math
-from collections.abc import Generator, Iterator, Mapping, Sequence
+from collections.abc import Callable, Generator, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from typing import Literal
@@ -22,16 +32,18 @@ from zehenya.domain.combat_rules import (
     BehaviorDef,
     BossCategory,
     BossesRules,
+    CombatProfile,
     CombatRules,
     CreatureDef,
     Phase,
     Timing,
     WeaponDef,
 )
-from zehenya.domain.combinations import Combination, react
+from zehenya.domain.combinations import Burst, Combination, JumpTo, Reaction, react
 from zehenya.domain.conditions import afflict, end_round, limit_bar, treat
 from zehenya.domain.grid import (
     CombatGrid,
+    Scenery,
     Square,
     center,
     direction,
@@ -150,6 +162,8 @@ class Fighter:
     free_move: bool = False
     out: Literal["down", "fled"] | None = None
     out_limit: LimitName | None = None
+    joined: bool = True
+    band: str = ""
 
     @property
     def side_len(self) -> int:
@@ -196,6 +210,28 @@ def fighter_from(
     )
 
 
+def fighter_from_profile(
+    profile: CombatProfile, fighter_id: str, square: Square, name_key: str
+) -> Fighter:
+    """Um personagem do grupo, com os números do grupo de teste (até a F2-03)."""
+    return Fighter(
+        id=fighter_id,
+        side="party",
+        size=profile.size,
+        square=square,
+        limits=dict(profile.limits),
+        aspects=tuple(Aspect(a.name_key, a.level, frozenset(a.supports)) for a in profile.aspects),
+        weapons=tuple(Weapon(w.id, w.level) for w in profile.weapons),
+        armor=profile.armor,
+        shield=profile.shield,
+        schools=dict(profile.schools),
+        forms=frozenset(profile.forms),
+        behavior="hunter",
+        player=True,
+        name_key=name_key,
+    )
+
+
 @dataclass(frozen=True)
 class Order:
     """Uma ação pedida. `target` é um quadrado (o canto da área, ou para onde andar) ou o id
@@ -235,7 +271,9 @@ class Event:
     """Uma linha do registro da luta, para a tela e os testes.
 
     `kind`: `roll`, `reaction`, `condition`, `combination`, `move`, `push`, `fall`,
-    `down`, `fled`, `phase`, `drain`, `backfire`.
+    `down`, `fled`, `phase`, `drain`, `backfire`; do cenário, `ignite` (pegou fogo),
+    `burnt` (o fogo acabou), `burst` (explodiu, com a Ameaça), `jump` (o raio saltou,
+    com o Poder; `detail` diz de quem) e `join` (entrou na luta; `detail`, o lado).
     """
 
     kind: str
@@ -251,6 +289,24 @@ class TempZone:
     squares: frozenset[Square]
     tags: frozenset[str]
     rounds: int
+
+
+@dataclass
+class Piece:
+    """Uma zona ou objeto na luta: o que ela tem agora. `burning`: rodadas em chamas;
+    `gone`: o objeto que explodiu ou queimou inteiro."""
+
+    id: str
+    kind: Literal["zone", "object"]
+    squares: frozenset[Square]
+    tags: frozenset[str]
+    conditions: tuple[Condition, ...] = ()
+    burning: int = 0
+    gone: bool = False
+
+    @classmethod
+    def of(cls, scenery: Scenery) -> "Piece":
+        return cls(scenery.id, scenery.kind, scenery.squares, scenery.tags)
 
 
 @dataclass(frozen=True)
@@ -299,6 +355,9 @@ class Battle:
         self.winner: Winner | None = None
         self.log: list[Event] = []
         self.zones: list[TempZone] = []
+        self.pieces = {scenery.id: Piece.of(scenery) for scenery in grid.scenery}
+        self._touching = _touching([p for p in self.pieces.values() if p.kind == "zone"])
+        self._hit: set[str] = set()
         self._job: Job | None = None
         self._interrupt = False
         self._undo: tuple[Square, int, bool] | None = None
@@ -390,6 +449,37 @@ class Battle:
         self.active = boss_id
         boss.actions, boss.free_move, boss.move_left, boss.moving = 1, False, 0, False
 
+    # --- O que a tela e a IA leem ---------------------------------------------------
+
+    @property
+    def gone(self) -> set[str]:
+        """Os objetos que explodiram ou queimaram: saem do mapa."""
+        return {piece.id for piece in self.pieces.values() if piece.gone}
+
+    def enemies(self, fighter: Fighter) -> list[Fighter]:
+        """Quem luta do outro lado, de pé. Quem está de fora não conta."""
+        return [
+            f for f in self.fighters.values() if f.standing and f.joined and f.side != fighter.side
+        ]
+
+    def ground_tags(self, squares: Sequence[Square]) -> frozenset[str]:
+        """As tags do chão nestes quadrados: zonas como estão agora e as da magia."""
+        here = set(squares)
+        found: set[str] = set()
+        covered: set[Square] = set()
+        for piece in self.pieces.values():
+            if piece.kind == "zone" and piece.squares & here:
+                found |= self._piece_tags(piece)
+                covered |= piece.squares & here
+        found |= self.grid.tags(s for s in squares if s not in covered)
+        for zone in self.zones:
+            if zone.squares & here:
+                found |= zone.tags
+        return frozenset(found)
+
+    def on_fire(self, piece: Piece) -> bool:
+        return any(c.definition == self.book.rules.fire_spread.condition for c in piece.conditions)
+
     # --- Ordens ---------------------------------------------------------------------
 
     def perform(self, order: Order) -> None:
@@ -439,8 +529,14 @@ class Battle:
         fighter = self.fighters[fighter_id]
         if budget is None:
             budget = fighter.move_left if fighter.moving else self._walk().range
-        enemies = [f for f in self.fighters.values() if f.standing and f.side != fighter.side]
-        enemy_squares = {square for f in enemies for square in f.spot}
+        enemies = self.enemies(fighter)
+        # Quem está de fora não deixa passar, como um inimigo, mas não atrasa o passo.
+        enemy_squares = {
+            square
+            for f in self.fighters.values()
+            if f.standing and (f in enemies or not f.joined)
+            for square in f.spot
+        }
         rules = self.book.rules
         side = fighter.side_len
 
@@ -544,6 +640,7 @@ class Battle:
     # --- O que cada ação faz --------------------------------------------------------
 
     def _run(self, actor: Fighter, definition: ActionDef, order: Order) -> Job:
+        self._hit = set()
         if definition.kind != "move":
             actor.moving, actor.move_left = False, 0
             self._undo = None
@@ -609,6 +706,13 @@ class Battle:
         if self._fumbled(actor, kept_sum(dice), sum(t.value for t in base)):
             self._consume_attack_boosts(actor)
             return
+        condition = definition.condition or ""
+
+        def land(target: Fighter, left: int) -> None:
+            if left:
+                self._afflict(target, condition, left, self._wound_place(), tags)
+
+        self._hit |= {t.id for t in targets}
         for target in targets:
             reaction = self._combine(target, tags)
             power = sum(t.value for t in base) + self._advantage(actor, target, definition)
@@ -626,14 +730,16 @@ class Battle:
             defense = yield from self._react(
                 target, actor, final, "body", True, squares, reaction.ignore_armor
             )
-            left = 0 if defense.escaped else max(final - defense.final, 0)
-            if left:
-                self._afflict(target, definition.condition or "", left, self._wound_place(), tags)
+            land(target, 0 if defense.escaped else max(final - defense.final, 0))
+            if reaction.jump is not None and not defense.escaped:
+                yield from self._jump(actor, target, final, reaction.jump, tags, "body", land)
+        yield from self._touch_area(actor, squares, tags)
         self._consume_attack_boosts(actor)
 
     def _push(self, actor: Fighter, definition: ActionDef, order: Order) -> Job:
         target = self._fighter_target(actor, order, definition.range)
         self._spend(actor)
+        self._hit.add(target.id)
         tags = frozenset(definition.tags)
         power = sum(t.value for t in self._terms(actor, "strike", tags, order.aspects))
         power += self._advantage(actor, target, definition)
@@ -663,6 +769,7 @@ class Battle:
     def _talk(self, actor: Fighter, definition: ActionDef, order: Order) -> Job:
         target = self._fighter_target(actor, order, definition.range)
         self._spend(actor)
+        self._hit.add(target.id)
         final = self._simple_roll(actor, definition, order.aspects, target)
         if final <= 0:
             return
@@ -715,8 +822,16 @@ class Battle:
             # Falha Crítica: a magia volta em quem a fez, e a Mana se perde (docs/06 §14).
             self._backfire(actor, form, method, -whole.power)
             targets, squares = [], []
+
+        def land(target: Fighter, left: int) -> None:
+            for infliction in inflictions(form, method, left):
+                self._afflict(
+                    target, infliction.condition, infliction.level, infliction.extra_tags, tags
+                )
+
+        self._hit |= {t.id for t in targets}
         for target in targets:
-            hostile = target.side != actor.side or definition.reach == "ranged"
+            hostile = not target.joined or target.side != actor.side or definition.reach == "ranged"
             reaction = self._combine(target, tags) if target is not actor else None
             steps = self._advantage(actor, target, None) if target is not actor else 0
             if reaction is not None:
@@ -727,22 +842,24 @@ class Battle:
                 continue
             final = cast.power + (reaction.power_bonus if reaction else 0)
             left = final
+            limit = self._form_limit(form, method)
+            escaped = False
             if hostile and target is not actor:
-                limit = self._form_limit(form, method)
                 ignore = reaction.ignore_armor if reaction else False
                 spot = squares or target.spot
                 defense = yield from self._react(
                     target, actor, final, limit, limit == "body", spot, ignore
                 )
-                left = 0 if defense.escaped else max(final - defense.final, 0)
+                escaped = defense.escaped
+                left = 0 if escaped else max(final - defense.final, 0)
             if left and definition.push and squares:
                 middle = _middle(squares)
                 self._shove(target, middle, left)
-            for infliction in inflictions(form, method, left):
-                self._afflict(
-                    target, infliction.condition, infliction.level, infliction.extra_tags, tags
-                )
+            land(target, left)
+            if reaction is not None and reaction.jump is not None and not escaped:
+                yield from self._jump(actor, target, final, reaction.jump, tags, limit, land)
         if squares:
+            yield from self._touch_area(actor, squares, tags)
             self.zones.append(
                 TempZone(frozenset(squares), frozenset(form.tags), self.book.magic.zone_rounds)
             )
@@ -763,6 +880,8 @@ class Battle:
     ) -> Ask:
         """Todo alvo pode reagir (docs/09, "Reação"). Se a armadura segura tudo, o jogo
         resolve sozinho. O `Protegido` soma só nesta Reação."""
+        if not target.joined:
+            self._join(target, attacker)
         armor = 0 if ignore_armor else target.armor
         options: tuple[ReactionKind, ...] = (
             ("resist", "block", "dodge") if physical else ("resist",)
@@ -963,6 +1082,7 @@ class Battle:
             reaction.ignore_armor,
             reaction.item_inverted,
             reaction.fired,
+            reaction.jump,
         )
 
     def _afflict(
@@ -1128,15 +1248,40 @@ class Battle:
         self.zones = [
             replace(zone, rounds=zone.rounds - 1) for zone in self.zones if zone.rounds > 1
         ]
+        self._fire_round()
         self.round += 1
         self.side = "party"
         self._check_winner()
         if not self.winner and not self.choosable("party"):
             self.side = "foes"
 
+    def _fire_round(self) -> None:
+        """O que está em chamas passa o fogo às zonas que toca e, depois das rodadas
+        de `fire_spread`, se apaga sem o combustível (docs/06 §1, "Tags no espaço")."""
+        spread = self.book.rules.fire_spread
+        burning = [p for p in self.pieces.values() if not p.gone and self.on_fire(p)]
+        for piece in burning:
+            piece.burning += 1
+            if piece.burning < spread.rounds:
+                continue
+            piece.conditions = tuple(
+                c for c in piece.conditions if c.definition != spread.condition
+            )
+            piece.tags -= {spread.fuel}
+            piece.burning = 0
+            piece.gone = piece.kind == "object"
+            self.log.append(Event("burnt", piece.id))
+        for piece in burning:
+            if not self.on_fire(piece):
+                continue
+            for other_id in sorted(self._touching.get(piece.id, ())):
+                other = self.pieces[other_id]
+                if not other.gone and not self.on_fire(other):
+                    self._react_piece(other, frozenset({spread.tag}))
+
     def _check_winner(self) -> None:
-        party = [f for f in self.fighters.values() if f.side == "party"]
-        foes = [f for f in self.fighters.values() if f.side == "foes"]
+        party = [f for f in self.fighters.values() if f.side == "party" and f.joined]
+        foes = [f for f in self.fighters.values() if f.side == "foes" and f.joined]
         if not any(f.standing for f in foes):
             self.winner = "party"
         elif not any(f.standing for f in party):
@@ -1231,6 +1376,7 @@ class Battle:
             reaction.ignore_armor,
             reaction.item_inverted,
             reaction.fired,
+            reaction.jump,
         )
 
     # --- Ajudantes ------------------------------------------------------------------
@@ -1258,7 +1404,7 @@ class Battle:
         return next(a for a in self.book.actions.values() if a.kind == "move")
 
     def _can_start(self, fighter: Fighter) -> bool:
-        if not fighter.standing:
+        if not fighter.standing or not fighter.joined:
             return False
         if fighter.boss is not None:
             return fighter.boss.turns > 0
@@ -1270,7 +1416,7 @@ class Battle:
         actor.actions -= 1
 
     def _standing(self, side: Side) -> list[Fighter]:
-        return [f for f in self.fighters.values() if f.side == side and f.standing]
+        return [f for f in self.fighters.values() if f.side == side and f.standing and f.joined]
 
     def _held(self, fighter: Fighter) -> bool:
         return any(self._tags_of(c) & self._hold_tags() for c in fighter.conditions)
@@ -1285,9 +1431,135 @@ class Battle:
         return {s for t in self._tags_of(condition) for s in self.book.tags[t].situations}
 
     def _zone_tags(self, squares: Sequence[Square]) -> frozenset[str]:
-        here = set(squares)
-        temporary = frozenset().union(*(z.tags for z in self.zones if z.squares & here))
-        return self.grid.tags(squares) | temporary
+        return self.ground_tags(squares)
+
+    def _piece_tags(self, piece: Piece) -> frozenset[str]:
+        """As tags da zona ou objeto, com as das Condições; em chamas, também o fogo."""
+        found = piece.tags.union(*(self._tags_of(c) for c in piece.conditions))
+        if self.on_fire(piece):
+            found |= {self.book.rules.fire_spread.tag}
+        return found
+
+    def _present(self, fighter: Fighter) -> frozenset[str]:
+        """Tudo o que o lutador tem: natureza, Condições e o chão onde está."""
+        mine = frozenset().union(*(self._tags_of(c) for c in fighter.conditions))
+        return fighter.tags | mine | self._zone_tags(fighter.spot)
+
+    # --- Cenário, saltos e quem entra -----------------------------------------------
+
+    def _touch_area(self, actor: Fighter, squares: Sequence[Square], tags: frozenset[str]) -> Job:
+        """As zonas e os objetos que a área toca reagem, cada um uma vez por ação."""
+        area_set = set(squares)
+        for piece in list(self.pieces.values()):
+            if piece.gone or piece.id in self._hit or not piece.squares & area_set:
+                continue
+            self._hit.add(piece.id)
+            reaction = self._react_piece(piece, tags)
+            if reaction.burst is not None:
+                yield from self._burst(actor, piece, reaction.burst)
+
+    def _react_piece(self, piece: Piece, tags: frozenset[str]) -> Reaction:
+        before = self.on_fire(piece)
+        reaction = react(
+            tags, piece.tags, piece.conditions, self.book.combinations, self.book.conditions
+        )
+        piece.conditions = reaction.conditions
+        for combination in reaction.fired:
+            self.log.append(Event("combination", piece.id, 0, combination))
+        if self.on_fire(piece) and not before:
+            piece.burning = 0
+            self.log.append(Event("ignite", piece.id))
+        return reaction
+
+    def _burst(self, actor: Fighter, piece: Piece, burst: Burst) -> Job:
+        """A explosão: Ameaça sem rolar em volta do objeto, que some. Paredes cortam a
+        área, e o que ela toca reage, como outro barril (docs/06 §1)."""
+        piece.gone = piece.kind == "object"
+        floor = next(iter(piece.squares))[0]
+        middle = _middle(sorted(piece.squares))
+        squares = [
+            s
+            for s in self._around(piece.squares, burst.area)
+            if self.grid.sight(middle, floor, center(s, 1), floor) != "blocked"
+        ]
+        self.log.append(Event("burst", piece.id, burst.power, str(sorted(piece.squares)[0])))
+        tags = frozenset(burst.tags)
+        area_set = set(squares)
+        caught = [
+            f
+            for f in self.fighters.values()
+            if f.standing and f.id not in self._hit and set(f.spot) & area_set
+        ]
+        self._hit |= {f.id for f in caught}
+        for target in caught:
+            reaction = self._combine(target, tags)
+            final = burst.power + reaction.power_bonus
+            defense = yield from self._react(
+                target, actor, final, "body", True, squares, reaction.ignore_armor
+            )
+            left = 0 if defense.escaped else max(final - defense.final, 0)
+            if left:
+                self._afflict(target, burst.condition, left, self._wound_place(), tags)
+        yield from self._touch_area(actor, squares, tags)
+
+    def _around(self, squares: frozenset[Square], reach: int) -> list[Square]:
+        floor = next(iter(squares))[0]
+        columns = [s[1] for s in squares]
+        rows = [s[2] for s in squares]
+        return [
+            (floor, column, row)
+            for row in range(min(rows) - reach, max(rows) + reach + 1)
+            for column in range(min(columns) - reach, max(columns) + reach + 1)
+            if self.grid.inside((floor, column, row))
+        ]
+
+    def _jump(
+        self,
+        actor: Fighter,
+        origin: Fighter,
+        threat: int,
+        jump: JumpTo,
+        tags: frozenset[str],
+        limit: LimitName,
+        land: Callable[[Fighter, int], None],
+    ) -> Job:
+        """O raio salta para quem tem a tag, perto e à vista, com parte do Poder; de cada
+        um, salta de novo. Quem já foi atingido nesta ação fica de fora (docs/06 §1)."""
+        power = int(threat * jump.scale)
+        if power <= 0:
+            return
+        floor_squares = self.book.rules.floor_squares
+        near = [
+            f
+            for f in self.fighters.values()
+            if f.standing
+            and f.id not in self._hit
+            and distance(origin.square, origin.side_len, f.square, f.side_len, floor_squares)
+            <= jump.squares
+            and jump.tag in self._present(f)
+            and self.grid.sight(origin.middle, origin.square[0], f.middle, f.square[0]) != "blocked"
+        ]
+        self._hit |= {f.id for f in near}
+        for other in near:
+            self.log.append(Event("jump", other.id, power, origin.id))
+            reaction = self._combine(other, tags)
+            final = power + reaction.power_bonus
+            defense = yield from self._react(
+                other, actor, final, limit, limit == "body", other.spot, reaction.ignore_armor
+            )
+            land(other, 0 if defense.escaped else max(final - defense.final, 0))
+            if reaction.jump is not None and not defense.escaped:
+                yield from self._jump(actor, other, final, reaction.jump, tags, limit, land)
+
+    def _join(self, target: Fighter, attacker: Fighter) -> None:
+        """Quem estava de fora entra contra quem o atingiu, com o bando, e age na
+        rodada seguinte."""
+        side: Side = "foes" if attacker.side == "party" else "party"
+        for fighter in self.fighters.values():
+            same_band = bool(target.band) and fighter.band == target.band
+            if not fighter.joined and (fighter is target or same_band):
+                fighter.joined, fighter.side, fighter.acted = True, side, True
+                self.log.append(Event("join", fighter.id, 0, side))
 
     def _imbued(self, actor: Fighter) -> int:
         return sum(c.level for c in actor.conditions if c.definition == self.book.rules.imbue)
@@ -1476,6 +1748,7 @@ class _Combined:
     ignore_armor: bool
     item_inverted: bool
     fired: tuple[str, ...]
+    jump: JumpTo | None = None
 
 
 def _odds(power: int, dice: int, boost: int) -> Odds:
@@ -1498,6 +1771,25 @@ def _expected(threat: Sequence[tuple[int, float]], defense: Mapping[ReactionKind
         for value, chance in threat
         if value > 0
     )
+
+
+def _touching(zones: Sequence[Piece]) -> dict[str, set[str]]:
+    """Que zonas se tocam: um quadrado de uma ao lado, ou em cima, de um da outra."""
+    grown = {
+        zone.id: {
+            (floor, column + dx, row + dy)
+            for floor, column, row in zone.squares
+            for dx in (-1, 0, 1)
+            for dy in (-1, 0, 1)
+        }
+        for zone in zones
+    }
+    return {
+        zone.id: {
+            other.id for other in zones if other is not zone and grown[zone.id] & other.squares
+        }
+        for zone in zones
+    }
 
 
 def _with_bonus(value: int, bonus: int) -> int:

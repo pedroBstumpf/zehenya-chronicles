@@ -31,8 +31,19 @@
       "condition": "burning",
       "level": 2,
       "unless": "wet"
+    },
+    {
+      "tag": "water",
+      "condition": "wet",
+      "level": 2
     }
   ],
+  "fire_spread": {
+    "condition": "burning",
+    "tag": "fire",
+    "fuel": "flammable",
+    "rounds": 3
+  },
   "body_parts": [
     {
       "tag": "arm",

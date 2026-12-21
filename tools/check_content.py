@@ -5,7 +5,8 @@ Uso: `uv run python tools/check_content.py` (sai com erro se algo falhar).
 Confere os itens 1 a 3: formato, ids citados e chaves de texto; as chaves sem uso saem
 como aviso. Nos mapas, entradas e pontas de ligação num ponto livre e todas alcançáveis
 a partir da primeira entrada; um vão mais estreito que um token no caminho aparece aqui
-como lugar inalcançável. Para saber onde há chão, funde os andares, como o jogo ao
+como lugar inalcançável; os integrantes dos bandos de `data/encounters/` também ficam
+num ponto livre. Para saber onde há chão, funde os andares, como o jogo ao
 abrir o mapa, sem mostrar janela. Nos diálogos, todo nó se alcança do começo e chega a
 um fim. Toda tag de Forma de Magia chega em ao menos 2 combinações. As regras do
 combate (`rules/combat.json` e `rules/bosses.json`) citam Condições e tags que existem,
@@ -71,6 +72,7 @@ def check_combat(content: ContentRepository) -> list[str]:
         *rules.consumed_on_attack,
         *rules.consumed_on_reaction,
         *(hazard.condition for hazard in rules.zone_hazards),
+        rules.fire_spread.condition,
     ]
     tags = [
         *rules.difficult_tags,
@@ -79,6 +81,8 @@ def check_combat(content: ContentRepository) -> list[str]:
         *(part.tag for part in rules.body_parts if part.tag),
         *(hazard.tag for hazard in rules.zone_hazards),
         *(hazard.unless for hazard in rules.zone_hazards if hazard.unless),
+        rules.fire_spread.tag,
+        rules.fire_spread.fuel,
     ]
     problems = [
         f"rules/combat: a Condição '{c}' não existe"
@@ -127,6 +131,14 @@ def check_maps(content: ContentRepository, assets_root: Path) -> list[str]:
             grounds = map_grounds(recipes, game_map.size, baker)
             navigator = Navigator(game_map, content.props, grounds, rules.token_radius)
             problems += _map_problems(game_map, navigator)
+            problems += [
+                f"encounters '{encounter.id}': '{member.creature}' não está num ponto livre "
+                f"(andar {member.floor + 1}, {member.at})"
+                for encounter in content.encounters.values()
+                if encounter.map == game_map.id
+                for member in encounter.members
+                if not navigator.is_free(member.floor, member.at)
+            ]
         return problems
     finally:
         canvas.close()

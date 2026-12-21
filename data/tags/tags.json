@@ -58,6 +58,10 @@
       "name_key": "tag.flammable.name"
     },
     {
+      "id": "explosive",
+      "name_key": "tag.explosive.name"
+    },
+    {
       "id": "burning",
       "name_key": "tag.burning.name"
     },

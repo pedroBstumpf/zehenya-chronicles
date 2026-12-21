@@ -30,3 +30,16 @@ def test_the_ai_does_not_prepare_a_defense_it_already_has() -> None:
 
     assert not [e for e in fight.log if e.kind == "roll"]
     assert fight.active is None
+
+
+def test_the_ai_leaves_alone_who_is_outside_the_fight() -> None:
+    bystander = foe("s", (0, 6, 2), joined=False, band="patrol")
+    fight = battle(fighter("a", (0, 16, 8)), foe("x", (0, 4, 2)), bystander, rng=Rng(1))
+    fight.begin("a")
+    fight.end_turn()
+    fight.begin("x")
+
+    act(fight, Rng(1))
+
+    assert not bystander.joined
+    assert fight.log[-1].kind == "move"
