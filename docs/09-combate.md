@@ -77,12 +77,16 @@ Quadrados de 75 cm, que só aparecem no combate.
 
 | Jeito de reagir | Soma na rolagem | Soma no Poder final | Se anular tudo |
 |-----------------|-----------------|---------------------|----------------|
-| **Resistir** | não rola | armadura | — |
-| **Bloquear** | Aspectos que somam ao bloquear; **escudo** | armadura | fica onde está |
+| **Resistir** | não rola | armadura; contra golpe físico, só com armadura | — |
+| **Bloquear**, com uma das mãos | Aspectos que somam ao bloquear; **escudo**, se a mão o segura | armadura | fica onde está |
 | **Esquivar** | Aspectos que somam ao esquivar; Tamanho menor | nada | **sai da área**, até 3 quadrados, e escapa do empurrão |
 
 - **Armadura reforça** (`Resistente` soma no Poder final). **Escudo ajuda a conseguir** (soma na rolagem). É a separação do livro (p. 37).
-- Contra ataques à **Mente** e ao **Espírito**, valem os Aspectos que somam ao *resistir*; a armadura não.
+- **Aparar** é Bloquear com a mão que segura uma arma: sem o escudo, só a armadura e os Aspectos que combinam com aquela arma.
+- Contra ataques à **Mente** e ao **Espírito**, só Resistir, com os Aspectos que somam ao *resistir*; a armadura não.
+- **Magia** reage só com as Formas cujo Método está marcado `reaction` nos dados, como a Barreira por En (F3-09). Sem nenhuma, a tela diz o motivo.
+- **Contra-ataque** não se escolhe: acontece sozinho quando o Poder da Reação passa do Poder do ataque, e só para quem tem a Habilidade Contra-Ataque (F2-04).
+- As teclas estão no [docs/04](04-cenas-e-componentes.md#reação).
 - **Falha Crítica**: não anula nada e ainda recebe uma Condição, `Distraído` *(proposta, em `data/rules/combat.json`)*.
 - **Esquivar precisa de saída.** Sem espaço livre fora da área, a Reação vale só como bloqueio sem armadura.
 - Se a armadura já segura tudo, o jogo resolve sozinho.
