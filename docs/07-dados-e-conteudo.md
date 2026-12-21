@@ -12,23 +12,23 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ## Pastas
 ```text
 data/
-├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; test_party.json, o grupo da exploração até a F2-03
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json, combat.json
+├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; test_party.json, as fichas do grupo do novo jogo até a criação de personagem (F2-03b)
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json, combat.json, characters.json
 ├── tags/        # tags.json, combinations.json, habits.json
-├── backgrounds/ # Rótulos de Background
+├── backgrounds/ # Backgrounds: onde somam +2, os itens e as Pratas com que se começa
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
 ├── promises/    # Promessas, com 5 marcos e recompensas
 ├── conditions/  # Condições: Limite, tags, duração, crescimento, nomes por parte do corpo
 ├── scars/       # Cicatrizes e Heranças, por Limite
 ├── challenges/  # Desafios: Nível, prazo, jeitos aceitos e o que vem se falhar
 ├── factions/    # cidades, facções e espécies, com as reações por nível de Postura
-├── aspects/     # um arquétipo por arquivo, e flaws.json
+├── aspects/     # um arquétipo por arquivo, schools.json (as Escolas de Magia) e flaws.json
 ├── magic/       # Formas de Magia, um arquivo por Escola
 ├── actions/     # as ações fixas, um arquivo por grupo: situação, alcance e a Condição que aplicam
 ├── abilities/   # as 29 Habilidades do livro
 ├── creatures/   # um arquivo por família; o chefe tem `boss`, com as Fases
 ├── behaviors/   # perfis de IA
-├── items/
+├── items/       # weapons.json (tipos de arma) e items.json (as Cartas de Item)
 ├── encounters/  # bandos postos nos mapas, um arquivo por região
 ├── npcs/        # moradores por região: costumes, casa, trabalho
 ├── groups/      # caravanas, rebanhos, matilhas, bandos, patrulhas
@@ -86,21 +86,43 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
 ```
 `kind` diz o que o combate faz com ela: `attack`, `push`, `defend`, `aim`, `talk`, `inspire`, `swap_weapon`, `move`, `break_free` ou `cast`. `attack` diz que só aparece com uma arma que permita aquele jeito; o alcance e a área vêm da arma. Nas outras, `range` dá o alcance em quadrados (no `move`, quanto anda). `condition` é o que o Poder final vira: o ferimento do ataque, o `Protegido` de Preparar defesa, o `Amedrontado` de Intimidar ([docs/06 §4](06-sistemas-de-jogo.md#ações)). `situation` falta só nas ações que não rolam.
 
-**Aspecto** (`data/aspects/sorcerer.json`)
+<a id="aspectos-defeitos-e-backgrounds"></a>
+**Aspecto** (`data/aspects/warrior.json` e `sorcerer.json`)
 ```json
-{
-  "id": "pyromancer",
-  "archetype": "sorcerer",
-  "name_key": "aspect.pyromancer.name",
-  "tags": ["fire"],
-  "magic": true,
-  "supports": [{ "situation": "magic", "tag": "fire" }],
-  "applies": ["burn_wound"],
-  "abilities": ["precision", "enlarge", "multiply", "mastery", "duration", "powerful"],
-  "learn_needs": ["teacher", "grimoire", "bond"]
-}
+{ "id": "swordsman", "archetype": "warrior", "name_key": "aspect.swordsman.name", "text_key": "aspect.swordsman.text",
+  "supports": [{ "situation": "strike", "weapons": ["sword"] }, { "situation": "block", "weapons": ["sword"] }] }
+{ "id": "pyromancer", "archetype": "sorcerer", "name_key": "aspect.pyromancer.name", "text_key": "aspect.pyromancer.text",
+  "magic": true, "supports": [{ "situation": "magic", "tags": ["fire"] }], "applies": [{ "condition": "burn" }], "adds": ["fire"] }
 ```
-`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)), e pode filtrar pela arma ou pela tag: Espadachim tem `{ "situation": "strike", "weapon": "sword" }`; Piromante soma só nas Formas com `fire`. `applies` são as Condições que ele acrescenta à divisão do Poder. `abilities` são as que o jogo oferece nos Níveis 3 e 6.
+`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)); cada linha pode filtrar por `weapons`, `tags` (do golpe), `targets` (tags do alvo), `places` (do chão), `worn`, `hidden`, `method` ou `school`, e basta um valor de cada lista. `applies` são as Condições que ele acrescenta à divisão do Poder; `to` diz em quem (`target`, o padrão, `self` ou `allies`) e `only_if`, com que tag no golpe. `adds` são tags que o golpe ganha. Um Aspecto de Escola (`schools.json`) tem `school` e soma nas Formas dela, sem `supports`.
+
+**Defeito** (`data/aspects/flaws.json`)
+```json
+{ "id": "vengeful", "name_key": "flaw.vengeful.name", "text_key": "flaw.vengeful.text",
+  "when": [{ "type": "attacking" }, { "type": "target_not_last_attacker" }] }
+```
+Pesa o Nível dele na rolagem quando todas as linhas de `when` valem. Os tipos e o parâmetro que cada um pede estão em `domain/characters.py` (`CheckType`); o tipo `period` espera a hora do dia (F3-01) e, até lá, aparece apagado. `"voluntary": false`: não serve de Defeito voluntário.
+
+**Background** (`data/backgrounds/backgrounds.json`)
+```json
+{ "id": "smith_child", "name_key": "background.smith_child.name", "text_key": "background.smith_child.text",
+  "supports": [{ "situation": "create", "tags": ["metallic"] }], "items": ["sharp_sword"] }
+```
+`supports` como no Aspecto; soma `background_bonus` (+2, `rules/characters.json`). `items` e `silver` são o que o personagem ganha ao ser criado.
+
+**Item** (`data/items/items.json`)
+```json
+{ "id": "healer_kit", "name_key": "item.healer_kit.name", "text_key": "item.healer_kit.text",
+  "uses": 5, "trade": "healer", "tags": ["kit"], "treats": { "tags": ["wound"] } }
+{ "id": "fire_bomb", "name_key": "item.fire_bomb.name", "text_key": "item.fire_bomb.text",
+  "labels": [{ "name_key": "label.flaming.name", "level": 2, "mode": "boost", "tags": ["fire"] }],
+  "throw": { "condition": "burn", "area": 2, "tags": ["fire", "bomb"] } }
+```
+A Carta de Item ([docs/06 §7](06-sistemas-de-jogo.md#7-itens)). `slot` (`weapon`, `armor`, `shield`, `amulet`) diz onde se equipa; a arma aponta o tipo em `weapon`. Os Rótulos (`labels`) têm Nível e modo: `boost` reforça o Poder final, `help` soma na rolagem nas `situations` dele, `allow` só permite. `treats` trata a pior Condição com uma destas tags: com `power`, sem rolar (poção); sem, rolando *tratar* (Kit, que gasta um dos `uses`). `throw` é o que acontece ao arremessar; `returns`, se volta à mão. `trap` é a Condição e a área da armadilha.
+
+**Regras da ficha** (`data/rules/characters.json`): Temas, Aspectos por Tema, o Nível máximo na criação, os Níveis dos Defeitos, os pontos e Defeitos de cada Idade, os Backgrounds, os Limites e as tags de cada Espécie.
+
+**Ficha** (`data/config/test_party.json`, e no save): `themes` (três, com três Aspectos e um Defeito cada), `backgrounds`, `age`, `voluntary`, `items` (com `uses` e `equipped`), `forms` e `conditions`. `check_content.py` confere a ficha com as regras da criação.
 
 **Forma de Magia** (`data/magic/elementalism.json`)
 ```json
@@ -137,7 +159,7 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
 ```json
 { "id": "sword", "name_key": "weapon.sword.name", "attacks": ["slash", "pierce"], "range": 2, "area": 2, "tags": ["metallic"] }
 ```
-O tipo de arma: os jeitos de atacar (`slash`, `pierce`, `crush`, `shoot`), o alcance e o lado da área, em quadrados, e as tags que ela leva ao golpe. O Nível fica em quem a carrega (`{ "id": "sword", "level": 2 }`) e reforça o Poder final. A Carta de Item, com imagem, espaço, Rótulos e preço, entra na F2-03.
+O tipo de arma: os jeitos de atacar (`slash`, `pierce`, `crush`, `shoot`), o alcance e o lado da área, em quadrados, e as tags que ela leva ao golpe. O Nível fica em quem a carrega (`{ "id": "sword", "level": 2 }`) e reforça o Poder final. Com Rótulos e Nível, a arma é uma Carta de Item, em `items.json`.
 
 **Criatura** (`data/creatures/beasts.json`)
 ```json
@@ -320,7 +342,7 @@ Vale a primeira fala cujo `when` vale; a última não tem condição. Uma escolh
 
 ## Saves
 - Local: `%APPDATA%\ZehenyaChronicles\saves\`: `auto.json` e um arquivo por espaço (`slot_1.json`…). Quantos espaços e de quanto em quanto tempo salvar sozinho ficam em `data/rules/saves.json`.
-- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, e a memória da névoa de cada mapa visitado, um texto por andar.
+- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`) e as Pratas (`silver`). Formato 2; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`.
 - **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e troca num passo só. Um save ilegível não toma o lugar de um `.bak` bom.
 - **Leitura**: com limite de tamanho, e campo desconhecido é erro. Ilegível oferece o `.bak`; de versão mais nova aparece apagado, com o motivo (docs/02, "Erros").
 - **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência (`MIGRATIONS` em `content/saves.py`). Nunca se edita uma migração publicada.
@@ -341,6 +363,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
 7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
 8. Cada integrante de bando cita uma criatura e um andar que existem e está num ponto livre do mapa.
+9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);

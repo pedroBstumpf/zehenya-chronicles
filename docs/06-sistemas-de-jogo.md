@@ -117,14 +117,14 @@ Cada ponto de Poder final vira **1 Nível de Rótulo**, ou tira 1 Nível de uma 
 - Com dois Aspectos, o golpe inicial já tem de 5 a 7 de Poder.
 
 ### Os dois Aspectos
-Cada Aspecto diz, em dados, em que situações **soma**. A ação é Cortar com uma espada: Espadachim soma, Comandante não, Colérico sim. O jogo já marca o melhor par, e a prévia mostra a conta. O jogador troca com um clique.
+Cada Aspecto diz, em dados, em que situações **soma**. A ação é Cortar com uma espada: Espadachim soma, Comandante não, Colérico sim. O jogo já marca o melhor par, e a prévia mostra a conta. O jogador passa ao próximo par que cabe com Q, ou clicando na linha do par.
 
-São 14 situações: golpear, atirar, magia, bloquear, esquivar, resistir, andar, esconder, perceber, falar, negociar, tratar, criar e estudar. Cada ação cai numa delas (§4). A arma (`com espada`), `feras` e `oculto` filtram. A coluna "Soma em" do [docs/12](12-aspectos-e-defeitos.md) diz quais.
+São 14 situações: golpear, atirar, magia, bloquear, esquivar, resistir, andar, esconder, perceber, falar, negociar, tratar, criar e estudar. Cada ação cai numa delas (§4). Cada Aspecto pode filtrar pela arma (`com espada`), pelas tags do golpe e do alvo, pelo lugar, pelo que veste, por estar `oculto`, pelo Método ou pela Escola; os filtros estão em `data/aspects/` ([docs/07](07-dados-e-conteudo.md#aspectos-defeitos-e-backgrounds)). "Feras" é o alvo com a tag `beast`; ao falar ou tratar, também.
 
 ### Dividir o Poder
 No livro, o jogador reparte o Poder entre vários Rótulos e alvos. O próprio livro avisa que fazer isso a todo golpe arrasta a cena (p. 39). Por isso:
 - Cada ação tem uma **divisão padrão** em dados, e cada Aspecto usado acrescenta as Condições dele. Cortar com Envenenador: metade em ferimento, metade em `Envenenado`.
-- Ações com dois efeitos têm três escolhas rápidas antes da rolagem: **tudo no primeiro, metade e metade, tudo no segundo**.
+- Ações com dois efeitos têm três escolhas rápidas antes da rolagem: **tudo no primeiro, metade e metade, tudo no segundo**. A tecla F troca, na prévia; metade e metade arredonda para cima na Condição da ação. Os Aspectos que aplicam Condição em si mesmo ou nos aliados (`to`) entram na mesma divisão.
 - Num **Sucesso Crítico**, o jogo abre a divisão livre, ponto a ponto, entre os efeitos e alvos que a ação permite.
 - Só aparecem Rótulos que combinam com a ação: sem lâmina, não há corte.
 
@@ -180,7 +180,8 @@ Um Aspecto negativo (p. 24). Sempre que a situação aparece, o Nível dele **su
 
 - **Do Tema**: Nível 2. Pode subir ou descer, nunca some. Troca-se numa Realização, e cada Ponto de Estória tira 2 Níveis.
 - **Da Idade**: Nível 2 cada.
-- **Voluntário** (p. 24): escolha um Defeito a mais e ganhe a mesma quantidade em Pontos de Aspecto. Não baixa com Pontos de Estória. *Proposta: até o Nível 3, e só Defeitos marcados como frequentes, para ninguém trocar "contra chefes" por 6 pontos.*
+- **Voluntário** (p. 24): escolha um Defeito a mais e ganhe a mesma quantidade em Pontos de Aspecto. Não baixa com Pontos de Estória. Até o Nível 3, e só os que pesam na maioria das lutas, para ninguém trocar "contra chefes" por 6 pontos (Pedro, 21/12/2026): os outros têm `voluntary: false` nos dados.
+- **Esperando um sistema**: o Defeito que depende da hora do dia aparece apagado, com o motivo, e não pesa até a F3-01.
 - **Acréscimo do jogo** (Pedro): quando um Defeito atrapalha, dá 1 Sucesso ao Treino mais avançado daquele Tema.
 
 ### A ficha
@@ -200,15 +201,15 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 **Ações** e **Habilidades** são coisas diferentes: a ação é o que qualquer personagem pode fazer; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
 
 ### Ações
-**Todo personagem tem a mesma lista de ações**, em cinco grupos (Pedro, 17/12/2026). Nenhum Aspecto dá ou tira uma ação: ele só muda o Modificador de cada uma (§3). Cada ação cai numa das 14 situações do §2, que dizem quais Aspectos, Condições e Defeitos pesam nela. As que já existem estão em `data/actions/`, com a situação, o alcance e a Condição que aplicam; as outras entram na F2-03 (Itens) e na F3-02 (Movimento).
+**Todo personagem tem a mesma lista de ações**, em cinco grupos (Pedro, 17/12/2026). Nenhum Aspecto dá ou tira uma ação: ele só muda o Modificador de cada uma (§3). Cada ação cai numa das 14 situações do §2, que dizem quais Aspectos, Condições e Defeitos pesam nela. As que já existem estão em `data/actions/`, com a situação, o alcance e a Condição que aplicam; as de Movimento que faltam entram na F3-02.
 
 | Grupo | Ação | O que faz | Situação |
 |-------|------|-----------|----------|
-| **Itens** | Usar item | poção, Kit ou outro item da mochila. Com Kit, trata: tira Níveis de uma Condição de alguém a até 2 quadrados | conforme o item; tratar, com Kit |
+| **Itens** | Usar item | poção ou Kit, em si ou num aliado a até 2 quadrados: trata a pior Condição que o item trata. A poção tira um valor fixo, sem rolar; o Kit rola e gasta um uso | tratar, com Kit |
 | | Trocar a arma | equipa outra arma da mochila | não rola |
-| | Arremessar | joga um objeto arremessável, até 8 quadrados *(proposta)* | atirar |
-| | Armar armadilha | põe no chão uma armadilha da mochila (§9) | criar |
-| | Furtar | tira Pratas ou um item de quem está colado | esconder |
+| | Arremessar | joga um item arremessável, até 8 quadrados *(proposta)*: o golpe leva a Condição, a área e as tags do item, que se gasta, a não ser que volte | atirar |
+| | Armar armadilha | põe no chão, a até 2 quadrados, uma armadilha da mochila (§9) | criar |
+| | Furtar | tira de uma pessoa colada (tag `person`) 10 Pratas por ponto de Poder final, uma vez por luta (Pedro, 21/12/2026) | esconder |
 | **Combate** | Cortar · Perfurar · Esmagar · Disparar | ataca com a arma equipada, nos jeitos que ela permite (abaixo) | golpear; Disparar é atirar |
 | | Preparar defesa | em si ou num aliado a até 2 quadrados: `Protegido`, que soma na **próxima** Reação e se gasta *(proposta)* | bloquear |
 | | Mirar | `Mirando`: soma no próximo ataque | perceber |
@@ -592,8 +593,8 @@ Um botão **Sortear** preenche tudo, e a tela **sugere pares** de Aspectos que s
 | `órfão do templo` | lê escritos antigos |
 | `contrabandista` | sabe caminhos; Postura +1 com bandos |
 
-- Cada um dá **uma** vantagem de regra e abre falas e escolhas. O Rótulo vale +2 quando combina, como os de Espécie.
-- São de 18 a 24 na v1.0.0. O Pedro escreve a lista antes da F2-03.
+- Cada um dá **uma** vantagem de regra e abre falas e escolhas. O Rótulo vale +2 quando combina, como os de Espécie, fora do teto dos dois Aspectos. Vários que combinam somam.
+- São 20, em `data/backgrounds/` (proposta do Claude, aprovada pelo Pedro em 21/12/2026). Quase todos pesam fora da luta: o Background diz quem você foi, sem competir com os Aspectos no combate.
 
 ## 13. Dinheiro e posses
 A moeda é a **Prata** (p. 20), no lugar do Eiro.
