@@ -29,7 +29,7 @@ data/
 ├── creatures/   # um arquivo por família; o chefe tem `boss`, com as Fases
 ├── behaviors/   # perfis de IA
 ├── items/
-├── encounters/  # um arquivo por região
+├── encounters/  # bandos postos nos mapas, um arquivo por região
 ├── npcs/        # moradores por região: costumes, casa, trabalho
 ├── groups/      # caravanas, rebanhos, matilhas, bandos, patrulhas
 ├── companions/  # um arquivo por companheiro
@@ -144,6 +144,7 @@ O tipo de arma: os jeitos de atacar (`slash`, `pierce`, `crush`, `shoot`), o alc
 {
   "id": "wolf",
   "name_key": "creature.wolf.name",
+  "portrait": "portraits/creature/wolf",
   "size": 3,
   "level": 2,
   "limits": { "body": 4, "mind": 3, "spirit": 4 },
@@ -155,7 +156,22 @@ O tipo de arma: os jeitos de atacar (`slash`, `pierce`, `crush`, `shoot`), o alc
   "behavior": "hunter"
 }
 ```
-`size` é o Passo de Tamanho ([docs/09](09-combate.md#grade-dinâmica)); `armor`, `shield` e `tags` são opcionais. Os valores seguem a tabela de força do [docs/09](09-combate.md#força-dos-inimigos). Um chefe tem `boss`: a categoria e uma Fase por linha, com o texto, a tag que conta para o Limite dela (`counts`), a escala do Limite e as Condições que ganha ao entrar. Retrato, Defeitos e saque entram com a F2-04 e a F2-05.
+`size` é o Passo de Tamanho ([docs/09](09-combate.md#grade-dinâmica)); `armor`, `shield` e `tags` são opcionais. Os valores seguem a tabela de força do [docs/09](09-combate.md#força-dos-inimigos). Um chefe tem `boss`: a categoria e uma Fase por linha, com o texto, a tag que conta para o Limite dela (`counts`), a escala do Limite e as Condições que ganha ao entrar. `portrait` é o retrato do token. Defeitos e saque entram com a F2-04 e a F2-05.
+
+<a id="bandos"></a>
+**Bando** (`data/encounters/forest.json`)
+```json
+{
+  "id": "sandbox_wolves",
+  "map": "sandbox",
+  "hostile": true,
+  "members": [
+    { "creature": "wolf", "floor": 0, "at": [21, 9] },
+    { "creature": "wolf", "floor": 0, "at": [26, 8] }
+  ]
+}
+```
+Quem está no mapa, em metros, como os moradores. `hostile` (o padrão) começa a luta quando o grupo vê alguém do bando; sem ele, o bando só assiste, até ser atingido ([docs/09](09-combate.md#turnos)). Vencido, a flag `"<mapa>.<bando>"` o tira do mapa para sempre.
 
 **Comportamento** (`data/behaviors/behaviors.json`)
 ```json
@@ -324,6 +340,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 5. Nos diálogos, todo nó se alcança do começo e chega a um fim. O morador cita um mapa, pontos desse mapa (do tipo certo) e um diálogo que existem.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
 7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
+8. Cada integrante de bando cita uma criatura e um andar que existem e está num ponto livre do mapa.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);

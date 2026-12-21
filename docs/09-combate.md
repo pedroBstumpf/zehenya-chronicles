@@ -19,6 +19,8 @@ Uma Cena de combate acontece no mapa da exploração, numa **grade dinâmica** (
 - **Por que duas ações, se o livro dá uma**: no livro não há mapa, e andar não custa nada. Aqui, andar é uma ação. A Habilidade **Rapidez** dá uma terceira.
 - O andar pode ser dividido e desfeito até a próxima ação de outro tipo. Na grade, uma e duas ações têm cores diferentes.
 - **Fugir**: levar todos a uma saída do mapa. Sempre permitido, até de chefes (p. 62), que se recuperam em parte.
+- **A luta começa** quando o grupo vê alguém de um bando hostil, posto no mapa em `data/encounters/` ([docs/07](07-dados-e-conteudo.md#bandos)). Cada token se encaixa no espaço livre mais perto da grade. Os outros bandos do mesmo mapa ficam **de fora**: não agem, barram o caminho como inimigos e não contam para o fim da luta.
+- **Depois da luta**: o bando vencido não volta, e o objeto que explodiu também não. Quem ainda está à vista fica calmo até sair da vista *(proposta)*. Na derrota, o jogo volta ao título, até a Rolagem de Morte (F2-04).
 
 ## Grade dinâmica
 Quadrados de 75 cm, que só aparecem no combate.
@@ -156,7 +158,7 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 ## IA dos inimigos
 - Usam as mesmas regras: dois Aspectos, Condições e Reações, com o cansaço.
 - **Quem não alcança ninguém se esconde**, fora da linha de visão.
-- **Quem é atingido entra na luta**, mesmo sendo de outro bando, e age na rodada seguinte.
+- **Quem é atingido entra na luta**, mesmo sendo de outro bando: **contra quem o atingiu** (Pedro, 21/12/2026), com o bando inteiro *(proposta)*, e age na rodada seguinte. A IA não mira quem está de fora.
 - Cada um tem um **comportamento** em dados. A IA avalia a prévia das ações em até 24 posições e escolhe entre as melhores. Lobos caçam o alvo que rende mais e cercam, para cansar a Reação; soldados seguram a linha e batem em quem está mais perto; saqueadores fogem quando passam da metade do Limite. Contra alvo grande, a IA mira a borda que alcança.
 
 ## Força dos inimigos
