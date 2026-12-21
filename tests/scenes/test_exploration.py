@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from dataclasses import replace
 
 import pygame
 import pytest
@@ -13,7 +14,8 @@ from zehenya.scenes.title.scene import TitleScene
 
 @pytest.fixture
 def game() -> Iterator[app.Game]:
-    content = app.load_content()
+    """O `sandbox` sem bandos: aqui se testa andar e usar; a luta tem os testes dela."""
+    content = replace(app.load_content(), encounters={})
     canvas = app.open_canvas(content)
     try:
         yield app.build_game(canvas, content, start_map="sandbox")

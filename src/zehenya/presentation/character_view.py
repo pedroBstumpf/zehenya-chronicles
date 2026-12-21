@@ -2,7 +2,8 @@
 
 Escolhe a borda pelo lado (aliado, inimigo, neutro) e anima por código, igual para
 todos (docs/05, "Movimento dos tokens"): um leve balanço ao andar e, na queda, o token
-encolhe e some no andar de cima e reaparece embaixo.
+encolhe e some no andar de cima e reaparece embaixo. No combate, `token` desenha num
+ponto qualquer, com o tamanho da criatura, e fora de ação cinza e deitado.
 """
 
 import math
@@ -79,6 +80,21 @@ class CharacterView:
         swing = phase * self._bob_degrees * self._swing.value
         image = self._token.image(selected)
         return floor, Sprite(image, at, (side, side), rotation=swing, alpha=alpha)
+
+    def token(
+        self,
+        floor: int,
+        at: tuple[float, float],
+        *,
+        diameter: float | None = None,
+        selected: bool = False,
+        down: bool = False,
+        alpha: int = 255,
+    ) -> tuple[int, Sprite]:
+        """O token num ponto, como o combate o mostra. Fora de ação, cinza e deitado."""
+        side = (diameter or self.diameter) * EXTENT
+        image = self._token.image(selected, down)
+        return floor, Sprite(image, at, (side, side), rotation=90 if down else 0, alpha=alpha)
 
     def hit(self, member: Member, point: tuple[float, float]) -> bool:
         """O ponto do mapa cai sobre o token?"""

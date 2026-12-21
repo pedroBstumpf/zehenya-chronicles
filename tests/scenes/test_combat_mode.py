@@ -1,0 +1,134 @@
+from collections.abc import Iterator
+
+import pygame
+import pytest
+
+from zehenya.app import main as app
+from zehenya.domain.encounters import defeated_flag
+from zehenya.domain.interaction import gone_flag
+from zehenya.domain.maps import Place
+from zehenya.domain.rng import Rng
+from zehenya.engine.input import Action
+from zehenya.presentation.event_animator import center_of
+from zehenya.scenes.exploration.combat import CombatMode
+from zehenya.scenes.exploration.scene import ExplorationScene
+from zehenya.scenes.title.scene import TitleScene
+
+# Daqui o grupo vê os lobos do `sandbox`; os soldados ficam longe, de fora.
+NEAR_WOLVES = Place(floor=0, at=(30, 12))
+
+
+@pytest.fixture
+def game() -> Iterator[app.Game]:
+    content = app.load_content()
+    canvas = app.open_canvas(content)
+    try:
+        game = app.build_game(canvas, content)
+        game.context.rngs["combat"] = Rng(1)
+        game.scenes.push("exploration", content.maps["sandbox"], NEAR_WOLVES)
+        yield game
+    finally:
+        canvas.close()
+
+
+def fight(game: app.Game) -> tuple[ExplorationScene, CombatMode]:
+    scene = game.scenes.top
+    assert isinstance(scene, ExplorationScene)
+    game.scenes.update(0.01)
+    assert scene.combat is not None
+    return scene, scene.combat
+
+
+def settle(game: app.Game, seconds: float = 5.0) -> None:
+    for _ in range(int(seconds / 0.05)):
+        game.scenes.update(0.05)
+
+
+def press(game: app.Game, name: str) -> None:
+    key = pygame.key.key_code(name)
+    for action in game.inputs.translate(pygame.event.Event(pygame.KEYDOWN, key=key)):
+        game.scenes.handle(action)
+
+
+def test_seeing_a_hostile_band_starts_the_fight_and_the_others_watch(game: app.Game) -> None:
+    _, combat = fight(game)
+    fighters = combat.battle.fighters
+
+    wolves = [f for f in fighters.values() if f.band == "sandbox_wolves"]
+    soldiers = [f for f in fighters.values() if f.band == "sandbox_patrol"]
+    assert len(wolves) == 3 and all(f.joined for f in wolves)
+    assert len(soldiers) == 2 and not any(f.joined for f in soldiers)
+    assert {f.id for f in fighters.values() if f.player} == {"test_1", "test_2", "test_3"}
+    taken = [s for f in fighters.values() for s in f.spot]
+    assert len(taken) == len(set(taken))  # cada um no seu espaço da grade
+
+
+def test_walking_from_the_menu_spends_an_action_and_backspace_undoes_it(game: app.Game) -> None:
+    scene, combat = fight(game)
+    actor = combat.battle.fighters[combat.chosen or ""]
+    start = actor.square
+    target = min((s for s, cost in combat.battle.reach(actor.id).items() if cost == 2), key=str)
+    game.scenes.draw(game.context.theme.canvas)  # monta o menu: a aba Movimento, com Andar em foco
+
+    middle = scene.camera.to_screen(center_of(target, actor.side_len))
+    scene.handle(Action("confirm", (round(middle[0]), round(middle[1]))))
+
+    assert actor.square == target
+    assert actor.actions == 1
+    settle(game, 1)  # durante a animação, a vez espera
+    press(game, "backspace")
+    assert actor.square == start and actor.actions == 2
+
+
+def test_a_reaction_waits_for_the_choice_of_the_player(game: app.Game) -> None:
+    _, combat = fight(game)
+    battle = combat.battle
+    for _ in range(20):
+        if battle.pending is not None:
+            break
+        if battle.side == "party" and battle.active is None:
+            fighter_id = next(i for i in battle.choosable() if battle.fighters[i].player)
+            battle.begin(fighter_id)
+            battle.end_turn()
+        settle(game, 3)
+    assert battle.pending is not None
+
+    settle(game, 1)
+    waiting = battle.pending
+    assert waiting is not None  # o jogo espera o tempo que for preciso
+    press(game, "f8")
+    press(game, "f8")  # desligado: sem marcador
+    press(game, "1")
+
+    assert battle.pending is not waiting
+
+
+def test_a_won_fight_keeps_the_band_and_the_barrel_away(game: app.Game) -> None:
+    scene, combat = fight(game)
+    battle = combat.battle
+    for fighter in battle.fighters.values():
+        if fighter.band == "sandbox_wolves":
+            fighter.out = "down"
+    battle.pieces["p6"].gone = True
+    battle.winner = "party"
+    settle(game, 0.2)
+    press(game, "return")
+    game.scenes.update(0.01)
+
+    assert scene.combat is None
+    flags = scene.state.flags
+    assert defeated_flag("sandbox", "sandbox_wolves") in flags
+    assert gone_flag("sandbox", "p6") in flags
+    props = [p.id for floor in scene._live.floors for p in floor.props]
+    assert "p6" not in props
+
+
+def test_losing_goes_back_to_the_title(game: app.Game) -> None:
+    _, combat = fight(game)
+    combat.battle.winner = "foes"
+    settle(game, 0.2)
+
+    press(game, "return")
+    game.scenes.update(0.01)
+
+    assert isinstance(game.scenes.top, TitleScene)

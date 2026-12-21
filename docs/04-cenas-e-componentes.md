@@ -39,6 +39,10 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 | `world_map` | M | Botão na tela |
 | `inspect` | Tab | Passar o cursor |
 | `end_turn` | R | Botão na tela |
+| `undo_move` | Backspace | — |
+| `group_1` a `group_5` | F1 a F5 | Clique na aba |
+| `choose_1` a `choose_3` | 1 a 3 | Clique na opção |
+| `timing_mode` | F8 | — |
 
 ## Tela de combate
 ```text
@@ -60,7 +64,9 @@ O código usa só o nome da ação. As teclas ficam em `data/config/input.json` 
 ```
 **Regra de ouro**: antes de confirmar, o jogador vê a chance, o Poder e **cada tag que vai reagir**, com o motivo. É assim que ele aprende o sistema. A tela também mostra **distância, alcance, cobertura e andar**, sempre antes do clique. O movimento pode ser desfeito até a próxima ação.
 
-**Ações**: as mesmas para todos, nos cinco grupos da barra de baixo ([docs/06 §4](06-sistemas-de-jogo.md#ações)); em Combate, só os ataques que a arma permite. **Os dois Aspectos**: o par que mais soma já vem escolhido, e o `▾` troca entre os que cabem. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu.
+**Ações**: as mesmas para todos, nos cinco grupos da barra de baixo ([docs/06 §4](06-sistemas-de-jogo.md#ações)); em Combate, só os ataques que a arma permite. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; a troca (`▾`) entra com a ficha (F2-03). **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam.
+
+O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa e sem salvamento automático até o fim da luta.
 
 ### Painel de Reação
 Abre quando um personagem do jogador é alvo. O jogo espera o tempo que for preciso pela escolha.
@@ -76,6 +82,7 @@ Abre quando um personagem do jogador é alvo. O jogo espera o tempo que for prec
 ```
 - As três Reações são as mesmas para todos. Teclas `1` a `3` escolhem; `Espaço` repete a última Reação e também para o marcador.
 - Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e já conta o cansaço da Reação. O resultado do tempo aparece em palavras e em número, não só em cor.
+- O teste de tempo vale para toda Reação que rola; Resistir a um golpe físico é fixo e não tem marcador. F8 troca o modo (normal, calmo, desligado), também no meio da luta.
 
 ## Catálogo de componentes
 Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A coluna "Tarefa" diz quando ele nasce; marque ✓ quando existir.
@@ -93,12 +100,13 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `FloorBaker` | Funde fundo, pinceladas e assets fixos numa imagem, pela CPU, ao abrir o mapa; no editor, só o pedaço que mudou; diz que células de 25 cm são opacas | Abrir mapa, editor, `check_content` | F1-01 | ✓ |
 | `brush` | Pinta pesos na máscara de pincelada: redondo suave, redondo duro, irregular e borracha | Editor | F1-02 | ✓ |
 | `AnimatedImage` | WebP animado, tocado por `dt`; imagem parada é uma animação de um quadro | Objetos vivos, efeitos | F1-02 | ✓ |
-| `TokenSprite` | Retrato num círculo, sombra, borda lisa ou dentada, anel de selecionado; barra, ícones e selo ▲ ▼ na F2-02 | Mapa, ordem de turno, ficha, diálogo | F1-03 | ✓ |
+| `TokenSprite` | Retrato num círculo, sombra, borda lisa ou dentada, anel de selecionado; cinza fora de ação | Mapa, ordem de turno, ficha, diálogo | F1-03 | ✓ |
+| `TokenMarks` | O quadrado branco que a cor pinta (barra do Limite, pontos das Condições) e os selos ▲ ▼ de quem está em outro andar | Combate | F2-02 | ✓ |
 | `Tween` | Interpola valores com `dt` e uma curva; muda de destino sem salto | Coberturas, balanço do token; investida e tremor no combate | F1-03 | ✓ |
 | `FogRenderer` | Névoa e memória de cada andar: um ponto por célula, desfocado e esticado com filtro linear (`Canvas.load(smooth=True)`), que multiplica a tela como um `Sprite` | Exploração, editor | F1-04 | ✓ |
-| `GridOverlay` | Grade dinâmica, quadrados alcançáveis, bloqueados e área do ataque | Combate, editor | F2-02 | |
-| `ShapePainter` | Zonas, caminho e área de visão | Combate, editor | F2-02 | |
-| `EffectPlayer` | Efeitos por tag, montados por dados | Combate, terreno, eventos | F2-02 | |
+| `GridOverlay` | Quadrados cheios ou só com borda, como `Sprite` do andar: a grade perto de quem age, onde se anda, a área do golpe, o chão em chamas | Combate, editor | F2-02 | ✓ |
+| `ShapePainter` | Caminho e área de visão | Combate, editor | F3-02 | |
+| `EffectPlayer` | Efeitos por tag, montados por dados (`data/ui/combat.json`): uma imagem branca pintada, que cresce e some, ou um feixe de um ponto a outro | Combate, terreno, eventos | F2-02 | ✓ |
 | `DaylightTint` | Cor da hora e da estação sobre o mapa | Exploração, mapa-múndi | F3-01 | |
 | `AudioPlayer` | Música, ambiente e efeitos, com volumes separados | Todas | F2-05 | |
 
@@ -110,21 +118,21 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | ✓ |
 | `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; fonte por papel | Título, diálogo, itens, loja, editor | F0-04 | ✓ |
 | `DialogueBox` | Retrato, nome, fala e escolhas (um `MenuList`), embaixo da tela; recebe o texto pronto e devolve a escolha | Diálogo, eventos | F1-05 | ✓ |
-| `LimitBar` | Corpo, Mente e Espírito: quanto resta; lista as Condições sob o cursor | Combate, ficha | F2-02 | |
-| `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | |
+| `LimitBar` | Corpo, Mente e Espírito: quanto resta; diz que barra está sob o cursor, e o `Tooltip` lista as Condições | Combate, ficha | F2-02 | ✓ |
+| `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | ✓ |
 | `ProgressPips` | Marcos e usos de Kit | Ficha, diário, mochila | F2-03 | |
-| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F2-02 | |
-| `Tooltip` | Explicação sob foco | Todos | F2-02 | |
+| `TagChip` | Ícone, nome e explicação da tag | Combate, ficha, inspeção, criação | F2-03 | |
+| `Tooltip` | Explicação sob foco, sem sair da tela | Todos | F2-02 | ✓ |
 | `ConfirmDialog` | Pergunta e Sim/Não no meio da tela; foco começa no não, e Esc responde não | Saves, viagem, missões | F1-06 | ✓ |
 | `GridPicker` | Grade de ícones com foco e busca | Inventário, loja, biblioteca de assets | F2-03 | |
 | `AspectList` | Aspectos de um arquétipo, com abas, nível e escolha | Ficha, criação | F2-03 | |
 | `ThemeCard` | Tema: nome, Aspectos, Defeito, Objetivo e 2 Treinos | Ficha, criação, combate | F2-03 | |
 | `LevelDiamond` | Número do nível num losango: dourado, vermelho ou apagado | Ficha, criação | F2-03 | |
-| `TabBar` | Abas com filete dourado na ativa | Grupos de ações no combate, ficha, opções | F2-02 | |
-| `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F2-02 | |
-| `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | |
-| `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F2-02 | |
-| `TimingBar` | Marcador, faixas e os três modos de tempo | Combate, opções | F2-02 | |
+| `TabBar` | Abas com filete dourado na ativa; fonte por papel | Grupos de ações no combate, ficha, opções | F2-02 | ✓ |
+| `ReactionPanel` | Reações possíveis, com o que se recebe em cada resultado | Combate | F2-02 | ✓ |
+| `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | ✓ |
+| `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F3-02 | |
+| `TimingBar` | Marcador e faixas; devolve o grau (`center`, `band`, `miss`), nunca segundos | Combate, opções | F2-02 | ✓ |
 | `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos e Limite | Mochila, loja, saque, criação | F2-03 | |
 
 ### Apresentação (`presentation/`)
@@ -133,8 +141,8 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `GameContext` | Estado, portas e serviços entregues à cena, com o `InputMap` | Todas | F0-06 | ✓ |
 | `CharacterView` | Personagem do domínio → `TokenSprite`, com o balanço do passo e a queda; o token sem anel é o retrato do diálogo | Exploração, ficha, criação, loja, diálogo | F1-03 | ✓ |
 | `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, portas, objetos vivos (usados com a outra imagem), tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento e a visão; a névoa no andar em foco e nos de baixo | Exploração, editor | F1-01 | ✓ |
-| `EventAnimator` | Evento do domínio → animação e som | Combate, terreno | F2-02 | |
-| `ActionPreview` | Prévia do domínio → painel | Combate, testes em eventos | F2-02 | |
+| `EventAnimator` | Evento do domínio → animação, em fila e por `dt`: passo, investida, tremor, queda, números, efeitos e o registro; o som entra com o `AudioPlayer` | Combate, terreno | F2-02 | ✓ |
+| `ActionPreview` | Prévia do domínio → linhas do painel: Poder, chances, média, distância, cobertura, andar e o motivo de cada tag que reage | Combate, testes em eventos | F2-02 | ✓ |
 
 ### Peças do mapa
 Objetos do mapa são montados com peças, no editor, sem classe nova:

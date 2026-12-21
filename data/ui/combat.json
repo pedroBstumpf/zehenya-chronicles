@@ -1,0 +1,65 @@
+{
+  "overlay": {
+    "reach_one": "ink",
+    "reach_two": "gold_500",
+    "area": "seal_light",
+    "grid": "parchment_50",
+    "fire": "seal",
+    "reach_alpha": 70,
+    "area_alpha": 130,
+    "grid_alpha": 40,
+    "fire_alpha": 90,
+    "grid_radius": 8
+  },
+  "token": {
+    "bar_height": 0.12,
+    "seal_size": 0.5,
+    "chips": 3
+  },
+  "timing": {
+    "normal": {"seconds": 1.2, "band": 0.2, "center": 0.05},
+    "calm": {"seconds": 2.3, "band": 0.32, "center": 0.09}
+  },
+  "animation": {
+    "seconds_per_square": 0.07,
+    "lunge_seconds": 0.28,
+    "hit_seconds": 0.3,
+    "popup_seconds": 1.1,
+    "pause_seconds": 0.2,
+    "dice_rolling": 0.45,
+    "dice_shown": 2.2,
+    "log_lines": 5
+  },
+  "layout": {
+    "actions_width": 720,
+    "tabs_height": 64,
+    "menu_line": 46,
+    "preview_width": 560,
+    "party_width": 420,
+    "reaction_width": 1300,
+    "reaction_height": 250,
+    "timing_width": 700,
+    "timing_height": 26,
+    "dice_width": 520,
+    "dice_height": 150,
+    "slider_width": 460
+  },
+  "effects": {
+    "default": {"image": "effects/glow", "color": "#FFFFFF", "seconds": 0.5, "size": 1.6},
+    "tags": {
+      "fire": {"image": "effects/glow", "color": "#F08A3C", "seconds": 0.6, "size": 2.0},
+      "water": {"image": "effects/glow", "color": "#5C9AD6", "seconds": 0.6, "size": 2.0},
+      "ice": {"image": "effects/glow", "color": "#BFE6F2", "seconds": 0.6, "size": 2.0},
+      "earth": {"image": "effects/glow", "color": "#8A6A3A", "seconds": 0.6, "size": 2.0},
+      "air": {"image": "effects/ring", "color": "#E6EEF0", "seconds": 0.5, "size": 2.2},
+      "lightning": {"image": "effects/glow", "color": "#C9D8FF", "seconds": 0.4, "size": 1.8},
+      "light": {"image": "effects/glow", "color": "#FFF1B8", "seconds": 0.6, "size": 2.0},
+      "slash": {"image": "effects/ring", "color": "#F4EAD3", "seconds": 0.3, "size": 1.4},
+      "impact": {"image": "effects/ring", "color": "#E3D2AC", "seconds": 0.35, "size": 1.8}
+    },
+    "burst": {"image": "effects/ring", "color": "#F2A23A", "seconds": 0.8, "size": 3.5, "grow": 1.8},
+    "jump": {"image": "effects/beam", "color": "#C9D8FF", "seconds": 0.45, "size": 0.4},
+    "ignite": {"image": "effects/glow", "color": "#E0553A", "seconds": 0.9, "size": 4.0},
+    "hit": {"image": "effects/glow", "color": "#FFFFFF", "seconds": 0.25, "size": 1.2}
+  }
+}
