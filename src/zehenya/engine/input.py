@@ -6,6 +6,10 @@ uma tecla é mudar `data/config/input.json`.
 As teclas vêm em seções: a do jogo e a do editor. A mesma tecla pode ter uma ação em
 cada seção (W é `move_up` e `editor_wall`), e cada cena usa as ações que conhece.
 Dentro de uma seção, uma tecla tem uma ação só.
+
+**Digitar** (`typing`): enquanto um campo de texto tem o foco, as letras viram `TEXT`, com
+o texto em `Action.text`, e as teclas não viram as ações de sempre (o "e" não confirma).
+Só Enter, Esc e Backspace continuam: `confirm`, `cancel` e `TEXT_BACK`.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -19,6 +23,15 @@ POINT = "point"
 RELEASE = "release"
 # "ctrl+z": a ação só vale com Ctrl apertado, e Ctrl apertado só dispara essas.
 CTRL = "ctrl+"
+# Digitando: o texto escrito e o apagar.
+TEXT = "text"
+TEXT_BACK = "text_back"
+_TYPING_KEYS = {
+    pygame.K_RETURN: "confirm",
+    pygame.K_KP_ENTER: "confirm",
+    pygame.K_ESCAPE: "cancel",
+    pygame.K_BACKSPACE: TEXT_BACK,
+}
 
 _MOUSE_BUTTONS = {"left": 1, "middle": 2, "right": 3}
 # A roda não é botão: vira um evento próprio, para cima ou para baixo.
@@ -27,10 +40,12 @@ _WHEEL = ("wheel_up", "wheel_down")
 
 @dataclass(frozen=True)
 class Action:
-    """Uma intenção do jogador. `pos` é o ponto do mouse na tela lógica, se houver."""
+    """Uma intenção do jogador. `pos` é o ponto do mouse na tela lógica, se houver;
+    `text`, o que se digitou, em `TEXT`."""
 
     name: str
     pos: tuple[int, int] | None = None
+    text: str = ""
 
 
 @dataclass(frozen=True)
@@ -76,6 +91,19 @@ class InputMap:
         """
         self._sections = [_Section(Bindings(keys, mouse)), *(_Section(b) for b in extra)]
         self._down: set[int] = set()
+        self._typing = False
+
+    @property
+    def typing(self) -> bool:
+        return self._typing
+
+    def set_typing(self, on: bool) -> None:
+        """Liga ou desliga a digitação, quando um campo de texto ganha ou perde o foco."""
+        self._typing = on
+        if on:
+            pygame.key.start_text_input()
+        else:
+            pygame.key.stop_text_input()
 
     def held(self, action: str) -> bool:
         """Se alguma tecla da ação está apertada agora, como para a câmera andar."""
@@ -83,6 +111,11 @@ class InputMap:
 
     def translate(self, event: pygame.event.Event) -> list[Action]:
         """As ações que o evento representa, uma por seção; vazia se ele não importa."""
+        if event.type == pygame.TEXTINPUT:
+            return [Action(TEXT, text=event.text)] if self._typing else []
+        if event.type == pygame.KEYDOWN and self._typing:
+            name = _TYPING_KEYS.get(event.key)
+            return [Action(name)] if name else []
         if event.type == pygame.KEYDOWN:
             self._down.add(event.key)
             ctrl = bool(getattr(event, "mod", 0) & pygame.KMOD_CTRL)
