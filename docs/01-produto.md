@@ -152,6 +152,9 @@ O que já está decidido está em [decisoes.md](decisoes.md) e no documento de c
 | Mãos e barra rápida (F2-03c): o X, hoje "cancelar", passa a ser a mão direita? | Sim; cancelar fica só no Esc e no botão direito do mouse | **F2-03c** |
 | Mãos e barra rápida: arma de duas mãos (arco, lança) ocupa as duas? Duas armas, uma em cada mão, valem? | Duas mãos ocupam as duas. Duas armas: só troca rápida entre elas, sem ataque a mais, porque ação a mais é Habilidade (docs/06 §3) | **F2-03c** |
 | Mãos e barra rápida: Z, X e 1 a 6 substituem as abas Itens e Combate? | Sim; Magia, Movimento e Interação continuam nas abas (F1 a F3) | **F2-03c** |
+| Reação pelas mãos (F2-03c): que tecla esquiva e qual resiste? | Shift esquiva (é movimento, como correr); R resiste, só com a armadura. Espaço continua parando o marcador do teste de tempo | **F2-03c** |
+| Reação pelas mãos: contra-atacar vale para todos? | Não: só para quem tem a Habilidade Contra-Ataque (F2-04), com a arma da mão. Só Habilidade muda regra (docs/06 §3) | **F2-03c** |
+| Reação pelas mãos: a Magia reage com qualquer Forma? | Não: a opção Magia aparece sempre, mas na Reação lista só as Formas marcadas como Reação nos dados, como a Barreira por En (F3-09). Até lá, aparece apagada, com o motivo | **F2-03c** |
 | Mãos e barra rápida: trocar um item da barra para a mão custa ação? | Sim, a mesma ação de Trocar a arma; usar um item da barra, 1 ação, como hoje | **F2-03c** |
 | O que cada Forma de Magia faz, por Método, e quais servem de Ação Extra? A lista está em `data/magic/` | O Pedro aprova a proposta do Claude, uma Escola por tarefa | **F3-09 a F3-13** |
 | **Quanto custa uma montaria?** Itens já têm fórmula | O Pedro decide, com a conta de ganho por hora em mãos | **F3-07** |
