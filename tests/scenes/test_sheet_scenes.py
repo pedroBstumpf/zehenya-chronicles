@@ -1,0 +1,173 @@
+"""Criação de personagem e ficha do grupo, pelas cenas (docs/04; docs/06 §3, §12)."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from zehenya.app import main as app
+from zehenya.engine.input import TEXT, TEXT_BACK, Action
+from zehenya.scenes.character_creation.scene import CharacterCreationScene
+from zehenya.scenes.exploration.scene import ExplorationScene
+from zehenya.scenes.party.scene import PartyScene
+from zehenya.scenes.title.scene import TitleScene
+
+
+@pytest.fixture
+def game(tmp_path: Path) -> Iterator[app.Game]:
+    content = app.load_content()
+    canvas = app.open_canvas(content)
+    try:
+        yield app.build_game(canvas, content, saves_folder=tmp_path / "saves")
+    finally:
+        canvas.close()
+
+
+def act(game: app.Game, *names: str) -> None:
+    for name in names:
+        game.scenes.handle(Action(name))
+
+
+def draw(game: app.Game) -> None:
+    game.scenes.draw(game.context.theme.canvas)
+
+
+def top[T](game: app.Game, kind: type[T]) -> T:
+    scene = game.scenes.top
+    assert isinstance(scene, kind), type(scene)
+    return scene
+
+
+def creation(game: app.Game) -> CharacterCreationScene:
+    act(game, "confirm")  # Novo jogo
+    return top(game, CharacterCreationScene)
+
+
+def test_new_game_opens_the_creation_and_every_step_draws(game: app.Game) -> None:
+    scene = creation(game)
+
+    for _ in range(7):
+        draw(game)
+        act(game, "menu_next")
+    act(game, "menu_random")
+    for _ in range(7):
+        draw(game)
+        act(game, "menu_next")
+
+    assert scene.step == 0
+
+
+def test_the_name_is_typed_and_the_keys_do_not_move_meanwhile(game: app.Game) -> None:
+    scene = creation(game)
+    inputs = game.context.inputs
+
+    act(game, "confirm")  # o foco começa no nome
+    assert inputs.typing
+    for action in (Action(TEXT, text="Iaro"), Action(TEXT_BACK), Action(TEXT, text="a")):
+        game.scenes.handle(action)
+    act(game, "move_down", "confirm")
+
+    assert scene.draft.name == "Iara"
+    assert not inputs.typing
+
+
+def test_start_is_greyed_out_until_nothing_is_missing(game: app.Game) -> None:
+    scene = creation(game)
+    act(game, "menu_prev")  # Resumo
+    act(game, "confirm")
+    assert game.scenes.top is scene  # nada começa: falta tudo
+
+    act(game, "menu_random", "confirm")
+
+    exploration = top(game, ExplorationScene)
+    party = game.context.state.party
+    assert [m.id for m in party] == ["hero"]
+    assert exploration.party.leader.id == "hero"
+    assert game.context.state.silver >= 100
+
+
+def test_a_created_companion_starts_bonded_to_the_hero(game: app.Game) -> None:
+    creation(game)
+    act(game, "menu_random", "menu_prev", "move_down", "confirm")  # Criar um companheiro
+    scene = top(game, CharacterCreationScene)
+    assert (scene.current, scene.step) == (1, 0)
+
+    act(game, "menu_random", "menu_prev", "confirm")
+
+    hero, friend = game.context.state.party
+    assert [(b.id, b.level) for b in hero.bonds] == [("companion_1", 2)]
+    assert [(b.id, b.level) for b in friend.bonds] == [("hero", 2)]
+
+
+def test_the_themes_step_takes_aspects_and_points_from_the_keyboard(game: app.Game) -> None:
+    scene = creation(game)
+    act(game, "menu_next", "menu_next")  # Temas
+    act(game, "confirm")  # o primeiro Aspecto do primeiro arquétipo vai ao Tema 1
+    chosen = scene.draft.themes[0].aspects
+    assert len(chosen) == 1
+
+    act(game, "inspect", "move_down", "move_right", "move_right")  # nos Temas: + +
+
+    assert scene.draft.level(chosen[0]) == 3
+    act(game, "move_left")
+    assert scene.draft.level(chosen[0]) == 2
+
+
+def test_escape_asks_before_leaving_the_creation(game: app.Game) -> None:
+    creation(game)
+
+    act(game, "cancel", "confirm")  # o foco começa no não
+    top(game, CharacterCreationScene)
+    act(game, "cancel", "move_up", "confirm")
+
+    top(game, TitleScene)
+
+
+def open_party(game: app.Game, key: str = "party") -> PartyScene:
+    """A ficha do grupo de teste, pela exploração do `--map`."""
+    game.scenes.push("exploration", game.context.content.maps["sandbox"])
+    act(game, key)
+    return top(game, PartyScene)
+
+
+def test_c_opens_the_sheet_and_every_tab_draws(game: app.Game) -> None:
+    sheet = open_party(game)
+
+    for number in range(1, 6):
+        act(game, f"group_{number}")
+        draw(game)
+    act(game, "menu_next")
+
+    assert sheet.member == 1
+    act(game, "party")
+    top(game, ExplorationScene)
+
+
+def test_i_opens_the_backpack_and_enter_equips(game: app.Game) -> None:
+    sheet = open_party(game, "inventory")
+    assert sheet.tab == "backpack"
+    act(game, "menu_next")  # o segundo do grupo: lança equipada, arco não
+    items = [c.item for c in sheet.character.items]
+    bow = items.index("bow")
+    for _ in range(bow):
+        act(game, "move_down")
+
+    act(game, "confirm")
+
+    carried = {c.item: c.equipped for c in game.context.state.party[1].items}
+    assert carried["bow"] and not carried["spear"]
+    act(game, "inventory")
+    top(game, ExplorationScene)
+
+
+def test_g_gives_the_item_to_another_in_the_party(game: app.Game) -> None:
+    open_party(game, "inventory")
+    first = game.context.state.party[0].items[0]
+
+    act(game, "menu_give", "confirm")  # o primeiro da lista: o segundo do grupo
+    draw(game)
+
+    party = game.context.state.party
+    assert len(party[0].items) == 4
+    assert party[1].items[-1].item == first.item
+    assert not party[1].items[-1].equipped

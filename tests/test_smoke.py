@@ -106,12 +106,21 @@ def keys(game: app.Game, *names: str, kind: int = pygame.KEYDOWN) -> None:
 
 @pytest.mark.smoke
 def test_save_journey_new_game_walk_save_and_load(tmp_path: Path) -> None:
-    """Jornada 1 do docs/03: título, novo jogo, andar, salvar e carregar."""
+    """Jornada 1 do docs/03: título, novo jogo com a ficha sorteada, andar, salvar e
+    carregar."""
     content = app.load_content()
     canvas = app.open_canvas(content)
     try:
         game = app.build_game(canvas, content, saves_folder=tmp_path)
-        keys(game, "return")  # Novo jogo
+        keys(game, "return")  # Novo jogo: a criação de personagem
+        ctrl_r = pygame.event.Event(
+            pygame.KEYDOWN, key=pygame.key.key_code("r"), mod=pygame.KMOD_CTRL
+        )
+        for action in game.inputs.translate(ctrl_r):  # Sortear
+            game.scenes.handle(action)
+        keys(game, "page up")  # o Resumo
+        frames(game, 1, canvas)
+        keys(game, "return")  # Começar
         exploration = game.scenes.top
         assert isinstance(exploration, ExplorationScene)
         start = exploration.party.leader.at

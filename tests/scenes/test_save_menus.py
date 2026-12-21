@@ -38,7 +38,11 @@ def top[T](game: app.Game, kind: type[T]) -> T:
 
 
 def new_game(game: app.Game) -> ExplorationScene:
+    """Novo jogo, Sortear, o Resumo (a aba antes da primeira), Criar um companheiro,
+    Sortear de novo e Começar."""
     act(game, "confirm")  # o foco começa em Novo jogo
+    act(game, "menu_random", "menu_prev", "move_down", "confirm")
+    act(game, "menu_random", "menu_prev", "confirm")
     return top(game, ExplorationScene)
 
 
@@ -67,7 +71,7 @@ def test_new_game_opens_the_first_map_and_saves_at_once(game: app.Game) -> None:
 
 def test_save_and_load_bring_the_party_back_as_it_was(game: app.Game) -> None:
     exploration = new_game(game)
-    exploration.party.select("test_2")
+    exploration.party.select("companion_1")
     leader = exploration.party.leader
     leader.at = (9.0, 30.0)
     context = game.context
@@ -87,7 +91,7 @@ def test_save_and_load_bring_the_party_back_as_it_was(game: app.Game) -> None:
 
     loaded = top(game, ExplorationScene)
     assert loaded is not exploration
-    assert loaded.party.leader.id == "test_2"
+    assert loaded.party.leader.id == "companion_1"
     assert loaded.party.leader.at == pytest.approx((9, 30))
     assert "sandbox.gate" in context.state.flags
     assert context.play_seconds == pytest.approx(125)

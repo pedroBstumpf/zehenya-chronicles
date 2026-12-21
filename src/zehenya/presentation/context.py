@@ -7,6 +7,7 @@ from datetime import datetime
 
 from zehenya.content.loader import ContentRepository, starting_party
 from zehenya.content.saves import AUTO, FORMAT_VERSION, SaveFile, SaveRepository, game_version
+from zehenya.domain.characters import Character
 from zehenya.domain.rng import Rng
 from zehenya.domain.state import GameState
 from zehenya.engine.input import InputMap
@@ -48,16 +49,17 @@ class GameContext:
         return self.rngs[name]
 
     def ensure_party(self) -> None:
-        """Sem fichas (o `--map` ou um save de antes da F2-03), o grupo é o do novo jogo."""
+        """Sem fichas (o `--map`, o teste do editor ou um save de antes da F2-03), o grupo é
+        o de teste, de `config/test_party.json`."""
         if self.state.party:
             return
         party, silver = starting_party(self.content)
         self.state = self.state.model_copy(update={"party": party, "silver": silver})
 
-    def new_game(self) -> None:
-        """Começa do zero no mapa de `config/new_game` e salva no automático."""
-        self.state, self.play_seconds, self.rngs = GameState(), 0.0, {}
-        self.ensure_party()
+    def new_game(self, party: tuple[Character, ...], silver: int) -> None:
+        """Começa do zero com o grupo criado, no mapa de `config/new_game`, e salva no
+        automático."""
+        self.state, self.play_seconds, self.rngs = GameState(party=party, silver=silver), 0.0, {}
         game_map = self.content.maps[self.content.document("config/new_game")["map"]]
         self.scenes.reset("exploration", game_map)
         self.autosave()
