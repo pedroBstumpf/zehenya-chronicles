@@ -57,8 +57,9 @@ plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Os testes das ferramentas importam tools/check_assets.py e companhia.
-pythonpath = ["tools"]
+# Os testes das ferramentas importam tools/check_assets.py e companhia; os da apresentação,
+# os lutadores de tests/domain/combat_fakes.py.
+pythonpath = ["tools", "tests/domain"]
 addopts = "-q --strict-markers"
 markers = ["smoke: abre o jogo sem janela e percorre uma jornada"]
 

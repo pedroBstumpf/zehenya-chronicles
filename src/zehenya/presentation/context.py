@@ -1,6 +1,7 @@
 """O que toda cena recebe (docs/02, "Estado do jogo"). Sem variáveis globais."""
 
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -38,6 +39,13 @@ class GameContext:
 
     def text(self, key: str) -> str:
         return self.content.texts[key]
+
+    def rng(self, name: str) -> Rng:
+        """O gerador de uma finalidade, como `combat`. O primeiro nasce com a hora como
+        semente; depois, segue pelo save."""
+        if name not in self.rngs:
+            self.rngs[name] = Rng(time.time_ns())
+        return self.rngs[name]
 
     def new_game(self) -> None:
         """Começa do zero no mapa de `config/new_game` e salva no automático."""

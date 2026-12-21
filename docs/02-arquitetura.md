@@ -65,7 +65,7 @@ Esse formato também deixa aberta a porta para replays e multiplayer ([ADR-0007]
 - A cena recebe um `GameContext` com as portas (`ContentRepository`, `SaveRepository`), o estado, o gerenciador de cenas e os serviços do motor. **Sem variáveis globais.**
 
 ## Combate dentro da exploração
-O combate é um **modo** da cena de exploração, não uma cena nova: a câmera, o mapa e os personagens são os mesmos. Ao começar, cada token se encaixa no espaço livre mais próximo da grade. `ExplorationMode`, `CombatMode` e `DialogueMode` implementam a mesma interface (`handle_input`, `update`, `draw`).
+O combate é um **modo** da cena de exploração, não uma cena nova: a câmera, o mapa e os personagens são os mesmos. Ao começar, cada token se encaixa no espaço livre mais próximo da grade. Enquanto há luta, a cena passa a entrada, o `dt` e o desenho da interface ao `CombatMode` (`scenes/exploration/combat.py`), que guarda o `Battle`; ela continua dona do mapa, da câmera e da névoa. A conversa é outro modo, dentro da própria cena.
 
 ## Loop principal
 1. Ler a entrada e traduzi-la em **ações** (`confirm`, `cancel`, `move_up`), nunca em teclas.

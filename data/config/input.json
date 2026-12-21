@@ -17,7 +17,17 @@
     "wait": ["t"],
     "world_map": ["m"],
     "inspect": ["tab"],
-    "end_turn": ["r"]
+    "end_turn": ["r"],
+    "undo_move": ["backspace"],
+    "timing_mode": ["f8"],
+    "choose_1": ["1"],
+    "choose_2": ["2"],
+    "choose_3": ["3"],
+    "group_1": ["f1"],
+    "group_2": ["f2"],
+    "group_3": ["f3"],
+    "group_4": ["f4"],
+    "group_5": ["f5"]
   },
   "mouse": {
     "confirm": "left",

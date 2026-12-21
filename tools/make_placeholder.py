@@ -162,6 +162,8 @@ def _still(asset_id: str, colors: dict[str, RGB], shapes: Shapes) -> Image.Image
         return recipe(colors)
     if asset_id.startswith("textures/"):
         return texture(asset_id)
+    if asset_id.startswith("effects/"):
+        return effect(asset_id)
     if asset_id in shapes.props:
         return prop(asset_id, shapes.props[asset_id])
     if asset_id in shapes.floors:
@@ -213,6 +215,28 @@ def generic(asset_id: str) -> Image.Image:
     )
     _initials(draw, asset_id, (width, height))
     return image
+
+
+def effect(asset_id: str) -> Image.Image:
+    """Branco com transparência, que o jogo pinta na cor do efeito: brilho redondo, anel
+    (`ring`) ou feixe deitado, quatro vezes mais largo que alto (`beam`)."""
+    side = SIZES["effects"][0]
+    if "beam" in asset_id:
+        height = side // 4
+        y = np.abs(np.arange(height) - (height - 1) / 2) / (height / 2)
+        alpha = np.clip(1 - y, 0, 1) ** 1.5
+        channel = np.repeat((alpha * 255).astype(np.uint8)[:, None], side, axis=1)
+    else:
+        y, x = np.mgrid[0:side, 0:side]
+        r = np.hypot(x + 0.5 - side / 2, y + 0.5 - side / 2) / (side / 2)
+        if "ring" in asset_id:
+            alpha = np.clip(1 - np.abs(r - 0.8) / 0.15, 0, 1)
+        else:
+            alpha = np.clip(1 - r, 0, 1) ** 1.6
+        channel = (alpha * 255).astype(np.uint8)
+    pixels = np.full((*channel.shape, 4), 255, dtype=np.uint8)
+    pixels[..., 3] = channel
+    return Image.fromarray(pixels, "RGBA")
 
 
 def texture(asset_id: str) -> Image.Image:

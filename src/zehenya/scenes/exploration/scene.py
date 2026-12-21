@@ -18,22 +18,35 @@ Os moradores ficam parados no ponto de trabalho e só aparecem quando o grupo os
 meio de uma escada, de uma queda ou de uma conversa. Aberta com o lugar do save, o grupo
 volta para onde estava.
 
+**Bandos** (`data/encounters/`): aparecem quando o grupo os vê. Ver alguém de um bando
+hostil começa a luta, que é um modo desta cena (`CombatMode`, em `combat.py`): o mapa, a
+câmera e a névoa continuam os mesmos. Os outros bandos do mapa ficam de fora até serem
+atingidos. Na luta não há pausa nem salvamento automático. Vencido, o bando não volta
+(flag do `GameState`); o objeto destruído também não. Depois de uma luta, quem ainda
+está à vista fica calmo até sair da vista. Na derrota, o jogo volta ao título.
+
 Aberta pelo novo jogo, por um save, com `--map <id>`, ou pelo F5 do editor (`saving`
 falso), com o mapa ainda não gravado e o ponto que ele mostrava: aí Esc volta ao editor
 e nada é salvo. Até a criação de personagem (F2-03), o grupo é o de
 `data/config/test_party.json`.
 """
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
 
+from zehenya.content.loader import combat_book
+from zehenya.domain.combat import Battle, Fighter, Winner, fighter_from, fighter_from_profile
+from zehenya.domain.combat_rules import CombatProfile
 from zehenya.domain.dialogue import Conversation
+from zehenya.domain.encounters import EncounterDef, defeated_flag, enlist
 from zehenya.domain.exploration import Member, Party
-from zehenya.domain.interaction import Interactions, Npc, Target
+from zehenya.domain.grid import CombatGrid
+from zehenya.domain.interaction import Interactions, Npc, Target, gone_flag
 from zehenya.domain.maps import MapDef, Place
-from zehenya.domain.movement import MovementRules
+from zehenya.domain.movement import SQUARE, MovementRules
 from zehenya.domain.navigation import Navigator
 from zehenya.domain.npcs import NpcDef, standing_place
 from zehenya.domain.state import GameState
@@ -45,6 +58,7 @@ from zehenya.engine.input import Action
 from zehenya.presentation.character_view import CharacterView, Side
 from zehenya.presentation.context import GameContext
 from zehenya.presentation.map_view import MapView
+from zehenya.scenes.exploration.combat import CombatMode, center_point
 from zehenya.ui.dialogue_box import DialogueBox
 from zehenya.ui.label import Label
 from zehenya.ui.menu_list import MenuItem
@@ -66,6 +80,22 @@ class Resident:
     npc: NpcDef
     member: Member
     view: CharacterView
+
+
+@dataclass
+class Recruit:
+    """Um integrante de bando no mapa: o id na luta, a criatura, onde está e como aparece."""
+
+    id: str
+    creature: str
+    member: Member
+    view: CharacterView
+
+
+@dataclass
+class Band:
+    encounter: EncounterDef
+    members: list[Recruit]
 
 
 class ExplorationScene:
@@ -118,6 +148,25 @@ class ExplorationScene:
             if place is not None:
                 member = Member(npc.id, place.floor, place.at)
                 self._residents[npc.id] = Resident(npc, member, character(npc.portrait, "neutral"))
+        self._bands: dict[str, Band] = {}
+        for encounter in content.encounters.values():
+            flag = defeated_flag(game_map.id, encounter.id)
+            if encounter.map != game_map.id or flag in context.state.flags:
+                continue
+            look: Side = "enemy" if encounter.hostile else "neutral"
+            recruits = []
+            for index, spot in enumerate(encounter.members):
+                recruit_id = f"{encounter.id}.{index}"
+                portrait = content.creatures[spot.creature].portrait
+                member = Member(recruit_id, spot.floor, spot.at)
+                recruits.append(
+                    Recruit(recruit_id, spot.creature, member, character(portrait, look))
+                )
+            self._bands[encounter.id] = Band(encounter, recruits)
+        self._calm: set[str] = set()
+        self.combat: CombatMode | None = None
+        self._hidden: frozenset[str] = frozenset()
+        self._fighters_seen: set[str] = set()
         self._things = Interactions(
             game_map,
             content.props,
@@ -150,6 +199,9 @@ class ExplorationScene:
         self._floor_label = Label(theme, "", color="gold_300")
         self._help = Label(
             theme, context.text("exploration.help"), color="parchment_200", wrap_width=HELP_WIDTH
+        )
+        self._combat_help = Label(
+            theme, context.text("combat.help"), color="parchment_200", wrap_width=HELP_WIDTH
         )
         self._prompt = Label(
             theme, context.text("exploration.jump"), color="gold_300", wrap_width=PROMPT_WIDTH
@@ -185,20 +237,16 @@ class ExplorationScene:
         return self._context.state
 
     def handle(self, action: Action) -> None:
+        if self.combat is not None:
+            if not self._handle_view(action):
+                self.combat.handle(action, self.focus)
+            return
         if self.talk is not None:
             self._handle_talk(action)
             return
+        if self._handle_view(action):
+            return
         match action.name:
-            case "zoom_in":
-                self.camera.zoom_by(self._zoom_step)
-            case "zoom_out":
-                self.camera.zoom_by(1 / self._zoom_step)
-            case "look_up":
-                self.focus = min(self.focus + 1, self._view.floor_count - 1)
-                self._show_floor()
-            case "look_down":
-                self.focus = max(self.focus - 1, 0)
-                self._show_floor()
             case "confirm" if action.pos is not None:
                 self._click(self.camera.to_map(action.pos))
             case "confirm" if self.party.jump_offer is not None:
@@ -220,6 +268,9 @@ class ExplorationScene:
     def update(self, dt: float) -> None:
         self._message_left = max(0.0, self._message_left - dt)
         self._context.play_seconds += dt
+        if self.combat is not None:
+            self._update_combat(self.combat, dt)
+            return
         if self.talk is not None:
             return  # a conversa para o grupo (e, na F3-01, o relógio)
         held = self._context.inputs.held
@@ -245,17 +296,23 @@ class ExplorationScene:
         self.camera.look_at(leader.at)
         self._arrive()
         self._show_hint()
-        self._autosave(dt)
+        self._watch_bands()
+        if self.combat is None:
+            self._autosave(dt)
 
     def draw(self, canvas: Canvas) -> None:
         canvas.clear(self._background)
         self._view.draw(canvas, self.camera, self.focus, self._tokens())
-        (floor_w, floor_h), (help_w, help_h) = self._floor_label.size, self._help.size
+        help_label = self._help if self.combat is None else self._combat_help
+        (floor_w, floor_h), (help_w, help_h) = self._floor_label.size, help_label.size
         width = max(floor_w, help_w) + 2 * PADDING
         height = floor_h + LINE_GAP + help_h + 2 * PADDING
         self._panel.draw(canvas, (MARGIN, MARGIN, width, height))
         self._floor_label.draw(MARGIN + PADDING, MARGIN + PADDING)
-        self._help.draw(MARGIN + PADDING, MARGIN + PADDING + floor_h + LINE_GAP)
+        help_label.draw(MARGIN + PADDING, MARGIN + PADDING + floor_h + LINE_GAP)
+        if self.combat is not None:
+            self.combat.draw(canvas)
+            return
         if self.talk is not None:
             self._dialogue.draw()
             return
@@ -266,6 +323,23 @@ class ExplorationScene:
         if self._message_left > 0:
             notices.append(self._message)
         self._draw_notices(canvas, notices)
+
+    def _handle_view(self, action: Action) -> bool:
+        """Zoom e andar em foco, iguais fora e dentro da luta. True se era um deles."""
+        match action.name:
+            case "zoom_in":
+                self.camera.zoom_by(self._zoom_step)
+            case "zoom_out":
+                self.camera.zoom_by(1 / self._zoom_step)
+            case "look_up":
+                self.focus = min(self.focus + 1, self._view.floor_count - 1)
+                self._show_floor()
+            case "look_down":
+                self.focus = max(self.focus - 1, 0)
+                self._show_floor()
+            case _:
+                return False
+        return True
 
     # Andar e clicar.
 
@@ -431,13 +505,16 @@ class ExplorationScene:
         )
         return navigator, sight
 
-    def _look(self) -> None:
+    def _look(self, places: Sequence[Place] | None = None) -> None:
         """A visão do grupo, somada, entra na memória e na névoa (docs/14 §5).
 
         `visible` devolve a mesma lista enquanto ninguém muda de célula: aí nada muda.
-        Os moradores vistos também só se recalculam aí.
+        Os moradores e os bandos vistos também só se recalculam aí. `places`: onde o
+        grupo está, se não for onde os tokens da exploração estão (na luta).
         """
-        watchers = [(m.place, self._vision.sight_range) for m in self.party.members]
+        if places is None:
+            places = [m.place for m in self.party.members]
+        watchers = [(place, self._vision.sight_range) for place in places]
         seen = self.sight.visible(watchers)
         if seen is self._seen:
             return
@@ -445,24 +522,172 @@ class ExplorationScene:
         self.explored.mark(seen)
         self._view.set_fog(seen, self.explored.cells)
         radius = self._rules.token_radius
+        others = [(i, r.member) for i, r in self._residents.items()]
+        others += [(r.id, r.member) for band in self._bands.values() for r in band.members]
         self._visible = {
-            npc_id
-            for npc_id, resident in self._residents.items()
-            if self.sight.sees(watchers, resident.member.place, radius)
+            other_id
+            for other_id, member in others
+            if self.sight.sees(watchers, member.place, radius)
         }
 
     def _tokens(self) -> Sequence[Sequence[Sprite]]:
-        tokens: list[list[Sprite]] = [[] for _ in range(self._view.floor_count)]
-        for npc_id in sorted(self._visible):
+        count = self._view.floor_count
+        if self.combat is not None:
+            tokens = self.combat.tokens(count, self.focus, self._fighters_seen)
+        else:
+            tokens = [[] for _ in range(count)]
+        for npc_id in sorted(self._visible & set(self._residents)):
             resident = self._residents[npc_id]
             floor, sprite = resident.view.sprite(resident.member, selected=False)
             tokens[floor].append(sprite)
+        if self.combat is not None:
+            return tokens
+        for band in self._bands.values():
+            for recruit in band.members:
+                if recruit.id in self._visible:
+                    floor, sprite = recruit.view.sprite(recruit.member, selected=False)
+                    tokens[floor].append(sprite)
         leader = self.party.leader
         ordered: list[Member] = [*self.party.followers[::-1], leader]  # o líder por cima
         for member in ordered:
             floor, sprite = self._views[member.id].sprite(member, selected=member is leader)
             tokens[floor].append(sprite)
         return tokens
+
+    # Luta.
+
+    def _watch_bands(self) -> None:
+        """Ver alguém de um bando hostil começa a luta. Quem está calmo espera sair da vista."""
+        seen = {
+            band_id
+            for band_id, band in self._bands.items()
+            if any(r.id in self._visible for r in band.members)
+        }
+        self._calm &= seen
+        if any(m.busy for m in self.party.members):
+            return
+        for band_id in sorted(seen - self._calm):
+            if self._bands[band_id].encounter.hostile:
+                self._start_combat(band_id)
+                return
+
+    def _start_combat(self, band_id: str) -> None:
+        """Cada um se encaixa na grade; o bando visto entra na luta, os outros ficam de fora."""
+        context, content = self._context, self._context.content
+        self.party.stop()
+        self._pending = None
+        grid = CombatGrid.from_map(self._live, content.props, self._grounds)
+        wanted: list[tuple[Fighter, Place]] = []
+        for spec in content.document("config/test_party")["members"]:
+            profile = CombatProfile.model_validate(spec["combat"])
+            member = next(m for m in self.party.members if m.id == spec["id"])
+            fighter = fighter_from_profile(profile, member.id, (0, 0, 0), spec["name_key"])
+            wanted.append((fighter, member.place))
+        names, views = dict(self._names), dict(self._views)
+        recruits = [r for band in self._bands.values() for r in band.members]
+        repeated = Counter(r.creature for r in recruits)
+        numbers: Counter[str] = Counter()
+        for band in self._bands.values():
+            for recruit in band.members:
+                creature = content.creatures[recruit.creature]
+                fighter = fighter_from(creature, recruit.id, (0, 0, 0))
+                fighter.joined, fighter.band = band.encounter.id == band_id, band.encounter.id
+                wanted.append((fighter, recruit.member.place))
+                views[recruit.id] = recruit.view
+                name = context.text(creature.name_key)
+                if repeated[recruit.creature] > 1:
+                    numbers[recruit.creature] += 1
+                    name = f"{name} {numbers[recruit.creature]}"
+                names[recruit.id] = name
+        rng = context.rng("combat")
+        battle = Battle(enlist(grid, wanted), grid, combat_book(content), rng)
+        self.combat = CombatMode(context, battle, rng, self.camera, views, names, self._panel)
+        self.combat.animator.say(context.text("combat.log.start"))
+        self._update_combat(self.combat, 0.0)  # já no primeiro quadro, quem o grupo vê
+
+    def _update_combat(self, combat: CombatMode, dt: float) -> None:
+        combat.update(dt)
+        if combat.gone != self._hidden:
+            self._hidden = frozenset(combat.gone)
+            self._view.set_map(self._without(self._hidden))
+        battle = combat.battle
+        shown = combat.animator.shown
+        places = [
+            Place(floor=shown[f.id].floor, at=shown[f.id].at)
+            for f in battle.fighters.values()
+            if f.side == "party" and f.player and f.standing
+        ]
+        self._look(places or None)
+        watchers = [(place, self._vision.sight_range) for place in places]
+        self._fighters_seen = {
+            f.id
+            for f in battle.fighters.values()
+            if f.side == "party"
+            or self.sight.sees(
+                watchers,
+                Place(floor=shown[f.id].floor, at=shown[f.id].at),
+                f.side_len * SQUARE / 2,
+            )
+        }
+        floor, at = combat.follow
+        if floor != self._leader_floor:
+            self._leader_floor = self.focus = floor
+            self._show_floor()
+        self.camera.look_at(at)
+        if combat.finished is not None:
+            self._end_combat(combat, combat.finished)
+
+    def _end_combat(self, combat: CombatMode, winner: Winner) -> None:
+        """Vencido, o bando não volta; o objeto destruído também não. Cada um fica onde a
+        luta o deixou. Na derrota, volta ao título (no teste do editor, ao editor)."""
+        battle = combat.battle
+        self.combat = None
+        self._hidden = frozenset()
+        if winner == "foes":
+            if self._saving:
+                self._context.scenes.reset("title")
+            else:
+                self._context.scenes.pop()
+            return
+        flags = set(self.state.flags)
+        for band_id, band in list(self._bands.items()):
+            standing = [r for r in band.members if battle.fighters[r.id].standing]
+            if not standing:
+                flags.add(defeated_flag(self._map_id, band_id))
+                del self._bands[band_id]
+                continue
+            band.members = standing
+            for recruit in standing:
+                fighter = battle.fighters[recruit.id]
+                recruit.member.floor, recruit.member.at = fighter.square[0], center_point(fighter)
+        flags |= {gone_flag(self._map_id, piece) for piece in battle.gone}
+        leader = self.party.leader.id
+        places = {
+            f.id: Place(floor=f.square[0], at=center_point(f))
+            for f in battle.fighters.values()
+            if f.player
+        }
+        ids = [m.id for m in self.party.members]
+        self.party = Party(self.party.navigator, self._rules, ids, places[leader], places)
+        self.party.select(leader)
+        self._apply(self.state.model_copy(update={"flags": frozenset(flags)}))
+        self._view.set_map(self._live)
+        self._seen = []
+        self._look()
+        self._calm |= {
+            band_id
+            for band_id, band in self._bands.items()
+            if any(r.id in self._visible for r in band.members)
+        }
+        self._sync()
+
+    def _without(self, props: frozenset[str]) -> MapDef:
+        """O mapa vivo sem os objetos que a luta destruiu, para o desenho."""
+        floors = tuple(
+            floor.model_copy(update={"props": tuple(p for p in floor.props if p.id not in props)})
+            for floor in self._live.floors
+        )
+        return self._live.model_copy(update={"floors": floors})
 
     def _tell_fall(self, member_id: str, floors: int, threat: int) -> None:
         text = self._context.text("exploration.fell")

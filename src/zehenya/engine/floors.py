@@ -130,7 +130,8 @@ class Sprite:
 
     `alpha` soma-se à transparência do andar, como a cobertura que some ou o token que cai.
     `multiply` multiplica o que já foi desenhado, como a névoa: sem a cor nem a
-    transparência do andar.
+    transparência do andar. `tint` multiplica as cores, junto com a cor do andar: um
+    quadrado branco pintado de azul marca onde se anda no combate.
     """
 
     image: Image
@@ -140,6 +141,7 @@ class Sprite:
     flip: bool = False
     alpha: int = 255
     multiply: bool = False
+    tint: Color = WHITE
 
 
 @dataclass(frozen=True)
@@ -190,10 +192,14 @@ class FloorRenderer:
                     sprite.image,
                     rect,
                     alpha=look.alpha * sprite.alpha // 255,
-                    tint=look.tint,
+                    tint=_mix(look.tint, sprite.tint),
                     angle=sprite.rotation,
                     flip=sprite.flip,
                 )
+
+
+def _mix(a: Color, b: Color) -> Color:
+    return a[0] * b[0] // 255, a[1] * b[1] // 255, a[2] * b[2] // 255
 
 
 def _pixels(meters: float) -> int:

@@ -4,8 +4,10 @@ Retrato num círculo, borda e sombra. A borda é lisa no aliado e dentada no ini
 para não depender só da cor. O anel de ouro do selecionado é uma segunda imagem.
 
 Monta pela CPU, desenhando com o dobro do tamanho e reduzindo depois: é o jeito simples
-de ter bordas suaves com o `pygame.draw`. A barra do Limite e os ícones de estado chegam
-com o combate (F2-02).
+de ter bordas suaves com o `pygame.draw`. Fora de ação, o retrato fica cinza (`down`).
+
+`TokenMarks` são as peças que vão em volta do token no combate: um quadrado branco, que
+a cor pinta para virar a barra do Limite, e o selo ▲ ▼ de quem está em outro andar.
 """
 
 import math
@@ -41,9 +43,38 @@ class TokenSprite:
         """`diameter`: em pixels da imagem; na tela, o tamanho vem do mapa (1,4 m)."""
         self._plain = canvas.load(_compose(portrait, border, None, jagged, diameter))
         self._selected = canvas.load(_compose(portrait, border, ring, jagged, diameter))
+        grey = pygame.transform.grayscale(portrait)
+        self._down = canvas.load(_compose(grey, (90, 90, 90), None, jagged, diameter))
 
-    def image(self, selected: bool = False) -> Image:
+    def image(self, selected: bool = False, down: bool = False) -> Image:
+        if down:
+            return self._down
         return self._selected if selected else self._plain
+
+
+class TokenMarks:
+    """O quadrado branco da barra e os selos de andar, feitos uma vez."""
+
+    def __init__(self, canvas: Canvas, size: int = 64) -> None:
+        white = pygame.Surface((4, 4), pygame.SRCALPHA)
+        white.fill((255, 255, 255, 255))
+        self.white = canvas.load(white)
+        self.up = canvas.load(_seal(size, up=True))
+        self.down = canvas.load(_seal(size, up=False))
+
+
+def _seal(size: int, *, up: bool) -> pygame.Surface:
+    """Triângulo branco com borda escura: aponta para o andar onde o token está."""
+    surface = pygame.Surface((size, size), pygame.SRCALPHA)
+    top, bottom = size * 0.15, size * 0.85
+    points = (
+        [(size / 2, top), (size * 0.88, bottom), (size * 0.12, bottom)]
+        if up
+        else [(size * 0.12, top), (size * 0.88, top), (size / 2, bottom)]
+    )
+    pygame.draw.polygon(surface, (255, 255, 255, 255), points)
+    pygame.draw.polygon(surface, (30, 20, 13, 255), points, max(2, size // 16))
+    return surface
 
 
 def _compose(
