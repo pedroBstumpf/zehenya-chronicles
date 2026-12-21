@@ -13,7 +13,7 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ```text
 data/
 ├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; test_party.json, o grupo da exploração até a F2-03
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json
+├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json, combat.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Rótulos de Background
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
@@ -24,9 +24,9 @@ data/
 ├── factions/    # cidades, facções e espécies, com as reações por nível de Postura
 ├── aspects/     # um arquétipo por arquivo, e flaws.json
 ├── magic/       # Formas de Magia, um arquivo por Escola
-├── actions/     # as ações fixas: grupo, situação, alcance, área, divisão padrão
+├── actions/     # as ações fixas, um arquivo por grupo: situação, alcance e a Condição que aplicam
 ├── abilities/   # as 29 Habilidades do livro
-├── creatures/   # um arquivo por família; bosses.json, com as Fases
+├── creatures/   # um arquivo por família; o chefe tem `boss`, com as Fases
 ├── behaviors/   # perfis de IA
 ├── items/
 ├── encounters/  # um arquivo por região
@@ -77,12 +77,14 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
   "id": "slash",
   "group": "combat",
   "name_key": "action.slash.name",
+  "kind": "attack",
   "situation": "strike",
-  "weapon_tag": "slash",
-  "split": [{ "condition": "wound", "share": 1.0 }]
+  "attack": "slash",
+  "tags": ["slash"],
+  "condition": "cut"
 }
 ```
-`weapon_tag` diz que a ação só aparece com uma arma que tenha aquele Rótulo; o alcance e a área vêm da arma. `split` é a divisão padrão do Poder ([docs/06 §4](06-sistemas-de-jogo.md#ações)).
+`kind` diz o que o combate faz com ela: `attack`, `push`, `defend`, `aim`, `talk`, `inspire`, `swap_weapon`, `move`, `break_free` ou `cast`. `attack` diz que só aparece com uma arma que permita aquele jeito; o alcance e a área vêm da arma. Nas outras, `range` dá o alcance em quadrados (no `move`, quanto anda). `condition` é o que o Poder final vira: o ferimento do ataque, o `Protegido` de Preparar defesa, o `Amedrontado` de Intimidar ([docs/06 §4](06-sistemas-de-jogo.md#ações)). `situation` falta só nas ações que não rolam.
 
 **Aspecto** (`data/aspects/sorcerer.json`)
 ```json
@@ -129,47 +131,39 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
   "treated_by": ["water", "heal"]
 }
 ```
-`duration` é `fades` (passageira), `treat` ou `growing` ([docs/09](09-combate.md#limites-e-condições)). As `tags` decidem em que rolagens ela pesa.
+`duration` é `fades` (passageira), `treat` ou `growing` ([docs/09](09-combate.md#limites-e-condições)). As `tags` decidem em que rolagens ela pesa. `opposite` liga um par de opostas, que se consomem: as duas apontam uma para a outra, uma positiva e uma negativa.
 
-**Item** (`data/items/weapons.json`)
+**Arma** (`data/items/weapons.json`)
 ```json
-{
-  "id": "good_sword",
-  "name_key": "item.good_sword.name",
-  "text_key": "item.good_sword.text",
-  "image": "items/good_sword",
-  "slot": "weapon",
-  "labels": [
-    { "key": "item.label.slashing", "level": 1, "role": "boosts", "tags": ["slash"] },
-    { "key": "item.label.piercing", "level": 1, "role": "boosts", "tags": ["pierce"] },
-    { "key": "item.label.sharp", "level": 2, "role": "boosts", "tags": ["slash"] },
-    { "key": "item.label.metallic", "level": 1, "role": "enables", "tags": ["metallic"] }
-  ],
-  "limit": 6
-}
+{ "id": "sword", "name_key": "weapon.sword.name", "attacks": ["slash", "pierce"], "range": 2, "area": 2, "tags": ["metallic"] }
 ```
-`role` segue o livro: `helps` soma na rolagem, `boosts` soma no Poder final, `enables` não soma. As tags `slash`, `pierce`, `impact` e `shot` dizem que ataques a arma permite: esta espada corta e perfura. O preço sai da fórmula; `price_override` só para item especial.
+O tipo de arma: os jeitos de atacar (`slash`, `pierce`, `crush`, `shoot`), o alcance e o lado da área, em quadrados, e as tags que ela leva ao golpe. O Nível fica em quem a carrega (`{ "id": "sword", "level": 2 }`) e reforça o Poder final. A Carta de Item, com imagem, espaço, Rótulos e preço, entra na F2-03.
 
-**Criatura** (`data/creatures/wolves.json`)
+**Criatura** (`data/creatures/beasts.json`)
 ```json
 {
-  "id": "forest_wolf",
-  "name_key": "creature.forest_wolf.name",
-  "portrait": "forest_wolf",
-  "frame": "enemy",
-  "size": 2,
-  "species": "wolf",
-  "tags": ["beast", "organic"],
-  "limits": { "body": 4, "mind": 3, "spirit": 4 },
+  "id": "wolf",
+  "name_key": "creature.wolf.name",
+  "size": 3,
   "level": 2,
-  "scales_with_party": false,
-  "aspects": [{ "key": "creature.label.bite", "level": 3, "supports": ["strike"] }, { "key": "creature.label.pack", "level": 1, "supports": ["strike", "dodge"] }, { "key": "creature.label.agile", "level": 2, "supports": ["dodge"] }],
-  "flaws": [{ "key": "creature.flaw.fears_fire", "level": 2, "when": [{ "type": "action_has_tag", "tag": "fire" }] }],
-  "weapon": { "labels": [{ "key": "creature.label.fangs", "level": 1, "role": "boosts", "tags": ["pierce"] }] },
-  "behavior": "pack_hunter",
-  "loot": "wolf_common"
+  "limits": { "body": 4, "mind": 3, "spirit": 4 },
+  "aspects": [
+    { "name_key": "creature.label.attack", "level": 4, "supports": ["strike", "shoot"] },
+    { "name_key": "creature.label.defense", "level": 3, "supports": ["block", "dodge", "resist"] }
+  ],
+  "weapon": { "id": "bite", "level": 1 },
+  "behavior": "hunter"
 }
 ```
+`size` é o Passo de Tamanho ([docs/09](09-combate.md#grade-dinâmica)); `armor`, `shield` e `tags` são opcionais. Os valores seguem a tabela de força do [docs/09](09-combate.md#força-dos-inimigos). Um chefe tem `boss`: a categoria e uma Fase por linha, com o texto, a tag que conta para o Limite dela (`counts`), a escala do Limite e as Condições que ganha ao entrar. Retrato, Defeitos e saque entram com a F2-04 e a F2-05.
+
+**Comportamento** (`data/behaviors/behaviors.json`)
+```json
+{ "id": "coward", "target": "best", "flee_below": 0.5 }
+```
+`target` é `nearest` (quem está mais perto) ou `best` (o ataque que rende mais). `flee_below` faz fugir quando o Corpo que resta cai abaixo dessa parte.
+
+**Regras do combate** (`data/rules/combat.json` e `data/rules/bosses.json`): ações por turno, o cansaço da Reação, o teste de tempo, os quadrados de esquiva, empurrão e andar, as zonas que machucam, a tabela de lugar do ferimento e as Condições de cada regra; e, por categoria de chefe, os dados, as Fases, o Limite por personagem e as ações.
 
 **Evento de viagem** (`data/events/forest.json`)
 ```json
@@ -329,6 +323,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 4. Nos mapas, entradas e pontas de ligação caem num ponto livre e se alcançam a partir da primeira entrada. Um vão mais estreito que um token no caminho aparece como lugar inalcançável. Cobertura não é asset fixo.
 5. Nos diálogos, todo nó se alcança do começo e chega a um fim. O morador cita um mapa, pontos desse mapa (do tipo certo) e um diálogo que existem.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
+7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);
@@ -340,5 +335,5 @@ Entram com os dados que conferem:
 1. Escreva a entrada em `data/creatures/` e os textos em `pt_br.json`.
 2. Gere o provisório: `uv run python tools/make_placeholder.py`.
 3. Ponha-o num encontro de `data/encounters/`.
-4. Rode `check_content.py` e o simulador no encontro.
+4. Rode `check_content.py` e o simulador (`tools/simulate_combat.py`).
 5. Jogue o encontro. Nenhuma linha de Python deve mudar.

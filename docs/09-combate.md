@@ -81,7 +81,7 @@ Quadrados de 75 cm, que só aparecem no combate.
 
 - **Armadura reforça** (`Resistente` soma no Poder final). **Escudo ajuda a conseguir** (soma na rolagem). É a separação do livro (p. 37).
 - Contra ataques à **Mente** e ao **Espírito**, valem os Aspectos que somam ao *resistir*; a armadura não.
-- **Falha Crítica**: não anula nada e ainda recebe uma Condição.
+- **Falha Crítica**: não anula nada e ainda recebe uma Condição, `Distraído` *(proposta, em `data/rules/combat.json`)*.
 - **Esquivar precisa de saída.** Sem espaço livre fora da área, a Reação vale só como bloqueio sem armadura.
 - Se a armadura já segura tudo, o jogo resolve sozinho.
 
@@ -118,11 +118,11 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 - O teto muda por Espécie, item, pelas três Habilidades de Limite e pelos **2 pontos de cada Nível** (docs/06 §5).
 - **Só ocupa a barra a Condição que danifica aquele Limite**: um ferimento tira saúde do Corpo; o medo, da Mente. As outras só descrevem o personagem: `Molhado` e `Congelado` são do Corpo e não ocupam nada dele (Pedro, 17/12/2026). Em dados, `affects_bar: false`.
 - Condição positiva ligada a um Limite, como `Abençoado`, aumenta o teto enquanto dura, mesmo além do máximo. **Só a maior conta**: as positivas não se somam (Pedro, 17/12/2026).
-- **Condições opostas se consomem** ao chegar (Pedro, 17/12/2026): os Níveis da menor saem da maior, e só a sobra fica. `Corajoso 3` e `Amedrontado 2` viram `Corajoso 1`; `Amedrontado 3` e `Corajoso 2` viram `Amedrontado 1`. Assim a lista sobre o personagem e a conta da rolagem ficam curtas. Os pares opostos ficam em dados, com a lista de Condições (F2-01).
+- **Condições opostas se consomem** ao chegar (Pedro, 17/12/2026): os Níveis da menor saem da maior, e só a sobra fica. `Corajoso 3` e `Amedrontado 2` viram `Corajoso 1`; `Amedrontado 3` e `Corajoso 2` viram `Amedrontado 1`. Assim a lista sobre o personagem e a conta da rolagem ficam curtas. Os pares ficam em `data/conditions/`, no campo `opposite`.
 - **Na tela**, a barra mostra **quanto ainda resta**: começa em 12 e desce. Com 8 Níveis de Condição, restam 4. Passar o cursor lista cada Condição pelo nome.
 - **Chegar a 0** é o mesmo que o livro chama de alcançar o Limite: leva à Rolagem de Morte (docs/06 §15).
 
-**Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. **Todas as que pesam somam**, positivas e negativas (Pedro, 16/12/2026). As opostas já se consumiram ao chegar: `Corajoso 3` e `Amedrontado 2` entram na rolagem como `Corajoso 1`, +1. A mesma Condição recebida de novo é outra, à parte: dois cortes no braço, de 3 e de 2, tiram 5.
+**Quando uma Condição pesa na rolagem**: no livro, o Narrador decide. No jogo, a tag decide. Um `Corte no Braço 3` tira 3 ao golpear, mas não ao falar. Ferimento sem lugar não atrapalha nada, só ocupa o Limite. **Todas as que pesam somam**, positivas e negativas (Pedro, 16/12/2026). As opostas já se consumiram ao chegar: `Corajoso 3` e `Amedrontado 2` entram na rolagem como `Corajoso 1`, +1. A mesma Condição recebida de novo é outra, à parte: dois cortes no braço, de 3 e de 2, tiram 5. A **positiva** repetida não soma: fica a de Nível maior *(proposta)*. Assim, Preparar defesa duas vezes não empilha `Protegido`.
 
 **Nível e duração** (p. 41, onde fica subentendido; confirmado por Pedro em 17/12/2026): uma Condição vai do **Nível 1 ao 12**; Poder acima de 12 aplica 12. O tipo de cada uma fica em dados:
 
@@ -157,7 +157,7 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 - Usam as mesmas regras: dois Aspectos, Condições e Reações, com o cansaço.
 - **Quem não alcança ninguém se esconde**, fora da linha de visão.
 - **Quem é atingido entra na luta**, mesmo sendo de outro bando, e age na rodada seguinte.
-- Cada um tem um **comportamento** em dados. A IA avalia a prévia das ações em até 24 posições e escolhe entre as melhores. Lobos cercam, para cansar a Reação; saqueadores fogem quando passam da metade do Limite.
+- Cada um tem um **comportamento** em dados. A IA avalia a prévia das ações em até 24 posições e escolhe entre as melhores. Lobos caçam o alvo que rende mais e cercam, para cansar a Reação; soldados seguram a linha e batem em quem está mais perto; saqueadores fogem quando passam da metade do Limite. Contra alvo grande, a IA mira a borda que alcança.
 
 ## Força dos inimigos
 Um inimigo comum tem Limites baixos: o goblin do livro tem 3 em cada (p. 30).
@@ -170,7 +170,7 @@ Um inimigo comum tem Limites baixos: o goblin do livro tem 3 em cada (p. 30).
 | 5 | 8 | 7 | +2 | 6 | 1 | soldado, urso |
 | 7 | 12 | 9 | +3 | 8 | 2 | elite da Terra Corrompida |
 
-"Ataque" e "Reação" já somam os dois Aspectos. Um dos três Limites costuma ser menor: é o **Defeito escondido** em escala pequena.
+"Ataque" e "Reação" já somam os dois Aspectos. Um dos três Limites costuma ser menor: é o **Defeito escondido** em escala pequena. As criaturas prontas estão em `data/creatures/`, com o comportamento de cada uma em `data/behaviors/`. O soldado tem item +1: com +2, o grupo do meio vencia só metade das lutas.
 
 | Quem | De onde vem a força |
 |------|---------------------|
@@ -198,31 +198,32 @@ Jogam com as regras próprias do livro (p. 59 a 62):
 - **Covil**: o chefe gasta Poder para criar Rótulos no mapa, como `Teto Instável`.
 
 ## Metas de balanceamento
-Simulação de 16/12/2026, de 600 a 2.000 lutas por caso, com as regras deste documento: dois Aspectos, duas ações, cansaço da Reação, sem tática, sem cura e sem Habilidades. Na primeira rodada, uma ação vai para se aproximar; depois, 70% atacam duas vezes. Teste de tempo neutro.
+`tools/simulate_combat.py`, 21/12/2026, 150 lutas por caso: as regras do domínio na grade de 26 × 18, a IA nos dois lados, sem cura e sem Habilidades. O grupo segue os perfis de referência, com Corpo 12 e espada; as criaturas são as de `data/creatures/`. "Muretas" põe trechos de mureta no meio; a IA não procura cobertura, então o caso mede só o terreno no caminho.
 
-| Grupo | Inimigos | 2 contra 3 | 3 contra 4 | 5 contra 7 | Rodadas | Golpe médio |
-|-------|----------|:---:|:---:|:---:|:---:|:---:|
-| começo: ataque 6, Reação 4 | Limite 3 | 100% | 100% | 100% | 2 | 5,4 |
-| começo | Limite 6 | 80% | 92% | 95% | 3 | 3,8 |
-| meio: ataque 8, Reação 6 | Limite 6 | 100% | 100% | 100% | 2 | 7,7 |
-| meio | Limite 8 | 69% | 84% | 84% | 3 | 6,2 |
-| fim: ataque 11, Reação 9 | Limite 8 | 100% | 100% | 100% | 2 | 13 |
-| fim | Limite 12 | 72% | 86% | 86% | 2–3 | 10 |
+| Grupo | Inimigo | Terreno | 2 contra 3 | 3 contra 4 | 5 contra 7 | Rodadas | Golpe médio |
+|-------|---------|---------|:---:|:---:|:---:|:---:|:---:|
+| começo: ataque 6, Reação 4, espada 1 | Goblin | aberto | 99% | 99% | 99% | 2,3 | 8,2 |
+| começo | Goblin | muretas | 100% | 100% | 100% | 2,4 | 8,4 |
+| começo | Saqueador | aberto | 78% | 85% | 81% | 3,2 | 5,3 |
+| começo | Saqueador | muretas | 75% | 63% | 81% | 4,0 | 4,8 |
+| meio: ataque 8, Reação 6, espada 2, armadura 1 | Saqueador | aberto | 98% | 100% | 100% | 2,6 | 8,8 |
+| meio | Saqueador | muretas | 99% | 100% | 100% | 3,1 | 7,7 |
+| meio | Soldado | aberto | 65% | 73% | 61% | 3,2 | 7,9 |
+| meio | Soldado | muretas | 54% | 69% | 59% | 3,9 | 7,3 |
+| fim: ataque 11, Reação 9, espada 3, armadura 2 | Soldado | aberto | 100% | 100% | 100% | 2,6 | 13,5 |
+| fim | Soldado | muretas | 99% | 100% | 100% | 3,1 | 12,7 |
+| fim | Elite da Terra Corrompida | aberto | 62% | 72% | 69% | 3,2 | 12,0 |
+| fim | Elite da Terra Corrompida | muretas | 73% | 89% | 75% | 3,9 | 11,9 |
 
-Essas lutas usam Corpo 12. Com os pontos de barra dos Níveis todos no Corpo (16 no meio, 22 no fim), as difíceis sobem para 85% a 97% no meio e 94% a 100% no fim.
+| Chefe | Grupo | 2 | 3 | 4 | 5 | Rodadas |
+|-------|-------|:---:|:---:|:---:|:---:|:---:|
+| Menor: ataque 6, Reação 5, espada 2, armadura 1 | começo | 92% | 95% | 99% | 99% | 2,3 |
+| Chefe: ataque 6, Reação 6, espada 3, armadura 2 | meio | 96% | 97% | 97% | 100% | 2,4 |
+| Lendário: ataque 6, Reação 6, espada 4, armadura 3 | fim | 84% | 92% | 97% | 97% | 2,5 |
 
-| Chefe | Corpo do grupo | Ações por turno | 2 | 3 | 4 | 5 | Rodadas |
-|-------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Menor, grupo no começo | 12 | 1 | 92% | 90% | 99% | 99% | 2–3 |
-| Chefe, grupo no meio | 14 | 1 | 94% | 94% | 99% | 99% | 2–3 |
-| Chefe, grupo no meio | 14 | 2 | 49% | 50% | 75% | 73% | 2–3 |
-| Lendário, grupo no fim | 18 | 1 | 100% | 100% | 100% | 100% | 2 |
-| Lendário, grupo no fim | 18 | 2 | 84% | 87% | 98% | 97% | 2–3 |
-
-- O golpe inicial causa de 3 a 5 Níveis, porque dois Aspectos entram na rolagem.
-- **As categorias de chefe do livro casam com os atos**: Menor no 1, Chefe no 2, Lendário no final. Um Lendário contra um grupo de começo vence quase sempre.
-- **As barras que crescem pedem um final mais forte**: com uma ação, o Lendário perdia sempre. Com duas, volta a ameaçar. Para o Chefe do meio, duas ações são demais e uma é pouco: o Covil e as Habilidades dele fecham a diferença, na F2-01.
-- **As lutas estão curtas**: 2 a 3 rodadas, e a meta era 3 a 5. No mapa, com distância e cobertura, devem crescer. Se não, a F2-01 sobe a Reação e a quantidade dos inimigos, não o Limite.
-- Um grupo com só um Aspecto bom por rolagem sofre: com ataque 4, vence 20% contra inimigos de Limite 6. A criação deve sugerir pares.
+- **As lutas difíceis estão na faixa de quem ignora o terreno**, de 60% a 85%, em 3 a 4 rodadas. Uma IA que não usa o cenário é o jogador que o ignora; quem cerca, protege e usa o terreno deve passar dos 85%.
+- **As fáceis acabam em 2 a 3 rodadas.** É o esperado para inimigos de Nível abaixo do grupo.
+- **Os chefes caem em 2 a 3 rodadas**, abaixo da meta. Aqui, toda Fase conta qualquer golpe, e o chefe não tem Covil, Características Lendárias nem Defeitos escondidos. Eles entram na F2-05, que mede de novo.
+- Um grupo com só um Aspecto bom por rolagem sofre. A criação deve sugerir pares.
 
 **Metas**: combate comum em 3 a 5 rodadas; 85% ou mais para quem usa o terreno, 60% a 85% para quem o ignora. Chefe em 4 a 8 rodadas.
