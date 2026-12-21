@@ -190,7 +190,7 @@ Os campos são os da ficha do livro (p. 69 a 72 do PDF), com a organização do 
 | Aba | Cartões |
 |-----|---------|
 | **Ficha** | Cartão (retrato, nome, Título, Espécie, Idade, Tamanho, Renome, Pratas, Nível e XP, Pontos de Estória) · **Limites** com as Condições de cada um · **uma coluna por Tema** (Aspectos, Defeito, Objetivo com marcos, 2 Treinos com SA e SN) |
-| **Mochila** | itens com caixa de equipar, Carta de Item ao lado, Kits com 5 usos |
+| **Mochila** | itens com o lugar de cada um (mão, barra rápida, em uso), Carta de Item ao lado, Kits com 5 usos |
 | **Laços** | Laços com Nível, Promessas com 5 marcos, Renome e Postura das facções |
 | **Arquétipos** | a lista completa, para escolher o que treinar |
 | **Anotações** | Diário, Histórico e Jornal |
@@ -201,16 +201,16 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 **Ações** e **Habilidades** são coisas diferentes: a ação é o que qualquer personagem pode fazer; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
 
 ### Ações
-**Todo personagem tem a mesma lista de ações**, em cinco grupos (Pedro, 17/12/2026). Nenhum Aspecto dá ou tira uma ação: ele só muda o Modificador de cada uma (§3). Cada ação cai numa das 14 situações do §2, que dizem quais Aspectos, Condições e Defeitos pesam nela. As que já existem estão em `data/actions/`, com a situação, o alcance e a Condição que aplicam; as de Movimento que faltam entram na F3-02.
+**Todo personagem tem a mesma lista de ações**, em cinco grupos (Pedro, 17/12/2026). Na tela, os Itens saem da barra rápida e o Combate das mãos (§7, [docs/04](04-cenas-e-componentes.md#tela-de-combate)). Nenhum Aspecto dá ou tira uma ação: ele só muda o Modificador de cada uma (§3). Cada ação cai numa das 14 situações do §2, que dizem quais Aspectos, Condições e Defeitos pesam nela. As que já existem estão em `data/actions/`, com a situação, o alcance e a Condição que aplicam; as de Movimento que faltam entram na F3-02.
 
 | Grupo | Ação | O que faz | Situação |
 |-------|------|-----------|----------|
 | **Itens** | Usar item | poção ou Kit, em si ou num aliado a até 2 quadrados: trata a pior Condição que o item trata. A poção tira um valor fixo, sem rolar; o Kit rola e gasta um uso | tratar, com Kit |
-| | Trocar a arma | equipa outra arma da mochila | não rola |
+| | Trocar a arma | passa uma arma ou escudo da barra rápida para a mão | não rola |
 | | Arremessar | joga um item arremessável, até 8 quadrados *(proposta)*: o golpe leva a Condição, a área e as tags do item, que se gasta, a não ser que volte | atirar |
 | | Armar armadilha | põe no chão, a até 2 quadrados, uma armadilha da mochila (§9) | criar |
 | | Furtar | tira de uma pessoa colada (tag `person`) 10 Pratas por ponto de Poder final, uma vez por luta (Pedro, 21/12/2026) | esconder |
-| **Combate** | Cortar · Perfurar · Esmagar · Disparar | ataca com a arma equipada, nos jeitos que ela permite (abaixo) | golpear; Disparar é atirar |
+| **Combate** | Cortar · Perfurar · Esmagar · Disparar | ataca com a arma de uma das mãos, nos jeitos que ela permite (abaixo) | golpear; Disparar é atirar |
 | | Preparar defesa | em si ou num aliado a até 2 quadrados: `Protegido`, que soma na **próxima** Reação e se gasta *(proposta)* | bloquear |
 | | Mirar | `Mirando`: soma no próximo ataque | perceber |
 | | Empurrar | empurra quem está colado, até 5 quadrados | golpear |
@@ -221,7 +221,7 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 | | Procurar | revela Rótulos, Limites e quem está escondido, num raio de 10 | perceber |
 | **Interação** | Intimidar · Persuadir · Enganar · Distrair · Inspirar | fala no meio da luta, a até 8 quadrados: uma Ameaça à Mente do alvo, que reage (§9, "Conversa"). Cada uma deixa a sua Condição: `Amedrontado`, `Hesitante`, `Confuso` e `Distraído`. Inspirar dá `Inspirado` aos aliados a até 4 quadrados | falar |
 
-**Os ataques vêm da arma.** Os Rótulos `Cortante`, `Perfurante`, `Esmagadora` e `Disparo` dizem quais ela permite, e uma arma pode ter mais de um: a espada corta e perfura. Sem arma, o personagem esmaga com as mãos. O alcance e a área de cada arma estão em `data/items/weapons.json` *(propostas)*.
+**Os ataques vêm da arma.** Os Rótulos `Cortante`, `Perfurante`, `Esmagadora` e `Disparo` dizem quais ela permite, e uma arma pode ter mais de um: a espada corta e perfura. Mão vazia esmaga. O alcance e a área de cada arma estão em `data/items/weapons.json` *(propostas)*.
 
 **Ação Extra** (Pedro, 17/12/2026): uma vez por rodada, uma Magia marcada nos dados pode ser lançada como **Ação Extra**, além das duas do turno. Assim dá para lançar a Magia e depois agir com ela em efeito. Cada Forma diz nos dados se serve (§14).
 
@@ -373,10 +373,11 @@ Todo item é um conjunto de Rótulos (p. 36). Cada Rótulo entra de **um** jeito
 - **Os Rótulos de ataque** (`Cortante`, `Perfurante`, `Esmagadora`, `Disparo`) também dizem que ataques a arma permite (§4).
 - **Arma e Aspecto precisam combinar.** Espada não ajuda quem atira flechas.
 - **Lendário**: um Rótulo de Nível 5 ou mais, ou uma habilidade única.
-- **Três espaços** em uso por personagem: arma, armadura e amuleto. Escudo ocupa a mão livre. *(do jogo)*
+- **Duas mãos, armadura e amuleto** em uso por personagem. Cada mão segura uma arma ou um escudo; arco, besta e lança pegam as duas (`hands` em `data/items/weapons.json`). Duas armas, uma em cada mão, só dão a troca rápida entre elas, sem ataque a mais. *(do jogo)*
+- **Barra rápida**: seis espaços para o que se usa no combate (poção, Kit, arma de reserva). Na luta só valem as mãos e a barra; o resto da mochila espera o fim. Mãos e barra se arrumam na Mochila (Pedro, 21/12/2026).
 - **Itens se quebram** com 6 Níveis de Rótulos negativos. Só estragam por Falha Crítica, por golpe que mire o item ou por Característica de chefe: não há desgaste por uso.
 - **Kits** têm 5 usos e um ofício: Aventureiro, Caçador, Curandeiro, Herbalista, Ferreiro. Gastar um uso dá um item da lista daquele Kit, ou serve de ferramenta.
-- **Mochila por personagem**; as Pratas são do grupo. No combate, usar item é 1 ação. "Dar para" passa a outro.
+- **Mochila por personagem**; as Pratas são do grupo. No combate, usar item da barra é 1 ação. "Dar para" passa a outro.
 - Começa-se com **três itens e um Kit** (p. 20).
 
 **Itens achados** (p. 56): o jogo rola a Qualidade, que diz quantos Rótulos o item tem. Depois, 1d6 para o Nível de cada um.

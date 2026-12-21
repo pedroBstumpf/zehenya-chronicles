@@ -152,3 +152,10 @@ Porta, baú e alavanca guardam o estado numa flag do `GameState`, `"<mapa>.<id>"
 Elementarística, Ilusão, Arcanismo, Conjuração e Taumaturgia são Aspectos; cada Nível ensina uma Forma de Grau igual ou menor, que entra no Grimório ([docs/06 §14](06-sistemas-de-jogo.md#14-magia)). Os outros Aspectos mágicos só somam nas Formas do seu tema. Três Métodos, En, Po e In. O Poder se escolhe **antes** de rolar, até a Escola + outro Aspecto mágico, e se paga mesmo na Falha: cada magia é uma aposta. Todas as Formas entram nos dados na F2-00; os efeitos, uma Escola por tarefa (F3-09 a F3-13), e as difíceis ficam para a v1.1.0.
 
 *Descartado*: Poder escolhido depois de rolar (decisão de 16/12/2026: mais controle, sem perder Mana, mas sem a aposta); os quatro Métodos do livro (Assimilar repetia o En); as 71 Formas prontas na v1.0.0 (muitas tarefas, risco de magias rasas).
+
+## ADR-0022
+**Mãos e barra rápida no lugar da arma equipada** (Pedro · Claude: método)
+
+Cada personagem tem duas mãos e seis espaços de uso rápido; a armadura e o amuleto continuam em uso ([docs/06 §7](06-sistemas-de-jogo.md#7-itens-e-equipamento)). Um item está em no máximo um lugar, e as regras de lugar ficam em `domain/hands.py`, as mesmas para a ficha e para a luta. Os ataques e o Bloquear saem da mão escolhida; Trocar a arma traz da barra; o resto da mochila fica fora da luta. A tela troca as abas Itens e Combate e o painel de Reação pela barra ([docs/04](04-cenas-e-componentes.md#tela-de-combate)). Saves antigos põem a arma e o escudo equipados nas mãos ao carregar, porque a migração não conhece os itens.
+
+*Descartado*: uma arma equipada e o escudo na mão livre (não deixa escolher com que mão bloquear nem guardar uma arma de reserva à mão); a mochila inteira no combate (lista longa, e a troca de arma deixa de ser escolha).
