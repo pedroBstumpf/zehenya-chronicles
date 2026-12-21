@@ -1,6 +1,6 @@
 from combat_fakes import battle, fighter, foe
 
-from zehenya.domain.combat import Battle, Reply
+from zehenya.domain.combat import Battle
 from zehenya.domain.combat_ai import act, run, step
 from zehenya.domain.labels import Condition
 from zehenya.domain.rng import Rng
@@ -58,7 +58,7 @@ def test_one_step_at_a_time_plays_the_same_fight_as_the_whole_run() -> None:
     rng, last = Rng(3), None
     while stepped.winner is None and stepped.round <= 30:
         if stepped.pending:
-            stepped.respond(Reply(stepped.suggest()))
+            stepped.respond(stepped.suggest())
             continue
         last = step(stepped, rng, last)
         if last is None:

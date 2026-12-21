@@ -4,8 +4,8 @@ from dataclasses import replace
 from functools import cache
 from pathlib import Path
 
-from zehenya.content.loader import ContentRepository, creation_book, load, starting_party
-from zehenya.domain.characters import Trait, equip, give, problems
+from zehenya.content.loader import ContentRepository, creation_book, load
+from zehenya.domain.characters import Trait, problems
 from zehenya.domain.creation import (
     CreationBook,
     Draft,
@@ -222,7 +222,7 @@ def test_the_aspects_suggest_their_weapon_shield_and_kit() -> None:
     assert "bow" not in found
 
 
-def test_the_backpack_adds_the_background_items_and_equips_one_per_slot() -> None:
+def test_the_backpack_fills_the_hands_and_the_quick_bar() -> None:
     draft = toggle_background(blank(), "smith_child", book())
     draft = set_kit(replace(draft, items=("sword", "shield", "stone")), "hunter_kit", book())
 
@@ -231,12 +231,13 @@ def test_the_backpack_adds_the_background_items_and_equips_one_per_slot() -> Non
         book(),
     ).items
 
-    assert [(c.item, c.equipped, c.uses) for c in carried] == [
-        ("sword", True, None),
-        ("shield", True, None),
-        ("stone", False, None),
-        ("hunter_kit", False, 5),
-        ("sharp_sword", False, None),
+    # A segunda espada, a do Background, vai para a barra: troca-se na luta.
+    assert [(c.item, c.hand, c.bar, c.uses) for c in carried] == [
+        ("sword", "right", None, None),
+        ("shield", "left", None, None),
+        ("stone", None, 0, None),
+        ("hunter_kit", None, None, 5),
+        ("sharp_sword", None, 1, None),
     ]
 
 
@@ -254,32 +255,6 @@ def test_finish_bonds_the_created_ones_and_rolls_silver_for_each() -> None:
         == sum(book().backgrounds[p.id].silver for d in (hero, friend) for p in d.backgrounds) % 100
     )
     assert silver >= 200
-
-
-def test_equip_keeps_one_item_per_slot() -> None:
-    items = content().items
-    (hero, *_), _ = starting_party(content())
-    hero = hero.model_copy(
-        update={"items": (*hero.items, hero.items[0].model_copy(update={"equipped": False}))}
-    )
-    swords = [i for i, c in enumerate(hero.items) if c.item == "sharp_sword"]
-
-    swapped = equip(hero, swords[1], items)
-
-    assert [swapped.items[i].equipped for i in swords] == [False, True]
-    assert equip(swapped, swords[1], items).items[swords[1]].equipped is False
-    potion = next(i for i, c in enumerate(hero.items) if c.item == "healing_potion")
-    assert equip(hero, potion, items) == hero
-
-
-def test_give_moves_the_item_unequipped() -> None:
-    (first, second, *_), _ = starting_party(content())
-
-    giver, receiver = give(first, 0, second)
-
-    assert len(giver.items) == len(first.items) - 1
-    assert receiver.items[-1].item == first.items[0].item
-    assert receiver.items[-1].equipped is False
 
 
 def test_a_draft_flaw_trait_keeps_its_level() -> None:

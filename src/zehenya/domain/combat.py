@@ -66,6 +66,7 @@ from zehenya.domain.grid import (
     footprint,
     side_of,
 )
+from zehenya.domain.hands import HANDS, HELD, Hand, Kind, Place, draw, held, kind_of
 from zehenya.domain.items import ItemDef
 from zehenya.domain.labels import Condition, ConditionDef, LimitName, Situation, TagDef
 from zehenya.domain.magic import (
@@ -152,11 +153,18 @@ class Help:
 
 @dataclass
 class Stock:
-    """Um item na mochila durante a luta; `uses`, o que resta de um Kit."""
+    """Um item na mochila durante a luta; `uses`, o que resta de um Kit. `equipped`: a
+    armadura ou o amuleto em uso; `hand` e `bar`: onde está, como na ficha (docs/06 §7)."""
 
     item: str
     uses: int | None = None
     equipped: bool = False
+    hand: Hand | None = None
+    bar: int | None = None
+
+    @property
+    def place(self) -> Place:
+        return Place(self.hand, self.bar)
 
 
 @dataclass(frozen=True)
@@ -277,7 +285,8 @@ def fighter_from(
 
 def fighter_from_character(character: Character, book: CombatBook, square: Square) -> Fighter:
     """Um personagem do grupo, pela ficha (docs/06 §3, §7). As Escolas de Magia viram o
-    Nível de cada Escola; o equipado dá a arma, a armadura e o que ajuda."""
+    Nível de cada Escola; a armadura e o amuleto em uso dão a armadura e o que ajuda. O que
+    as mãos seguram fica na mochila (`bag`) e vale na hora, pela mão de cada ação."""
     aspects: list[Aspect] = []
     schools: dict[School, int] = {}
     for trait in character.aspects():
@@ -295,23 +304,15 @@ def fighter_from_character(character: Character, book: CombatBook, square: Squar
                 adds=frozenset(definition.adds),
             )
         )
-    weapons: list[Weapon] = []
-    equipped = 0
     armor, helps, worn, gear = 0, [], set(), set()
     for carried in character.items:
         item = book.items[carried.item]
-        if item.weapon is not None:
-            if carried.equipped:
-                equipped = len(weapons)
-            weapons.append(Weapon(item.weapon, item.boost(), item.id))
-            continue
-        if not carried.equipped or item.slot is None:
+        if not carried.equipped or item.slot not in ("armor", "amulet"):
             continue
         gear |= set(item.tags)
         helps += [Help(h.name_key, h.level, frozenset(h.situations)) for h in item.helps()]
-        if item.slot in ("armor", "shield"):
-            worn.add(item.slot)
         if item.slot == "armor":
+            worn.add(item.slot)
             armor += item.boost()
     return Fighter(
         id=character.id,
@@ -320,8 +321,6 @@ def fighter_from_character(character: Character, book: CombatBook, square: Squar
         square=square,
         limits=dict(character.limits),
         aspects=tuple(aspects),
-        weapons=tuple(weapons) or (Weapon("unarmed"),),
-        equipped=equipped,
         armor=armor,
         tags=frozenset(book.species.get(character.species, ())),
         conditions=tuple(lasting.condition() for lasting in character.conditions),
@@ -334,13 +333,13 @@ def fighter_from_character(character: Character, book: CombatBook, square: Squar
         helps=tuple(helps),
         worn=frozenset(worn),
         gear_tags=frozenset(gear),
-        bag=[Stock(c.item, c.uses, c.equipped) for c in character.items],
+        bag=[Stock(c.item, c.uses, c.equipped, c.hand, c.bar) for c in character.items],
     )
 
 
 def sheet_after(character: Character, fighter: Fighter, book: CombatBook) -> Character:
-    """A ficha depois da luta: o que resta na mochila, a arma na mão e as Condições que
-    duram. As passageiras acabam com a luta, até o relógio chegar (F3-01). Quem caiu volta
+    """A ficha depois da luta: o que resta na mochila, onde cada item ficou e as Condições
+    que duram. As passageiras acabam com a luta, até o relógio chegar (F3-01). Quem caiu volta
     com 1 no Limite que alcançou, até a Rolagem de Morte (F2-04)."""
     defs = book.conditions
     kept = [c for c in fighter.conditions if defs[c.definition].duration != "fades"]
@@ -357,16 +356,10 @@ def sheet_after(character: Character, fighter: Fighter, book: CombatBook) -> Cha
             spent = min(excess, kept[index].level)
             excess -= spent
             kept = list(treat(tuple(kept), index, spent))
-    weapon_item = fighter.weapon.item
-    in_hand = False
-    items = []
-    for stock in fighter.bag:
-        equipped = stock.equipped
-        if book.items[stock.item].weapon is not None:
-            # A arma na mão ao fim da luta fica equipada; só uma.
-            equipped = stock.item == weapon_item and not in_hand
-            in_hand = in_hand or equipped
-        items.append(Carried(item=stock.item, uses=stock.uses, equipped=equipped))
+    items = [
+        Carried(item=s.item, uses=s.uses, equipped=s.equipped, hand=s.hand, bar=s.bar)
+        for s in fighter.bag
+    ]
     return character.model_copy(
         update={
             "conditions": tuple(Lasting.of(c) for c in kept),
@@ -379,17 +372,19 @@ def sheet_after(character: Character, fighter: Fighter, book: CombatBook) -> Cha
 class Order:
     """Uma ação pedida. `target` é um quadrado (o canto da área, ou para onde andar) ou o id
     de um lutador. `aspects`: a troca do par pelo jogador. `split`: como o Poder se divide
-    entre a Condição da ação e as dos Aspectos. `item`: o lugar do item na mochila."""
+    entre a Condição da ação e as dos Aspectos. `item`: o lugar do item na mochila; na luta,
+    só o das mãos e da barra. `hand`: a mão que age (Z ou X): o golpe usa a arma dela, e o
+    que ela segura ajuda (docs/06 §7)."""
 
     action: str
     target: Square | str | None = None
     form: str | None = None
     method: Method | None = None
     power: int = 0
-    weapon: int | None = None
     aspects: tuple[str, ...] | None = None
     split: Split = "half"
     item: int | None = None
+    hand: Hand | None = None
 
 
 @dataclass(frozen=True)
@@ -407,10 +402,12 @@ class Pending:
 
 @dataclass(frozen=True)
 class Reply:
-    """A Reação escolhida e o grau do teste de tempo (ADR-0014): o domínio nunca vê segundos."""
+    """A Reação escolhida e o grau do teste de tempo (ADR-0014): o domínio nunca vê segundos.
+    `hand`: com que mão bloqueia ou apara; o que ela segura ajuda (o escudo)."""
 
     kind: ReactionKind
     timing: Timing | None = None
+    hand: Hand | None = None
 
 
 @dataclass(frozen=True)
@@ -469,12 +466,14 @@ class Defense:
 
 @dataclass(frozen=True)
 class ReactionRow:
-    """O que uma Reação deixa no alvo, para o painel: em cada grau, os Níveis que ficam e
-    a chance. `unharmed`: a chance de não receber nada. Já conta o cansaço."""
+    """O que uma Reação deixa no alvo, para a barra: em cada grau, os Níveis que ficam e
+    a chance. `unharmed`: a chance de não receber nada. Já conta o cansaço. `hand`: a mão
+    que bloqueia, no bloqueio de quem tem mãos."""
 
     kind: ReactionKind
     left: tuple[tuple[Outcome, int, float], ...]
     unharmed: float
+    hand: Hand | None = None
 
 
 @dataclass(frozen=True)
@@ -664,19 +663,39 @@ class Battle:
                 rows.append(ReactionRow(kind, ((Outcome.SUCCESS, left, 1.0),), float(left == 0)))
                 continue
             situation: Situation = "resist" if kind == "resist" else kind
-            power = self._sum(target, situation, (), _Moment(other=attacker))
-            power += self._fatigue(target) + pending.penalty
-            if kind == "dodge":
-                power += 2 * max(attacker.size - target.size, 0)
-            boost = armor if kind == "block" else 0
-            found = []
-            for outcome, chance in outcome_odds(power, self._dice(target)):
-                result = power_result(outcome, power)
-                final = 0 if result < 0 else final_power(outcome, result, boost)
-                found.append((outcome, max(threat - final, 0), chance))
-            unharmed = sum(chance for _, left, chance in found if left == 0)
-            rows.append(ReactionRow(kind, tuple(found), unharmed))
+            for hand in HANDS if kind == "block" else (None,):
+                power = self._sum(target, situation, (), _Moment(other=attacker, hand=hand))
+                power += self._fatigue(target) + pending.penalty
+                if kind == "dodge":
+                    power += 2 * max(attacker.size - target.size, 0)
+                boost = armor if kind == "block" else 0
+                found = []
+                for outcome, chance in outcome_odds(power, self._dice(target)):
+                    result = power_result(outcome, power)
+                    final = 0 if result < 0 else final_power(outcome, result, boost)
+                    found.append((outcome, max(threat - final, 0), chance))
+                unharmed = sum(chance for _, left, chance in found if left == 0)
+                rows.append(ReactionRow(kind, tuple(found), unharmed, hand))
         return rows
+
+    def reaction_forms(self, fighter_id: str) -> list[str]:
+        """As Formas do Grimório que servem de Reação (um Método com `reaction`). O que
+        elas fazem na Reação chega com a primeira, a Barreira (F3-09)."""
+        forms = self.book.forms
+        return sorted(
+            form
+            for form in self.fighters[fighter_id].forms
+            if any(method.reaction for method in forms[form].methods.values())
+        )
+
+    def holding(self, fighter_id: str, hand: Hand) -> int | None:
+        """O lugar na mochila do que a mão segura; a arma de duas mãos vale nas duas."""
+        fighter = self.fighters[fighter_id]
+        return held([s.place for s in fighter.bag], self._kinds(fighter), hand)
+
+    def wielded(self, fighter_id: str, hand: Hand | None = None) -> Weapon:
+        """A arma com que a mão golpeia (`_weapon`)."""
+        return self._weapon(self.fighters[fighter_id], hand)
 
     def cast_cap(self, fighter_id: str, form_id: str, method: Method | None = None) -> int:
         """O Poder máximo dessa Forma para o lutador: a Escola mais um Aspecto mágico."""
@@ -732,17 +751,20 @@ class Battle:
         actor.move_left, actor.moving = 0, False
         self._undo = None
 
-    def suggest(self) -> ReactionKind:
-        """A Reação que a conta sugere para a `pending`: a tela a deixa marcada."""
+    def suggest(self) -> Reply:
+        """A Reação que a conta sugere para a `pending`, com a mão que bloqueia melhor: a
+        tela a deixa marcada."""
         if self.pending is None:
             raise CombatError("nenhuma Reação pendente")
         pending = self.pending
         target = self.fighters[pending.target]
         attacker = self.fighters[pending.attacker]
         physical = "block" in pending.options
-        return self._best_reaction(
+        kind = self._best_reaction(
             target, attacker, pending.threat, physical, pending.ignore_armor, pending.penalty
         )
+        hand = self._block_hand(target, _Moment(other=attacker)) if kind == "block" else None
+        return Reply(kind, hand=hand)
 
     def reach(self, fighter_id: str, budget: int | None = None) -> dict[Square, int]:
         """Para onde o lutador anda agora, com o custo: inimigos barram, aliados não."""
@@ -857,8 +879,10 @@ class Battle:
             power = self._sum(target, "resist", (), moment) + fatigue
             options["resist"] = _odds(power, dice, 0)
             return options
-        options["resist"] = ((self._resist(target, armor), 1.0),)
-        block = self._sum(target, "block", (), moment) + fatigue
+        if target.armor:
+            options["resist"] = ((self._resist(target, armor), 1.0),)
+        hand = self._block_hand(target, moment)
+        block = self._sum(target, "block", (), replace(moment, hand=hand)) + fatigue
         options["block"] = _odds(block, dice, armor)
         dodge = self._sum(target, "dodge", (), moment) + fatigue
         dodge += advantage_bonus(0, cap=0, size_steps=max(attacker.size - target.size, 0))
@@ -924,24 +948,28 @@ class Battle:
         self.log.append(Event("move", actor.id, found[order.target], str(order.target)))
 
     def _swap(self, actor: Fighter, order: Order) -> None:
-        if order.weapon is None or not 0 <= order.weapon < len(actor.weapons):
-            raise CombatError("trocar a arma pede uma arma da mochila")
-        if order.weapon == actor.equipped:
-            raise CombatError("essa arma já está na mão")
+        """Trocar a arma: passa uma arma ou o escudo da barra para a mão, e o que ela
+        segurava fica no espaço dele (`hands.draw`)."""
+        if order.item is None or not 0 <= order.item < len(actor.bag):
+            raise CombatError("trocar a arma pede um item da barra")
+        kinds = self._kinds(actor)
+        if actor.bag[order.item].bar is None or kinds[order.item] not in HELD:
+            raise CombatError("trocar a arma pede uma arma ou escudo da barra")
         self._spend(actor)
-        actor.equipped = order.weapon
+        places = draw([s.place for s in actor.bag], kinds, order.item)
+        for stock, place in zip(actor.bag, places, strict=True):
+            stock.hand, stock.bar = place.hand, place.bar
 
     def _attack(self, actor: Fighter, definition: ActionDef, order: Order) -> Job:
-        weapon = self.book.weapons[actor.weapon.id]
+        wielded = self._weapon(actor, order.hand)
+        weapon = self.book.weapons[wielded.id]
         squares = self._area(actor, order, weapon.area, weapon.range, definition.attack == "shoot")
         if definition.attack not in weapon.attacks:
             raise CombatError(f"a arma '{weapon.id}' não permite '{definition.attack}'")
         self._spend(actor)
         tags = self._attack_tags(actor, definition, weapon)
         condition = definition.condition or ""
-        yield from self._strike(
-            actor, definition, order, squares, tags, condition, actor.weapon.level
-        )
+        yield from self._strike(actor, definition, order, squares, tags, condition, wielded.level)
 
     def _strike(
         self,
@@ -957,7 +985,7 @@ class Battle:
         Aspectos do par levam as tags deles e acrescentam as Condições à divisão."""
         targets = self._targets_in(squares, actor)
         situation = definition.situation or "strike"
-        moment = _Moment(definition.id, attacking=True)
+        moment = _Moment(definition.id, attacking=True, hand=order.hand)
         picked = self._picked(actor, situation, tags, order.aspects, moment)
         tags = tags | frozenset().union(*(aspect.adds for aspect in picked))
         base = self._terms(actor, situation, tags, order.aspects, moment)
@@ -1055,7 +1083,7 @@ class Battle:
         self._spend(actor)
         self._hit.add(target.id)
         tags = frozenset(definition.tags)
-        moment = _Moment(definition.id, other=target, attacking=True)
+        moment = _Moment(definition.id, other=target, attacking=True, hand=order.hand)
         power = sum(t.value for t in self._terms(actor, "strike", tags, order.aspects, moment))
         power += self._advantage(actor, target, definition)
         dice = self.rng.roll(self._dice(actor), SIDES)
@@ -1079,7 +1107,8 @@ class Battle:
         if definition.kind == "defend" and isinstance(order.target, str):
             target = self._fighter_target(actor, order, definition.range, ally=True)
         self._spend(actor)
-        final = self._simple_roll(actor, definition, order.aspects, moment=_Moment(definition.id))
+        moment = _Moment(definition.id, hand=order.hand)
+        final = self._simple_roll(actor, definition, order.aspects, moment=moment)
         if final > 0:
             self._afflict(target, definition.condition or "", final)
 
@@ -1268,6 +1297,8 @@ class Battle:
         if order.item is None or not 0 <= order.item < len(actor.bag):
             raise CombatError("a ação pede um item da mochila")
         stock = actor.bag[order.item]
+        if stock.hand is None and stock.bar is None:
+            raise CombatError("na luta, só o que está nas mãos e na barra")
         return stock, self.book.items[stock.item]
 
     def _consume(self, actor: Fighter, stock: Stock) -> None:
@@ -1373,10 +1404,8 @@ class Battle:
         if not target.joined:
             self._join(target, attacker)
         armor = 0 if ignore_armor else target.armor
-        options: tuple[ReactionKind, ...] = (
-            ("resist", "block", "dodge") if physical else ("resist",)
-        )
-        if physical and self._resist(target, armor) >= threat:
+        options = self._options(target, physical)
+        if physical and "resist" in options and self._resist(target, armor) >= threat:
             reply = Reply("resist")
         elif target.player:
             reply = yield Pending(
@@ -1416,7 +1445,8 @@ class Battle:
                 exit_square = self._exit(target, attacker, squares)
                 if exit_square is None:
                     kind, armor = "block", 0
-        power = self._sum(target, kind, (), _Moment(other=attacker))
+        hand = reply.hand if kind == "block" else None
+        power = self._sum(target, kind, (), _Moment(other=attacker, hand=hand))
         power += self._fatigue(target) + penalty
         if kind == "dodge":
             power += 2 * max(attacker.size - target.size, 0)
@@ -1435,6 +1465,21 @@ class Battle:
             self.log.append(Event("move", target.id, 0, str(exit_square)))
             return Defense(final, escaped=True, dice=dice)
         return Defense(final, dice=dice)
+
+    def _options(self, target: Fighter, physical: bool) -> tuple[ReactionKind, ...]:
+        """As Reações que cabem: contra o corpo, bloquear e esquivar, e resistir só com a
+        armadura; contra a Mente e o Espírito, só resistir (docs/09, "Reação")."""
+        if not physical:
+            return ("resist",)
+        return ("resist", "block", "dodge") if target.armor else ("block", "dodge")
+
+    def _block_hand(self, target: Fighter, moment: "_Moment") -> Hand | None:
+        """A mão que bloqueia melhor: a que segura o que mais ajuda. Sem nada nas mãos, nenhuma."""
+        if not any(stock.hand for stock in target.bag):
+            return None
+        return max(
+            HANDS[::-1], key=lambda h: self._sum(target, "block", (), replace(moment, hand=h))
+        )
 
     def _best_reaction(
         self,
@@ -1496,6 +1541,13 @@ class Battle:
                 )
         if situation == "block" and fighter.shield:
             terms.append(Term("item", "shield", fighter.shield))
+        in_hand = self._in_hand(fighter, moment.hand) if moment.hand else None
+        if in_hand is not None:
+            terms += [
+                Term("item", help_.name_key, help_.level)
+                for help_ in self.book.items[in_hand.item].helps()
+                if situation in help_.situations
+            ]
         terms += [
             Term("item", help_.key, help_.level)
             for help_ in fighter.helps
@@ -1550,14 +1602,14 @@ class Battle:
         self, fighter: Fighter, tags: frozenset[str] | tuple[str, ...], moment: "_Moment"
     ) -> Context:
         worn = set(fighter.worn)
-        if fighter.shield:
+        if fighter.shield or "shield" in self._held_slots(fighter):
             worn.add("shield")
         if fighter.armor:
             worn.add("armor")
         other = moment.other
         return Context(
             tags=frozenset(tags),
-            weapon=fighter.weapon.id,
+            weapon=self._weapon(fighter, moment.hand).id,
             worn=frozenset(worn),
             target=other.tags if other is not None else frozenset(),
             place=self._zone_tags(fighter.spot),
@@ -1628,10 +1680,12 @@ class Battle:
             case "threat_to_mind":
                 return moment.limit in ("mind", "spirit")
             case "wears_tag":
-                worn = fighter.gear_tags | frozenset(self.book.weapons[fighter.weapon.id].tags)
+                weapon = self.book.weapons[self._weapon(fighter, moment.hand).id]
+                in_hands = (self.book.items[s.item].tags for s in fighter.bag if s.hand)
+                worn = fighter.gear_tags | frozenset(weapon.tags).union(*in_hands)
                 return bool(worn & set(check.tags))
             case "unarmed":
-                return fighter.weapon.id == "unarmed"
+                return self._weapon(fighter, moment.hand).id == "unarmed"
             case "has_condition":
                 return any(c.definition in check.conditions for c in fighter.conditions)
             case "self_has_tag":
@@ -1972,15 +2026,16 @@ class Battle:
             _, item = self._stock(actor, order)
             squares, tags, level = self._throw_parts(actor, definition, order, item)
         else:
-            weapon = self.book.weapons[actor.weapon.id]
+            wielded = self._weapon(actor, order.hand)
+            weapon = self.book.weapons[wielded.id]
             ranged = definition.attack == "shoot"
             squares = self._area(actor, order, weapon.area, weapon.range, ranged)
             if definition.attack not in weapon.attacks:
                 raise CombatError(f"a arma '{weapon.id}' não permite '{definition.attack}'")
             tags = self._attack_tags(actor, definition, weapon)
-            level = actor.weapon.level
+            level = wielded.level
         situation = definition.situation or "strike"
-        moment = _Moment(definition.id, attacking=True)
+        moment = _Moment(definition.id, attacking=True, hand=order.hand)
         picked = self._picked(actor, situation, tags, order.aspects, moment)
         tags = tags | frozenset().union(*(aspect.adds for aspect in picked))
         boosts = level + self._imbued(actor)
@@ -2069,7 +2124,7 @@ class Battle:
         attacking = definition.kind in ("attack", "push", "talk", "throw")
         match definition.kind:
             case "attack":
-                weapon = self.book.weapons[actor.weapon.id]
+                weapon = self.book.weapons[self._weapon(actor, order.hand).id]
                 tags = self._attack_tags(actor, definition, weapon)
             case "throw":
                 _, item = self._stock(actor, order)
@@ -2090,7 +2145,7 @@ class Battle:
                 tags = tags | frozenset(item.tags)
             case "defend":
                 other = None
-        moment = _Moment(definition.id, other=other, attacking=attacking)
+        moment = _Moment(definition.id, other=other, attacking=attacking, hand=order.hand)
         return situation, tags, moment
 
     def _preview_cast(self, actor: Fighter, order: Order) -> list[TargetPreview]:
@@ -2175,6 +2230,27 @@ class Battle:
 
     def _standing(self, side: Side) -> list[Fighter]:
         return [f for f in self.fighters.values() if f.side == side and f.standing and f.joined]
+
+    def _kinds(self, fighter: Fighter) -> list[Kind]:
+        return [kind_of(self.book.items[stock.item], self.book.weapons) for stock in fighter.bag]
+
+    def _in_hand(self, fighter: Fighter, hand: Hand) -> Stock | None:
+        index = held([s.place for s in fighter.bag], self._kinds(fighter), hand)
+        return None if index is None else fighter.bag[index]
+
+    def _held_slots(self, fighter: Fighter) -> set[str]:
+        return {str(self.book.items[s.item].slot) for s in fighter.bag if s.hand}
+
+    def _weapon(self, fighter: Fighter, hand: Hand | None) -> Weapon:
+        """A arma com que a mão golpeia: a que ela segura; com escudo ou vazia, a do corpo
+        (as mãos, nos personagens; a mordida, nas criaturas). Sem mão, a principal: a da
+        direita, depois a da esquerda."""
+        for each in (hand,) if hand else HANDS[::-1]:
+            stock = self._in_hand(fighter, each)
+            item = self.book.items[stock.item] if stock is not None else None
+            if item is not None and item.weapon is not None:
+                return Weapon(item.weapon, item.boost(), item.id)
+        return fighter.weapon
 
     def _held(self, fighter: Fighter) -> bool:
         return any(self._tags_of(c) & self._hold_tags() for c in fighter.conditions)
@@ -2516,6 +2592,7 @@ class _Moment:
     limit: LimitName = "body"
     method: Method | None = None
     school: School | None = None
+    hand: Hand | None = None
 
 
 @dataclass(frozen=True)

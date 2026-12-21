@@ -68,6 +68,7 @@
       ],
       "range": 3,
       "area": 2,
+      "hands": 2,
       "tags": [
         "metallic"
       ]
@@ -79,7 +80,8 @@
         "shoot"
       ],
       "range": 16,
-      "area": 1
+      "area": 1,
+      "hands": 2
     },
     {
       "id": "bite",
@@ -106,7 +108,8 @@
         "shoot"
       ],
       "range": 12,
-      "area": 1
+      "area": 1,
+      "hands": 2
     },
     {
       "id": "whip",

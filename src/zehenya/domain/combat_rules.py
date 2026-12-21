@@ -77,6 +77,7 @@ class WeaponDef(Entry):
     """Um tipo de arma: que ataques permite, alcance e área, em quadrados.
 
     O Nível fica no item de cada um (a Carta de Item, na F2-03) e reforça o Poder final.
+    `hands`: 2 ocupa as duas mãos, como o arco e a lança (docs/06 §7).
     """
 
     name_key: str
@@ -84,6 +85,7 @@ class WeaponDef(Entry):
     range: Annotated[int, Field(ge=1)]
     area: Annotated[int, Field(ge=1)]
     tags: tuple[str, ...] = ()
+    hands: Literal[1, 2] = 1
 
 
 class CreatureAspect(Definition):

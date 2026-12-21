@@ -179,3 +179,28 @@ def test_a_save_from_a_newer_version_shows_greyed_out(game: app.Game) -> None:
     menu.draw()
 
     assert menu.focused.unavailable == game.context.text("saves.newer")
+
+
+def test_a_save_from_before_the_hands_opens_with_the_weapon_in_hand(game: app.Game) -> None:
+    new_game(game)
+    save_in_slot(game)
+    context = game.context
+    path = context.saves.path("slot_1")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["format_version"] = 3
+    hero = raw["state"]["party"][0]
+    hero["items"] = [
+        {"item": "sharp_sword", "equipped": True},
+        {"item": "shield", "equipped": True},
+        {"item": "healing_potion"},
+    ]
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    context.load(context.saves.read("slot_1"))
+
+    items = context.state.party[0].items
+    assert [(c.item, c.hand, c.equipped) for c in items] == [
+        ("sharp_sword", "right", False),
+        ("shield", "left", False),
+        ("healing_potion", None, False),
+    ]

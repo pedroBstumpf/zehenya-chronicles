@@ -39,6 +39,7 @@ class MethodDef(Definition):
     """O que a Forma faz por um Método. `range` e `area` em quadrados de 75 cm.
 
     `push`: o Poder final também empurra, 1 quadrado por ponto, até o teto do combate.
+    `reaction`: serve de Reação, com Z ou X, como a Barreira por En (F3-09).
     """
 
     text_key: str
@@ -49,6 +50,7 @@ class MethodDef(Definition):
     split: tuple[Share, ...] = ()
     extra_action: bool = False
     push: bool = False
+    reaction: bool = False
 
     @model_validator(mode="after")
     def _check(self) -> Self:

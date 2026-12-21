@@ -146,7 +146,7 @@ def test_c_opens_the_sheet_and_every_tab_draws(game: app.Game) -> None:
 def test_i_opens_the_backpack_and_enter_equips(game: app.Game) -> None:
     sheet = open_party(game, "inventory")
     assert sheet.tab == "backpack"
-    act(game, "menu_next")  # o segundo do grupo: lança equipada, arco não
+    act(game, "menu_next")  # o segundo do grupo: lança na mão, arco na barra
     items = [c.item for c in sheet.character.items]
     bow = items.index("bow")
     for _ in range(bow):
@@ -154,8 +154,8 @@ def test_i_opens_the_backpack_and_enter_equips(game: app.Game) -> None:
 
     act(game, "confirm")
 
-    carried = {c.item: c.equipped for c in game.context.state.party[1].items}
-    assert carried["bow"] and not carried["spear"]
+    carried = {c.item: c.hand for c in game.context.state.party[1].items}
+    assert carried["bow"] == "right" and carried["spear"] is None
     act(game, "inventory")
     top(game, ExplorationScene)
 

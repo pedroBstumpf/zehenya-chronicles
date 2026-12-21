@@ -2,7 +2,7 @@ import pytest
 from combat_fakes import battle, fighter, foe
 from fakes import FixedRng
 
-from zehenya.domain.combat import BossState, CombatError, Order, Pending, Reply, Weapon
+from zehenya.domain.combat import BossState, CombatError, Order, Pending, Reply, Stock, Weapon
 from zehenya.domain.combat_rules import Gain, Phase
 from zehenya.domain.grid import CELLS, CombatGrid, Layer
 from zehenya.domain.labels import Condition
@@ -186,7 +186,7 @@ def test_the_player_chooses_the_reaction_and_the_timing_test_helps_only_the_roll
     fight, hero = wolf_attacks({}, (10, 10, 5, 5, 4))
 
     fight.perform(Order("pierce", (0, 2, 2)))
-    assert fight.pending == Pending("a", "x", 9, "body", ("resist", "block", "dodge"))
+    assert fight.pending == Pending("a", "x", 9, "body", ("block", "dodge"))
 
     # Bloquear com o centro do teste: 5 + 5 + 4 + 5 = 19, Sucesso: o Poder segue 4.
     fight.respond(Reply("block", "center"))
@@ -201,8 +201,8 @@ def test_the_panel_shows_what_each_reaction_leaves_in_each_outcome() -> None:
 
     rows = {row.kind: row for row in fight.reaction_rows()}
 
-    # Resistir não rola: sem armadura, fica a Ameaça inteira.
-    assert rows["resist"].left == ((Outcome.SUCCESS, 9, 1.0),)
+    # Resistir só com armadura.
+    assert "resist" not in rows
     block = {outcome: left for outcome, left, _ in rows["block"].left}
     # Bloquear com 4: no Crítico, 8 anulam 8; na Falha Crítica, nada se anula.
     assert block[Outcome.CRITICAL_SUCCESS] == 1
@@ -676,11 +676,15 @@ def test_the_same_seed_repeats_the_fight() -> None:
     assert run(7) == run(7)
 
 
-def test_weapons_can_be_swapped() -> None:
-    hero = fighter("a", (0, 0, 0), weapons=(Weapon("sword", 1), Weapon("bow")))
+def test_weapons_are_swapped_from_the_quick_bar() -> None:
+    hero = fighter("a", (0, 0, 0), weapons=(Weapon("unarmed"),))
+    hero.bag = [Stock("sword", hand="right"), Stock("bow", bar=2), Stock("spear")]
     fight = battle(hero, foe("x", (0, 18, 10)), rng=Rng(1))
     fight.begin("a")
 
-    fight.perform(Order("swap_weapon", weapon=1))
+    with pytest.raises(CombatError):
+        fight.perform(Order("swap_weapon", item=2))  # na mochila, fora da barra
+    fight.perform(Order("swap_weapon", item=1))
 
-    assert hero.weapon == Weapon("bow") and hero.actions == 1
+    assert fight.wielded("a", "left") == Weapon("bow", 1, "bow")  # o arco ocupa as duas
+    assert (hero.bag[0].bar, hero.actions) == (2, 1)

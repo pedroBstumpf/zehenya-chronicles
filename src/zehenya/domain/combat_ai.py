@@ -13,7 +13,7 @@ import math
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from zehenya.domain.combat import Battle, CombatError, Fighter, Order, Reply, Side
+from zehenya.domain.combat import Battle, CombatError, Fighter, Order, Side
 from zehenya.domain.combat_rules import BehaviorDef
 from zehenya.domain.conditions import limit_bar
 from zehenya.domain.grid import Square, distance, footprint
@@ -98,7 +98,7 @@ def run(battle: Battle, rng: Rng, max_rounds: int = 30) -> None:
     last: Side | None = None
     while battle.winner is None and battle.round <= max_rounds:
         if battle.pending:
-            battle.respond(Reply(battle.suggest()))
+            battle.respond(battle.suggest())
             continue
         last = step(battle, rng, last)
         if last is None:
@@ -140,7 +140,7 @@ def _pick_and_do(battle: Battle, rng: Rng, choices: list[Choice]) -> None:
 def _options(battle: Battle, actor: Fighter, behavior: BehaviorDef) -> Iterator[Choice]:
     """Os ataques e as magias à distância contra os alvos que o comportamento aceita."""
     targets = _targets(battle, actor, behavior)
-    weapon = battle.book.weapons[actor.weapon.id]
+    weapon = battle.book.weapons[battle.wielded(actor.id).id]
     attacks = [
         a for a in battle.book.actions.values() if a.kind == "attack" and a.attack in weapon.attacks
     ]
@@ -295,7 +295,7 @@ def _used(battle: Battle, fighter: Fighter, limit: LimitName) -> int:
 
 
 def _gap_to_strike(battle: Battle, fighter: Fighter) -> int:
-    weapon = battle.book.weapons[fighter.weapon.id]
+    weapon = battle.book.weapons[battle.wielded(fighter.id).id]
     floor_squares = battle.book.rules.floor_squares
     gaps = [
         distance(fighter.square, fighter.side_len, e.square, e.side_len, floor_squares)
