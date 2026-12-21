@@ -12,7 +12,7 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ## Pastas
 ```text
 data/
-├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; test_party.json, as fichas do grupo do novo jogo até a criação de personagem (F2-03b)
+├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; names.json, os nomes do Sortear da criação; test_party.json, o grupo de teste do `--map`, do teste do editor e dos saves sem fichas
 ├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json, combat.json, characters.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Backgrounds: onde somam +2, os itens e as Pratas com que se começa
@@ -39,6 +39,7 @@ data/
 ├── world/       # hexes.json, regions.json, seasons.json, meetings.json, world_events.json
 ├── maps/        # um arquivo por mapa, feito no editor
 ├── props/       # objetos reutilizáveis, com colisão e tags
+├── ui/          # tamanhos e cores das telas: title.json, menus.json, combat.json, sheet.json (ficha e criação)…
 └── text/        # pt_br.json
 ```
 
@@ -113,16 +114,18 @@ Pesa o Nível dele na rolagem quando todas as linhas de `when` valem. Os tipos e
 **Item** (`data/items/items.json`)
 ```json
 { "id": "healer_kit", "name_key": "item.healer_kit.name", "text_key": "item.healer_kit.text",
-  "uses": 5, "trade": "healer", "tags": ["kit"], "treats": { "tags": ["wound"] } }
+  "icon": "icons/items/healer_kit", "uses": 5, "trade": "healer", "tool_for": ["treat"],
+  "tags": ["kit"], "treats": { "tags": ["wound"] } }
 { "id": "fire_bomb", "name_key": "item.fire_bomb.name", "text_key": "item.fire_bomb.text",
+  "icon": "icons/items/fire_bomb",
   "labels": [{ "name_key": "label.flaming.name", "level": 2, "mode": "boost", "tags": ["fire"] }],
   "throw": { "condition": "burn", "area": 2, "tags": ["fire", "bomb"] } }
 ```
-A Carta de Item ([docs/06 §7](06-sistemas-de-jogo.md#7-itens)). `slot` (`weapon`, `armor`, `shield`, `amulet`) diz onde se equipa; a arma aponta o tipo em `weapon`. Os Rótulos (`labels`) têm Nível e modo: `boost` reforça o Poder final, `help` soma na rolagem nas `situations` dele, `allow` só permite. `treats` trata a pior Condição com uma destas tags: com `power`, sem rolar (poção); sem, rolando *tratar* (Kit, que gasta um dos `uses`). `throw` é o que acontece ao arremessar; `returns`, se volta à mão. `trap` é a Condição e a área da armadilha.
+A Carta de Item ([docs/06 §7](06-sistemas-de-jogo.md#7-itens)). `icon` é a imagem da Carta e da mochila. `slot` (`weapon`, `armor`, `shield`, `amulet`) diz onde se equipa; a arma aponta o tipo em `weapon`. Os Rótulos (`labels`) têm Nível e modo: `boost` reforça o Poder final, `help` soma na rolagem nas `situations` dele, `allow` só permite. `treats` trata a pior Condição com uma destas tags: com `power`, sem rolar (poção); sem, rolando *tratar* (Kit, que gasta um dos `uses`). `tool_for`, só no Kit: as situações em que ele serve de ferramenta; a criação o sugere a quem tem Aspectos que somam nelas. `throw` é o que acontece ao arremessar; `returns`, se volta à mão. `trap` é a Condição e a área da armadilha.
 
-**Regras da ficha** (`data/rules/characters.json`): Temas, Aspectos por Tema, o Nível máximo na criação, os Níveis dos Defeitos, os pontos e Defeitos de cada Idade, os Backgrounds, os Limites e as tags de cada Espécie.
+**Regras da ficha** (`data/rules/characters.json`): Temas, Aspectos por Tema, o Nível máximo na criação, os Níveis dos Defeitos, os pontos e Defeitos de cada Idade, os Backgrounds, os Limites e as tags de cada Espécie. Da criação: os itens comuns que ela oferece (`starting_items`), quantos se escolhem (`item_picks`, `kit_picks`), as Pratas por dado (`silver_per_die`), quantos companheiros se criam junto (`companions`), o Laço entre eles (`bond_level`) e os retratos do Cartão (`portraits`).
 
-**Ficha** (`data/config/test_party.json`, e no save): `themes` (três, com três Aspectos e um Defeito cada), `backgrounds`, `age`, `voluntary`, `items` (com `uses` e `equipped`), `forms` e `conditions`. `check_content.py` confere a ficha com as regras da criação.
+**Ficha** (`data/config/test_party.json`, e no save): `themes` (três, com três Aspectos e um Defeito cada), `backgrounds`, `age`, `voluntary`, `items` (com `uses` e `equipped`), `forms`, `conditions` e `bonds` (os Laços: id do outro e Nível). `check_content.py` confere a ficha com as regras da criação.
 
 **Forma de Magia** (`data/magic/elementalism.json`)
 ```json
@@ -342,7 +345,7 @@ Vale a primeira fala cujo `when` vale; a última não tem condição. Uma escolh
 
 ## Saves
 - Local: `%APPDATA%\ZehenyaChronicles\saves\`: `auto.json` e um arquivo por espaço (`slot_1.json`…). Quantos espaços e de quanto em quanto tempo salvar sozinho ficam em `data/rules/saves.json`.
-- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`) e as Pratas (`silver`). Formato 2; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`.
+- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`, com os Laços de cada um) e as Pratas (`silver`). Formato 3; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`; o 2 chega sem Laços.
 - **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e troca num passo só. Um save ilegível não toma o lugar de um `.bak` bom.
 - **Leitura**: com limite de tamanho, e campo desconhecido é erro. Ilegível oferece o `.bak`; de versão mais nova aparece apagado, com o motivo (docs/02, "Erros").
 - **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência (`MIGRATIONS` em `content/saves.py`). Nunca se edita uma migração publicada.
@@ -363,7 +366,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
 7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
 8. Cada integrante de bando cita uma criatura e um andar que existem e está num ponto livre do mapa.
-9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
+9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);

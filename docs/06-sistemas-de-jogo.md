@@ -195,7 +195,7 @@ Os campos são os da ficha do livro (p. 69 a 72 do PDF), com a organização do 
 | **Arquétipos** | a lista completa, para escolher o que treinar |
 | **Anotações** | Diário, Histórico e Jornal |
 
-O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apagado no que falta aprender.
+O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apagado no que falta aprender. Os campos de sistemas que ainda não existem (Nível e XP, Título, Renome, Objetivo, Treinos, Promessas, Diário e Jornal) só aparecem quando o sistema chega (Pedro, 21/12/2026).
 
 ## 4. Ações e Habilidades
 **Ações** e **Habilidades** são coisas diferentes: a ação é o que qualquer personagem pode fazer; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
@@ -573,16 +573,16 @@ O protagonista é **um camponês comum de Zehenya**. Não vem de outro mundo, ne
 
 | Passo | No jogo |
 |-------|---------|
-| Cartão | nome, retrato, borda, cor, **Idade** (padrão Adulto), Tamanho (Médio) |
+| Cartão | nome, retrato, **Idade** (padrão Adulto), Tamanho (Médio). A borda e a cor do token são as de aliado, sem escolha: dizem de que lado cada um está (Pedro, 21/12/2026) |
 | Espécie | **Humano** na v1.0.0. O capítulo de Espécies não veio no PDF; as outras entram como dados |
 | Histórico | **3 Rótulos de Background** e uma frase livre para cada |
 | Três Temas | nome livre, 3 Aspectos, 1 Defeito e 1 Objetivo cada |
 | Pontos de Aspecto | os da Idade: **6 para Adulto** |
 | Defeito voluntário | opcional |
-| Mochila | 3 itens e 1 Kit, sugeridos pelos Aspectos; Pratas: 3d6, o segundo menor × 100 |
-| Laços | com o companheiro criado, se houver: Nível 2 |
+| Mochila | 3 itens e 1 Kit, sugeridos pelos Aspectos; Pratas: 3d6, o segundo menor × 100, de cada criado, mais as dos Backgrounds. Os itens são os **comuns**, sem repetir: Rótulos de Nível 1, sem poção, bomba, cota nem espada afiada, que são prêmio do mundo (Pedro, 21/12/2026); a lista está em `rules/characters.json` |
+| Laços | com o companheiro criado, se houver: Nível 2. Na criação, **um** companheiro, opcional (Pedro, 21/12/2026); os outros chegam pela taverna e pelas conversas (§8) |
 
-Um botão **Sortear** preenche tudo, e a tela **sugere pares** de Aspectos que se apoiam.
+Um botão **Sortear** (Ctrl+R) preenche tudo, e a tela **sugere pares** de Aspectos que se apoiam: os que somam na mesma rolagem, sem armas que se excluam. Quem tem uma Escola de Magia escolhe as Formas prontas dela, uma por Nível (§14). O Resumo diz o que falta, e Começar só vale com nada faltando.
 
 ### Background
 | Rótulo (exemplos) | Efeito |
