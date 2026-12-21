@@ -62,5 +62,13 @@
       "editor_flip": ["h"]
     },
     "mouse": {"editor_pan": "middle"}
+  },
+  "menus": {
+    "keys": {
+      "menu_prev": ["page up"],
+      "menu_next": ["page down"],
+      "menu_random": ["ctrl+r"],
+      "menu_give": ["g"]
+    }
   }
 }

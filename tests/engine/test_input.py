@@ -3,7 +3,7 @@ from collections.abc import Iterator
 import pygame
 import pytest
 
-from zehenya.engine.input import POINT, RELEASE, Action, Bindings, InputMap
+from zehenya.engine.input import POINT, RELEASE, TEXT, TEXT_BACK, Action, Bindings, InputMap
 
 
 @pytest.fixture(autouse=True)
@@ -107,3 +107,21 @@ def test_releasing_a_mouse_button_ends_a_drag(inputs: InputMap) -> None:
     up = pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(3, 4))
 
     assert inputs.translate(up) == [Action(RELEASE, (3, 4))]
+
+
+def test_typing_turns_letters_into_text_and_keeps_only_enter_esc_and_backspace(
+    inputs: InputMap,
+) -> None:
+    letter = pygame.event.Event(pygame.TEXTINPUT, text="w")
+    assert inputs.translate(letter) == []  # sem campo de texto, a letra não importa
+
+    inputs.set_typing(True)
+
+    assert inputs.translate(letter) == [Action(TEXT, text="w")]
+    assert inputs.translate(key("w")) == []  # não anda
+    assert inputs.translate(key("space")) == []  # não confirma: o espaço vem no texto
+    assert inputs.translate(key("return")) == [Action("confirm")]
+    assert inputs.translate(key("escape")) == [Action("cancel")]
+    assert inputs.translate(key("backspace")) == [Action(TEXT_BACK)]
+    inputs.set_typing(False)
+    assert inputs.translate(key("w")) == [Action("move_up")]
