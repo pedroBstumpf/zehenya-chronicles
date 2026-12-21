@@ -1,8 +1,10 @@
 """Ficha do grupo (docs/06 §3, "A ficha"; docs/04), por cima da exploração.
 
 Retratos do grupo no alto (PgUp e PgDn, ou clique, trocam o personagem) e cinco abas
-(F1 a F5): Ficha, Mochila, Laços, Arquétipos e Anotações. Na Mochila, Enter equipa ou
-tira e G dá o item a outro do grupo. C, Esc ou o botão direito fecham; I abre e fecha a
+(F1 a F5): Ficha, Mochila, Laços, Arquétipos e Anotações. Na Mochila, Enter põe ou tira
+do lugar de costume (a arma na mão direita, o escudo na esquerda, a armadura no corpo); Z
+e X, numa mão; 1 a 6, num espaço da barra rápida, que aparece embaixo como na luta. G dá
+o item a outro do grupo. C, Esc ou o botão direito fecham; I abre e fecha a
 Mochila. O que a ficha muda vai direto para o `GameState`.
 
 Os campos de sistemas que ainda não existem (Nível e XP, Treinos, Objetivo, Renome,
@@ -11,10 +13,10 @@ Promessas, Diário) não aparecem: cada tarefa põe o seu.
 
 from typing import get_args
 
-from zehenya.domain.characters import Character, equip, give
+from zehenya.domain.characters import Character, equip, give, hold, put_in_bar
 from zehenya.domain.conditions import LimitBar as BarState
 from zehenya.domain.conditions import limit_bar
-from zehenya.domain.hands import item_kinds
+from zehenya.domain.hands import BAR_SLOTS, HANDS, Hand, held, item_kinds
 from zehenya.domain.labels import LimitName
 from zehenya.engine.canvas import Canvas
 from zehenya.engine.input import POINT, Action
@@ -27,6 +29,7 @@ from zehenya.ui.level_diamond import LevelDiamond
 from zehenya.ui.limit_bar import BarValue, LimitBar
 from zehenya.ui.menu_list import MenuItem, MenuList
 from zehenya.ui.panel import Panel
+from zehenya.ui.quick_bar import QuickBar, Slot
 from zehenya.ui.tab_bar import TabBar
 from zehenya.ui.theme_card import ThemeCard, ThemeView, TraitView
 from zehenya.ui.tooltip import Tooltip
@@ -35,6 +38,8 @@ TABS = ("sheet", "backpack", "bonds", "archetypes", "notes")
 LEFT, RIGHT, TOP, BOTTOM = 80, 1840, 260, 960
 PORTRAIT = 96
 GIVE_CANCEL = "cancel"
+HAND_KEYS: dict[str, Hand] = {"hand_left": "left", "hand_right": "right"}
+QUICK_KEYS = tuple(f"quick_{n}" for n in range(1, BAR_SLOTS + 1))
 
 
 class PartyScene:
@@ -72,6 +77,11 @@ class PartyScene:
             theme, self._text("party.backpack_help"), role="reading", color="parchment_400"
         )
         self._card = ItemCard(theme, self._panel, layout["card_width"])
+        self._kinds = item_kinds(content.items, content.weapons)
+        sizes = content.document("ui/combat")["layout"]
+        self._quick = QuickBar(
+            theme, self._panel, bottom=BOTTOM + 40, hand=sizes["hand_size"], cell=sizes["cell_size"]
+        )
         self._give: MenuList | None = None
         self._give_title = Label(theme, "", role="ui", color="gold_300")
         # Laços, Arquétipos e Anotações.
@@ -250,11 +260,19 @@ class PartyScene:
         items = []
         for carried in self.character.items:
             item = content.items[carried.item]
-            note = text("party.equipped") if carried.equipped else ""
+            notes = []
+            if carried.equipped:
+                notes.append(text("party.equipped"))
+            if carried.hand is not None:
+                both = self._kinds[carried.item] == "two"
+                notes.append(text("party.both_hands" if both else f"party.hand.{carried.hand}"))
+            if carried.bar is not None:
+                notes.append(text("party.bar", slot=carried.bar + 1))
             if carried.uses is not None and item.uses is not None:
-                note = f"{carried.uses}/{item.uses}"
+                notes.append(f"{carried.uses}/{item.uses}")
+            placed = carried.equipped or carried.hand is not None or carried.bar is not None
             items.append(
-                MenuItem(carried.item, text(item.name_key), chosen=carried.equipped, note=note)
+                MenuItem(carried.item, text(item.name_key), chosen=placed, note=" · ".join(notes))
             )
         self._items.set_items(items)
         self._show_card()
@@ -282,10 +300,15 @@ class PartyScene:
         ):
             self._open_give()
             return
-        if self._items.handle(action) is not None:
+        focus, character = self._items.focus, self.character
+        if character.items and action.name in HAND_KEYS:
+            self._set(self.member, hold(character, focus, HAND_KEYS[action.name], self._kinds))
+        elif character.items and action.name in QUICK_KEYS:
+            slot = QUICK_KEYS.index(action.name)
+            self._set(self.member, put_in_bar(character, focus, slot, self._kinds))
+        elif self._items.handle(action) is not None:
             content = self._context.content
-            kinds = item_kinds(content.items, content.weapons)
-            self._set(self.member, equip(self.character, self._items.focus, content.items, kinds))
+            self._set(self.member, equip(character, self._items.focus, content.items, self._kinds))
         self._show_card()
 
     def _open_give(self) -> None:
@@ -321,9 +344,29 @@ class PartyScene:
         if self.character.items:
             self._items.draw()
             self._card.draw(1180, TOP)
+            self._quick.set(self._slots())
+            self._quick.draw()
         else:
             self._empty.set(self._text("party.empty_backpack"))
             self._empty.draw(LEFT, TOP + 50)
+
+    def _slots(self) -> list[Slot]:
+        """As mãos e a barra do personagem, como na luta."""
+        assets, items = self._context.theme.assets, self._context.content.items
+        carried = self.character.items
+        places = [c.place for c in carried]
+        kinds = [self._kinds[c.item] for c in carried]
+        slots = []
+        for hand in HANDS:
+            index = held(places, kinds, hand)
+            icon = assets.image(items[carried[index].item].icon) if index is not None else None
+            faded = index is not None and carried[index].hand != hand
+            slots.append(Slot(hand, self._text(f"combat.key.{hand}"), icon, faded=faded))
+        for slot in range(BAR_SLOTS):
+            found = next((c for c in carried if c.bar == slot), None)
+            icon = assets.image(items[found.item].icon) if found is not None else None
+            slots.append(Slot(str(slot), str(slot + 1), icon))
+        return slots
 
     def _refresh_bonds(self) -> None:
         names = {m.id: m.name for m in self._context.state.party}

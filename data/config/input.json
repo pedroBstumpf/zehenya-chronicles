@@ -9,7 +9,7 @@
     "look_up": ["page up"],
     "look_down": ["page down"],
     "confirm": ["return", "space", "e"],
-    "cancel": ["escape", "x"],
+    "cancel": ["escape"],
     "party": ["c"],
     "inventory": ["i"],
     "journal": ["j"],
@@ -22,6 +22,8 @@
     "timing_mode": ["f8"],
     "swap_aspects": ["q"],
     "split": ["f"],
+    "hand_left": ["z"],
+    "hand_right": ["x"],
     "choose_1": ["1"],
     "choose_2": ["2"],
     "choose_3": ["3"],
@@ -69,6 +71,18 @@
       "menu_next": ["page down"],
       "menu_random": ["ctrl+r"],
       "menu_give": ["g"]
+    }
+  },
+  "combat": {
+    "keys": {
+      "quick_1": ["1"],
+      "quick_2": ["2"],
+      "quick_3": ["3"],
+      "quick_4": ["4"],
+      "quick_5": ["5"],
+      "quick_6": ["6"],
+      "react_dodge": ["left shift", "right shift"],
+      "react_resist": ["r"]
     }
   }
 }

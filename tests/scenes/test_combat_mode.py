@@ -98,7 +98,7 @@ def test_a_reaction_waits_for_the_choice_of_the_player(game: app.Game) -> None:
     assert waiting is not None  # o jogo espera o tempo que for preciso
     press(game, "f8")
     press(game, "f8")  # desligado: sem marcador
-    press(game, "1")
+    press(game, "x")  # bloqueia com a mão direita
 
     assert battle.pending is not waiting
 
@@ -134,25 +134,45 @@ def test_losing_goes_back_to_the_title(game: app.Game) -> None:
     assert isinstance(game.scenes.top, TitleScene)
 
 
-def test_the_items_tab_lists_what_the_bag_can_do(game: app.Game) -> None:
+def test_each_hand_lists_what_it_holds_and_the_bar_uses_its_items(game: app.Game) -> None:
     _, combat = fight(game)
     combat.chosen = "test_1"
-    press(game, "f1")
-    game.scenes.draw(game.context.theme.canvas)
+    canvas = game.context.theme.canvas
+
+    press(game, "z")  # a mão do escudo: Preparar defesa primeiro, as mãos esmagam
+    game.scenes.draw(canvas)
+    left = [c.key for c in combat._choices]
+    assert left[0] == "left.defend" and "left.crush" in left and "left.slash" not in left
+    assert left[-1] == "magic"
+
+    press(game, "x")  # a espada corta e perfura
+    game.scenes.draw(canvas)
+    assert {"right.slash", "right.pierce"} <= {c.key for c in combat._choices}
+
+    press(game, "1")  # a poção, no primeiro espaço
+    game.scenes.draw(canvas)
     bag = combat.battle.fighters["test_1"].bag
+    assert [bag[c.order.item or 0].item for c in combat._choices] == ["healing_potion"]
 
-    used = {bag[c.order.item].item for c in combat._choices if c.order.item is not None}
 
-    assert used == {"healing_potion", "healer_kit"}  # a espada e a armadura não se usam
+def test_a_weapon_in_the_bar_goes_to_the_hand_at_once(game: app.Game) -> None:
+    _, combat = fight(game)
+    combat.chosen = "test_2"  # lança na mão, arco no primeiro espaço
+    archer = combat.battle.fighters["test_2"]
+
+    press(game, "1")
+
+    assert combat.battle.wielded("test_2", "right").id == "bow"
+    assert archer.actions == 1
 
 
 def test_q_swaps_the_pair_of_aspects(game: app.Game) -> None:
     _, combat = fight(game)
     combat.chosen = "test_1"
-    press(game, "f2")
+    press(game, "x")
     game.scenes.draw(game.context.theme.canvas)
     assert combat._menu is not None
-    combat._menu.focus = next(i for i, c in enumerate(combat._choices) if c.key == "defend")
+    combat._menu.focus = next(i for i, c in enumerate(combat._choices) if c.key == "right.defend")
     choice = combat._focused()
     assert choice is not None
     order = combat._order(choice)
