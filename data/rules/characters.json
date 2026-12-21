@@ -48,5 +48,37 @@
     "human": [
       "person"
     ]
-  }
+  },
+  "starting_items": [
+    "dagger",
+    "sword",
+    "axe",
+    "mace",
+    "spear",
+    "bow",
+    "crossbow",
+    "whip",
+    "leather_armor",
+    "shield",
+    "lucky_charm",
+    "stone",
+    "throwing_knife",
+    "snare",
+    "spike_trap"
+  ],
+  "item_picks": 3,
+  "kit_picks": 1,
+  "silver_per_die": 100,
+  "companions": 1,
+  "bond_level": 2,
+  "portraits": [
+    "portraits/hero/hero_1",
+    "portraits/hero/hero_2",
+    "portraits/hero/hero_3",
+    "portraits/hero/hero_4",
+    "portraits/hero/hero_5",
+    "portraits/hero/hero_6",
+    "portraits/hero/hero_7",
+    "portraits/hero/hero_8"
+  ]
 }

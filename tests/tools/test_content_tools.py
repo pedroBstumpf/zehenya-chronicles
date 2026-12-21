@@ -152,3 +152,18 @@ def test_the_test_party_follows_the_creation_rules(tmp_path: Path) -> None:
         "config/test_party 'test_1': usou 7 pontos de 6",
         "config/test_party 'test_1': o item 'nothing' não existe",
     ]
+
+
+def test_the_common_items_of_creation_exist_and_are_not_kits(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "rules" / "characters.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["starting_items"] += ["nothing", "healer_kit"]
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert errors == [
+        "rules/characters: o item comum 'nothing' não existe",
+        "rules/characters: o item comum 'healer_kit' é um Kit, que tem escolha própria",
+    ]

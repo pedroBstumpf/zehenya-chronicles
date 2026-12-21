@@ -62,18 +62,22 @@ class Trap(Definition):
 class ItemDef(Entry):
     """Uma Carta de Item de `data/items/items.json`.
 
-    `slot`: o espaço que ocupa equipado. `weapon`: o tipo de arma de `weapons.json`.
-    `uses`: os usos do Kit, que se gastam. `trade`: o ofício do Kit.
+    `icon`: a imagem da Carta e da mochila. `slot`: o espaço que ocupa equipado.
+    `weapon`: o tipo de arma de `weapons.json`. `uses`: os usos do Kit, que se gastam.
+    `trade`: o ofício do Kit; `tool_for`, as situações em que ele serve de ferramenta, que
+    a criação usa para sugerir o Kit pelos Aspectos.
     """
 
     name_key: str
     text_key: str
+    icon: str
     slot: Slot | None = None
     weapon: str | None = None
     tags: tuple[str, ...] = ()
     labels: tuple[ItemLabel, ...] = ()
     uses: Annotated[int, Field(ge=1)] | None = None
     trade: str | None = None
+    tool_for: tuple[Situation, ...] = ()
     treats: Treats | None = None
     throw: Throw | None = None
     trap: Trap | None = None
@@ -84,7 +88,13 @@ class ItemDef(Entry):
             raise ValueError("weapon: só, e sempre, no espaço weapon")
         if (self.trade is not None) != (self.uses is not None):
             raise ValueError("trade e uses: os dois, no Kit, ou nenhum")
+        if self.tool_for and self.trade is None:
+            raise ValueError("tool_for: só no Kit")
         return self
+
+    @property
+    def kit(self) -> bool:
+        return self.trade is not None
 
     def boost(self) -> int:
         """O que reforça o efeito: o Nível da arma, da armadura ou do escudo."""

@@ -25,6 +25,7 @@ from zehenya.domain.combat_rules import (
     WeaponDef,
 )
 from zehenya.domain.combinations import ApplyCondition, Burst, Combination, RemoveCondition
+from zehenya.domain.creation import CreationBook
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.encounters import EncounterDef
 from zehenya.domain.items import ItemDef
@@ -162,9 +163,21 @@ def character_rules(content: ContentRepository) -> CharacterRules:
     return CharacterRules.model_validate(content.document("rules/characters"))
 
 
+def creation_book(content: ContentRepository) -> CreationBook:
+    """O que a criação de personagem lê."""
+    return CreationBook(
+        rules=character_rules(content),
+        aspects=content.aspects,
+        flaws=content.flaws,
+        backgrounds=content.backgrounds,
+        items=content.items,
+        forms=content.forms,
+    )
+
+
 def starting_party(content: ContentRepository) -> tuple[tuple[Character, ...], int]:
-    """O grupo do novo jogo e as Pratas dele, de `config/test_party.json`, até a criação de
-    personagem (F2-03b). O nome vem da chave de texto."""
+    """O grupo de teste e as Pratas dele, de `config/test_party.json`: o do `--map`, do
+    teste do editor e dos saves sem fichas. O nome vem da chave de texto."""
     raw = content.document("config/test_party")
     members = tuple(
         Character.model_validate(
