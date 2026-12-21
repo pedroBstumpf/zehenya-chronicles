@@ -164,7 +164,8 @@ def _spells(battle: Battle, actor: Fighter, target: Fighter) -> Iterator[Choice]
 
 
 def _score(battle: Battle, actor: Fighter, order: Order) -> float | None:
-    """A média do que fica nos inimigos, menos o que cairia nos aliados."""
+    """A média do que fica nos inimigos, menos o que cairia nos aliados e em quem está
+    de fora, que entraria na luta contra quem o atingiu."""
     try:
         previews = battle.preview(order, actor.id)
     except CombatError:
@@ -172,7 +173,8 @@ def _score(battle: Battle, actor: Fighter, order: Order) -> float | None:
     score = 0.0
     for preview in previews:
         other = battle.fighters[preview.target]
-        weight = 1.0 if other.side != actor.side else -FRIENDLY_FIRE
+        enemy = other.joined and other.side != actor.side
+        weight = 1.0 if enemy else -FRIENDLY_FIRE
         score += weight * preview.expected
     return score
 
@@ -204,7 +206,7 @@ def _best_spot(battle: Battle, actor: Fighter, behavior: BehaviorDef) -> Square 
                 best = (top, square)
         if best is not None:
             return best[1]
-    enemies = [f for f in battle.fighters.values() if f.standing and f.side != actor.side]
+    enemies = battle.enemies(actor)
 
     def approach(square: Square) -> tuple[int, int, int, Square]:
         seen = sum(1 for e in enemies if _seen_from(battle, e, square, side))
@@ -225,7 +227,7 @@ def _escape(battle: Battle, actor: Fighter) -> Square | None:
             key=lambda s: min(math.dist((s[1], s[2]), (e[1], e[2])) for e in exits),
             default=None,
         )
-    enemies = [f for f in battle.fighters.values() if f.standing and f.side != actor.side]
+    enemies = battle.enemies(actor)
     floor_squares = battle.book.rules.floor_squares
     return max(
         reach,
@@ -241,7 +243,7 @@ def _escape(battle: Battle, actor: Fighter) -> Square | None:
 
 
 def _targets(battle: Battle, actor: Fighter, behavior: BehaviorDef) -> list[Fighter]:
-    enemies = [f for f in battle.fighters.values() if f.standing and f.side != actor.side]
+    enemies = battle.enemies(actor)
     if behavior.target == "nearest" and enemies:
         floor_squares = battle.book.rules.floor_squares
         nearest = min(
@@ -287,8 +289,7 @@ def _gap_to_strike(battle: Battle, fighter: Fighter) -> int:
     floor_squares = battle.book.rules.floor_squares
     gaps = [
         distance(fighter.square, fighter.side_len, e.square, e.side_len, floor_squares)
-        for e in battle.fighters.values()
-        if e.standing and e.side != fighter.side
+        for e in battle.enemies(fighter)
     ]
     return min(gaps, default=0) - weapon.range
 

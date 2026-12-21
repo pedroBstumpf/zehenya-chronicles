@@ -141,6 +141,32 @@ def test_each_combination_fires_once_per_target() -> None:
     assert result.conditions == (Condition("burning", 2), Condition("burning", 1))
 
 
+def test_lightning_on_wet_says_how_far_and_how_strong_it_jumps() -> None:
+    jump = {"type": "jump", "squares": 4, "scale": 0.5}
+    table = [combo("lightning_on_wet", "lightning", "wet", ADD_LEVEL, jump)]
+
+    result = hit({"lightning"}, conditions=(Condition("wet", 2),), table=table)
+
+    assert result.jump is not None
+    assert (result.jump.squares, result.jump.scale, result.jump.tag) == (4, 0.5, "wet")
+    assert hit({"lightning"}, table=table).jump is None
+
+
+def test_fire_on_something_explosive_bursts() -> None:
+    burst = {"type": "burst", "area": 2, "power": 6, "tags": ["fire"], "condition": "burn"}
+    table = [combo("fire_detonates_explosive", "fire", "explosive", burst)]
+
+    result = hit({"fire"}, {"explosive", "flammable"}, table=table)
+
+    assert result.burst is not None
+    assert (result.burst.area, result.burst.power, result.burst.tags) == (2, 6, ("fire",))
+
+
+def test_jumping_needs_a_present_tag() -> None:
+    with pytest.raises(ValidationError, match="present"):
+        combo("bad", "lightning", None, {"type": "jump", "squares": 4, "scale": 0.5})
+
+
 def test_unknown_fields_are_rejected() -> None:
     with pytest.raises(ValidationError):
         combo("typo", "fire", "flammable", apply("burning", 2), prority=3)

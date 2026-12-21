@@ -1,7 +1,45 @@
 {
   "members": [
-    {"id": "test_1", "name_key": "test_party.test_1", "portrait": "portraits/test/test_1"},
-    {"id": "test_2", "name_key": "test_party.test_2", "portrait": "portraits/test/test_2"},
-    {"id": "test_3", "name_key": "test_party.test_3", "portrait": "portraits/test/test_3"}
+    {
+      "id": "test_1",
+      "name_key": "test_party.test_1",
+      "portrait": "portraits/test/test_1",
+      "combat": {
+        "limits": {"body": 12, "mind": 12, "spirit": 12},
+        "aspects": [
+          {"name_key": "creature.label.attack", "level": 6, "supports": ["strike", "shoot"]},
+          {"name_key": "creature.label.defense", "level": 4, "supports": ["block", "dodge", "resist"]}
+        ],
+        "weapons": [{"id": "sword", "level": 1}]
+      }
+    },
+    {
+      "id": "test_2",
+      "name_key": "test_party.test_2",
+      "portrait": "portraits/test/test_2",
+      "combat": {
+        "limits": {"body": 12, "mind": 12, "spirit": 12},
+        "aspects": [
+          {"name_key": "creature.label.attack", "level": 6, "supports": ["strike", "shoot"]},
+          {"name_key": "creature.label.defense", "level": 4, "supports": ["block", "dodge", "resist"]}
+        ],
+        "weapons": [{"id": "spear", "level": 1}, {"id": "bow", "level": 1}]
+      }
+    },
+    {
+      "id": "test_3",
+      "name_key": "test_party.test_3",
+      "portrait": "portraits/test/test_3",
+      "combat": {
+        "limits": {"body": 12, "mind": 12, "spirit": 12},
+        "aspects": [
+          {"name_key": "creature.label.attack", "level": 4, "supports": ["strike", "shoot"]},
+          {"name_key": "creature.label.defense", "level": 4, "supports": ["block", "dodge", "resist"]}
+        ],
+        "weapons": [{"id": "dagger", "level": 1}],
+        "schools": {"elementalism": 3},
+        "forms": ["fire", "water", "ice", "earth", "air", "lightning"]
+      }
+    }
   ]
 }

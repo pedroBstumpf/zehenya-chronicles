@@ -10,6 +10,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from zehenya.domain.labels import Definition, Entry, LimitName, Situation
+from zehenya.domain.magic import School
 
 # Os jeitos de atacar que uma arma permite (docs/06 §4, "Os ataques vêm da arma").
 AttackKind = Literal["slash", "pierce", "crush", "shoot"]
@@ -150,6 +151,26 @@ class CreatureDef(Entry):
         return self
 
 
+class CombatProfile(Definition):
+    """Os números de luta de um personagem do grupo de teste (`config/test_party.json`),
+    até a ficha chegar (F2-03). Os Aspectos podem valer o par inteiro, como nas criaturas."""
+
+    size: Annotated[int, Field(ge=1, le=7)] = 3
+    limits: dict[LimitName, Annotated[int, Field(ge=1)]]
+    aspects: tuple[CreatureAspect, ...] = ()
+    weapons: tuple[Equipped, ...] = Field(min_length=1)
+    armor: Annotated[int, Field(ge=0)] = 0
+    shield: Annotated[int, Field(ge=0)] = 0
+    schools: dict[School, Annotated[int, Field(ge=1, le=6)]] = Field(default_factory=dict)
+    forms: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def _all_limits(self) -> Self:
+        if set(self.limits) != {"body", "mind", "spirit"}:
+            raise ValueError("limits: precisa de body, mind e spirit")
+        return self
+
+
 class BehaviorDef(Entry):
     """Um comportamento da IA (docs/09, "IA dos inimigos").
 
@@ -169,6 +190,17 @@ class Hazard(Definition):
     condition: str
     level: Annotated[int, Field(ge=1)]
     unless: str | None = None
+
+
+class FireSpread(Definition):
+    """O fogo no cenário (docs/06 §1): o que tem a Condição `condition` está em chamas,
+    tem a tag `tag` e a passa às zonas que toca, uma vez por rodada. Depois de `rounds`
+    rodadas, apaga e perde a tag `fuel`."""
+
+    condition: str
+    tag: str
+    fuel: str
+    rounds: Annotated[int, Field(ge=1)]
 
 
 class BodyPart(Definition):
@@ -194,6 +226,7 @@ class CombatRules(Definition):
     touch_squares: Annotated[int, Field(ge=1)]
     difficult_tags: tuple[str, ...] = ()
     zone_hazards: tuple[Hazard, ...] = ()
+    fire_spread: FireSpread
     body_parts: tuple[BodyPart, ...] = Field(min_length=1)
     fumble: str
     imbue: str

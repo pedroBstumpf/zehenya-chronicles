@@ -30,7 +30,7 @@
       "image": "props/forest/barrel",
       "size": [0.8, 0.8],
       "wall": "wall",
-      "tags": ["flammable"]
+      "tags": ["flammable", "explosive"]
     },
     {
       "id": "canopy",

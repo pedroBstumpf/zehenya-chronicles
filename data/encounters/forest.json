@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "sandbox_wolves",
+      "map": "sandbox",
+      "members": [
+        {"creature": "wolf", "floor": 0, "at": [21, 9]},
+        {"creature": "wolf", "floor": 0, "at": [26, 8]},
+        {"creature": "wolf", "floor": 0, "at": [28.5, 11]}
+      ]
+    },
+    {
+      "id": "sandbox_patrol",
+      "map": "sandbox",
+      "hostile": false,
+      "members": [
+        {"creature": "soldier", "floor": 0, "at": [49, 33]},
+        {"creature": "soldier", "floor": 0, "at": [51.5, 35]}
+      ]
+    }
+  ]
+}

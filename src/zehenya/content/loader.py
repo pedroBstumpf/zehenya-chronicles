@@ -22,8 +22,9 @@ from zehenya.domain.combat_rules import (
     CreatureDef,
     WeaponDef,
 )
-from zehenya.domain.combinations import ApplyCondition, Combination, RemoveCondition
+from zehenya.domain.combinations import ApplyCondition, Burst, Combination, RemoveCondition
 from zehenya.domain.dialogue import DialogueDef
+from zehenya.domain.encounters import EncounterDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
 from zehenya.domain.magic import FormDef, MagicRules
 from zehenya.domain.maps import MapDef, PropDef
@@ -58,6 +59,7 @@ class ContentRepository:
     props: Mapping[str, PropDef]
     maps: Mapping[str, MapDef]
     npcs: Mapping[str, NpcDef]
+    encounters: Mapping[str, EncounterDef]
     dialogues: Mapping[str, DialogueDef]
     texts: Mapping[str, str]
     documents: Mapping[str, Any]
@@ -80,6 +82,7 @@ class ContentRepository:
             ("props", self.props.values()),
             ("maps", self.maps.values()),
             ("npcs", self.npcs.values()),
+            ("encounters", self.encounters.values()),
             ("dialogues", self.dialogues.values()),
         ):
             for entry in entries:
@@ -101,6 +104,7 @@ def load(data: Path) -> ContentRepository:
         props=reader.definitions("props/*.json", PropDef),
         maps=reader.maps("maps/*.json"),
         npcs=reader.definitions("npcs/*.json", NpcDef),
+        encounters=reader.definitions("encounters/*.json", EncounterDef),
         dialogues=reader.definitions("dialogues/*.json", DialogueDef),
         texts=reader.texts(),
         documents=reader.documents(),
@@ -260,8 +264,11 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             conditions = tuple(gain.condition for phase in phases for gain in phase.gains)
             problems += _creature_problems(entry, content)
         elif isinstance(entry, Combination):
-            tags = (entry.incoming, entry.present)
-            effects = (e for e in entry.effects if isinstance(e, ApplyCondition | RemoveCondition))
+            bursts = [e for e in entry.effects if isinstance(e, Burst)]
+            tags = (entry.incoming, entry.present, *(t for b in bursts for t in b.tags))
+            effects = (
+                e for e in entry.effects if isinstance(e, ApplyCondition | RemoveCondition | Burst)
+            )
             conditions = tuple(e.condition for e in effects)
         elif isinstance(entry, FormDef):
             methods = entry.methods.values()
@@ -299,6 +306,8 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             ]
         if isinstance(entry, NpcDef):
             problems += _npc_problems(entry, content)
+        if isinstance(entry, EncounterDef):
+            problems += _encounter_problems(entry, content)
         problems += [
             f"{owner}: a chave de texto '{k}' não existe"
             for k in sorted(_keys(entry.model_dump()))
@@ -349,6 +358,25 @@ def _npc_problems(npc: NpcDef, content: ContentRepository) -> list[str]:
     for kind, point_id in npc.points.items():
         if kinds.get(point_id) != kind:
             found.append(f"{owner}: o mapa '{home.id}' não tem o ponto '{point_id}' ({kind})")
+    return found
+
+
+def _encounter_problems(encounter: EncounterDef, content: ContentRepository) -> list[str]:
+    """O mapa e as criaturas existem, e cada um está num andar do mapa."""
+    owner = f"encounters '{encounter.id}'"
+    found = [
+        f"{owner}: a criatura '{member.creature}' não existe"
+        for member in encounter.members
+        if member.creature not in content.creatures
+    ]
+    game_map = content.maps.get(encounter.map)
+    if game_map is None:
+        return [*found, f"{owner}: o mapa '{encounter.map}' não existe"]
+    found += [
+        f"{owner}: o mapa '{game_map.id}' não tem o andar {member.floor + 1}"
+        for member in encounter.members
+        if member.floor >= len(game_map.floors)
+    ]
     return found
 
 

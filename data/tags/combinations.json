@@ -17,6 +17,24 @@
       "reason_key": "combination.fire_ignites_flammable"
     },
     {
+      "id": "fire_detonates_explosive",
+      "incoming": "fire",
+      "present": "explosive",
+      "effects": [
+        {
+          "type": "burst",
+          "area": 2,
+          "power": 6,
+          "tags": [
+            "fire",
+            "impact"
+          ],
+          "condition": "burn"
+        }
+      ],
+      "reason_key": "combination.fire_detonates_explosive"
+    },
+    {
       "id": "fire_melts_frozen",
       "incoming": "fire",
       "present": "frozen",
@@ -65,9 +83,32 @@
       "effects": [
         {
           "type": "add_present_level"
+        },
+        {
+          "type": "jump",
+          "squares": 4,
+          "scale": 0.5
         }
       ],
       "reason_key": "combination.lightning_on_wet"
+    },
+    {
+      "id": "lightning_detonates_explosive",
+      "incoming": "lightning",
+      "present": "explosive",
+      "effects": [
+        {
+          "type": "burst",
+          "area": 2,
+          "power": 6,
+          "tags": [
+            "fire",
+            "impact"
+          ],
+          "condition": "burn"
+        }
+      ],
+      "reason_key": "combination.lightning_detonates_explosive"
     },
     {
       "id": "lightning_through_metal",
