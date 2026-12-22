@@ -35,7 +35,7 @@ Missing = tuple[str, Mapping[str, int]]
 
 @dataclass(frozen=True)
 class CreationBook:
-    """O conteúdo que a criação lê."""
+    """O conteúdo que a criação lê. `story_points`: os PE com que se começa (docs/06 §5)."""
 
     rules: CharacterRules
     aspects: Mapping[str, AspectDef]
@@ -44,6 +44,7 @@ class CreationBook:
     items: Mapping[str, ItemDef]
     forms: Mapping[str, FormDef]
     kinds: Mapping[str, Kind]
+    story_points: int = 0
 
     def kits(self) -> tuple[str, ...]:
         return tuple(item.id for item in self.items.values() if item.kit)
@@ -424,6 +425,7 @@ def build(draft: Draft, book: CreationBook) -> Character:
         limits=dict(rules.limits),
         items=backpack(draft, book),
         forms=draft.forms,
+        story_points=book.story_points,
     )
 
 

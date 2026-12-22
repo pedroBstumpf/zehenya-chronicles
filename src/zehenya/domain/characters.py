@@ -39,12 +39,15 @@ class AspectDef(Entry):
 
     `supports`: onde soma. `applies` e `adds`: o que acrescenta quando o Poder se divide
     (docs/06 §2). `school`: é uma Escola de Magia, e o Nível dela é o da Escola.
+    `teacher`: é de veneno ou de saber, e só se aprende com quem ensine, como os de magia
+    (docs/06 §5, "Treino").
     """
 
     archetype: Archetype
     name_key: str
     text_key: str
     magic: bool = False
+    teacher: bool = False
     school: School | None = None
     supports: tuple[Support, ...] = ()
     applies: tuple[Applies, ...] = ()
@@ -57,6 +60,10 @@ class AspectDef(Entry):
         if self.school is not None and not self.magic:
             raise ValueError("school: Escola é sempre mágica")
         return self
+
+    @property
+    def needs_teacher(self) -> bool:
+        return self.magic or self.teacher
 
 
 # O que cada tipo de conferência precisa ter, além do `type`.
@@ -215,13 +222,33 @@ class Trait(_State):
     level: Level
 
 
+class Training(_State):
+    """Um espaço de Treino (docs/06 §5): um Aspecto, que se tem ou que se quer aprender, ou
+    uma Forma de Magia, e os Sucessos juntados. Sem nenhum dos dois, o espaço está livre."""
+
+    aspect: str | None = None
+    form: str | None = None
+    successes: Annotated[int, Field(ge=0)] = 0
+
+    @model_validator(mode="after")
+    def _one_target(self) -> Self:
+        if self.aspect is not None and self.form is not None:
+            raise ValueError("um espaço treina um Aspecto ou uma Forma, não os dois")
+        return self
+
+    @property
+    def empty(self) -> bool:
+        return self.aspect is None and self.form is None
+
+
 class Theme(_State):
-    """Um Tema: nome livre, os Aspectos e o Defeito (docs/06 §3). Objetivo e Treinos
-    entram com a F2-04."""
+    """Um Tema: nome livre, os Aspectos, o Defeito e os espaços de Treino (docs/06 §3, §5).
+    O Objetivo entra com a F2-04d."""
 
     name: str
     aspects: tuple[Trait, ...]
     flaw: Trait
+    training: tuple[Training, ...] = ()
 
 
 class BackgroundPick(_State):
@@ -284,6 +311,8 @@ class Character(_State):
 
     `age_flaws`: os Defeitos que a Idade traz; `voluntary`: o Defeito escolhido em troca
     de pontos. `forms`: o Grimório. `conditions`: o que ficou das lutas. `bonds`: os Laços.
+    `level` e `xp`: o Nível e o XP juntado nele; `story_points`: os PE; `bar_points`: os
+    pontos de barra que o Nível deu e ainda não foram postos (docs/06 §5).
     """
 
     id: str
@@ -301,6 +330,10 @@ class Character(_State):
     forms: tuple[str, ...] = ()
     conditions: tuple[Lasting, ...] = ()
     bonds: tuple[Bond, ...] = ()
+    level: Annotated[int, Field(ge=1)] = 1
+    xp: Annotated[int, Field(ge=0)] = 0
+    story_points: Annotated[int, Field(ge=0)] = 0
+    bar_points: Annotated[int, Field(ge=0)] = 0
 
     def aspects(self) -> tuple[Trait, ...]:
         return tuple(aspect for theme in self.themes for aspect in theme.aspects)

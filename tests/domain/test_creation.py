@@ -250,6 +250,7 @@ def test_finish_bonds_the_created_ones_and_rolls_silver_for_each() -> None:
     assert [c.id for c in party] == ["hero", "companion_1"]
     assert [(b.id, b.level) for b in party[0].bonds] == [("companion_1", 2)]
     assert [(b.id, b.level) for b in party[1].bonds] == [("hero", 2)]
+    assert [(c.level, c.story_points) for c in party] == [(1, 1), (1, 1)]
     assert (
         silver % 100
         == sum(book().backgrounds[p.id].silver for d in (hero, friend) for p in d.backgrounds) % 100

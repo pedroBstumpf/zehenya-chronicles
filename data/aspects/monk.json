@@ -40,6 +40,7 @@
     },
     {
       "id": "anatomist",
+      "teacher": true,
       "archetype": "monk",
       "name_key": "aspect.anatomist.name",
       "text_key": "aspect.anatomist.text",
