@@ -279,7 +279,7 @@ O livro tem cinco caminhos, e "ninguém sobe de nível" (p. 44). O jogo usa **qu
 | Caminho | Como avança | Recompensa |
 |---------|-------------|------------|
 | **Treino** | Sucessos nas rolagens com o Aspecto | o Aspecto sobe 1 Nível |
-| **Objetivo** | 6 marcos | **Realização**: o Tema muda, ou nasce outro; 1 PE |
+| **Objetivo** | trilha de −6 a +6 | **Realização**: o Tema muda, ou nasce outro; 1 PE |
 | **Promessa** | 5 marcos | Laço +2, 1 PE e uma recompensa à escolha |
 | **Quase Morte** | sobreviver à Rolagem de Morte | Cicatriz, algo que fortalece e 1 PE (§15) |
 
@@ -320,11 +320,13 @@ Cada Tema tem um Objetivo, escolhido de **modelos** que o jogo sabe acompanhar e
 | Possuir `montaria ou item raro` | juntar, negociar, comprar | gastar com outra coisa grande |
 | Pagar `dívida de honra` | cada reparação | repetir o erro |
 
-- São 6 marcos. O jogo marca sozinho, com aviso na tela, quando o evento acontece. **O último só vem com o fato**, nunca com Ponto de Estória.
+- **Uma trilha de −6 a +6** (Pedro, 22/12/2026): cada Avanço soma 1, cada Abandono tira 1. Em +6, a Realização é por Avanço; em −6, por Abandono. O jogo marca sozinho, com aviso na tela, quando o evento acontece. **O último marco só vem com o fato**, nunca com Ponto de Estória, e o PE marca só Avanço.
+- Os modelos estão em `data/goals/`: o tipo de alvo e os eventos que marcam cada lado. Hoje só **Dominar Aspecto** se escolhe: cada Nível ganho (Treino, PE no Treino ou Realização) é um Avanço, e tirar o Aspecto de todos os espaços de Treino é um Abandono. Os outros seis aparecem apagados, com o sistema que esperam (Renome, Laços, vilão, missões, economia), e serão marcados pelo efeito `mark_goal` ([docs/07](07-dados-e-conteudo.md#condições-e-efeitos-compartilhados)).
+- O alvo de Dominar Aspecto é qualquer Aspecto abaixo do Nível 6, tenha-o ou não. O nome é livre e começa com o do alvo.
 - **Completar, por Avanço ou por Abandono, é uma Realização.** Escolha:
-  - **Alterar o Tema**: um Aspecto novo no Nível 2, **ou** 1 Ponto de Aspecto nele. Pode trocar ou tirar o Defeito. Novo Objetivo.
-  - **Criar um Tema**, até cinco: 3 Aspectos no Nível 1 e de 2 a 9 pontos, conforme a grandeza, que vem nos dados do Objetivo. Na v1.0.0, de 2 a 5.
-- Dos dois jeitos, dá **1 PE**: desistir também muda alguém (p. 24). Por Avanço, mais 5 de XP.
+  - **Alterar o Tema**: um Aspecto novo no Nível 2, que o personagem ainda não tem, **ou** +1 Nível num Aspecto do Tema. Pode trocar o Defeito (o novo entra no Nível 2) ou tirá-lo. O Tema espera um Objetivo novo.
+  - **Criar um Tema**, até cinco: 3 Aspectos novos no Nível 1 e os pontos da grandeza do Objetivo (`points`, de 2 a 5 na v1.0.0), até o Nível 4, e um Defeito no Nível 2 (Pedro, 22/12/2026). Os dois Temas esperam um Objetivo.
+- Dos dois jeitos, dá **1 PE**: desistir também muda alguém (p. 24). Por Avanço, mais 5 de XP. Os números estão em `data/rules/evolution.json`.
 
 ### Pontos de Estória
 **No máximo 2 por personagem** (p. 45), e começa-se com **1** (Pedro, 22/12/2026). Com dois guardados, o próximo se perde: o jogo avisa antes.
@@ -332,7 +334,7 @@ Cada Tema tem um Objetivo, escolhido de **modelos** que o jogo sabe acompanhar e
 | Para evoluir, fora de combate | Cada PE |
 |-------------------------------|---------|
 | Treino | +4 Sucessos, fora da trava da Cena |
-| Objetivo ou Promessa | 1 marco, nunca o último |
+| Objetivo ou Promessa | 1 marco de Avanço, nunca o último |
 | Aspecto novo | Nível 1, na hora: os 4 Sucessos já passam dos 3 que ele pede |
 | Defeito que não seja voluntário | −2 Níveis, mínimo 1 |
 
