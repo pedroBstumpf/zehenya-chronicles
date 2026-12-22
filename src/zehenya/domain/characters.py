@@ -180,12 +180,14 @@ class CharacterRules(Definition):
     `starting_items`: os itens comuns que a criação oferece, `item_picks` deles e
     `kit_picks` Kits. `silver_per_die`: as Pratas são o segundo menor de 3d6 vezes isto.
     `companions`: quantos se criam junto com o protagonista, com Laço `bond_level`.
-    `portraits`: os retratos que o Cartão oferece.
+    `portraits`: os retratos que o Cartão oferece. `ability_levels`: os Níveis de Aspecto
+    que dão uma Habilidade (docs/06 §4).
     """
 
     themes: Annotated[int, Field(ge=1)]
     aspects_per_theme: Annotated[int, Field(ge=1)]
     creation_max_level: Annotated[int, Field(ge=1, le=6)]
+    ability_levels: tuple[Level, ...] = Field(min_length=1)
     theme_flaw_level: Level
     age_flaw_level: Level
     voluntary_max_level: Level
@@ -306,13 +308,21 @@ class Bond(_State):
     level: Annotated[int, Field(ge=-6, le=6)]
 
 
+class AbilityPick(_State):
+    """Uma Habilidade escolhida num Aspecto, no Nível 3 ou no 6 (docs/06 §4)."""
+
+    aspect: str
+    ability: str
+
+
 class Character(_State):
     """A ficha de um personagem do grupo, no `GameState`.
 
     `age_flaws`: os Defeitos que a Idade traz; `voluntary`: o Defeito escolhido em troca
     de pontos. `forms`: o Grimório. `conditions`: o que ficou das lutas. `bonds`: os Laços.
     `level` e `xp`: o Nível e o XP juntado nele; `story_points`: os PE; `bar_points`: os
-    pontos de barra que o Nível deu e ainda não foram postos (docs/06 §5).
+    pontos de barra que o Nível deu e ainda não foram postos (docs/06 §5). `abilities`: as
+    Habilidades de cada Aspecto (`domain/abilities.py`).
     """
 
     id: str
@@ -334,6 +344,7 @@ class Character(_State):
     xp: Annotated[int, Field(ge=0)] = 0
     story_points: Annotated[int, Field(ge=0)] = 0
     bar_points: Annotated[int, Field(ge=0)] = 0
+    abilities: tuple[AbilityPick, ...] = ()
 
     def aspects(self) -> tuple[Trait, ...]:
         return tuple(aspect for theme in self.themes for aspect in theme.aspects)

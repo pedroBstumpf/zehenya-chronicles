@@ -5,10 +5,13 @@ from functools import cache
 from pathlib import Path
 
 from zehenya.content.loader import ContentRepository, creation_book, load
-from zehenya.domain.characters import Trait, problems
+from zehenya.domain.abilities import problems as ability_problems
+from zehenya.domain.characters import AbilityPick, Trait, problems
 from zehenya.domain.creation import (
     CreationBook,
     Draft,
+    abilities_owed,
+    ability_options,
     build,
     finish,
     form_options,
@@ -26,6 +29,7 @@ from zehenya.domain.creation import (
     set_voluntary,
     suggested,
     supports_each_other,
+    toggle_ability,
     toggle_age_flaw,
     toggle_aspect,
     toggle_background,
@@ -86,6 +90,10 @@ def test_random_drafts_always_make_valid_sheets() -> None:
         assert missing(draft, book()) == [], seed
         character = build(draft, book())
         assert problems(character, book().rules, data.aspects, data.flaws, data.backgrounds) == []
+        assert (
+            ability_problems(character, data.aspects, data.abilities, book().rules.ability_levels)
+            == []
+        )
 
 
 def test_an_aspect_goes_in_one_theme_only_and_three_per_theme() -> None:
@@ -262,3 +270,53 @@ def test_a_draft_flaw_trait_keeps_its_level() -> None:
     draft = set_voluntary(blank(), "coward", 2, book())
 
     assert draft.voluntary == Trait(id="coward", level=2)
+
+
+# --- Habilidades -------------------------------------------------------------------------
+
+
+def three_swordsman() -> Draft:
+    draft = toggle_aspect(blank(), 0, "swordsman", book())
+    for _ in range(2):
+        draft = raise_level(draft, "swordsman", book())
+    return draft
+
+
+def test_an_aspect_at_level_three_chooses_an_ability() -> None:
+    draft = three_swordsman()
+
+    assert abilities_owed(draft, book()) == {"swordsman": 1}
+    assert "creation.missing.abilities" in keys(draft)
+    assert "counterattack" in {a.id for a in ability_options(draft, "swordsman", book())}
+
+    chosen = toggle_ability(draft, "swordsman", "counterattack", book())
+
+    assert chosen.abilities == (AbilityPick(aspect="swordsman", ability="counterattack"),)
+    assert abilities_owed(chosen, book()) == {}
+    assert toggle_ability(chosen, "swordsman", "quickness", book()) == chosen
+    assert toggle_ability(chosen, "swordsman", "counterattack", book()).abilities == ()
+
+
+def test_an_ability_that_does_not_fit_or_without_room_is_refused() -> None:
+    draft = three_swordsman()
+
+    assert toggle_ability(draft, "swordsman", "curer", book()) == draft
+    assert (
+        toggle_ability(
+            lower_level(draft, "swordsman", book()), "swordsman", "quickness", book()
+        ).abilities
+        == ()
+    )
+
+
+def test_lowering_the_aspect_or_removing_it_drops_its_ability() -> None:
+    draft = toggle_ability(three_swordsman(), "swordsman", "counterattack", book())
+
+    assert lower_level(draft, "swordsman", book()).abilities == ()
+    assert toggle_aspect(draft, 0, "swordsman", book()).abilities == ()
+
+
+def test_the_sheet_keeps_the_chosen_abilities() -> None:
+    draft = sorted_draft(3)
+
+    assert build(draft, book()).abilities == draft.abilities

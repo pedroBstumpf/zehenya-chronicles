@@ -109,6 +109,12 @@
           "uses": 5,
           "bar": 1
         }
+      ],
+      "abilities": [
+        {
+          "aspect": "swordsman",
+          "ability": "counterattack"
+        }
       ]
     },
     {
@@ -222,6 +228,16 @@
           "item": "hunter_kit",
           "uses": 5
         }
+      ],
+      "abilities": [
+        {
+          "aspect": "archer",
+          "ability": "precision"
+        },
+        {
+          "aspect": "spearman",
+          "ability": "quickness"
+        }
       ]
     },
     {
@@ -333,6 +349,12 @@
         "fire",
         "water",
         "lightning"
+      ],
+      "abilities": [
+        {
+          "aspect": "elementalism",
+          "ability": "enlarge"
+        }
       ]
     }
   ]

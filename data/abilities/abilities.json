@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "quickness",
+      "name_key": "ability.quickness.name",
+      "text_key": "ability.quickness.text",
+      "effect": "extra_action",
+      "values": [1, 2]
+    },
+    {
+      "id": "powerful",
+      "name_key": "ability.powerful.name",
+      "text_key": "ability.powerful.text",
+      "effect": "raise_level",
+      "values": [1, 3],
+      "bonus": [2, 2],
+      "cap": 6
+    },
+    {
+      "id": "surprise_action",
+      "name_key": "ability.surprise_action.name",
+      "text_key": "ability.surprise_action.text",
+      "effect": "out_of_turn",
+      "values": [1, 2]
+    },
+    {
+      "id": "mastery",
+      "name_key": "ability.mastery.name",
+      "text_key": "ability.mastery.text",
+      "effect": "cheaper_magic",
+      "values": [2, 6],
+      "magic": true
+    },
+    {
+      "id": "precision",
+      "name_key": "ability.precision.name",
+      "text_key": "ability.precision.text",
+      "effect": "pierce",
+      "values": [2, 2],
+      "bare": true,
+      "situations": ["strike", "shoot", "magic"]
+    },
+    {
+      "id": "defender",
+      "name_key": "ability.defender.name",
+      "text_key": "ability.defender.text",
+      "effect": "later_fatigue",
+      "values": [3, 99],
+      "situations": ["block", "dodge", "resist"]
+    },
+    {
+      "id": "safeguard",
+      "name_key": "ability.safeguard.name",
+      "text_key": "ability.safeguard.text",
+      "effect": "guard",
+      "values": [2, 4],
+      "situations": ["block", "resist"]
+    },
+    {
+      "id": "counterattack",
+      "name_key": "ability.counterattack.name",
+      "text_key": "ability.counterattack.text",
+      "effect": "counter",
+      "values": [1, 2],
+      "situations": ["block", "dodge"]
+    },
+    {
+      "id": "self_defense",
+      "name_key": "ability.self_defense.name",
+      "text_key": "ability.self_defense.text",
+      "effect": "raise_limit",
+      "limit": "body",
+      "values": [2, 4],
+      "situations": ["strike", "shoot", "block", "dodge", "resist", "walk"]
+    },
+    {
+      "id": "fortitude",
+      "name_key": "ability.fortitude.name",
+      "text_key": "ability.fortitude.text",
+      "effect": "raise_limit",
+      "limit": "mind",
+      "values": [2, 4],
+      "situations": ["resist", "talk", "negotiate", "perceive", "study"]
+    },
+    {
+      "id": "garrisoned",
+      "name_key": "ability.garrisoned.name",
+      "text_key": "ability.garrisoned.text",
+      "effect": "raise_limit",
+      "limit": "spirit",
+      "values": [2, 4],
+      "situations": ["magic", "resist"]
+    },
+    {
+      "id": "curer",
+      "name_key": "ability.curer.name",
+      "text_key": "ability.curer.text",
+      "effect": "healer",
+      "values": [2, 4],
+      "situations": ["treat"]
+    },
+    {
+      "id": "stealthy",
+      "name_key": "ability.stealthy.name",
+      "text_key": "ability.stealthy.text",
+      "effect": "hidden_bonus",
+      "values": [1, 2],
+      "situations": ["hide"],
+      "waiting_key": "ability.waits_stealth"
+    },
+    {
+      "id": "enlarge",
+      "name_key": "ability.enlarge.name",
+      "text_key": "ability.enlarge.text",
+      "effect": "bigger_area",
+      "values": [1, 2],
+      "failure": {"condition": "overloaded", "level": 3},
+      "magic": true
+    },
+    {
+      "id": "second_chance",
+      "name_key": "ability.second_chance.name",
+      "text_key": "ability.second_chance.text",
+      "effect": "reroll",
+      "values": [1, 2],
+      "bonus": [0, 4]
+    }
+  ]
+}

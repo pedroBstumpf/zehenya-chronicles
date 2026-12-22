@@ -13,6 +13,7 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
+from zehenya.domain.abilities import AbilityDef
 from zehenya.domain.aspects import Support
 from zehenya.domain.characters import AspectDef, BackgroundDef, Character, CharacterRules, FlawDef
 from zehenya.domain.combat import CombatBook
@@ -72,6 +73,7 @@ class ContentRepository:
     flaws: Mapping[str, FlawDef]
     backgrounds: Mapping[str, BackgroundDef]
     items: Mapping[str, ItemDef]
+    abilities: Mapping[str, AbilityDef]
     texts: Mapping[str, str]
     documents: Mapping[str, Any]
 
@@ -99,6 +101,7 @@ class ContentRepository:
             ("flaws", self.flaws.values()),
             ("backgrounds", self.backgrounds.values()),
             ("items", self.items.values()),
+            ("abilities", self.abilities.values()),
         ):
             for entry in entries:
                 yield kind, entry
@@ -125,6 +128,7 @@ def load(data: Path) -> ContentRepository:
         flaws=reader.definitions(FLAWS, FlawDef),
         backgrounds=reader.definitions("backgrounds/*.json", BackgroundDef),
         items=reader.definitions("items/items.json", ItemDef),
+        abilities=reader.definitions("abilities/*.json", AbilityDef),
         texts=reader.texts(),
         documents=reader.documents(),
     )
@@ -156,6 +160,7 @@ def combat_book(content: ContentRepository) -> CombatBook:
         flaws=content.flaws,
         backgrounds=content.backgrounds,
         items=content.items,
+        abilities=content.abilities,
         background_bonus=characters.background_bonus,
         species=characters.species,
     )
@@ -171,6 +176,8 @@ def evolution_book(content: ContentRepository) -> EvolutionBook:
         rules=EvolutionRules.model_validate(content.document("rules/evolution")),
         aspects=content.aspects,
         forms=content.forms,
+        abilities=content.abilities,
+        ability_levels=character_rules(content).ability_levels,
     )
 
 
@@ -184,6 +191,7 @@ def creation_book(content: ContentRepository) -> CreationBook:
         items=content.items,
         forms=content.forms,
         kinds=item_kinds(content.items, content.weapons),
+        abilities=content.abilities,
         story_points=evolution_book(content).rules.starting_story_points,
     )
 
@@ -351,6 +359,8 @@ def _missing_ids(content: ContentRepository) -> list[str]:
                 conditions += (entry.trap.condition,)
             if entry.weapon is not None and entry.weapon not in content.weapons:
                 problems.append(f"items '{entry.id}': a arma '{entry.weapon}' não existe")
+        elif isinstance(entry, AbilityDef):
+            conditions = (entry.failure.condition,) if entry.failure else ()
         elif isinstance(entry, ConditionDef):
             tags = (*entry.tags, *entry.treated_by)
             problems += _opposite_problems(entry, content)

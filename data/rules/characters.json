@@ -2,6 +2,7 @@
   "themes": 3,
   "aspects_per_theme": 3,
   "creation_max_level": 4,
+  "ability_levels": [3, 6],
   "theme_flaw_level": 2,
   "age_flaw_level": 2,
   "voluntary_max_level": 3,

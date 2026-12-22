@@ -32,6 +32,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
+from zehenya.domain.abilities import AbilityDef
 from zehenya.domain.aspects import PAIR_CAP, Aspect, Context, aspect_terms, pick_aspects
 from zehenya.domain.characters import (
     AspectDef,
@@ -129,6 +130,7 @@ class CombatBook:
     flaws: Mapping[str, FlawDef] = field(default_factory=dict)
     backgrounds: Mapping[str, BackgroundDef] = field(default_factory=dict)
     items: Mapping[str, ItemDef] = field(default_factory=dict)
+    abilities: Mapping[str, AbilityDef] = field(default_factory=dict)
     background_bonus: int = 2
     species: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
 

@@ -10,8 +10,10 @@ quando nada falta, e `finish` monta o grupo, com os Laços e as Pratas.
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
+from zehenya.domain.abilities import AbilityDef, AbilityError, add_pick, options, owed
 from zehenya.domain.aspects import Support
 from zehenya.domain.characters import (
+    AbilityPick,
     Age,
     AspectDef,
     BackgroundDef,
@@ -45,6 +47,7 @@ class CreationBook:
     forms: Mapping[str, FormDef]
     kinds: Mapping[str, Kind]
     story_points: int = 0
+    abilities: Mapping[str, AbilityDef] = field(default_factory=dict)
 
     def kits(self) -> tuple[str, ...]:
         return tuple(item.id for item in self.items.values() if item.kit)
@@ -63,7 +66,8 @@ class ThemeDraft:
 
 @dataclass(frozen=True)
 class Draft:
-    """Uma ficha em criação. `points`: os Níveis acima do 1 de cada Aspecto escolhido."""
+    """Uma ficha em criação. `points`: os Níveis acima do 1 de cada Aspecto escolhido.
+    `abilities`: as Habilidades dos Aspectos no Nível 3 ou acima (docs/06 §4)."""
 
     id: str
     portrait: str
@@ -77,6 +81,7 @@ class Draft:
     forms: tuple[str, ...] = ()
     items: tuple[str, ...] = ()
     kit: str | None = None
+    abilities: tuple[AbilityPick, ...] = ()
 
     def aspects(self) -> tuple[str, ...]:
         return tuple(aspect for theme in self.themes for aspect in theme.aspects)
@@ -106,7 +111,7 @@ def set_age(draft: Draft, age: Age, book: CreationBook) -> Draft:
         return draft
     changed = replace(draft, age=age, age_flaws=draft.age_flaws[: rules.flaws])
     if points_left(changed, book) < 0:
-        changed = _prune_forms(replace(changed, points={}), book)
+        changed = _prune(replace(changed, points={}), book)
     return changed
 
 
@@ -144,7 +149,7 @@ def toggle_aspect(draft: Draft, index: int, aspect: str, book: CreationBook) -> 
             index,
             replace(theme, aspects=tuple(a for a in theme.aspects if a != aspect)),
         )
-        return _prune_forms(changed, book)
+        return _prune(changed, book)
     full = len(theme.aspects) >= book.rules.aspects_per_theme
     if aspect not in book.aspects or aspect in draft.aspects() or full:
         return draft
@@ -176,7 +181,7 @@ def lower_level(draft: Draft, aspect: str, book: CreationBook) -> Draft:
     points = {k: v for k, v in draft.points.items() if k != aspect}
     if spent > 1:
         points[aspect] = spent - 1
-    return _prune_forms(replace(draft, points=points), book)
+    return _prune(replace(draft, points=points), book)
 
 
 def supports_each_other(a: AspectDef, b: AspectDef) -> bool:
@@ -242,7 +247,7 @@ def set_voluntary(draft: Draft, flaw: str | None, level: int, book: CreationBook
             return draft
         changed = replace(draft, voluntary=Trait(id=flaw, level=level))
     if points_left(changed, book) < 0:
-        changed = _prune_forms(replace(changed, points={}), book)
+        changed = _prune(replace(changed, points={}), book)
     return changed
 
 
@@ -287,6 +292,43 @@ def toggle_form(draft: Draft, form: str, book: CreationBook) -> Draft:
     if forms_left(draft, definition.school, book) == 0:
         return draft
     return replace(draft, forms=(*draft.forms, form))
+
+
+# --- Habilidades -----------------------------------------------------------------------
+
+
+def abilities_owed(draft: Draft, book: CreationBook) -> dict[str, int]:
+    """As Habilidades que faltam escolher, por Aspecto: uma em cada um no Nível 3 ou 4."""
+    levels = {aspect: draft.level(aspect) for aspect in draft.aspects()}
+    return owed(levels, draft.abilities, book.rules.ability_levels)
+
+
+def ability_options(draft: Draft, aspect: str, book: CreationBook) -> tuple[AbilityDef, ...]:
+    """As Habilidades que cabem no Aspecto (`abilities.options`)."""
+    return options(book.aspects[aspect], draft.abilities, book.abilities)
+
+
+def toggle_ability(draft: Draft, aspect: str, ability: str, book: CreationBook) -> Draft:
+    """Escolhe a Habilidade no Aspecto, ou tira, se já está. Recusa a que não cabe."""
+    wanted = AbilityPick(aspect=aspect, ability=ability)
+    picks = draft.abilities
+    if wanted in picks:
+        index = picks.index(wanted)
+        return replace(draft, abilities=picks[:index] + picks[index + 1 :])
+    if aspect not in draft.aspects():
+        return draft
+    try:
+        found = add_pick(
+            picks,
+            book.aspects[aspect],
+            draft.level(aspect),
+            ability,
+            book.abilities,
+            book.rules.ability_levels,
+        )
+    except AbilityError:
+        return draft
+    return replace(draft, abilities=found)
 
 
 # --- Mochila --------------------------------------------------------------------------
@@ -394,6 +436,9 @@ def missing(draft: Draft, book: CreationBook) -> list[Missing]:
     left = sum(forms_left(draft, school, book) for school in school_levels(draft, book))
     if left:
         found.append(("creation.missing.forms", {"left": left}))
+    left = sum(abilities_owed(draft, book).values())
+    if left:
+        found.append(("creation.missing.abilities", {"left": left}))
     left = rules.item_picks - len(draft.items)
     if left:
         found.append(("creation.missing.items", {"left": left}))
@@ -426,6 +471,7 @@ def build(draft: Draft, book: CreationBook) -> Character:
         items=backpack(draft, book),
         forms=draft.forms,
         story_points=book.story_points,
+        abilities=draft.abilities,
     )
 
 
@@ -476,6 +522,10 @@ def random_draft(
         while forms_left(draft, school, book):
             unknown = [f.id for f in form_options(draft, school, book) if f.id not in draft.forms]
             draft = toggle_form(draft, _choice(rng, unknown), book)
+    for aspect, left in abilities_owed(draft, book).items():
+        for _ in range(left):
+            offered = ability_options(draft, aspect, book)
+            draft = toggle_ability(draft, aspect, _choice(rng, offered).id, book)
     liked = suggested(draft, book)
     items = sorted(rules.starting_items)
     ordered = _shuffled(rng, [i for i in items if i in liked])
@@ -513,8 +563,9 @@ def _with_theme(draft: Draft, index: int, theme: ThemeDraft) -> Draft:
     return replace(draft, themes=themes)
 
 
-def _prune_forms(draft: Draft, book: CreationBook) -> Draft:
-    """Tira as Formas que a Escola, mais baixa ou fora da ficha, já não sustenta."""
+def _prune(draft: Draft, book: CreationBook) -> Draft:
+    """Tira as Formas que a Escola, mais baixa ou fora da ficha, já não sustenta, e as
+    Habilidades de Aspecto que saiu ou baixou do Nível que as dá."""
     levels = school_levels(draft, book)
     kept: list[str] = []
     for form_id in draft.forms:
@@ -523,7 +574,21 @@ def _prune_forms(draft: Draft, book: CreationBook) -> Draft:
         same = sum(1 for k in kept if book.forms[k].school == form.school)
         if form.grade <= level and same < level:
             kept.append(form_id)
-    return replace(draft, forms=tuple(kept))
+    picks: tuple[AbilityPick, ...] = ()
+    for chosen in draft.abilities:
+        if chosen.aspect in draft.aspects():
+            try:
+                picks = add_pick(
+                    picks,
+                    book.aspects[chosen.aspect],
+                    draft.level(chosen.aspect),
+                    chosen.ability,
+                    book.abilities,
+                    book.rules.ability_levels,
+                )
+            except AbilityError:
+                continue
+    return replace(draft, forms=tuple(kept), abilities=picks)
 
 
 def _choice[T](rng: Rng, options: Sequence[T]) -> T:

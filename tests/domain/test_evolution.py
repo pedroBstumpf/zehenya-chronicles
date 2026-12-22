@@ -15,7 +15,9 @@ from zehenya.domain.evolution import (
     after_scene,
     gain_xp,
     needed,
+    pending_abilities,
     pending_forms,
+    pick_ability,
     pick_form,
     progress,
     raise_limit,
@@ -318,3 +320,27 @@ def test_progress_of_each_slot_and_xp_to_the_next_level() -> None:
     assert progress(sage, 0, 0, book()) == (0, 3)
     assert xp_to_next(1, book().rules) == 10
     assert xp_to_next(3, book().rules) == 30
+
+
+# --- Habilidades -------------------------------------------------------------------------
+
+
+def test_reaching_level_three_brings_an_ability_to_choose() -> None:
+    hero = with_slot(warrior(), 0, Training(aspect="armored", successes=10))
+
+    trained, growth = train(hero, {"armored": 3}, book())
+
+    assert Growth("ability", "armored", 3) in growth
+    assert pending_abilities(trained, book()) == {"armored": 1}
+    chosen = pick_ability(trained, "armored", "defender", book())
+    assert pending_abilities(chosen, book()) == {}
+
+
+def test_an_ability_that_does_not_fit_is_refused() -> None:
+    hero = with_slot(warrior(), 0, Training(aspect="armored", successes=10))
+    trained, _ = train(hero, {"armored": 3}, book())
+
+    with pytest.raises(EvolutionError):
+        pick_ability(trained, "armored", "curer", book())
+    with pytest.raises(EvolutionError):
+        pick_ability(trained, "choleric", "quickness", book())
