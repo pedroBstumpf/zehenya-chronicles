@@ -14,6 +14,7 @@ aparecem: cada tarefa põe o seu.
 
 from typing import get_args
 
+from zehenya.domain.abilities import chosen, limits_of
 from zehenya.domain.characters import Character, equip, give, hold, put_in_bar
 from zehenya.domain.conditions import LimitBar as BarState
 from zehenya.domain.conditions import limit_bar
@@ -248,7 +249,12 @@ class PartyScene:
             zip(self._cards, character.themes, strict=False)
         ):
             traits = [
-                TraitView(text(content.aspects[a.id].name_key), a.level, "aspect")
+                TraitView(
+                    text(content.aspects[a.id].name_key),
+                    a.level,
+                    "aspect",
+                    self._abilities_note(character, a.id),
+                )
                 for a in theme_sheet.aspects
             ]
             flaw = theme_sheet.flaw
@@ -256,11 +262,22 @@ class PartyScene:
             card.draw(LEFT + index * 590, TOP + 330, ThemeView(theme_sheet.name, traits))
         self._extra.draw(LEFT, TOP + 640)
 
+    def _abilities_note(self, character: Character, aspect: str) -> str:
+        """As Habilidades do Aspecto, ao lado dele: a de Nv. 2 leva o número."""
+        content = self._context.content
+        mine = chosen(character.abilities, aspect)
+        return " · ".join(
+            self._text(content.abilities[a].name_key) + (" 2" if mine.count(a) > 1 else "")
+            for a in dict.fromkeys(mine)
+        )
+
     def _bars(self, character: Character) -> list[tuple[LimitName, BarState]]:
-        defs = self._context.content.conditions
+        content = self._context.content
+        defs = content.conditions
         conditions = tuple(c.condition() for c in character.conditions)
+        limits = limits_of(character, content.abilities)
         return [
-            (limit, limit_bar(limit, character.limits[limit], conditions, defs))
+            (limit, limit_bar(limit, limits[limit], conditions, defs))
             for limit in get_args(LimitName)
         ]
 

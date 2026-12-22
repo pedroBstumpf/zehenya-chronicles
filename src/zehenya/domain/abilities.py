@@ -259,6 +259,12 @@ def talents(
     return tuple(found)
 
 
+def limits_of(character: Character, abilities: Mapping[str, AbilityDef]) -> dict[LimitName, int]:
+    """Os Limites da ficha com as Habilidades de Limite: o que a ficha e a luta mostram."""
+    levels = {trait.id: trait.level for trait in character.aspects()}
+    return raised_limits(character.limits, talents(character.abilities, levels, abilities))
+
+
 def raised_limits(limits: Mapping[LimitName, int], found: Sequence[Talent]) -> dict[LimitName, int]:
     """Os Limites com Auto Defesa, Fortitude e Guarnecido: o Nível do Aspecto (Nv. 2: o
     dobro)."""

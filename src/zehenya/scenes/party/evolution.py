@@ -2,9 +2,10 @@
 Treino de cada Tema e as escolhas que faltam.
 
 Uma lista com uma linha por espaço de Treino, mais as escolhas pendentes: pontos de barra,
-Formas que os Níveis das Escolas deram e Defeitos que o PE baixa. Enter num espaço abre
-o que se pode treinar nele; P gasta 1 PE no espaço, com confirmação. As regras são as de
-`domain/evolution.py`; aqui só se mostra e se pede.
+Formas que os Níveis das Escolas deram, Habilidades dos Níveis 3 e 6 dos Aspectos e Defeitos
+que o PE baixa. Na lista das Habilidades, o texto da que tem o foco aparece ao lado. Enter
+num espaço abre o que se pode treinar nele; P gasta 1 PE no espaço, com confirmação. As
+regras são as de `domain/evolution.py`; aqui só se mostra e se pede.
 """
 
 import math
@@ -12,11 +13,16 @@ from collections.abc import Callable
 from typing import cast, get_args
 
 from zehenya.content.loader import evolution_book
+from zehenya.domain.abilities import chosen as chosen_abilities
+from zehenya.domain.abilities import options as ability_options
+from zehenya.domain.abilities import waiting
 from zehenya.domain.characters import Character
 from zehenya.domain.evolution import (
     FORM,
     EvolutionError,
+    pending_abilities,
     pending_forms,
+    pick_ability,
     pick_form,
     progress,
     raise_limit,
@@ -163,6 +169,9 @@ class EvolutionTab:
         for school, count in pending_forms(character, self._book).items():
             label = text("evolution.pick_form", school=text(content.aspects[school].name_key))
             items.append(MenuItem(f"form:{school}", label, note=str(count)))
+        for aspect, count in pending_abilities(character, self._book).items():
+            label = text("evolution.pick_ability", aspect=self._name(aspect))
+            items.append(MenuItem(f"ability:{aspect}", label, note=str(count)))
         no_points = None if character.story_points else text("evolution.no_points")
         for index, flaw in enumerate(reducible_flaws(character)):
             if flaw.level <= 1:
@@ -179,6 +188,8 @@ class EvolutionTab:
             self._apply(lambda c: raise_limit(c, cast(LimitName, rest), self._book))
         elif kind == "form":
             self._open_forms(key, rest)
+        elif kind == "ability":
+            self._open_abilities(key, rest)
         elif kind == "flaw":
             self._ask(key, self._text("evolution.confirm_flaw"))
 
@@ -212,6 +223,37 @@ class EvolutionTab:
         found.append(MenuItem(CANCEL, self._text("party.cancel")))
         self._open_picker(key, self._text("evolution.choose_form"), found)
 
+    def _open_abilities(self, key: str, aspect: str) -> None:
+        """As Habilidades que cabem no Aspecto; a que já está nele vira Nv. 2. As que esperam
+        um sistema aparecem apagadas, com o motivo."""
+        content, book = self._context.content, self._book
+        definition = content.aspects[aspect]
+        mine = chosen_abilities(self._me.abilities, aspect)
+        found = [
+            MenuItem(
+                a.id,
+                self._text(a.name_key),
+                note=self._text("evolution.rank_two") if a.id in mine else "",
+            )
+            for a in ability_options(definition, self._me.abilities, book.abilities)
+        ]
+        found += [
+            MenuItem(a.id, self._text(a.name_key), self._text(a.waiting_key or ""))
+            for a in waiting(definition, book.abilities)
+        ]
+        found.append(MenuItem(CANCEL, self._text("party.cancel")))
+        title = self._text("evolution.choose_ability", aspect=self._name(aspect))
+        self._open_picker(key, title, found)
+        self._describe()
+
+    def _describe(self) -> None:
+        """O texto da Habilidade com o foco, ao lado da lista."""
+        picker = self._picker
+        if picker is None or not self._picking.startswith("ability:") or not picker.items:
+            return
+        ability = self._book.abilities.get(picker.focused.key)
+        self._message.set(self._text(ability.text_key) if ability is not None else "")
+
     def _open_picker(self, key: str, title: str, items: list[MenuItem]) -> None:
         self._picking = key
         self._picker_title.set(title)
@@ -229,15 +271,22 @@ class EvolutionTab:
     def _handle_picker(self, action: Action, picker: MenuList) -> None:
         if action.name == "cancel":
             self._picker = None
+            self._message.set("")
             return
         chosen = picker.handle(action)
         if chosen is None:
+            self._describe()
             return
         self._picker = None
         if chosen == CANCEL:
+            self._message.set("")
             return
         if self._picking.startswith("form:"):
             self._apply(lambda c: pick_form(c, chosen, self._book))
+            return
+        if self._picking.startswith("ability:"):
+            owner = self._picking.removeprefix("ability:")
+            self._apply(lambda c: pick_ability(c, owner, chosen, self._book))
             return
         theme, slot = self._slot(self._picking)
         party = self._context.state.party
