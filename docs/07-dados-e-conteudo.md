@@ -19,7 +19,8 @@ data/
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
 ├── promises/    # Promessas, com 5 marcos e recompensas
 ├── conditions/  # Condições: Limite, tags, duração, crescimento, nomes por parte do corpo
-├── scars/       # Cicatrizes e Heranças, por Limite
+├── scars/       # Cicatrizes, um arquivo por Limite: Defeito com `limit` e as tags de golpe que prefere
+├── story/       # os Rótulos de mudar o mundo com PE: efeito na luta, ou o sistema que esperam
 ├── challenges/  # Desafios: Nível, prazo, jeitos aceitos e o que vem se falhar
 ├── factions/    # cidades, facções e espécies, com as reações por nível de Postura
 ├── aspects/     # um arquétipo por arquivo, schools.json (as Escolas de Magia) e flaws.json
@@ -104,6 +105,20 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
 ```
 Pesa o Nível dele na rolagem quando todas as linhas de `when` valem. Os tipos e o parâmetro que cada um pede estão em `domain/characters.py` (`CheckType`); o tipo `period` espera a hora do dia (F3-01) e, até lá, aparece apagado. `"voluntary": false`: não serve de Defeito voluntário.
 
+**Cicatriz** (`data/scars/body.json`)
+```json
+{ "id": "limping", "name_key": "scar.limping.name", "text_key": "scar.limping.text",
+  "limit": "body", "when": [{ "type": "moved" }], "tags": ["leg"] }
+```
+É um Defeito, com `when` como os outros, e entra na ficha em `marks`. `limit` diz de qual queda ela sai; `tags`, os golpes que a preferem (a tag do lugar do ferimento ou da arma). O id não pode repetir o de um Defeito. Os Níveis, a força e o PE estão em `data/rules/death.json` ([docs/06 §15](06-sistemas-de-jogo.md#15-morte-e-cicatrizes)).
+
+**Rótulo de Estória** (`data/story/labels.json`)
+```json
+{ "id": "fog", "name_key": "story.fog.name", "text_key": "story.fog.text",
+  "effect": "zone", "tags": ["fog"], "area": 4 }
+```
+`effect` é `condition`, `everyone`, `zone`, `trap` ou `exit` ([docs/06 §5](06-sistemas-de-jogo.md#pontos-de-estória)). `condition` vem com `condition`, `everyone` e `trap`; `tags`, com `zone`; `area` é o lado da área, em quadrados. Sem `effect`, o Rótulo tem `waits_key`, o texto do sistema que ele espera, e aparece apagado.
+
 **Background** (`data/backgrounds/backgrounds.json`)
 ```json
 { "id": "smith_child", "name_key": "background.smith_child.name", "text_key": "background.smith_child.text",
@@ -127,7 +142,7 @@ A Carta de Item ([docs/06 §7](06-sistemas-de-jogo.md#7-itens)). `icon` é a ima
 
 **Regras da ficha** (`data/rules/characters.json`): Temas, Aspectos por Tema, o Nível máximo na criação, os Níveis dos Defeitos, os pontos e Defeitos de cada Idade, os Backgrounds, os Limites e as tags de cada Espécie. Da criação: os itens comuns que ela oferece (`starting_items`), quantos se escolhem (`item_picks`, `kit_picks`), as Pratas por dado (`silver_per_die`), quantos companheiros se criam junto (`companions`), o Laço entre eles (`bond_level`) e os retratos do Cartão (`portraits`).
 
-**Ficha** (`data/config/test_party.json`, e no save): `themes` (três, com três Aspectos, um Defeito e os espaços de Treino cada: `training`, com `aspect` ou `form` e `successes`), `backgrounds`, `age`, `voluntary`, `items` (com `uses` e `equipped`), `forms`, `conditions`, `bonds` (os Laços: id do outro e Nível), `level`, `xp`, `story_points` e `bar_points`. `check_content.py` confere a ficha com as regras da criação.
+**Ficha** (`data/config/test_party.json`, e no save): `themes` (três, com três Aspectos, um Defeito e os espaços de Treino cada: `training`, com `aspect` ou `form` e `successes`), `backgrounds`, `age`, `voluntary`, `items` (com `uses` e `equipped`), `forms`, `conditions`, `bonds` (os Laços: id do outro e Nível), `level`, `xp`, `story_points`, `bar_points` e `marks` (as Cicatrizes e o Defeito herdado, com Nível). `check_content.py` confere a ficha com as regras da criação.
 
 **Forma de Magia** (`data/magic/elementalism.json`)
 ```json
@@ -347,7 +362,7 @@ Vale a primeira fala cujo `when` vale; a última não tem condição. Uma escolh
 
 ## Saves
 - Local: `%APPDATA%\ZehenyaChronicles\saves\`: `auto.json` e um arquivo por espaço (`slot_1.json`…). Quantos espaços e de quanto em quanto tempo salvar sozinho ficam em `data/rules/saves.json`.
-- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`, com os Laços, a evolução e as Habilidades de cada um) e as Pratas (`silver`). Formato 6; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`; o 2 chega sem Laços; o 3, sem as mãos; o 4, no Nível 1, sem Treinos nem PE; o 5, sem Habilidades.
+- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`, com os Laços, a evolução, as Habilidades e as marcas de cada um), as Pratas (`silver`) e a mortalidade (`mortality`). Formato 7; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`; o 2 chega sem Laços; o 3, sem as mãos; o 4, no Nível 1, sem Treinos nem PE; o 5, sem Habilidades; o 6, sem marcas e na mortalidade normal.
 - **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e troca num passo só. Um save ilegível não toma o lugar de um `.bak` bom.
 - **Leitura**: com limite de tamanho, e campo desconhecido é erro. Ilegível oferece o `.bak`; de versão mais nova aparece apagado, com o motivo (docs/02, "Erros").
 - **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência (`MIGRATIONS` em `content/saves.py`). Nunca se edita uma migração publicada.
@@ -368,7 +383,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
 7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
 8. Cada integrante de bando cita uma criatura e um andar que existem e está num ponto livre do mapa.
-9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem, também nos espaços de Treino. As Habilidades da ficha cabem no Aspecto e no Nível dele. As regras da evolução valem e dão Sucessos a todo grau. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
+9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem, também nos espaços de Treino. As Habilidades da ficha cabem no Aspecto e no Nível dele. As regras da evolução valem e dão Sucessos a todo grau. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem. Cicatrizes citam tags que existem e não repetem id de Defeito; Rótulos citam tags e Condições que existem; a Condição do Luto (`rules/death.json`) existe.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);

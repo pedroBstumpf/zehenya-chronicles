@@ -15,7 +15,7 @@
 | `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
 | `shop` | Comprar, vender, encomendar | F3-07 |
 | `camp` | Acampamento e Estadia: ações de cada personagem, rolagens e o que veio à noite | F3-03 |
-| `death_roll` | Rolagem de Morte, Cicatriz e Herança, sobre o mapa | F2-04 |
+| `death_roll` | Depois da luta, uma queda por vez: os dados da Rolagem de Morte, a escolha da Cicatriz (ou aposentar), a Herança e como o grupo acorda | F2-04c |
 | `options` | Som, tela, teclas, texto e velocidade | F5-02 |
 | `ending` | Final conforme o caminho e as escolhas | F3-08 |
 
@@ -42,7 +42,7 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `inspect` | Tab | Passar o cursor. Na criação, passa da lista aos espaços (Temas, Defeitos, frases do Histórico) |
 | `end_turn` | R | Botão na tela |
 | `undo_move` | Backspace | — |
-| `group_1` a `group_6` | F1 a F6. No combate, F1 a F3: Magia, Movimento e Interação | Clique na aba |
+| `group_1` a `group_6` | F1 a F6. No combate, F1 a F4: Magia, Movimento, Interação e Estória | Clique na aba |
 | `hand_left`, `hand_right` | Z e X: ações da mão no turno, Bloquear ou Aparar com ela na Reação; na Mochila, põe o item na mão | Clique na mão |
 | `quick_1` a `quick_6` | 1 a 6: usa o item do espaço; na Mochila, põe o item no espaço | Clique no espaço |
 | `react_dodge` | Shift: Esquivar, na Reação | Clique na linha |
@@ -57,6 +57,7 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `menu_random` | Ctrl+R | Sortear, na criação |
 | `menu_give` | G | "Dar para", na Mochila |
 | `menu_spend` | P | Gastar 1 PE no espaço de Treino, na Evolução |
+| `story` | P: no combate, refaz com PE a rolagem que falhou | Clique na linha |
 
 ## Tela de combate
 ```text
@@ -76,11 +77,11 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 ```
 **Regra de ouro**: antes de confirmar, o jogador vê a chance, o Poder e **cada tag que vai reagir**, com o motivo. É assim que ele aprende o sistema. A tela também mostra **distância, alcance, cobertura e andar**, sempre antes do clique. O movimento pode ser desfeito até a próxima ação.
 
-**Ações**: as mesmas para todos ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Embaixo, as duas mãos nas pontas e seis espaços de uso rápido no meio (`QuickBar`). Z e X abrem a lista da mão: os ataques do que ela segura (com escudo, primeiro Preparar defesa), depois Preparar defesa, Mirar, Empurrar, Furtar e Magia. De 1 a 6, o item do espaço: arma ou escudo vai para a mão na hora (Trocar a arma); o resto mostra Usar, Arremessar ou Armar. Magia, Movimento e Interação ficam nas abas, em F1 a F3. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam, contando as da Rapidez.
+**Ações**: as mesmas para todos ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Embaixo, as duas mãos nas pontas e seis espaços de uso rápido no meio (`QuickBar`). Z e X abrem a lista da mão: os ataques do que ela segura (com escudo, primeiro Preparar defesa), depois Preparar defesa, Mirar, Empurrar, Furtar e Magia. De 1 a 6, o item do espaço: arma ou escudo vai para a mão na hora (Trocar a arma); o resto mostra Usar, Arremessar ou Armar. Magia, Movimento, Interação e Estória ficam nas abas, em F1 a F4. Na Estória, os Rótulos para mudar o mundo com 1 PE; os que esperam outro sistema aparecem apagados, com o motivo. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam, contando as da Rapidez.
 
-**Habilidades de gatilho** ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)): à direita da barra, sempre à vista, a Ação Surpresa diz quem a faz e os usos (V). Na magia com área, a prévia mostra o Engrandecer e a área que fica (G). Quando uma rolagem do grupo dá Falha e há Segunda Chance, a faixa da Reação pergunta: Enter rola de novo o menor dado, Esc fica. O registro conta o Contra-Ataque, a Segunda Chance, a Ação Surpresa e a Salvaguarda.
+**Habilidades de gatilho** ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)): à direita da barra, sempre à vista, a Ação Surpresa diz quem a faz e os usos (V). Na magia com área, a prévia mostra o Engrandecer e a área que fica (G). Quando uma rolagem do grupo dá Falha e há Segunda Chance ou PE, a faixa da Reação pergunta: Enter faz a primeira opção (a Segunda Chance rola de novo o menor dado), P refaz tudo com PE e +5, Esc fica. O registro conta o Contra-Ataque, a Segunda Chance, a Ação Surpresa, a Salvaguarda, o PE e a Rolagem de Morte.
 
-O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa e sem salvamento automático até o fim da luta. No fim, o painel do resultado lista o que cada um treinou, aprendeu ou alcançou (`growth_lines`); Enter fecha, e a ficha guarda.
+O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa; salva sozinho ao começar, e não no meio. No fim, o painel do resultado lista o que cada um treinou, aprendeu ou alcançou (`growth_lines`); Enter fecha, e a ficha guarda. Se alguém caiu, ou o grupo perdeu, vem a cena `death_roll`.
 
 ### Reação
 Quando um personagem do jogador é alvo, a mesma barra de baixo vira a Reação, sem painel. O jogo espera o tempo que for preciso.

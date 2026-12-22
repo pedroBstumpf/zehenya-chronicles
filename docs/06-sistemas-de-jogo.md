@@ -337,10 +337,21 @@ Cada Tema tem um Objetivo, escolhido de **modelos** que o jogo sabe acompanhar e
 | Defeito que não seja voluntário | −2 Níveis, mínimo 1 |
 
 **Para mudar o mundo, 1 vez por Cena, inclusive em combate**: escolhe-se um Rótulo da lista que caiba ali, faz-se uma Rolagem de Poder com o que o personagem tem de seu, e o **Poder final vira o Nível** dele.
-- A lista: `Neblina`, `Chuva`, `Escuro`, `Vento Forte`, `Chão Escorregadio`, `Distraído`, `Rota de Fuga`, `Esconderijo`, `Testemunha Amiga`, `Objeto Inflamável`, `Corda à Mão`, `Armadilha Pronta` ("eu plantei uma aqui").
-- Se algo protege o alvo, vira um **Desafio** de 4 a 24, e o Poder desconta dele.
+- A lista está em `data/story/`. "Com o que tem de seu" é a soma dos dois maiores Níveis de Aspecto ou Escola.
+- Na luta, é a aba **Estória** (F4). Não gasta ação, só vale no turno de quem conta, e o PE se vai mesmo se a rolagem falhar. O Rótulo vira:
 
-**Acréscimo do jogo** (Pedro): 1 vez por Cena, gastar 1 PE para refazer uma rolagem com **+5 no Poder final**, se acertar.
+| Efeito | Na luta |
+|--------|---------|
+| `condition` | a Condição num alvo, a até `story.range` quadrados (`rules/combat.json`) |
+| `everyone` | a Condição em todos na luta |
+| `zone` | uma área com tags, que dura tantas rodadas quanto o Nível. A tag `fog` dá cobertura (`cover_tags`) e `slippery` é terreno difícil |
+| `trap` | uma armadilha do lado de quem contou |
+| `exit` | uma saída no lugar de quem contou |
+
+- Rótulo cujo sistema ainda não existe aparece apagado, com o motivo (`waits_key`).
+- Se algo protege o alvo, vira um **Desafio** de 4 a 24, e o Poder desconta dele. Na luta, isso ainda não existe: a Condição entra como as outras.
+
+**Acréscimo do jogo** (Pedro): 1 vez por Cena, gastar 1 PE para refazer uma rolagem com **+5 no Poder final**, se acertar. Aparece depois de uma Falha ou Falha Crítica, no mesmo painel da Segunda Chance (tecla P), e rola todos os dados de novo.
 
 ### Alinhamento
 > Na `v1.2.0`. Até lá, não aparece na ficha nem na criação.
@@ -692,28 +703,35 @@ Com 12 de Espírito, isso dá de 2 a 3 magias cheias por luta, ou várias pequen
 | 0 | 26% | **Por um fio**: fora da Cena. Cicatriz grave, ou aposentar | fora de ação até o fim da Cena |
 | +2 a +6 | 37% | **Quase Morte**: fora da Cena. Cicatriz comum | foge, e o mundo vivo se lembra dele |
 
-**Cicatriz** traz sempre três coisas: uma marca, algo que fortalece e 1 PE. O jogo sorteia de uma tabela por Limite e tipo de golpe, e o jogador escolhe entre duas.
+A rolagem aparece depois da luta, na cena `death_roll`, uma queda por vez. O chefe não rola: sai só pelas Fases (docs/09).
 
-| Limite | Marca comum | Fortalece |
-|--------|-------------|-----------|
-| Corpo | `Mancando 2`, `Dor Crônica 2` | `Resistência a Venenos`, Auto Defesa |
-| Mente | `Medo de Fogo 2`, `Pesadelos 2` | Fortitude, um Título |
-| Espírito | `Vazio de Mana 2`, `Voz que Sussurra 2` | Guarnecido, saber mágico |
+**Cicatriz** traz sempre três coisas (Pedro, 22/12/2026):
+- **a marca**: um Defeito de Nível 2 na ficha (`marks`), que pesa quando a situação dele acontece, como os outros Defeitos;
+- **a força**: +2 no Limite que chegou a 0;
+- **1 PE**, que se perde se já houver dois.
 
-A **grave** é uma marca de Nível 6, ou a perda de um Tema. O **Agouro**, que o livro também permite, fica para depois.
+O jogo sorteia duas Cicatrizes do Limite que chegou a 0 (`data/scars/`), preferindo as que combinam com as tags do golpe, e o jogador escolhe uma. A marca baixa com PE, como os outros Defeitos.
+
+**Por um fio**: o jogador escolhe uma Cicatriz **grave**, a mesma marca no Nível 6, ou **aposentar** o personagem, que sai do grupo. A perda de um Tema, que o livro também permite, e o **Agouro** ficam para depois.
+
+Os números estão em `data/rules/death.json`.
 
 **O que muda por não haver Narrador:**
-- **Companheiro morto** sai do jogo. Quem fica recebe `Luto`, do Nível do Laço. Um novo companheiro criado pode ser **herdeiro**: um Bônus e um Ônus do anterior (p. 50).
-- **Protagonista morto**: a história passa a um companheiro, com a mesma Herança. Se não houver ninguém, volta-se ao último save.
-- **Todos fora de ação, e algum vivo**: acordam no último assentamento, 4 períodos depois, com a Influência 2 pontos maior.
-- O jogo **salva sozinho no começo de cada luta**.
-- **Aposentar**: o personagem vira NPC do mundo, com rotina, e pode reaparecer.
+- **Personagem morto** sai do grupo. Quem tinha Laço positivo com ele recebe `Luto`, do Nível do Laço; se já havia Luto, fica o maior.
+- **Protagonista morto**: a história passa ao primeiro companheiro, com uma **Herança** (p. 50). O jogo sorteia dois pares de um Aspecto do morto no Nível 1 e um Defeito dele no Nível 2, e o jogador escolhe um. O Aspecto entra no Tema com menos Aspectos; o Defeito, nas marcas. Não entram Escolas nem o que o herdeiro já tem. O herdeiro de um companheiro morto espera os companheiros (F3-06).
+- **Ninguém vivo**: volta-se ao último save.
+- **Todos fora de ação, e algum vivo**: acordam na entrada do mapa. O último assentamento, os 4 períodos e a Influência 2 pontos maior esperam a Fase 3.
+- O jogo **salva sozinho no começo de cada luta**, menos no Implacável.
+- **Aposentar**: o personagem sai do grupo. Virar NPC do mundo, com rotina, espera os companheiros (F3-06).
+- O teste de mapa do editor não tem Rolagem de Morte.
 
 | Opção de mortalidade | Regra |
 |----------------------|-------|
 | **Normal** (padrão) | como acima |
 | **Branda** | Azar conta como "Por um fio": ninguém morre, mas as marcas ficam |
-| **Implacável** | sem save no meio da luta |
+| **Implacável** | sem save no começo da luta |
+
+A escolha fica no `GameState.mortality`; a tela para escolher vem com as opções (F5-02).
 
 Cada queda tem 37% de chance de ser a última. Uma luta difícil derruba cerca de 1 personagem; sem tática, isso dá uma morte a cada três lutas difíceis. **É o ponto que mais muda a sensação do jogo.**
 

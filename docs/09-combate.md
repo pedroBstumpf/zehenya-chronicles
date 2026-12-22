@@ -20,7 +20,7 @@ Uma Cena de combate acontece no mapa da exploração, numa **grade dinâmica** (
 - O andar pode ser dividido e desfeito até a próxima ação de outro tipo. Na grade, uma e duas ações têm cores diferentes.
 - **Fugir**: levar todos a uma saída do mapa. Sempre permitido, até de chefes (p. 62), que se recuperam em parte.
 - **A luta começa** quando o grupo vê alguém de um bando hostil, posto no mapa em `data/encounters/` ([docs/07](07-dados-e-conteudo.md#bandos)). Cada token se encaixa no espaço livre mais perto da grade. Os outros bandos do mesmo mapa ficam **de fora**: não agem, barram o caminho como inimigos e não contam para o fim da luta.
-- **Depois da luta**: o bando vencido não volta, e o objeto que explodiu também não. Quem ainda está à vista fica calmo até sair da vista *(proposta)*. Na derrota, o jogo volta ao título, até a Rolagem de Morte (F2-04).
+- **Depois da luta**: o bando vencido não volta, e o objeto que explodiu também não. Quem ainda está à vista fica calmo até sair da vista *(proposta)*. Quem caiu faz a Rolagem de Morte, e a derrota segue o docs/06 §15.
 
 ## Grade dinâmica
 Quadrados de 75 cm, que só aparecem no combate.
@@ -146,7 +146,7 @@ Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na fa
 **Tratar é Aplicar Poder** sobre a Condição: cada ponto tira 1 Nível (p. 41). O Aspecto precisa combinar: medicina não cura medo.
 
 - **Cada personagem trata a mesma Condição uma vez por Cena.** Por isso, quem tem menos Poder começa.
-- **Depois da luta**, as Condições do grupo voltam à ficha. Até a F3-01 (períodos do dia), as Passageiras somem ao fim da luta. Até a F2-04 (Rolagem de Morte), quem chegou a 0 levanta com 1 no Limite que alcançou.
+- **Depois da luta**, as Condições do grupo voltam à ficha. Até a F3-01 (períodos do dia), as Passageiras somem ao fim da luta. Quem chegou a 0 e sobreviveu à Rolagem de Morte levanta com 1 no Limite que alcançou.
 - Na luta, **Usar item** trata a pior Condição que o item trata: a poção tira um valor fixo sem rolar; o Kit rola *tratar* e gasta um uso ([docs/06 §4](06-sistemas-de-jogo.md#ações)).
 - Um Acampamento ou uma Estadia é uma Cena nova: pode-se tentar de novo.
 
