@@ -330,6 +330,28 @@ class EventAnimator:
             )
         ]
 
+    def _on_counter(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        target = self.names.get(event.detail, event.detail)
+        return [
+            self._lunge(event.fighter, event.detail),
+            _Step(0, lambda: self._log("counter", name=name, target=target, value=event.value)),
+        ]
+
+    def _on_reroll(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        values = {"name": name, "old": event.detail, "face": event.value}
+        return [_Step(self._time.pause_seconds, lambda: self._log("reroll", **values))]
+
+    def _on_surprise(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        return [_Step(self._time.pause_seconds, lambda: self._log("surprise", name=name))]
+
+    def _on_guard(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        target = self.names.get(event.detail, event.detail)
+        return [_Step(0, lambda: self._log("guard", name=name, target=target))]
+
     # --- Peças dos passos -----------------------------------------------------------
 
     def _slide(self, fighter_id: str, square: Square) -> _Step:

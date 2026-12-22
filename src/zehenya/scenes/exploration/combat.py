@@ -25,7 +25,12 @@ no chão; a do outro lado, não.
 **Reação**, sem painel: cada mão diz, em cima dela, o que se recebe bloqueando ou
 aparando, e uma linha curta mostra Esquivar, Resistir e a Magia. Z ou X bloqueia com a
 mão, Shift esquiva, R resiste (só com armadura); Espaço para o marcador do teste de
-tempo. F8 troca o modo do teste: normal, calmo, desligado.
+tempo. F8 troca o modo do teste: normal, calmo, desligado. Com a Salvaguarda de um aliado
+perto, G passa a Reação para ele, que recebe o que sobra.
+
+**Habilidades de gatilho** (docs/06 §4): a Segunda Chance pergunta depois de uma Falha
+(Enter rola de novo o menor dado, Esc fica); V pede a Ação Surpresa, que entra na próxima
+brecha entre turnos; G liga o Engrandecer na magia com área.
 
 **Vez dos outros**: a IA dá um passo por vez (`combat_ai.step`), e cada passo espera a
 animação do anterior. Ninguém pressiona a escolha do jogador: só o marcador corre.
@@ -43,9 +48,10 @@ from zehenya.domain.combat import (
     CombatError,
     Fighter,
     Order,
-    ReactionKind,
+    Pending,
     ReactionRow,
     Reply,
+    ReplyKind,
     Side,
     Winner,
 )
@@ -58,6 +64,7 @@ from zehenya.domain.magic import Reach
 from zehenya.domain.maps import Point
 from zehenya.domain.movement import SQUARE
 from zehenya.domain.rng import Rng
+from zehenya.domain.rolls import outcome_of
 from zehenya.engine.camera import Camera
 from zehenya.engine.canvas import Area, Canvas
 from zehenya.engine.effects import EffectPlayer
@@ -211,8 +218,15 @@ class CombatMode:
         self._strip_options = [Label(theme, "", role="reading") for _ in range(2)]
         self._strip_magic = Label(theme, "", role="reading", color="parchment_400")
         self._strip_footer = Label(theme, "", role="measure", color="parchment_400")
-        self._strip_rects: list[tuple[Area, ReactionKind | None]] = []
-        self._strip_kinds: list[ReactionKind | None] = []
+        self._strip_guard = Label(theme, "", role="reading", color="parchment_400")
+        self._strip_rects: list[tuple[Area, ReplyKind | None]] = []
+        self._strip_kinds: list[ReplyKind | None] = []
+        # A Ação Surpresa à direita da barra, no espaço que sobra até a margem.
+        right = bar_x + self._bar.area[2] + PADDING
+        self._surprise_area: Area = (right, bar_y, width - MARGIN - right, bar_height)
+        self._surprise_label = Label(
+            theme, "", role="reading", wrap_width=int(self._surprise_area[2] - PADDING)
+        )
         self._timing_bar = TimingBar(
             theme,
             (
@@ -259,10 +273,14 @@ class CombatMode:
         self._last_reaction: Reply | None = None
         self._reacting: Reply | None = None
         self._panel_shown = False
+        # Salvaguarda: o aliado que reage no lugar. Ação Surpresa: quem espera a brecha.
+        self._guard: str | None = None
+        self._surprise_wanted: str | None = None
         # A troca do par e a divisão valem para a ação em foco; outra ação, de novo.
         self._tuned_for: str | None = None
         self._pair_index = 0
         self._split = 0
+        self._enlarge = False
         self._tune_lines: dict[int, str] = {}
         self._tune_rects: list[tuple[Area, str]] = []
         self.finished: Winner | None = None
@@ -302,6 +320,9 @@ class CombatMode:
             if self._panel_shown:
                 self._show_reaction()
             return
+        if action.name == "surprise":
+            self._want_surprise()
+            return
         if battle.pending is not None:
             self._handle_reaction(action)
         elif self._players_turn():
@@ -322,6 +343,9 @@ class CombatMode:
                 self._show_reaction()
             return
         if battle.winner is not None:
+            return
+        if self._surprise_wanted is not None and battle.active is None:
+            self._surprise()
             return
         if self._ai_moment():
             self._last = combat_ai.step(battle, self._rng, self._last)
@@ -367,6 +391,7 @@ class CombatMode:
         self._ui = []
         self._draw_top()
         self._draw_party(canvas)
+        self._draw_surprise(canvas)
         self._draw_popups()
         battle = self.battle
         if battle.winner is not None and not self.animator.busy:
@@ -436,6 +461,43 @@ class CombatMode:
         if choices[0].aim == "none" or again:
             self._use(choices[0].key)
 
+    def _surpriser(self) -> str | None:
+        """Quem faz a Ação Surpresa: o escolhido, se pode, ou o primeiro do grupo que pode."""
+        battle = self.battle
+        ids = [
+            f.id
+            for f in self._party
+            if f.standing and f.joined and battle.uses_left(f.id, "out_of_turn")
+        ]
+        if self.chosen in ids:
+            return self.chosen
+        return ids[0] if ids else None
+
+    def _want_surprise(self) -> None:
+        """V pede a Ação Surpresa, que entra na próxima brecha entre turnos; V de novo
+        desiste."""
+        if self._surprise_wanted is not None:
+            self._surprise_wanted = None
+            return
+        who = self._surpriser()
+        if who is None:
+            self._say(self._text("combat.surprise.none"))
+            return
+        self._surprise_wanted = who
+
+    def _surprise(self) -> None:
+        who, self._surprise_wanted = self._surprise_wanted, None
+        if who is None:
+            return
+        try:
+            self.battle.surprise(who)
+        except CombatError:
+            self._say(self._text("combat.surprise.none"))
+            return
+        self.chosen = who
+        self._open("right")
+        self.animator.sync()
+
     def _handle_turn(self, action: Action) -> None:
         battle = self.battle
         if action.name in TAB_KEYS:
@@ -472,6 +534,9 @@ class CombatMode:
         choice = self._focused()
         if action.name in ("swap_aspects", "split"):
             self._tune(action.name)
+            return
+        if action.name == "ability" and choice is not None:
+            self._toggle_enlarge(choice)
             return
         if action.name == "confirm" and action.pos is not None:
             for (x, y, w, h), what in self._tune_rects:
@@ -563,7 +628,8 @@ class CombatMode:
         if not fighter.player:
             return
         walking = fighter.moving and fighter.move_left > 0
-        if fighter.standing and (fighter.actions > 0 or walking or self._extra_left(fighter)):
+        acts = battle.actions_left(fighter.id) > 0
+        if fighter.standing and (acts or walking or self._extra_left(fighter)):
             return
         battle.end_turn()
         self._pick_chosen()
@@ -695,8 +761,7 @@ class CombatMode:
     def _order(self, choice: Choice) -> Order | None:
         """A ordem com o alvo sob o cursor, o par e a divisão. None se a ação pede um alvo
         e não há."""
-        if choice.key != self._tuned_for:
-            self._tuned_for, self._pair_index, self._split = choice.key, 0, 0
+        self._retune(choice)
         order = self._aimed(choice)
         if order is None:
             return None
@@ -706,11 +771,43 @@ class CombatMode:
                 order = replace(order, aspects=pairs[self._pair_index % len(pairs)])
         return replace(order, split=SPLITS[self._split])
 
+    def _retune(self, choice: Choice) -> None:
+        """O par, a divisão e o Engrandecer valem para a ação em foco; outra, de novo."""
+        if choice.key != self._tuned_for:
+            self._tuned_for, self._pair_index, self._split = choice.key, 0, 0
+            self._enlarge = False
+
+    def _can_enlarge(self, choice: Choice) -> bool:
+        order = choice.order
+        if order.method is None or order.form is None:
+            return False
+        return self.battle.can_enlarge(self.chosen or "", order.form, order.method)
+
+    def _grown(self, choice: Choice) -> bool:
+        return self._enlarge and choice.key == self._tuned_for and self._can_enlarge(choice)
+
+    def _side_of(self, choice: Choice) -> int:
+        """O lado da área da ação; com o Engrandecer ligado, o da área crescida."""
+        order = choice.order
+        if not self._grown(choice) or order.form is None or order.method is None:
+            return choice.area
+        return self.battle.cast_area(self.chosen or "", order.form, order.method, True)
+
+    def _toggle_enlarge(self, choice: Choice) -> None:
+        """G liga e desliga o Engrandecer na magia com área (docs/06 §4)."""
+        if choice.order.method is None:
+            return
+        if not self._can_enlarge(choice):
+            self._say(self._text("combat.enlarge.cannot"))
+            return
+        self._retune(choice)
+        self._enlarge = not self._enlarge
+
     def _aimed(self, choice: Choice) -> Order | None:
         actor = self.battle.fighters[self.chosen or ""]
         order = choice.order
         if order.action == "cast":
-            order = replace(order, power=self._slider.value)
+            order = replace(order, power=self._slider.value, enlarge=self._grown(choice))
         point = self._hover
         match choice.aim:
             case "none":
@@ -718,7 +815,7 @@ class CombatMode:
             case "square" | "area":
                 if point is None:
                     return None
-                side = actor.side_len if choice.aim == "square" else choice.area
+                side = actor.side_len if choice.aim == "square" else self._side_of(choice)
                 return replace(order, target=corner_at(self._focus, point, side))
             case "fighter":
                 target = self._fighter_at(point) if point is not None else None
@@ -766,6 +863,8 @@ class CombatMode:
             self._pair_index += 1
         elif what == "split" and self._split_matters(order):
             self._split = (self._split + 1) % len(SPLITS)
+        elif what == "ability" and choice is not None:
+            self._toggle_enlarge(choice)
 
     def _fighter_at(self, point: Point) -> str | None:
         square = corner_at(self._focus, point, 1)
@@ -793,7 +892,7 @@ class CombatMode:
     def _slot_name(self, pos: tuple[int, int]) -> str:
         """O nome do item no espaço sob o cursor, de quem age ou reage."""
         battle = self.battle
-        owner = battle.pending.target if battle.pending is not None else self.chosen
+        owner = self._reactor if battle.pending is not None else self.chosen
         slot = self._bar.hit(pos) if owner is not None else None
         if slot is None or owner is None:
             return ""
@@ -819,8 +918,18 @@ class CombatMode:
         pending = battle.pending
         if pending is None:
             return
-        rows = battle.reaction_rows()
-        suggested = battle.suggest()
+        if pending.kind == "reroll":
+            self._show_reroll(pending)
+            return
+        guard = self._guard if self._guard in pending.guards else None
+        self._guard = guard
+        reactor = guard or pending.target
+        rows = battle.reaction_rows(guard)
+        if guard is None:
+            suggested = battle.suggest()
+        else:
+            best = max(rows, key=lambda r: r.unharmed)
+            suggested = Reply(best.kind, hand=best.hand, guard=guard)
         last = self._last_reaction
         fits = last is not None and any(
             r.kind == last.kind and (r.hand == last.hand or r.kind != "block") for r in rows
@@ -832,9 +941,9 @@ class CombatMode:
             if row is None:
                 captions[hand] = ("", text("combat.reaction.only_resist"))
                 continue
-            index = battle.holding(pending.target, hand)
+            index = battle.holding(reactor, hand)
             item = (
-                battle.book.items[battle.fighters[pending.target].bag[index].item]
+                battle.book.items[battle.fighters[reactor].bag[index].item]
                 if index is not None
                 else None
             )
@@ -845,29 +954,34 @@ class CombatMode:
             )
             captions[hand] = (f"{verb} · {self._row_detail(row)}", None)
         marked = wanted.hand if wanted.kind == "block" else None
-        self._bar.set(self._slots(battle.fighters[pending.target], captions, marked))
+        self._bar.set(self._slots(battle.fighters[reactor], captions, marked))
+        title = "combat.reaction.guard_title" if guard else "combat.reaction.title"
         self._strip_title.set(
-            text("combat.reaction.title").format(
+            text(title).format(
                 name=self._names.get(pending.target, pending.target),
                 attacker=self._names.get(pending.attacker, pending.attacker),
                 threat=pending.threat,
+                guard=self._names.get(reactor, reactor),
             )
         )
         physical = "block" in pending.options
-        lines: list[tuple[str, ReactionKind | None, bool]] = []
-        if physical:
-            dodge = next(r for r in rows if r.kind == "dodge")
+        lines: list[tuple[str, ReplyKind | None, bool]] = []
+        dodge = next((r for r in rows if r.kind == "dodge"), None)
+        if dodge is not None:
             line = text("combat.reaction.key_dodge").format(detail=self._row_detail(dodge))
             lines.append((line, "dodge", wanted.kind == "dodge"))
+        elif physical:
+            lines.append((text("combat.reaction.guard_no_dodge"), None, False))
         resist = next((r for r in rows if r.kind == "resist"), None)
         if resist is not None:
             line = text("combat.reaction.key_resist").format(detail=self._row_detail(resist))
             lines.append((line, "resist", wanted.kind == "resist"))
         else:
             lines.append((text("combat.reaction.no_armor"), None, False))
-        forms = battle.reaction_forms(pending.target)
+        forms = battle.reaction_forms(reactor)
         magic = "combat.reaction.magic_waits" if forms else "combat.reaction.no_magic"
         self._strip_magic.set(text(magic))
+        self._strip_guard.set(self._guard_line(pending))
         self._strip_kinds = []
         for label, (line, kind, chosen) in zip(self._strip_options, lines, strict=False):
             color = "parchment_400" if kind is None else "gold_300" if chosen else "text"
@@ -876,6 +990,65 @@ class CombatMode:
         mode = text(f"combat.timing.{TIMING_MODES[self._timing_mode]}")
         self._strip_footer.set(text("combat.timing.mode").format(mode=mode))
         self._panel_shown = True
+
+    @property
+    def _reactor(self) -> str:
+        """Quem escolhe agora fora da vez: o alvo, ou o aliado da Salvaguarda."""
+        pending = self.battle.pending
+        if pending is None:
+            return self.chosen or ""
+        return self._guard or pending.target
+
+    def _guard_line(self, pending: Pending) -> str:
+        """A linha da Salvaguarda: quem pode reagir no lugar, e quem está reagindo."""
+        if not pending.guards:
+            return ""
+        names = ", ".join(self._names.get(g, g) for g in pending.guards)
+        if self._guard is None:
+            return self._text("combat.reaction.guard_offer").format(names=names)
+        name = self._names.get(pending.target, pending.target)
+        return self._text("combat.reaction.guard_back").format(name=name)
+
+    def _show_reroll(self, pending: Pending) -> None:
+        """A Segunda Chance (docs/06 §4): a rolagem deu Falha; Enter rola de novo o menor
+        dado, Esc fica com ela."""
+        battle, text = self.battle, self._text
+        fighter = battle.fighters[pending.target]
+        bonus = next((t.bonus for t in fighter.talents if t.effect == "reroll"), 0)
+        outcome = text(f"outcome.{outcome_of(pending.total)}")
+        name = self._names.get(fighter.id, fighter.id)
+        title = text("combat.reroll.title").format(name=name, total=pending.total, outcome=outcome)
+        self._strip_title.set(title)
+        self._show_dice(pending.dice, title)
+        self._bar.set(self._slots(fighter, {}, None))
+        extra = text("combat.reroll.bonus").format(bonus=bonus) if bonus else ""
+        again = text("combat.reroll.again").format(low=min(pending.dice), bonus=extra)
+        lines: list[tuple[str, ReplyKind]] = [
+            (again, "reroll"),
+            (text("combat.reroll.keep"), "keep"),
+        ]
+        self._strip_kinds = []
+        for label, (line, kind) in zip(self._strip_options, lines, strict=True):
+            label.set(line, "gold_300" if kind == "reroll" else "text")
+            self._strip_kinds.append(kind)
+        uses = battle.uses_left(fighter.id, "reroll")
+        self._strip_magic.set(text("combat.reroll.uses").format(uses=uses))
+        self._strip_guard.set("")
+        self._strip_footer.set("")
+        self._panel_shown = True
+
+    def _handle_reroll(self, action: Action) -> None:
+        reply: Reply | None = None
+        if action.name == "confirm" and action.pos is None:
+            reply = Reply("reroll")
+        elif action.name == "cancel":
+            reply = Reply("keep")
+        elif action.name == "confirm" and action.pos is not None:
+            for (x, y, w, h), kind in self._strip_rects:
+                if kind and x <= action.pos[0] < x + w and y <= action.pos[1] < y + h:
+                    reply = Reply(kind)
+        if reply is not None:
+            self._respond(reply, None)
 
     def _row_detail(self, row: ReactionRow) -> str:
         text = self._text
@@ -896,28 +1069,39 @@ class CombatMode:
         pending = self.battle.pending
         if not self._panel_shown or pending is None:
             return
+        if pending.kind == "reroll":
+            self._handle_reroll(action)
+            return
+        if action.name == "ability" and pending.guards:
+            # G passa a Reação para o próximo aliado da Salvaguarda e, no fim, de volta.
+            order = (None, *pending.guards)
+            self._guard = order[(order.index(self._guard) + 1) % len(order)]
+            self._show_reaction()
+            return
+        guard = self._guard
         reply: Reply | None = None
         if action.name in HAND_KEYS:
-            reply = Reply("block", hand=HAND_KEYS[action.name])
+            reply = Reply("block", hand=HAND_KEYS[action.name], guard=guard)
         elif action.name == "react_dodge":
-            reply = Reply("dodge")
+            reply = Reply("dodge", guard=guard)
         elif action.name == "react_resist":
-            reply = Reply("resist")
+            reply = Reply("resist", guard=guard)
         elif action.name == "confirm" and action.pos is not None:
             slot = self._bar.hit(action.pos)
             if slot in HANDS:
-                reply = Reply("block", hand="left" if slot == "left" else "right")
+                reply = Reply("block", hand="left" if slot == "left" else "right", guard=guard)
             for (x, y, w, h), kind in self._strip_rects:
                 if kind and x <= action.pos[0] < x + w and y <= action.pos[1] < y + h:
-                    reply = Reply(kind)
+                    reply = Reply(kind, guard=guard)
         if reply is None:
             return
-        if reply.kind not in pending.options:
-            reason = (
-                "combat.reaction.no_armor"
-                if reply.kind == "resist"
-                else "combat.reaction.only_resist"
-            )
+        if reply.kind not in self.battle.reaction_options(guard):
+            if reply.kind == "dodge" and guard is not None:
+                reason = "combat.reaction.guard_no_dodge"
+            elif reply.kind == "resist":
+                reason = "combat.reaction.no_armor"
+            else:
+                reason = "combat.reaction.only_resist"
             self._say(self._text(reason))
             return
         self._last_reaction = reply
@@ -940,6 +1124,7 @@ class CombatMode:
             self._say(self._text("combat.timing.result").format(grade=grade, bonus=f"{bonus:+d}"))
         self._reacting = None
         self._panel_shown = False
+        self._guard = None
         battle.respond(replace(reply, timing=timing))
         self.animator.sync()
         self._close_turn()
@@ -988,7 +1173,7 @@ class CombatMode:
                     found.append((level, self._grid.fill(cells, color, colors["reach_alpha"])))
         order = self._order(choice)
         if order is not None and isinstance(order.target, tuple):
-            side = actor.side_len if choice.aim == "square" else choice.area
+            side = actor.side_len if choice.aim == "square" else self._side_of(choice)
             squares = footprint(order.target, side)
             color = theme.color(colors["area"])
             cells = [(s[1], s[2]) for s in squares]
@@ -1092,6 +1277,32 @@ class CombatMode:
             self._bars[fighter.id].draw(x + PADDING, y, name, values, color)
             y += each
 
+    def _draw_surprise(self, canvas: Canvas) -> None:
+        """A Ação Surpresa, sempre à vista ao lado da barra, se alguém tem a Habilidade:
+        quem a faz e os usos, ou que ela espera a brecha."""
+        battle, text = self.battle, self._text
+        owners = [f for f in self._party if any(t.effect == "out_of_turn" for t in f.talents)]
+        if not owners or battle.winner is not None:
+            return
+        wanted, who = self._surprise_wanted, self._surpriser()
+        if wanted is not None:
+            line = text("combat.surprise.queued").format(name=self._names.get(wanted, wanted))
+            color = "gold_300"
+        elif who is not None:
+            uses = battle.uses_left(who, "out_of_turn")
+            line = text("combat.surprise.ready").format(name=self._names.get(who, who), uses=uses)
+            color = "text"
+        else:
+            line, color = text("combat.surprise.spent"), "parchment_400"
+        label = self._surprise_label
+        label.set(line, color)
+        x, y, width, height = self._surprise_area
+        top = y + (height - label.size[1] - PADDING) / 2
+        area = (x, top, width, label.size[1] + PADDING)
+        self._panel.draw(canvas, area)
+        self._ui.append(area)
+        label.draw(x + PADDING / 2, top + PADDING / 2)
+
     def _sync_menu(self) -> None:
         """Monta o menu do que está aberto, se algo mudou: a mão, a aba, o espaço da barra,
         a Forma, as ações que restam ou os itens."""
@@ -1101,7 +1312,7 @@ class CombatMode:
             self._source,
             self._form,
             tuple(s.place for s in fighter.bag),
-            fighter.actions,
+            battle.actions_left(fighter.id),
             fighter.moving,
             len(battle.log),
         )
@@ -1184,9 +1395,12 @@ class CombatMode:
         self._bar.draw()
         options = self._strip_options[: len(self._strip_kinds)]
         title, footer, magic = self._strip_title, self._strip_footer, self._strip_magic
+        guard = self._strip_guard
         first = max(title.size[1], footer.size[1])
         second = max((label.size[1] for label in options), default=0)
         height = first + second + magic.size[1] + 2 * LINE_GAP
+        if guard.text:
+            height += guard.size[1] + LINE_GAP
         x, _, width, _ = self._bar.area
         top = self._menu_bottom - height - 2 * PADDING
         area = (x, top, width, height + 2 * PADDING)
@@ -1202,7 +1416,10 @@ class CombatMode:
             label.draw(left, y)
             self._strip_rects.append(((left, y, label.size[0], second), kind))
             left += label.size[0] + 2 * PADDING
-        magic.draw(x + PADDING, y + second + LINE_GAP)
+        y += second + LINE_GAP
+        magic.draw(x + PADDING, y)
+        if guard.text:
+            guard.draw(x + PADDING, y + magic.size[1] + LINE_GAP)
         if self._reacting is not None:
             bar_w, bar_h = self._timing_bar.area[2:]
             self._timing_bar.area = ((self._size[0] - bar_w) / 2, top - 3 * bar_h, bar_w, bar_h)
@@ -1210,7 +1427,7 @@ class CombatMode:
 
     def _draw_slider(self, fighter: Fighter, choice: Choice, area: Area) -> Area:
         """Põe o controle de Poder em cima do menu e devolve o painel crescido."""
-        cap = self.battle.cast_cap(fighter.id, choice.order.form or "")
+        cap = self.battle.cast_cap(fighter.id, choice.order.form or "", choice.order.method)
         if self._slider.maximum != cap:
             self._slider.set(self._slider.value, cap)
         x, top, width, height = area
@@ -1236,7 +1453,7 @@ class CombatMode:
         if self.battle.active != fighter.id:
             return None
         walking = fighter.moving and fighter.move_left > 0
-        if fighter.actions > 0 or (choice.order.action == "move" and walking):
+        if self.battle.actions_left(fighter.id) > 0 or (choice.order.action == "move" and walking):
             return None
         if choice.order.method and not fighter.extra_used:
             form = self.battle.book.forms[choice.order.form or ""]
@@ -1327,6 +1544,13 @@ class CombatMode:
             split = text(f"combat.split.{order.split}")
             found.append(PreviewLine(text("combat.preview.split").format(split=split)))
             self._tune_lines[len(found)] = "split"
+        choice = self._focused()
+        if choice is not None and self._can_enlarge(choice):
+            state = text("combat.enlarge.on" if order.enlarge else "combat.enlarge.off")
+            side = self._side_of(choice)
+            line = text("combat.preview.enlarge").format(state=state, side=side)
+            found.append(PreviewLine(line, "gold_300" if order.enlarge else "parchment_200"))
+            self._tune_lines[len(found)] = "ability"
         return found
 
     def _can_treat(self, order: Order) -> bool:

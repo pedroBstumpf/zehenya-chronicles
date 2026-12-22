@@ -84,7 +84,9 @@
       "quick_5": ["5"],
       "quick_6": ["6"],
       "react_dodge": ["left shift", "right shift"],
-      "react_resist": ["r"]
+      "react_resist": ["r"],
+      "ability": ["g"],
+      "surprise": ["v"]
     }
   }
 }
