@@ -20,6 +20,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
+from zehenya.domain import abilities
+from zehenya.domain.abilities import AbilityDef, AbilityError, owed_by, slots
 from zehenya.domain.characters import AspectDef, Character, Training, Trait
 from zehenya.domain.labels import Definition, LimitName
 from zehenya.domain.magic import FormDef, Grimoire, School, options, pending_picks
@@ -69,6 +71,8 @@ class EvolutionBook:
     rules: EvolutionRules
     aspects: Mapping[str, AspectDef]
     forms: Mapping[str, FormDef]
+    abilities: Mapping[str, AbilityDef]
+    ability_levels: tuple[int, ...]
 
 
 class EvolutionError(ValueError):
@@ -85,7 +89,7 @@ class Practice:
     outcome: Outcome
 
 
-GrowthKind = Literal["progress", "aspect", "learned", "form", "level", "lost_point"]
+GrowthKind = Literal["progress", "aspect", "learned", "form", "level", "lost_point", "ability"]
 
 
 @dataclass(frozen=True)
@@ -93,7 +97,8 @@ class Growth:
     """O que cresceu, para o resumo. `progress`: Sucessos do espaço (`value` de `needed`);
     `aspect`: subiu ao Nível `value`; `learned`: Aspecto novo; `form`: Forma aprendida, do
     Grau `value`; `level`: o personagem chegou ao Nível `value`; `lost_point`: o PE do Nível
-    se perdeu, porque já havia o máximo."""
+    se perdeu, porque já havia o máximo; `ability`: o Aspecto chegou a um Nível que dá uma
+    Habilidade, a escolher na aba Evolução."""
 
     kind: GrowthKind
     id: str = ""
@@ -283,6 +288,8 @@ def _settle(
         character = _with_slot(character, theme, slot, training.successes - cost)
         character = _raise(character, theme, aspect)
         growth.append(Growth("learned" if level == 0 else "aspect", aspect, level + 1))
+        if slots(level + 1, book.ability_levels) > slots(level, book.ability_levels):
+            growth.append(Growth("ability", aspect, level + 1))
         character, grown = gain_xp(character, level + 1, rules)
         growth += grown
 
@@ -358,6 +365,24 @@ def pick_form(character: Character, form_id: str, book: EvolutionBook) -> Charac
     if form not in options(Grimoire(frozenset(character.forms)), form.school, level, book.forms):
         raise EvolutionError(f"a Forma '{form_id}' não pode ser escolhida no Nível {level}")
     return character.model_copy(update={"forms": (*character.forms, form_id)})
+
+
+# --- Habilidades --------------------------------------------------------------------------
+
+
+def pending_abilities(character: Character, book: EvolutionBook) -> dict[str, int]:
+    """As Habilidades que os Níveis dos Aspectos deram e ainda faltam escolher (docs/06 §4)."""
+    return owed_by(character, book.ability_levels)
+
+
+def pick_ability(character: Character, aspect: str, ability: str, book: EvolutionBook) -> Character:
+    """Escolhe uma Habilidade no Aspecto; a mesma de novo vira Nv. 2."""
+    try:
+        return abilities.pick(
+            character, aspect, ability, book.aspects, book.abilities, book.ability_levels
+        )
+    except AbilityError as error:
+        raise EvolutionError(str(error)) from error
 
 
 # --- XP e Nível --------------------------------------------------------------------------

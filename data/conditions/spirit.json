@@ -12,6 +12,12 @@
       "name_key": "condition.cursed.name",
       "limit": "spirit",
       "duration": "treat"
+    },
+    {
+      "id": "overloaded",
+      "name_key": "condition.overloaded.name",
+      "limit": "spirit",
+      "duration": "fades"
     }
   ]
 }

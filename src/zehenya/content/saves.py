@@ -26,7 +26,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationErro
 from zehenya.domain.rng import RngState
 from zehenya.domain.state import GameState
 
-FORMAT_VERSION = 5
+FORMAT_VERSION = 6
 # Bem acima de um jogo inteiro (dezenas de mapas com memória da névoa, ~1 MB).
 MAX_BYTES = 16 * 1024 * 1024
 AUTO = "auto"
@@ -63,7 +63,19 @@ def _v4_to_v5(raw: dict[str, Any]) -> dict[str, Any]:
     return dict(raw)
 
 
-MIGRATIONS: dict[int, Migration] = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5}
+def _v5_to_v6(raw: dict[str, Any]) -> dict[str, Any]:
+    """O formato 6 guarda as Habilidades de cada ficha (F2-04b). As fichas antigas não têm
+    nenhuma: quem já tem Aspecto no Nível 3 escolhe na aba Evolução. O save passa como está."""
+    return dict(raw)
+
+
+MIGRATIONS: dict[int, Migration] = {
+    1: _v1_to_v2,
+    2: _v2_to_v3,
+    3: _v3_to_v4,
+    4: _v4_to_v5,
+    5: _v5_to_v6,
+}
 """`MIGRATIONS[n]` leva um save do formato n ao n + 1."""
 
 Problem = Literal["save_corrupted", "save_newer"]

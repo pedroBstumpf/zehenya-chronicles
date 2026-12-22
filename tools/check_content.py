@@ -32,6 +32,7 @@ from zehenya.content.loader import (
     starting_party,
     unused_texts,
 )
+from zehenya.domain.abilities import problems as ability_problems
 from zehenya.domain.characters import problems as sheet_problems
 from zehenya.domain.combat_rules import BossesRules, CombatRules
 from zehenya.domain.dialogue import problems as dialogue_problems
@@ -137,6 +138,12 @@ def check_party(content: ContentRepository) -> list[str]:
             f"{where}: {problem}"
             for problem in sheet_problems(
                 member, rules, content.aspects, content.flaws, content.backgrounds
+            )
+        ]
+        found += [
+            f"{where}: {problem}"
+            for problem in ability_problems(
+                member, content.aspects, content.abilities, rules.ability_levels
             )
         ]
         found += [

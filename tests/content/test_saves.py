@@ -226,9 +226,26 @@ def test_a_save_from_version_4_loads_its_party_at_level_one(repo: SaveRepository
 
     loaded = repo.read("slot_1")
 
-    assert loaded.format_version == FORMAT_VERSION == 5
+    assert loaded.format_version == FORMAT_VERSION
     state = loaded.state
     assert [(m.level, m.xp, m.story_points, m.bar_points) for m in state.party] == [
         (1, 0, 0, 0)
     ] * 3
     assert all(theme.training == () for m in state.party for theme in m.themes)
+
+
+def test_a_save_from_version_5_loads_its_party_without_abilities(repo: SaveRepository) -> None:
+    party, _ = starting_party(load(ROOT / "data"))
+    raw = json.loads(save_file().model_dump_json())
+    raw["format_version"] = 5
+    members = [json.loads(member.model_dump_json()) for member in party]
+    for member in members:
+        del member["abilities"]
+    raw["state"]["party"] = members
+    repo.folder.mkdir(parents=True, exist_ok=True)
+    repo.path("slot_1").write_text(json.dumps(raw), encoding="utf-8")
+
+    loaded = repo.read("slot_1")
+
+    assert loaded.format_version == FORMAT_VERSION == 6
+    assert all(m.abilities == () for m in loaded.state.party)
