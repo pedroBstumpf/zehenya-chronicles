@@ -85,16 +85,18 @@ class EvolutionTab:
     def refresh(self, character: Character) -> None:
         self._character = character
         rules, text = self._book.rules, self._text
-        self._header.set(
-            text(
-                "evolution.header",
-                level=character.level,
-                xp=character.xp,
-                next=xp_to_next(character.level, rules),
-                points=character.story_points,
-                max=rules.max_story_points,
-            )
+        header = text(
+            "evolution.header",
+            level=character.level,
+            xp=character.xp,
+            next=xp_to_next(character.level, rules),
+            points=character.story_points,
+            max=rules.max_story_points,
         )
+        if character.story_points >= rules.max_story_points:
+            # O aviso antes: com o máximo, o PE do próximo Nível se perde (docs/06 §5).
+            header = f"{header} · {text('evolution.full')}"
+        self._header.set(header)
         self._rows.set_items(self._items(character))
 
     def handle(self, action: Action) -> None:

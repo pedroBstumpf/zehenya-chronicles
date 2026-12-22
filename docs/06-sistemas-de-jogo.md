@@ -189,13 +189,14 @@ Os campos são os da ficha do livro (p. 69 a 72 do PDF), com a organização do 
 
 | Aba | Cartões |
 |-----|---------|
-| **Ficha** | Cartão (retrato, nome, Título, Espécie, Idade, Tamanho, Renome, Pratas, Nível e XP, Pontos de Estória) · **Limites** com as Condições de cada um · **uma coluna por Tema** (Aspectos, Defeito, Objetivo com marcos, 2 Treinos com SA e SN) |
+| **Ficha** | Cartão (retrato, nome, Título, Espécie, Idade, Tamanho, Renome, Pratas) · **Limites** com as Condições de cada um · **uma coluna por Tema** (Aspectos, Defeito, Objetivo com marcos) |
+| **Evolução** | Nível, XP e Pontos de Estória · os 2 Treinos de cada Tema, com SA e SN · o que falta escolher: pontos de barra, Formas dos Níveis das Escolas, Defeitos que o PE baixa |
 | **Mochila** | itens com o lugar de cada um (mão, barra rápida, em uso), Carta de Item ao lado, Kits com 5 usos |
 | **Laços** | Laços com Nível, Promessas com 5 marcos, Renome e Postura das facções |
 | **Arquétipos** | a lista completa, para escolher o que treinar |
 | **Anotações** | Diário, Histórico e Jornal |
 
-O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apagado no que falta aprender. Os campos de sistemas que ainda não existem (Nível e XP, Título, Renome, Objetivo, Treinos, Promessas, Diário e Jornal) só aparecem quando o sistema chega (Pedro, 21/12/2026).
+O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apagado no que falta aprender. Os campos de sistemas que ainda não existem (Título, Renome, Objetivo, Promessas, Diário e Jornal) só aparecem quando o sistema chega (Pedro, 21/12/2026).
 
 ## 4. Ações e Habilidades
 **Ações** e **Habilidades** são coisas diferentes: a ação é o que qualquer personagem pode fazer; a Habilidade é um talento do livro, e **a única coisa que muda as regras** (§3).
@@ -288,12 +289,15 @@ O livro tem cinco caminhos, e "ninguém sobe de nível" (p. 44). O jogo usa **qu
 |---------------|:---:|:---:|:---:|:---:|:---:|:---:|
 | Sucessos necessários (SN) | **3** | 6 | 12 | 18 | 24 | 30 |
 
-- Conta **toda** rolagem em que o Aspecto entrou, como primeiro ou segundo, inclusive Reações. Com dois Aspectos por rolagem, um golpe treina dois.
+- Conta **toda** rolagem em que o Aspecto entrou, como primeiro ou segundo, inclusive Reações. Com dois Aspectos por rolagem, um golpe treina dois. Na magia, treinam a Escola e o Aspecto mágico que somou. Numa área, o lançamento treina uma vez, com o melhor grau entre os alvos.
 - Para um Aspecto novo, contam as rolagens em que ele **apoiaria**.
-- **Precisa haver risco**: alvo hostil, Desafio aberto ou ação de Acampamento. Bater numa parede não treina. *Proposta de trava: até 6 Sucessos por Aspecto em cada Cena.*
-- Sucessos necessários = Nível **atual** × 6.
-- **Pré-requisito** (p. 25): um Aspecto novo de magia, veneno ou saber pede professor, grimório ou Laço com quem saiba. Os outros aprendem-se fazendo.
-- **Professor ou grimório**: uma Vantagem por Nível que ele tem acima do seu.
+- **Precisa haver risco**: alvo hostil, Desafio aberto ou ação de Acampamento. Bater numa parede não treina: golpe sem ninguém na área não conta. Na luta, toda rolagem com alvo tem risco.
+- **Trava: até 6 Sucessos por Aspecto em cada Cena** (Pedro, 22/12/2026). Na luta, a Cena é a luta. Esticar a luta não rende mais.
+- Sucessos necessários = Nível **atual** × 6. Ao completar, o que sobra fica no espaço, que continua com o mesmo Aspecto; trocar o que o espaço treina recomeça do zero.
+- O Aspecto novo entra no Tema do espaço, no Nível 1. O Treino para no Nível 6.
+- **Pré-requisito** (p. 25): um Aspecto novo de magia, veneno ou saber pede professor, grimório ou Laço com quem saiba. Os outros aprendem-se fazendo. Os de veneno e saber têm `teacher` nos dados. Até haver professores e grimórios (Fase 3), ensina quem é do grupo, tem o Aspecto e tem Laço positivo com o aprendiz.
+- **Professor ou grimório**: uma Vantagem por Nível que ele tem acima do seu. Chega com os professores.
+- Os números estão em `data/rules/evolution.json`. Os Sucessos são somados no fim da luta e aparecem no painel do resultado.
 
 ### Objetivo e Realização
 Cada Tema tem um Objetivo, escolhido de **modelos** que o jogo sabe acompanhar e que o jogador batiza:
@@ -315,13 +319,13 @@ Cada Tema tem um Objetivo, escolhido de **modelos** que o jogo sabe acompanhar e
 - Dos dois jeitos, dá **1 PE**: desistir também muda alguém (p. 24). Por Avanço, mais 5 de XP.
 
 ### Pontos de Estória
-**No máximo 2 por personagem** (p. 45). Com dois guardados, o próximo se perde: o jogo avisa antes.
+**No máximo 2 por personagem** (p. 45), e começa-se com **1** (Pedro, 22/12/2026). Com dois guardados, o próximo se perde: o jogo avisa antes.
 
 | Para evoluir, fora de combate | Cada PE |
 |-------------------------------|---------|
-| Treino | +4 Sucessos |
+| Treino | +4 Sucessos, fora da trava da Cena |
 | Objetivo ou Promessa | 1 marco, nunca o último |
-| Aspecto novo | Nível 1, na hora |
+| Aspecto novo | Nível 1, na hora: os 4 Sucessos já passam dos 3 que ele pede |
 | Defeito que não seja voluntário | −2 Níveis, mínimo 1 |
 
 **Para mudar o mundo, 1 vez por Cena, inclusive em combate**: escolhe-se um Rótulo da lista que caiba ali, faz-se uma Rolagem de Poder com o que o personagem tem de seu, e o **Poder final vira o Nível** dele.
@@ -351,7 +355,8 @@ Não é do livro. É a **medida** que o Pedro quis na ficha, e o jogo precisa de
 |----------|:---:|:---:|:---:|:---:|:---:|:---:|
 | XP somado | 10 | 30 | 60 | 100 | 150 | 210 |
 
-- **Cada Nível dá 1 Ponto de Estória e 2 pontos para as barras**: +2 em uma, ou +1 em duas (Pedro, 16/12/2026). É uma diferença do jogo: no livro, o Limite não cresce com a evolução (p. 30).
+- **Cada Nível dá 1 Ponto de Estória e 2 pontos para as barras**: +2 em uma, ou +1 em duas (Pedro, 16/12/2026). É uma diferença do jogo: no livro, o Limite não cresce com a evolução (p. 30). Os pontos ficam guardados até o jogador pô-los, na aba Evolução.
+- Aprender uma Forma por Treino dá o Grau dela em XP.
 - No Nível 7, são 12 pontos a mais, somando os três Limites. Quem usa magia tende ao Espírito; quem fica na frente, ao Corpo.
 - Uma partida termina perto do **Nível 6 ou 7**.
 - Vencer uma luta não dá XP, como no livro.

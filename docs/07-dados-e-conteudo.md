@@ -13,7 +13,7 @@ O estado guarda **ids**, nunca cópias de definições. Corrigir um inimigo em `
 ```text
 data/
 ├── config/      # palette.json, fonts.json, input.json, audio.json, assets.json; new_game.json, o mapa do novo jogo; names.json, os nomes do Sortear da criação; test_party.json, o grupo de teste do `--map`, do teste do editor e dos saves sem fichas
-├── rules/       # tiers.json, limits.json, training.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json, combat.json, characters.json
+├── rules/       # tiers.json, limits.json, evolution.json, luck.json, death.json, bosses.json, camp.json, time.json, floors.json, camera.json, movement.json, vision.json, interaction.json, saves.json, magic.json, combat.json, characters.json
 ├── tags/        # tags.json, combinations.json, habits.json
 ├── backgrounds/ # Backgrounds: onde somam +2, os itens e as Pratas com que se começa
 ├── goals/       # modelos de Objetivo: o que marca Avanço e Abandono
@@ -95,7 +95,7 @@ Os exemplos mostram a forma; o modelo em `domain/` é a fonte da verdade.
 { "id": "pyromancer", "archetype": "sorcerer", "name_key": "aspect.pyromancer.name", "text_key": "aspect.pyromancer.text",
   "magic": true, "supports": [{ "situation": "magic", "tags": ["fire"] }], "applies": [{ "condition": "burn" }], "adds": ["fire"] }
 ```
-`supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)); cada linha pode filtrar por `weapons`, `tags` (do golpe), `targets` (tags do alvo), `places` (do chão), `worn`, `hidden`, `method` ou `school`, e basta um valor de cada lista. `applies` são as Condições que ele acrescenta à divisão do Poder; `to` diz em quem (`target`, o padrão, `self` ou `allies`) e `only_if`, com que tag no golpe. `adds` são tags que o golpe ganha. Um Aspecto de Escola (`schools.json`) tem `school` e soma nas Formas dela, sem `supports`.
+`teacher` marca os de veneno e saber, que só se aprendem com quem ensine, como os mágicos ([docs/06 §5](06-sistemas-de-jogo.md#treino)). `supports` diz em que situações ele soma ([docs/06 §2](06-sistemas-de-jogo.md#os-dois-aspectos)); cada linha pode filtrar por `weapons`, `tags` (do golpe), `targets` (tags do alvo), `places` (do chão), `worn`, `hidden`, `method` ou `school`, e basta um valor de cada lista. `applies` são as Condições que ele acrescenta à divisão do Poder; `to` diz em quem (`target`, o padrão, `self` ou `allies`) e `only_if`, com que tag no golpe. `adds` são tags que o golpe ganha. Um Aspecto de Escola (`schools.json`) tem `school` e soma nas Formas dela, sem `supports`.
 
 **Defeito** (`data/aspects/flaws.json`)
 ```json
@@ -123,9 +123,11 @@ Pesa o Nível dele na rolagem quando todas as linhas de `when` valem. Os tipos e
 ```
 A Carta de Item ([docs/06 §7](06-sistemas-de-jogo.md#7-itens)). `icon` é a imagem da Carta e da mochila. `slot` (`weapon`, `armor`, `shield`, `amulet`) diz onde se equipa; a arma aponta o tipo em `weapon`. Os Rótulos (`labels`) têm Nível e modo: `boost` reforça o Poder final, `help` soma na rolagem nas `situations` dele, `allow` só permite. `treats` trata a pior Condição com uma destas tags: com `power`, sem rolar (poção); sem, rolando *tratar* (Kit, que gasta um dos `uses`). `tool_for`, só no Kit: as situações em que ele serve de ferramenta; a criação o sugere a quem tem Aspectos que somam nelas. `throw` é o que acontece ao arremessar; `returns`, se volta à mão. `trap` é a Condição e a área da armadilha.
 
+**Regras da evolução** (`data/rules/evolution.json`): os Sucessos de cada grau, os necessários (Aspecto novo e por Nível), o Nível máximo do Treino, os espaços por Tema, a trava da Cena, o que o PE dá, o máximo e o inicial de PE, o XP por Nível e os pontos de barra ([docs/06 §5](06-sistemas-de-jogo.md#5-evolução)).
+
 **Regras da ficha** (`data/rules/characters.json`): Temas, Aspectos por Tema, o Nível máximo na criação, os Níveis dos Defeitos, os pontos e Defeitos de cada Idade, os Backgrounds, os Limites e as tags de cada Espécie. Da criação: os itens comuns que ela oferece (`starting_items`), quantos se escolhem (`item_picks`, `kit_picks`), as Pratas por dado (`silver_per_die`), quantos companheiros se criam junto (`companions`), o Laço entre eles (`bond_level`) e os retratos do Cartão (`portraits`).
 
-**Ficha** (`data/config/test_party.json`, e no save): `themes` (três, com três Aspectos e um Defeito cada), `backgrounds`, `age`, `voluntary`, `items` (com `uses` e `equipped`), `forms`, `conditions` e `bonds` (os Laços: id do outro e Nível). `check_content.py` confere a ficha com as regras da criação.
+**Ficha** (`data/config/test_party.json`, e no save): `themes` (três, com três Aspectos, um Defeito e os espaços de Treino cada: `training`, com `aspect` ou `form` e `successes`), `backgrounds`, `age`, `voluntary`, `items` (com `uses` e `equipped`), `forms`, `conditions`, `bonds` (os Laços: id do outro e Nível), `level`, `xp`, `story_points` e `bar_points`. `check_content.py` confere a ficha com as regras da criação.
 
 **Forma de Magia** (`data/magic/elementalism.json`)
 ```json
@@ -345,7 +347,7 @@ Vale a primeira fala cujo `when` vale; a última não tem condição. Uma escolh
 
 ## Saves
 - Local: `%APPDATA%\ZehenyaChronicles\saves\`: `auto.json` e um arquivo por espaço (`slot_1.json`…). Quantos espaços e de quanto em quanto tempo salvar sozinho ficam em `data/rules/saves.json`.
-- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`, com os Laços de cada um) e as Pratas (`silver`). Formato 3; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`; o 2 chega sem Laços.
+- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`, com os Laços e a evolução de cada um) e as Pratas (`silver`). Formato 5; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`; o 2 chega sem Laços; o 3, sem as mãos; o 4, no Nível 1, sem Treinos nem PE.
 - **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e troca num passo só. Um save ilegível não toma o lugar de um `.bak` bom.
 - **Leitura**: com limite de tamanho, e campo desconhecido é erro. Ilegível oferece o `.bak`; de versão mais nova aparece apagado, com o motivo (docs/02, "Erros").
 - **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência (`MIGRATIONS` em `content/saves.py`). Nunca se edita uma migração publicada.
@@ -366,7 +368,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
 7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
 8. Cada integrante de bando cita uma criatura e um andar que existem e está num ponto livre do mapa.
-9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
+9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem, também nos espaços de Treino. As regras da evolução valem e dão Sucessos a todo grau. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);
