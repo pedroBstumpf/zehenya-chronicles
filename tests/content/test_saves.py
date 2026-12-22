@@ -267,6 +267,25 @@ def test_a_save_from_version_6_loads_without_marks_and_with_normal_mortality(
 
     loaded = repo.read("slot_1")
 
-    assert loaded.format_version == FORMAT_VERSION == 7
+    assert loaded.format_version == FORMAT_VERSION
     assert loaded.state.mortality == "normal"
     assert all(m.marks == () for m in loaded.state.party)
+
+
+def test_a_save_from_version_7_loads_its_themes_without_goals(repo: SaveRepository) -> None:
+    party, _ = starting_party(load(ROOT / "data"))
+    raw = json.loads(save_file().model_dump_json())
+    raw["format_version"] = 7
+    members = [json.loads(member.model_dump_json()) for member in party]
+    for member in members:
+        for theme in member["themes"]:
+            del theme["goal"]
+    raw["state"]["party"] = members
+    repo.folder.mkdir(parents=True, exist_ok=True)
+    repo.path("slot_1").write_text(json.dumps(raw), encoding="utf-8")
+
+    loaded = repo.read("slot_1")
+
+    assert loaded.format_version == FORMAT_VERSION == 8
+    assert all(theme.goal is None for m in loaded.state.party for theme in m.themes)
+    assert all(theme.flaw is not None for m in loaded.state.party for theme in m.themes)

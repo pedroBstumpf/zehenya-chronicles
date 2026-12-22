@@ -454,7 +454,8 @@ class ExplorationScene:
         if dialogue is None:
             return
         self.party.stop()
-        self.talk = Conversation(self._context.content.dialogues[dialogue])
+        content = self._context.content
+        self.talk = Conversation(content.dialogues[dialogue], evolution_book(content).goal_book)
         self._speaker = resident
         self._show_line()
 

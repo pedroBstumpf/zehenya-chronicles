@@ -12,8 +12,9 @@ um fim. Toda tag de Forma de Magia chega em ao menos 2 combinações. As regras 
 combate (`rules/combat.json` e `rules/bosses.json`) citam Condições e tags que existem,
 e cada chefe tem as Fases da sua categoria. As fichas de `config/test_party.json`
 seguem as regras da criação (`rules/characters.json`) e citam itens, Formas e Condições
-que existem, também nos espaços de Treino; as regras da evolução (`rules/evolution.json`)
-valem. Os outros itens dependem de dados que ainda não existem e entram com eles.
+que existem, também nos espaços de Treino e nos Objetivos; as regras da evolução
+(`rules/evolution.json`) valem, e todo modelo de Objetivo que não espera um sistema tem um
+alvo que o jogo lista. Os outros itens dependem de dados que ainda não existem e entram com eles.
 """
 
 import os
@@ -33,9 +34,12 @@ from zehenya.content.loader import (
     unused_texts,
 )
 from zehenya.domain.abilities import problems as ability_problems
+from zehenya.domain.characters import Character
 from zehenya.domain.characters import problems as sheet_problems
 from zehenya.domain.combat_rules import BossesRules, CombatRules
 from zehenya.domain.dialogue import problems as dialogue_problems
+from zehenya.domain.evolution import goal_targets
+from zehenya.domain.goals import LISTED
 from zehenya.domain.maps import MapDef, Place
 from zehenya.domain.movement import MovementRules
 from zehenya.domain.navigation import Navigator
@@ -170,18 +174,42 @@ def check_party(content: ContentRepository) -> list[str]:
             for s in slots
             if s.form is not None and s.form not in content.forms
         ]
+        found += _goal_problems(member, content, where)
+    return found
+
+
+def _goal_problems(member: Character, content: ContentRepository, where: str) -> list[str]:
+    """O Objetivo de cada Tema cita um modelo que existe e um alvo que ele aceita."""
+    try:
+        book = evolution_book(content)
+    except ValidationError:
+        return []  # `check_evolution` conta o erro das regras.
+    found = []
+    for theme in member.themes:
+        goal = theme.goal
+        if goal is None:
+            continue
+        if goal.model not in content.goals:
+            found.append(f"{where}: o Objetivo cita o modelo '{goal.model}', que não existe")
+        elif goal.target not in goal_targets(member, goal.model, book):
+            found.append(f"{where}: '{goal.target}' não é alvo do modelo '{goal.model}'")
     return found
 
 
 def check_evolution(content: ContentRepository) -> list[str]:
-    """As regras da evolução valem (docs/06 §5)."""
+    """As regras da evolução valem (docs/06 §5), e os modelos de Objetivo que não esperam
+    um sistema têm um alvo que o jogo sabe listar."""
     try:
         evolution_book(content)
     except ValidationError as error:
         return [
             f"rules/evolution: {problem['loc']}: {problem['msg']}" for problem in error.errors()
         ]
-    return []
+    return [
+        f"goals '{model.id}': o alvo '{model.target}' ainda não tem lista; ponha waits_key"
+        for model in content.goals.values()
+        if model.waits_key is None and model.target not in LISTED
+    ]
 
 
 def check_forms(content: ContentRepository) -> list[str]:

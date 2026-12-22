@@ -16,5 +16,10 @@
   "starting_story_points": 1,
   "flaw_reduction": 2,
   "xp_per_level": 10,
-  "bar_points": 2
+  "bar_points": 2,
+  "goal_marks": 6,
+  "realization_story_points": 1,
+  "realization_xp": 5,
+  "realization_aspect_level": 2,
+  "max_themes": 5
 }
