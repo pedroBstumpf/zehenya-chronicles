@@ -1,5 +1,5 @@
 """Os passos da criação (docs/06 §12), um por aba: Cartão, Histórico, Temas, Defeitos,
-Magia e Mochila. O Resumo fica na cena.
+Habilidades, Magia e Mochila. O Resumo fica na cena.
 
 Cada passo lê o rascunho da cena (`Shell.draft`), monta o que mostra com `refresh` e
 devolve as escolhas à cena por `Shell.change`, que chama as regras de `domain/creation`.
@@ -10,10 +10,13 @@ from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import Protocol
 
-from zehenya.domain.characters import Age, AspectDef
+from zehenya.domain.abilities import waiting
+from zehenya.domain.characters import AbilityPick, Age, AspectDef
 from zehenya.domain.creation import (
     CreationBook,
     Draft,
+    abilities_owed,
+    ability_options,
     form_options,
     forms_left,
     lower_level,
@@ -28,6 +31,7 @@ from zehenya.domain.creation import (
     set_note,
     set_voluntary,
     suggested,
+    toggle_ability,
     toggle_age_flaw,
     toggle_aspect,
     toggle_background,
@@ -634,6 +638,79 @@ class FlawsStep:
         self.refresh()
 
 
+class AbilitiesStep:
+    """Uma Habilidade para cada Aspecto no Nível 3 ou 4 (docs/06 §4). A lista tem as que
+    cabem em cada um; as que esperam um sistema aparecem apagadas, com o motivo."""
+
+    def __init__(self, shell: Shell) -> None:
+        self._shell = shell
+        theme = shell.context.theme
+        self._list = MenuList(
+            theme, [], x=LEFT, y=TOP + 60, width=760, line_height=44, role="reading", reason=False
+        )
+        self._header = Label(theme, "", role="heading", color="gold_300", wrap_width=860)
+        self._empty = Label(
+            theme,
+            shell.text("creation.no_ability"),
+            role="reading",
+            color="parchment_400",
+            wrap_width=1200,
+        )
+        self._about = Label(theme, "", role="reading", color="parchment_200", wrap_width=760)
+        self._help = Label(
+            theme,
+            shell.text("creation.abilities_help"),
+            role="reading",
+            color="parchment_400",
+            wrap_width=760,
+        )
+
+    def _aspects(self) -> list[str]:
+        """Os Aspectos que dão Habilidade, já escolhida ou não."""
+        draft, book = self._shell.draft, self._shell.book
+        first = book.rules.ability_levels[0]
+        return [a for a in draft.aspects() if draft.level(a) >= first]
+
+    def refresh(self) -> None:
+        shell = self._shell
+        draft, book, text = shell.draft, shell.book, shell.text
+        owed = abilities_owed(draft, book)
+        items: list[MenuItem] = []
+        for aspect in self._aspects():
+            name = text(book.aspects[aspect].name_key)
+            left = owed.get(aspect, 0)
+            for ability in ability_options(draft, aspect, book):
+                known = AbilityPick(aspect=aspect, ability=ability.id) in draft.abilities
+                reason = None if known or left else text("creation.abilities_full")
+                label = f"{name}: {text(ability.name_key)}"
+                items.append(MenuItem(f"{aspect}:{ability.id}", label, reason, chosen=known))
+            for ability in waiting(book.aspects[aspect], book.abilities):
+                label = f"{name}: {text(ability.name_key)}"
+                reason = text(ability.waiting_key or "")
+                items.append(MenuItem(f"{aspect}:{ability.id}", label, reason))
+        self._header.set(text("creation.abilities_left", left=sum(owed.values())))
+        self._list.set_items(items)
+
+    def handle(self, action: Action) -> None:
+        chosen = self._list.handle(action)
+        if chosen is not None:
+            aspect, _, ability = chosen.partition(":")
+            self._shell.change(toggle_ability(self._shell.draft, aspect, ability, self._shell.book))
+
+    def draw(self) -> None:
+        shell = self._shell
+        if not self._aspects():
+            self._empty.draw(LEFT, TOP)
+            return
+        self._header.draw(LEFT, TOP)
+        self._list.draw()
+        if self._list.items:
+            ability = shell.book.abilities[self._list.focused.key.partition(":")[2]]
+            self._about.set(shell.text(ability.text_key))
+            self._about.draw(980, TOP + 60)
+        self._help.draw(980, BOTTOM - self._help.size[1])
+
+
 class MagicStep:
     """O Grimório: uma Forma pronta por Nível de cada Escola escolhida."""
 
@@ -793,6 +870,7 @@ def steps(shell: Shell) -> Sequence[tuple[str, Step]]:
         ("history", HistoryStep(shell)),
         ("themes", ThemesStep(shell)),
         ("flaws", FlawsStep(shell)),
+        ("abilities", AbilitiesStep(shell)),
         ("magic", MagicStep(shell)),
         ("backpack", BackpackStep(shell)),
     )

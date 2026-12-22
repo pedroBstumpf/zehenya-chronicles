@@ -46,11 +46,11 @@ def creation(game: app.Game) -> CharacterCreationScene:
 def test_new_game_opens_the_creation_and_every_step_draws(game: app.Game) -> None:
     scene = creation(game)
 
-    for _ in range(7):
+    for _ in range(8):
         draw(game)
         act(game, "menu_next")
     act(game, "menu_random")
-    for _ in range(7):
+    for _ in range(8):
         draw(game)
         act(game, "menu_next")
 

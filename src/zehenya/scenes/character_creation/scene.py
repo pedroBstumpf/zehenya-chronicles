@@ -1,7 +1,7 @@
 """Criação de personagem (docs/06 §12; docs/04): o Novo jogo abre aqui.
 
-Passos em abas, que PgUp e PgDn trocam: Cartão, Histórico, Temas, Defeitos, Magia,
-Mochila e Resumo. Ctrl+R sorteia uma ficha inteira. No Resumo aparece o que falta
+Passos em abas, que PgUp e PgDn trocam: Cartão, Histórico, Temas, Defeitos, Habilidades,
+Magia, Mochila e Resumo. Ctrl+R sorteia uma ficha inteira. No Resumo aparece o que falta
 (`domain/creation.missing`); com nada faltando, Começar abre o jogo com o grupo criado.
 Dá para criar um companheiro depois do protagonista (`rules.companions`); os dois
 começam com Laço entre si. Esc pergunta se abandona e volta ao título.
