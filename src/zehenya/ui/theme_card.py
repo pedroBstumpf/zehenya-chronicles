@@ -1,8 +1,8 @@
 """ThemeCard: um Tema (docs/04; docs/06 §3): o nome, os Aspectos e o Defeito, cada um com
-o Nível num `LevelDiamond`.
+o Nível num `LevelDiamond`, e o Objetivo embaixo, numa linha só.
 
-Recebe o texto pronto (`ThemeView`). Objetivo e Treinos entram com a F2-04. `row_at` diz
-que linha está sob o ponto (-1: o nome), para a criação mexer nela.
+Recebe o texto pronto (`ThemeView`). `row_at` diz que linha está sob o ponto (-1: o nome),
+para a criação mexer nela.
 """
 
 from collections.abc import Sequence
@@ -32,8 +32,11 @@ class TraitView:
 
 @dataclass(frozen=True)
 class ThemeView:
+    """`goal`: a linha do Objetivo; vazia, não aparece."""
+
     name: str
     traits: Sequence[TraitView]
+    goal: str = ""
 
 
 class ThemeCard:
@@ -43,10 +46,11 @@ class ThemeCard:
         self._theme = theme
         self._panel = panel
         self._diamond = diamond
-        self._width = width
+        self.width = width
         self._line = line
         self._name = Label(theme, "", role="heading", color="gold_300")
         self._rows: list[tuple[Label, Label]] = []
+        self._goal = Label(theme, "", role="reading", color="parchment_400")
         self._rects: list[Area] = []
         self.rect: Area = (0, 0, 0, 0)
 
@@ -71,7 +75,8 @@ class ThemeCard:
         o Tema que recebe o próximo Aspecto, com a moldura em ouro. `show_name` falso: quem
         usa desenha um campo de texto em `name_rect`."""
         theme = self._theme
-        self.rect = (x, y, self._width, self.height(len(view.traits)))
+        rows = len(view.traits) + (1 if view.goal else 0)
+        self.rect = (x, y, self.width, self.height(rows))
         self._panel.draw(theme.canvas, self.rect)
         if active:
             theme.canvas.lines(_corners(self.rect), theme.color("gold_400"), width=3, closed=True)
@@ -86,7 +91,7 @@ class ThemeCard:
         top = y + PADDING + self._line + GAP
         side = self._diamond.size
         for index, (trait, (name, note)) in enumerate(zip(view.traits, self._rows, strict=False)):
-            row = (x + PADDING, top, self._width - 2 * PADDING, self._line)
+            row = (x + PADDING, top, self.width - 2 * PADDING, self._line)
             self._rects.append(row)
             if index == focus:
                 theme.canvas.fill_rect(row, theme.color("leather_700"))
@@ -99,6 +104,9 @@ class ThemeCard:
             note.set(trait.note)
             note.draw(row[0] + row[2] - note.size[0], top + (self._line - note.size[1]) / 2)
             top += self._line
+        if view.goal:
+            self._goal.set(view.goal)
+            self._goal.draw(x + PADDING, top + (self._line - self._goal.size[1]) / 2)
         return self.rect[3]
 
     def row_at(self, point: tuple[int, int]) -> int | None:

@@ -8,8 +8,8 @@ e X, numa mão; 1 a 6, num espaço da barra rápida, que aparece embaixo como na
 o item a outro do grupo. C, Esc ou o botão direito fecham; I abre e fecha a
 Mochila. O que a ficha muda vai direto para o `GameState`.
 
-Os campos de sistemas que ainda não existem (Objetivo, Renome, Promessas, Diário) não
-aparecem: cada tarefa põe o seu.
+Os campos de sistemas que ainda não existem (Renome, Promessas, Diário) não aparecem: cada
+tarefa põe o seu.
 """
 
 from typing import get_args
@@ -40,6 +40,7 @@ from zehenya.ui.tooltip import Tooltip
 TABS = ("sheet", "evolution", "backpack", "bonds", "archetypes", "notes")
 LEFT, RIGHT, TOP, BOTTOM = 80, 1840, 260, 960
 PORTRAIT = 96
+CARD_GAP = 30
 GIVE_CANCEL = "cancel"
 HAND_KEYS: dict[str, Hand] = {"hand_left": "left", "hand_right": "right"}
 QUICK_KEYS = tuple(f"quick_{n}" for n in range(1, BAR_SLOTS + 1))
@@ -68,9 +69,9 @@ class PartyScene:
         self._limits_title = Label(theme, self._text("party.limits"), role="ui", color="gold_300")
         self._limits = LimitBar(theme, 560)
         self._conditions = Label(theme, "", role="reading", color="parchment_200", wrap_width=760)
-        self._cards = [
-            ThemeCard(theme, self._panel, self._diamond, 560, line - 6) for _ in range(5)
-        ]
+        # Os cartões dos Temas, pelo número deles: com 4 ou 5, ficam mais estreitos.
+        self._cards: dict[int, list[ThemeCard]] = {}
+        self._card_line = line - 6
         self._extra = Label(theme, "", role="reading", color="parchment_200", wrap_width=1760)
         # Mochila.
         self._items = MenuList(
@@ -247,9 +248,9 @@ class PartyScene:
         ]
         height = self._limits.draw(1000, TOP + 50, "", bars, "parchment_50")
         self._conditions.draw(1000, TOP + 60 + height)
-        for index, (card, theme_sheet) in enumerate(
-            zip(self._cards, character.themes, strict=False)
-        ):
+        cards = self._theme_cards(len(character.themes))
+        bottom: float = TOP + 330
+        for index, (card, theme_sheet) in enumerate(zip(cards, character.themes, strict=True)):
             traits = [
                 TraitView(
                     text(content.aspects[a.id].name_key),
@@ -263,8 +264,27 @@ class PartyScene:
             if flaw is not None:
                 name = text(content.flaws[flaw.id].name_key)
                 traits.append(TraitView(name, flaw.level, "flaw"))
-            card.draw(LEFT + index * 590, TOP + 330, ThemeView(theme_sheet.name, traits))
-        self._extra.draw(LEFT, TOP + 640)
+            goal = theme_sheet.goal
+            line = text("party.no_goal")
+            if goal is not None:
+                line = text("party.goal", name=goal.name, track=goal.track)
+            view = ThemeView(theme_sheet.name, traits, line)
+            height = card.draw(LEFT + index * (card.width + CARD_GAP), TOP + 330, view)
+            bottom = max(bottom, TOP + 330 + height)
+        self._extra.draw(LEFT, bottom + 20)
+
+    def _theme_cards(self, count: int) -> list[ThemeCard]:
+        """Um cartão por Tema, lado a lado na largura da ficha; até 3, na largura de 3."""
+        if count not in self._cards:
+            width = (RIGHT - LEFT - 2 * CARD_GAP) / 3
+            if count > 3:
+                width = (RIGHT - LEFT - (count - 1) * CARD_GAP) / count
+            theme = self._context.theme
+            self._cards[count] = [
+                ThemeCard(theme, self._panel, self._diamond, width, self._card_line)
+                for _ in range(count)
+            ]
+        return self._cards[count]
 
     def _abilities_note(self, character: Character, aspect: str) -> str:
         """As Habilidades do Aspecto, ao lado dele: a de Nv. 2 leva o número."""
