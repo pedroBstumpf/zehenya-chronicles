@@ -85,7 +85,9 @@ Quadrados de 75 cm, que só aparecem no combate.
 - **Aparar** é Bloquear com a mão que segura uma arma: sem o escudo, só a armadura e os Aspectos que combinam com aquela arma.
 - Contra ataques à **Mente** e ao **Espírito**, só Resistir, com os Aspectos que somam ao *resistir*; a armadura não.
 - **Magia** reage só com as Formas cujo Método está marcado `reaction` nos dados, como a Barreira por En (F3-09). Sem nenhuma, a tela diz o motivo.
-- **Contra-ataque** não se escolhe: acontece sozinho quando o Poder da Reação passa do Poder do ataque, e só para quem tem a Habilidade Contra-Ataque (F2-04).
+- **Contra-ataque** não se escolhe: acontece sozinho quando o Poder da Reação passa do Poder do ataque, e só para quem tem a Habilidade Contra-Ataque ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)).
+- **Salvaguarda**: um aliado com a Habilidade, perto, pode reagir no lugar do alvo, com os Aspectos e as mãos dele, e recebe o que sobra.
+- **Precisão** de quem ataca tira Poder da Reação, e no Nv. 2 também o dos itens dela; a prévia já conta.
 - As teclas estão no [docs/04](04-cenas-e-componentes.md#reação).
 - **Falha Crítica**: não anula nada e ainda recebe uma Condição, `Distraído` *(proposta, em `data/rules/combat.json`)*.
 - **Esquivar precisa de saída.** Sem espaço livre fora da área, a Reação vale só como bloqueio sem armadura.
@@ -97,7 +99,7 @@ Quadrados de 75 cm, que só aparecem no combate.
 |------------------|:---:|:---:|:---:|:---:|:---:|:---:|
 | Modificador | — | −2 | −4 | −6 | −8 | −10 |
 
-Vale para todos. **Cercar e atacar em sequência** é a melhor forma de furar uma defesa forte. A tela mostra o cansaço em cada token. `Resistir` não rola e não cansa.
+Vale para todos, menos para quem tem **Defensor**, em que o cansaço começa mais tarde. **Cercar e atacar em sequência** é a melhor forma de furar uma defesa forte. A tela mostra o cansaço em cada token. `Resistir` não rola e não cansa.
 
 ## Teste de tempo
 Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na faixa clara (Pedro, 16/12/2026). Soma **só na rolagem**, como o +4 da Segunda Chance do livro: muda a chance, não o Poder.

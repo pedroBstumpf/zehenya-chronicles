@@ -5,11 +5,11 @@
 |------|--------|:----:|
 | `title` | Novo jogo, continuar (o save mais recente), carregar, opções | F0-04 |
 | `map_editor` | Ferramenta de produção, aberta com `--editor <id>` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
-| `character_creation` | Aberta pelo Novo jogo: Cartão, Histórico, Temas e pontos, Defeitos, Magia, Mochila e Resumo, em abas; Sortear; um companheiro opcional ([docs/06 §12](06-sistemas-de-jogo.md#12-protagonista-e-criação)) | F2-03b |
+| `character_creation` | Aberta pelo Novo jogo: Cartão, Histórico, Temas e pontos, Defeitos, Habilidades (do Aspecto que começa no 3 ou 4), Magia, Mochila e Resumo, em abas; Sortear; um companheiro opcional ([docs/06 §12](06-sistemas-de-jogo.md#12-protagonista-e-criação)) | F2-03b |
 | `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
 | `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
 | `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
-| `party` | Ficha em seis abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Evolução, Enter num espaço de Treino abre o que ele pode treinar, em colunas, e P gasta 1 PE nele, com pergunta; Enter também põe pontos de barra, escolhe Formas e baixa Defeitos. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-04 |
+| `party` | Ficha em seis abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Evolução, Enter num espaço de Treino abre o que ele pode treinar, em colunas, e P gasta 1 PE nele, com pergunta; Enter também põe pontos de barra, escolhe Formas e Habilidades e baixa Defeitos. Na Ficha, cada Aspecto mostra as Habilidades dele. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-04 |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
 | `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
@@ -22,7 +22,7 @@
 O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca o topo e `reset` troca a pilha inteira, como ao carregar um save. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
 
 ## Controles padrão
-O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)); as `menu_*`, na seção `menus`; as do combate e da Mochila (`quick_*`, `react_*`), na seção `combat`.
+O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)); as `menu_*`, na seção `menus`; as do combate e da Mochila (`quick_*`, `react_*`, `ability`, `surprise`), na seção `combat`.
 
 Num campo de texto, como o nome do personagem, as letras viram texto e as teclas não fazem o de sempre: só Enter (termina), Esc (desfaz) e Backspace valem.
 
@@ -47,6 +47,8 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `quick_1` a `quick_6` | 1 a 6: usa o item do espaço; na Mochila, põe o item no espaço | Clique no espaço |
 | `react_dodge` | Shift: Esquivar, na Reação | Clique na linha |
 | `react_resist` | R: Resistir, na Reação | Clique na linha |
+| `ability` | G: na Reação, passa a vez de reagir a um aliado com Salvaguarda; na magia com área, liga o Engrandecer | Clique na linha do Engrandecer, na prévia |
+| `surprise` | V: pede a Ação Surpresa, que entra na próxima brecha entre turnos; de novo, desiste | — |
 | `choose_1` a `choose_3` | 1 a 3 | Clique na opção |
 | `timing_mode` | F8 | — |
 | `swap_aspects` | Q | Clique na linha do par, na prévia |
@@ -74,7 +76,9 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 ```
 **Regra de ouro**: antes de confirmar, o jogador vê a chance, o Poder e **cada tag que vai reagir**, com o motivo. É assim que ele aprende o sistema. A tela também mostra **distância, alcance, cobertura e andar**, sempre antes do clique. O movimento pode ser desfeito até a próxima ação.
 
-**Ações**: as mesmas para todos ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Embaixo, as duas mãos nas pontas e seis espaços de uso rápido no meio (`QuickBar`). Z e X abrem a lista da mão: os ataques do que ela segura (com escudo, primeiro Preparar defesa), depois Preparar defesa, Mirar, Empurrar, Furtar e Magia. De 1 a 6, o item do espaço: arma ou escudo vai para a mão na hora (Trocar a arma); o resto mostra Usar, Arremessar ou Armar. Magia, Movimento e Interação ficam nas abas, em F1 a F3. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam.
+**Ações**: as mesmas para todos ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Embaixo, as duas mãos nas pontas e seis espaços de uso rápido no meio (`QuickBar`). Z e X abrem a lista da mão: os ataques do que ela segura (com escudo, primeiro Preparar defesa), depois Preparar defesa, Mirar, Empurrar, Furtar e Magia. De 1 a 6, o item do espaço: arma ou escudo vai para a mão na hora (Trocar a arma); o resto mostra Usar, Arremessar ou Armar. Magia, Movimento e Interação ficam nas abas, em F1 a F3. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam, contando as da Rapidez.
+
+**Habilidades de gatilho** ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)): à direita da barra, sempre à vista, a Ação Surpresa diz quem a faz e os usos (V). Na magia com área, a prévia mostra o Engrandecer e a área que fica (G). Quando uma rolagem do grupo dá Falha e há Segunda Chance, a faixa da Reação pergunta: Enter rola de novo o menor dado, Esc fica. O registro conta o Contra-Ataque, a Segunda Chance, a Ação Surpresa e a Salvaguarda.
 
 O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa e sem salvamento automático até o fim da luta. No fim, o painel do resultado lista o que cada um treinou, aprendeu ou alcançou (`growth_lines`); Enter fecha, e a ficha guarda.
 
@@ -92,6 +96,7 @@ Quando um personagem do jogador é alvo, a mesma barra de baixo vira a Reação,
 ```
 - Z ou X bloqueia com o que a mão segura: com escudo, Bloquear; com arma, Aparar. Shift esquiva; R resiste. Contra a Mente e o Espírito, só R. O motivo aparece quando a Reação não cabe ([docs/09](09-combate.md#reação)).
 - Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e já conta o cansaço da Reação. A barra marca a última Reação, se ainda cabe, ou a sugerida. O resultado do tempo aparece em palavras e em número, não só em cor.
+- **Salvaguarda**: se um aliado perto tem a Habilidade, uma linha a mais oferece G. Com G, a barra e as linhas passam a ser as dele, sem Esquivar; G de novo passa a outro ou devolve.
 - O teste de tempo vale para toda Reação que rola; Resistir a um golpe físico é fixo e não tem marcador. Espaço para o marcador; F8 troca o modo (normal, calmo, desligado), também no meio da luta.
 
 ## Catálogo de componentes

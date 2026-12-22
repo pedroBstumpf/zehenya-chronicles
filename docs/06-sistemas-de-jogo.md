@@ -229,24 +229,24 @@ O Nível aparece num **losango**: dourado no Aspecto, vermelho no Defeito, apaga
 As Reações também são as mesmas para todos: Resistir, Bloquear e Esquivar ([docs/09](09-combate.md#reação)). Fora do combate, as mesmas ações servem nos Desafios, e negociar, criar e estudar entram no Acampamento e nas conversas.
 
 ### Habilidades
-A lista do livro (p. 26 a 29). Um Aspecto ganha uma ao chegar ao **Nível 3** e outra ao **Nível 6**. Repetir a mesma no 6 a torna **Nível 2**. O jogo só oferece as que fazem sentido para o Aspecto, por uma lista em dados: é o papel que o livro dá ao Narrador. A Habilidade se anuncia **antes** de rolar; só as de gatilho, como Salvaguarda e Ação Surpresa, aparecem na hora.
+A lista do livro (p. 26 a 29). Um Aspecto ganha uma ao chegar ao **Nível 3** e outra ao **Nível 6**. Repetir a mesma no 6 a torna **Nível 2**. O jogo só oferece as que fazem sentido para o Aspecto, por uma lista em dados: é o papel que o livro dá ao Narrador. Ninguém anuncia a Habilidade: o jogo a aplica sozinho, e só as de gatilho, Ação Surpresa, Salvaguarda e Segunda Chance, perguntam na hora ("Na v1.0.0", abaixo).
 
 | Habilidade | No jogo |
 |------------|---------|
 | **Rapidez** | 1 ação a mais por turno, só com este Aspecto. Nv. 2: duas |
-| **Poderoso** | conta 1 Nível acima, fora do teto de 12, e ganha ±2 por Nível de diferença contra o Aspecto do alvo, até ±6. Nv. 2: 3 Níveis |
-| **Ação Surpresa** | 1 vez por Cena, age fora do turno: botão sempre à vista. Nv. 2: duas |
+| **Poderoso** | conta 1 Nível acima, fora do teto de 12. Ao atacar ou reagir, ganha +2 por Nível acima do melhor Aspecto do outro lado, até +6; nunca tira Poder (Pedro, 22/12/2026). Nv. 2: 3 Níveis |
+| **Ação Surpresa** | 1 vez por Cena, uma ação fora do turno, na próxima brecha entre dois turnos, como a Ação Lendária do chefe. Nv. 2: duas |
 | **Maestria** | custo −2 em Mana ou ingredientes, nunca abaixo de 1. Nv. 2: −6. Em magia, quer dizer aplicar 5 de Poder e pagar 3 |
 | **Multiplicar** | 1 vez por Cena, dobra o Poder, e a Mana gasta. Nv. 2: quadruplica |
 | **Golpe Descuidado** | +3 de Poder e fica `Exposto 2`. Nv. 2: +6 e `Exposto 4` |
 | **Precisão** | ignora Poder da Reação igual ao Nível do Aspecto. Nv. 2: ignora também os itens dela |
 | **Defensor** | o cansaço de reagir só começa na quarta Reação. Nv. 2: nunca começa |
-| **Salvaguarda** | 2 vezes por rodada, reage no lugar de um aliado próximo. Nv. 2: quatro |
-| **Contra-Ataque** | se a Reação passa do ataque, a sobra mais metade do Nível volta no atacante. Nv. 2: o Nível inteiro |
+| **Salvaguarda** | 2 vezes por rodada, reage no lugar de um aliado a até 4 quadrados, bloqueando ou resistindo (ninguém esquiva por outro), e recebe o que sobra (Pedro, 22/12/2026). Nv. 2: quatro |
+| **Contra-Ataque** | contra golpe físico, ao bloquear ou esquivar: se a Reação passa do ataque, a sobra mais metade do Nível volta no atacante, com a Condição do próprio golpe e sem nova Reação. Nv. 2: o Nível inteiro |
 | **Auto Defesa · Fortitude · Guarnecido** | soma o Nível do Aspecto ao Limite de Corpo, Mente ou Espírito. Nv. 2: o dobro |
 | **Resistência** | reduz um tipo de Condição no Nível do Aspecto. Nv. 2: o dobro |
 | **Recuperação** | a cada Cena nova ou Descanso, as Condições negativas caem 1 Nível. Nv. 2: 3 |
-| **Curador** | ao tratar, soma o Nível da Condição depois da rolagem. Nv. 2: o dobro |
+| **Curador** | ao tratar, se a rolagem deu certo, soma o Nível do Aspecto (Pedro, 22/12/2026). Nv. 2: o dobro |
 | **Furtivo** | soma metade do Nível, a mais, ao agir escondido. Nv. 2: o Nível inteiro |
 | **Rastreador** | soma metade do Nível ao procurar, e revela uma informação do alvo. Nv. 2: inteiro |
 | **Perceptivo** | +2 ao buscar informação, e uma a mais. Nv. 2: +4 e duas |
@@ -254,7 +254,7 @@ A lista do livro (p. 26 a 29). Um Aspecto ganha uma ao chegar ao **Nível 3** e 
 | **Relicário** | itens criados com +2 de Poder. Nv. 2: +6 |
 | **Duração** | os efeitos duram mais rodadas, o Nível do Aspecto. Nv. 2: o dobro |
 | **Engrandecer** | a área cresce um passo: 2 × 2 → 4 × 4 → 6 × 6. Nv. 2: dois passos. Na Falha, fica `Sobrecarregado 3` |
-| **Segunda Chance** | 1 vez por Cena, rola de novo o menor dado. Nv. 2: duas vezes, com +4 só na rolagem |
+| **Segunda Chance** | 1 vez por Cena, depois de uma Falha ou Falha Crítica, rola de novo o menor dado (Pedro, 22/12/2026). Nv. 2: duas vezes, com +4 só na rolagem |
 | **Afortunado** | numa Rolagem de Sorte ligada ao Aspecto, um Azar vira Neutro. Nv. 2: vira Sorte |
 | **Berserker** | soma metade dos ferimentos de Corpo ao Poder. Nv. 2: todas as Condições negativas |
 | **Gigante na Batalha** | ignora 1 passo de Desvantagem por tamanho ou número. Nv. 2: três |
@@ -264,6 +264,14 @@ A lista do livro (p. 26 a 29). Um Aspecto ganha uma ao chegar ao **Nível 3** e 
 São 29, contando as três de Limite. **Falha e Falha Crítica** têm o custo que o livro diz.
 
 **Na v1.0.0 entram 15** (Pedro, 16/12/2026): Rapidez, Poderoso, Ação Surpresa, Maestria, Precisão, Defensor, Salvaguarda, Contra-Ataque, Auto Defesa, Fortitude, Guarnecido, Curador, Furtivo, Engrandecer e Segunda Chance. Cobrem atacar, defender, curar, esconder-se e fazer magia. As outras 14 chegam na `v1.2.0`.
+
+**Como elas funcionam no jogo:**
+- **O que cabe em cada Aspecto** sai das situações (§2): cada Habilidade em `data/abilities/abilities.json` diz as suas, e cabe no Aspecto que soma em alguma delas. Uma Escola de Magia conta como *magia*. Os Níveis que dão uma Habilidade estão em `ability_levels`, em `data/rules/characters.json`.
+- **Quando se escolhe**: quem começa com um Aspecto no 3 ou no 4 escolhe na criação, no passo Habilidades; depois, a aba Evolução avisa quando o Aspecto chega ao Nível e abre a escolha (docs/04).
+- **Só o Aspecto da Habilidade a usa.** Rapidez, Poderoso, Maestria, Precisão, Defensor, Contra-Ataque, Curador, Furtivo e Engrandecer contam quando o Aspecto delas entra no par da rolagem. Ação Surpresa, Salvaguarda, Segunda Chance e as três de Limite valem sempre.
+- **As de gatilho** perguntam na tela: a Ação Surpresa e a Salvaguarda por tecla; a Segunda Chance depois da rolagem que falhou. Engrandecer se liga em cada magia com área. As teclas estão no [docs/04](04-cenas-e-componentes.md#tela-de-combate).
+- **Furtivo** aparece apagado até o Esconder-se da F3-02.
+- **Engrandecer na Falha** dá `Sobrecarregado 3`, uma Condição Passageira de Espírito: cai 1 Nível por rodada.
 
 ## 5. Evolução
 O livro tem cinco caminhos, e "ninguém sobe de nível" (p. 44). O jogo usa **quatro deles** e guarda a barra de XP, que o Pedro decidiu, como **medida** por cima. O quinto, a Guilda, fica para depois.
