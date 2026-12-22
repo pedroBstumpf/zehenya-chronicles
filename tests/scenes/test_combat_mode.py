@@ -1,10 +1,12 @@
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 
 import pygame
 import pytest
 
 from zehenya.app import main as app
+from zehenya.domain.abilities import Talent
 from zehenya.domain.characters import Training
+from zehenya.domain.combat import Pending, Reply
 from zehenya.domain.encounters import defeated_flag
 from zehenya.domain.evolution import Practice
 from zehenya.domain.interaction import gone_flag
@@ -210,3 +212,96 @@ def test_q_swaps_the_pair_of_aspects(game: app.Game) -> None:
 
     swapped = combat._order(choice)
     assert swapped is not None and swapped.aspects == pairs[1]
+
+
+def give(combat: CombatMode, fighter_id: str, ability: str) -> None:
+    """Põe uma Habilidade na ficha da luta, no Aspecto da espada, Nível 3."""
+    fighter = combat.battle.fighters[fighter_id]
+    talent = Talent(combat.battle.book.abilities[ability], "swordsman", 3, 1)
+    fighter.talents = (*fighter.talents, talent)
+
+
+def wait_for(combat: CombatMode, pending: Pending) -> list[Reply]:
+    """Faz a luta esperar a escolha do jogador e devolve o que ele respondeu."""
+    got: list[Reply] = []
+
+    def job() -> Generator[Pending, Reply]:
+        got.append((yield pending))
+
+    battle = combat.battle
+    battle._job = job()
+    battle._step(battle._job, None)
+    return got
+
+
+def test_v_asks_for_the_surprise_action_and_it_comes_at_the_next_gap(game: app.Game) -> None:
+    _, combat = fight(game)
+    battle = combat.battle
+    give(combat, "test_1", "surprise_action")
+    settle(game, 0.5)
+    assert battle.active is None
+
+    press(game, "v")
+    game.scenes.update(0.01)
+
+    assert battle.active == "test_1" and combat.chosen == "test_1"
+    assert battle.log[-1].kind == "surprise"
+    assert battle.uses_left("test_1", "out_of_turn") == 0
+
+
+def test_second_chance_asks_and_enter_rolls_again(game: app.Game) -> None:
+    _, combat = fight(game)
+    give(combat, "test_1", "second_chance")
+    settle(game, 0.5)
+    pending = Pending(
+        "test_1", "test_1", 0, "body", ("reroll", "keep"), kind="reroll", dice=(1, 4), total=5
+    )
+    got = wait_for(combat, pending)
+    settle(game, 0.2)
+    game.scenes.draw(game.context.theme.canvas)
+
+    press(game, "return")
+
+    assert got == [Reply("reroll")]
+
+
+def test_g_passes_the_reaction_to_the_ally_with_safeguard(game: app.Game) -> None:
+    _, combat = fight(game)
+    battle = combat.battle
+    wolf = next(f.id for f in battle.fighters.values() if f.band == "sandbox_wolves")
+    settle(game, 0.5)
+    options: tuple = ("resist", "block", "dodge")
+    got = wait_for(combat, Pending("test_1", wolf, 3, "body", options, guards=("test_2",)))
+    settle(game, 0.2)
+    press(game, "f8")
+    press(game, "f8")  # sem o teste de tempo
+
+    press(game, "g")
+    game.scenes.draw(game.context.theme.canvas)
+    press(game, "left shift")  # ninguém esquiva por outro
+    assert not got
+    press(game, "x")
+
+    assert len(got) == 1 and got[0].kind == "block" and got[0].guard == "test_2"
+
+
+def test_g_grows_the_area_of_a_spell_with_enlarge(game: app.Game) -> None:
+    _, combat = fight(game)
+    combat.chosen = "test_3"
+    canvas = game.context.theme.canvas
+    press(game, "f1")
+    game.scenes.draw(canvas)
+    combat._use(next(c.key for c in combat._choices if c.aim == "open"))
+    game.scenes.draw(canvas)
+    assert combat._menu is not None
+    index, choice = next((i, c) for i, c in enumerate(combat._choices) if combat._can_enlarge(c))
+    combat._menu.focus = index
+    combat._hover = combat.animator.shown["test_3"].at
+
+    press(game, "g")
+
+    order = combat._order(choice)
+    assert order is not None and order.enlarge
+    assert combat._side_of(choice) > choice.area
+    press(game, "g")
+    assert not combat._grown(choice)
