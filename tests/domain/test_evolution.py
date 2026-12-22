@@ -17,6 +17,7 @@ from zehenya.domain.evolution import (
     needed,
     pending_forms,
     pick_form,
+    progress,
     raise_limit,
     reducible_flaws,
     scene_gains,
@@ -25,6 +26,7 @@ from zehenya.domain.evolution import (
     spend_on_training,
     train,
     trainable,
+    xp_to_next,
 )
 from zehenya.domain.rolls import Outcome
 
@@ -302,3 +304,17 @@ def test_after_a_scene_each_one_trains_what_it_practiced() -> None:
     assert party[0].themes[0].training[0].successes == 6  # 8, com o teto de 6
     assert party[1] == mage()
     assert growth == {hero.id: (Growth("progress", "swordsman", 6, 24),)}
+
+
+def test_progress_of_each_slot_and_xp_to_the_next_level() -> None:
+    top = book().rules.max_level
+    hero = with_slot(warrior(), 0, Training(aspect="swordsman", successes=5))
+    hero = with_slot(hero, 1, Training(), Training(aspect="axeman", successes=1))
+    sage = set_training(with_school(mage(), top), 0, 0, book(), form="earth")
+
+    assert progress(hero, 0, 0, book()) == (5, 24)
+    assert progress(hero, 1, 0, book()) is None
+    assert progress(hero, 1, 1, book()) == (1, 3)
+    assert progress(sage, 0, 0, book()) == (0, 3)
+    assert xp_to_next(1, book().rules) == 10
+    assert xp_to_next(3, book().rules) == 30

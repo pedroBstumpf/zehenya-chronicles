@@ -233,6 +233,9 @@ class CombatMode:
         self._preview_labels: list[Label] = []
         self._result = Label(theme, "", color="gold_300")
         self._hint = Label(theme, self._text("combat.result.continue"), role="reading")
+        # O que cada um ganhou com a luta: a exploração preenche quando ela acaba (F2-04).
+        self.summary: list[str] = []
+        self._summary_labels: list[Label] = []
         self._popup_labels: dict[tuple[str, str], Label] = {}
         self._bars = {
             f.id: LimitBar(theme, sizes["party_width"] - 2 * PADDING) for f in self._party
@@ -1356,16 +1359,25 @@ class CombatMode:
             label.draw(x - label.size[0] / 2, y - 50 - rise)
 
     def _draw_result(self, canvas: Canvas) -> None:
+        """O resultado, o que cada um ganhou com a luta e a tecla para seguir."""
         winner = self.battle.winner or "fled"
         self._result.set(self._text(f"combat.result.{winner}"))
-        width = max(self._result.size[0], self._hint.size[0]) + 2 * PADDING
-        height = self._result.size[1] + LINE_GAP + self._hint.size[1] + 2 * PADDING
+        if len(self._summary_labels) != len(self.summary):
+            theme = self._context.theme
+            self._summary_labels = [Label(theme, "", role="reading") for _ in self.summary]
+        for label, line in zip(self._summary_labels, self.summary, strict=True):
+            label.set(line)
+        lines = [self._result, *self._summary_labels, self._hint]
+        width = max(label.size[0] for label in lines) + 2 * PADDING
+        height = sum(label.size[1] for label in lines) + LINE_GAP * (len(lines) - 1)
+        height += 2 * PADDING
         x = (self._size[0] - width) / 2
         y = (self._size[1] - height) / 2
         self._panel.draw(canvas, (x, y, width, height))
-        self._result.draw(x + (width - self._result.size[0]) / 2, y + PADDING)
-        hint_y = y + PADDING + self._result.size[1] + LINE_GAP
-        self._hint.draw(x + (width - self._hint.size[0]) / 2, hint_y)
+        line_y = y + PADDING
+        for label in lines:
+            label.draw(x + (width - label.size[0]) / 2, line_y)
+            line_y += label.size[1] + LINE_GAP
 
     # --- Apoio ----------------------------------------------------------------------
 

@@ -4,10 +4,13 @@ import pygame
 import pytest
 
 from zehenya.app import main as app
+from zehenya.domain.characters import Training
 from zehenya.domain.encounters import defeated_flag
+from zehenya.domain.evolution import Practice
 from zehenya.domain.interaction import gone_flag
 from zehenya.domain.maps import Place
 from zehenya.domain.rng import Rng
+from zehenya.domain.rolls import Outcome
 from zehenya.engine.input import Action
 from zehenya.presentation.event_animator import center_of
 from zehenya.scenes.exploration.combat import CombatMode
@@ -121,6 +124,29 @@ def test_a_won_fight_keeps_the_band_and_the_barrel_away(game: app.Game) -> None:
     assert gone_flag("sandbox", "p6") in flags
     props = [p.id for floor in scene._live.floors for p in floor.props]
     assert "p6" not in props
+
+
+def test_the_result_tells_what_each_one_trained_and_the_sheet_keeps_it(game: app.Game) -> None:
+    state = game.context.state
+    hero = state.party[0]
+    slots = (Training(aspect="swordsman"),)
+    first = hero.themes[0].model_copy(update={"training": slots})
+    hero = hero.model_copy(update={"themes": (first, *hero.themes[1:])})
+    game.context.state = state.model_copy(update={"party": (hero, *state.party[1:])})
+    scene, combat = fight(game)
+    battle = combat.battle
+    battle.practices.append(Practice("test_1", frozenset({"swordsman"}), Outcome.SUCCESS))
+    for fighter in battle.fighters.values():
+        if fighter.band == "sandbox_wolves":
+            fighter.out = "down"
+    battle.winner = "party"
+    settle(game, 0.2)
+    game.scenes.draw(game.context.theme.canvas)  # o painel do resultado, com o resumo
+
+    assert combat.summary == [f"{hero.name}: Espadachim 1/24"]
+    press(game, "return")
+    game.scenes.update(0.01)
+    assert scene.state.party[0].themes[0].training == (Training(aspect="swordsman", successes=1),)
 
 
 def test_losing_goes_back_to_the_title(game: app.Game) -> None:

@@ -1,14 +1,15 @@
 """Ficha do grupo (docs/06 §3, "A ficha"; docs/04), por cima da exploração.
 
-Retratos do grupo no alto (PgUp e PgDn, ou clique, trocam o personagem) e cinco abas
-(F1 a F5): Ficha, Mochila, Laços, Arquétipos e Anotações. Na Mochila, Enter põe ou tira
+Retratos do grupo no alto (PgUp e PgDn, ou clique, trocam o personagem) e seis abas
+(F1 a F6): Ficha, Evolução, Mochila, Laços, Arquétipos e Anotações. A Evolução está em
+`evolution.py`. Na Mochila, Enter põe ou tira
 do lugar de costume (a arma na mão direita, o escudo na esquerda, a armadura no corpo); Z
 e X, numa mão; 1 a 6, num espaço da barra rápida, que aparece embaixo como na luta. G dá
 o item a outro do grupo. C, Esc ou o botão direito fecham; I abre e fecha a
 Mochila. O que a ficha muda vai direto para o `GameState`.
 
-Os campos de sistemas que ainda não existem (Nível e XP, Treinos, Objetivo, Renome,
-Promessas, Diário) não aparecem: cada tarefa põe o seu.
+Os campos de sistemas que ainda não existem (Objetivo, Renome, Promessas, Diário) não
+aparecem: cada tarefa põe o seu.
 """
 
 from typing import get_args
@@ -22,6 +23,7 @@ from zehenya.engine.canvas import Canvas
 from zehenya.engine.input import POINT, Action
 from zehenya.presentation.context import GameContext
 from zehenya.presentation.item_view import item_card
+from zehenya.scenes.party.evolution import EvolutionTab
 from zehenya.ui.aspect_list import ArchetypeView, AspectList, AspectRow
 from zehenya.ui.item_card import ItemCard
 from zehenya.ui.label import Label
@@ -34,7 +36,7 @@ from zehenya.ui.tab_bar import TabBar
 from zehenya.ui.theme_card import ThemeCard, ThemeView, TraitView
 from zehenya.ui.tooltip import Tooltip
 
-TABS = ("sheet", "backpack", "bonds", "archetypes", "notes")
+TABS = ("sheet", "evolution", "backpack", "bonds", "archetypes", "notes")
 LEFT, RIGHT, TOP, BOTTOM = 80, 1840, 260, 960
 PORTRAIT = 96
 GIVE_CANCEL = "cancel"
@@ -99,6 +101,13 @@ class PartyScene:
             wrap_width=860,
         )
         self._notes = Label(theme, "", role="reading", color="parchment_200", wrap_width=1700)
+        self._evolution = EvolutionTab(
+            context,
+            self._panel,
+            (LEFT, TOP, 860, BOTTOM - TOP),
+            line,
+            lambda character: self._set(self.member, character),
+        )
         self._refresh()
 
     @property
@@ -112,6 +121,10 @@ class PartyScene:
     def handle(self, action: Action) -> None:
         if self._give is not None:
             self._handle_give(action, self._give)
+            return
+        if self.tab == "evolution" and self._evolution.busy:
+            self._evolution.handle(action)
+            self._refresh()
             return
         party = self._context.state.party
         match action.name:
@@ -169,6 +182,8 @@ class PartyScene:
     def _handle_tab(self, action: Action) -> None:
         if self.tab == "backpack":
             self._handle_backpack(action)
+        elif self.tab == "evolution":
+            self._evolution.handle(action)
         elif self.tab == "archetypes":
             self._archetypes.handle(action)
         elif self.tab == "sheet" and action.name == POINT and action.pos is not None:
@@ -204,6 +219,7 @@ class PartyScene:
             names = ", ".join(text(content.forms[f].name_key) for f in character.forms)
             extra.append(text("party.forms", forms=names))
         self._extra.set("\n".join(extra))
+        self._evolution.refresh(character)
         self._refresh_backpack()
         self._refresh_bonds()
         self._refresh_archetypes()
@@ -376,6 +392,9 @@ class PartyScene:
                 for b in self.character.bonds
             ]
         )
+
+    def _draw_evolution(self) -> None:
+        self._evolution.draw()
 
     def _draw_bonds(self) -> None:
         if self.character.bonds:

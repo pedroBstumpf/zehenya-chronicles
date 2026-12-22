@@ -38,7 +38,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from zehenya.content.loader import combat_book
+from zehenya.content.loader import combat_book, evolution_book
+from zehenya.domain.characters import Character
 from zehenya.domain.combat import (
     Battle,
     Fighter,
@@ -49,6 +50,7 @@ from zehenya.domain.combat import (
 )
 from zehenya.domain.dialogue import Conversation
 from zehenya.domain.encounters import EncounterDef, defeated_flag, enlist
+from zehenya.domain.evolution import after_scene
 from zehenya.domain.exploration import Member, Party
 from zehenya.domain.grid import CombatGrid
 from zehenya.domain.interaction import Interactions, Npc, Target, gone_flag
@@ -64,6 +66,7 @@ from zehenya.engine.floors import Sprite
 from zehenya.engine.input import Action
 from zehenya.presentation.character_view import CharacterView, Side
 from zehenya.presentation.context import GameContext
+from zehenya.presentation.growth_view import growth_lines
 from zehenya.presentation.map_view import MapView
 from zehenya.scenes.exploration.combat import CombatMode, center_point
 from zehenya.ui.dialogue_box import DialogueBox
@@ -173,6 +176,8 @@ class ExplorationScene:
             self._bands[encounter.id] = Band(encounter, recruits)
         self._calm: set[str] = set()
         self.combat: CombatMode | None = None
+        # As fichas depois da luta que acabou, até o jogador fechar o resultado.
+        self._after: tuple[Character, ...] | None = None
         self._hidden: frozenset[str] = frozenset()
         self._fighters_seen: set[str] = set()
         self._things = Interactions(
@@ -645,8 +650,27 @@ class ExplorationScene:
             self._leader_floor = self.focus = floor
             self._show_floor()
         self.camera.look_at(at)
+        if battle.winner is not None and self._after is None:
+            self._evolve(combat)
         if combat.finished is not None:
             self._end_combat(combat, combat.finished)
+
+    def _evolve(self, combat: CombatMode) -> None:
+        """A luta acabou: a ficha guarda o que ficou dela e os Sucessos de Treino, e o
+        painel do resultado conta o que cada um ganhou (docs/06 §5)."""
+        battle = combat.battle
+        book = battle.book
+        sheets = [sheet_after(s, battle.fighters[s.id], book) for s in self.state.party]
+        content = self._context.content
+        party, growth = after_scene(sheets, battle.practices, evolution_book(content))
+        self._after = party
+        combat.summary = growth_lines(
+            growth,
+            {member.id: member.name for member in party},
+            {aspect_id: a.name_key for aspect_id, a in content.aspects.items()},
+            {form_id: f.name_key for form_id, f in content.forms.items()},
+            self._context.text,
+        )
 
     def _end_combat(self, combat: CombatMode, winner: Winner) -> None:
         """Vencido, o bando não volta; o objeto destruído também não. Cada um fica onde a
@@ -655,6 +679,7 @@ class ExplorationScene:
         battle = combat.battle
         self.combat = None
         self._hidden = frozenset()
+        after, self._after = self._after, None
         if winner == "foes":
             if self._saving:
                 self._context.scenes.reset("title")
@@ -682,8 +707,9 @@ class ExplorationScene:
         ids = [m.id for m in self.party.members]
         self.party = Party(self.party.navigator, self._rules, ids, places[leader], places)
         self.party.select(leader)
-        book = battle.book
-        party = tuple(sheet_after(s, battle.fighters[s.id], book) for s in self.state.party)
+        party = after or tuple(
+            sheet_after(s, battle.fighters[s.id], battle.book) for s in self.state.party
+        )
         silver = self.state.silver + battle.silver
         update = {"flags": frozenset(flags), "party": party, "silver": silver}
         self._apply(self.state.model_copy(update=update))

@@ -133,12 +133,32 @@ def open_party(game: app.Game, key: str = "party") -> PartyScene:
 def test_c_opens_the_sheet_and_every_tab_draws(game: app.Game) -> None:
     sheet = open_party(game)
 
-    for number in range(1, 6):
+    for number in range(1, 7):
         act(game, f"group_{number}")
         draw(game)
     act(game, "menu_next")
 
     assert sheet.member == 1
+    act(game, "party")
+    top(game, ExplorationScene)
+
+
+def test_the_evolution_tab_chooses_a_training_and_spends_a_story_point(game: app.Game) -> None:
+    sheet = open_party(game)
+    act(game, "group_2")
+    assert sheet.tab == "evolution"
+
+    act(game, "confirm", "confirm")  # o primeiro espaço, e o primeiro Aspecto do Tema
+    draw(game)
+    hero = game.context.state.party[0]
+    assert hero.themes[0].training[0].aspect == hero.themes[0].aspects[0].id
+
+    act(game, "menu_spend")
+    draw(game)
+    act(game, "move_up", "confirm")  # a pergunta começa no "não"
+    hero = game.context.state.party[0]
+    assert hero.story_points == 0
+    assert hero.themes[0].training[0].successes == 4
     act(game, "party")
     top(game, ExplorationScene)
 
