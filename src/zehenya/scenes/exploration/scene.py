@@ -48,6 +48,7 @@ from zehenya.domain.combat import (
     fighter_from_character,
     sheet_after,
 )
+from zehenya.domain.death import Fall
 from zehenya.domain.dialogue import Conversation
 from zehenya.domain.encounters import EncounterDef, defeated_flag, enlist
 from zehenya.domain.evolution import after_scene
@@ -589,10 +590,15 @@ class ExplorationScene:
                 return
 
     def _start_combat(self, band_id: str) -> None:
-        """Cada um se encaixa na grade; o bando visto entra na luta, os outros ficam de fora."""
+        """Cada um se encaixa na grade; o bando visto entra na luta, os outros ficam de fora.
+        Antes, o jogo salva sozinho, menos na mortalidade Implacável (docs/06 §15)."""
         context, content = self._context, self._context.content
         self.party.stop()
         self._pending = None
+        if self._saving and self.state.mortality != "merciless":
+            self._sync()
+            if not context.autosave():
+                self._tell(context.text("exploration.autosave_failed"))
         grid = CombatGrid.from_map(self._live, content.props, self._grounds)
         book = combat_book(content)
         wanted: list[tuple[Fighter, Place]] = []
@@ -616,7 +622,7 @@ class ExplorationScene:
                     name = f"{name} {numbers[recruit.creature]}"
                 names[recruit.id] = name
         rng = context.rng("combat")
-        battle = Battle(enlist(grid, wanted), grid, book, rng)
+        battle = Battle(enlist(grid, wanted), grid, book, rng, mortality=self.state.mortality)
         self.combat = CombatMode(context, battle, rng, self.camera, views, names, self._panel)
         self.combat.animator.say(context.text("combat.log.start"))
         self._update_combat(self.combat, 0.0)  # já no primeiro quadro, quem o grupo vê
@@ -674,17 +680,16 @@ class ExplorationScene:
 
     def _end_combat(self, combat: CombatMode, winner: Winner) -> None:
         """Vencido, o bando não volta; o objeto destruído também não. Cada um fica onde a
-        luta o deixou, e a ficha guarda o que ficou da luta. Na derrota, volta ao título
-        (no teste do editor, ao editor)."""
+        luta o deixou, e a ficha guarda o que ficou da luta. Quem do grupo chegou a 0 rolou a
+        Morte, e a cena `death_roll` resolve o resto: Cicatriz, Luto, Herança e, na derrota,
+        o acordar (docs/06 §15). No teste do editor, ninguém morre, e a derrota volta ao
+        editor."""
         battle = combat.battle
         self.combat = None
         self._hidden = frozenset()
         after, self._after = self._after, None
-        if winner == "foes":
-            if self._saving:
-                self._context.scenes.reset("title")
-            else:
-                self._context.scenes.pop()
+        if winner == "foes" and not self._saving:
+            self._context.scenes.pop()
             return
         flags = set(self.state.flags)
         for band_id, band in list(self._bands.items()):
@@ -722,6 +727,13 @@ class ExplorationScene:
             if any(r.id in self._visible for r in band.members)
         }
         self._sync()
+        falls = [
+            Fall(f.id, f.death, f.out_limit or "body", f.blow)
+            for f in battle.fighters.values()
+            if f.player and f.death is not None
+        ]
+        if self._saving and (falls or winner == "foes"):
+            self._context.scenes.push("death_roll", falls, winner == "foes", self._map_id)
 
     def _without(self, props: frozenset[str]) -> MapDef:
         """O mapa vivo sem os objetos que a luta destruiu, para o desenho."""

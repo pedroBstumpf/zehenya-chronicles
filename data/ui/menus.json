@@ -3,5 +3,7 @@
   "width": 720,
   "saves_width": 1100,
   "confirm_width": 760,
+  "death_width": 1200,
+  "death_dice": [460, 150],
   "line_height": 64
 }

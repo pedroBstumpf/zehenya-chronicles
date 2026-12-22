@@ -176,7 +176,7 @@ class EvolutionTab:
         for index, flaw in enumerate(reducible_flaws(character)):
             if flaw.level <= 1:
                 continue
-            label = text("evolution.flaw", flaw=text(content.flaws[flaw.id].name_key))
+            label = text("evolution.flaw", flaw=text(content.every_flaw[flaw.id].name_key))
             items.append(MenuItem(f"flaw:{index}", label, no_points, note=str(flaw.level)))
         return items
 
