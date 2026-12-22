@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from zehenya.app import main as app
+from zehenya.domain.characters import Goal, Trait
 from zehenya.engine.input import TEXT, TEXT_BACK, Action
 from zehenya.scenes.character_creation.scene import CharacterCreationScene
 from zehenya.scenes.exploration.scene import ExplorationScene
@@ -161,6 +162,59 @@ def test_the_evolution_tab_chooses_a_training_and_spends_a_story_point(game: app
     assert hero.themes[0].training[0].successes == 4
     act(game, "party")
     top(game, ExplorationScene)
+
+
+def test_the_evolution_tab_chooses_a_goal_and_marks_it_with_a_story_point(
+    game: app.Game,
+) -> None:
+    open_party(game)
+    act(game, "group_2", "move_down", "move_down")  # o Objetivo do primeiro Tema
+    act(game, "confirm")  # os modelos: Dominar um Aspecto é o primeiro
+    draw(game)
+    act(game, "confirm", "confirm")  # o primeiro alvo é o primeiro Aspecto do Tema
+    assert game.context.inputs.typing
+    draw(game)
+    game.scenes.handle(Action(TEXT, text="!"))
+    act(game, "confirm")
+
+    hero = game.context.state.party[0]
+    goal = hero.themes[0].goal
+    assert goal is not None
+    assert (goal.model, goal.target, goal.track) == ("master", "swordsman", 0)
+    assert goal.name == "Espadachim!"
+    assert not game.context.inputs.typing
+
+    act(game, "menu_spend", "move_up", "confirm")
+    hero = game.context.state.party[0]
+    assert hero.themes[0].goal is not None and hero.themes[0].goal.track == 1
+    assert hero.story_points == 0
+    draw(game)
+
+
+def test_a_completed_goal_offers_the_realization(game: app.Game) -> None:
+    sheet = open_party(game)
+    state = game.context.state
+    hero = state.party[0]
+    themes = list(hero.themes)
+    goal = Goal(model="master", target="swordsman", name="Lâmina", track=6)
+    themes[0] = themes[0].model_copy(update={"goal": goal})
+    hero = hero.model_copy(update={"themes": tuple(themes)})
+    game.context.state = state.model_copy(update={"party": (hero, *state.party[1:])})
+    act(game, "group_2")
+    assert sheet.tab == "evolution"
+
+    act(game, *["move_down"] * 9, "confirm")  # a Realização vem depois dos três Temas
+    draw(game)
+    act(game, "move_down", "confirm")  # +1 Nível num Aspecto do Tema
+    act(game, "confirm")  # o Espadachim
+    draw(game)
+    act(game, "confirm")  # o Defeito fica
+
+    hero = game.context.state.party[0]
+    assert hero.themes[0].aspects[0] == Trait(id="swordsman", level=5)
+    assert hero.themes[0].goal is None
+    assert (hero.xp, hero.story_points) == (5, 2)
+    draw(game)
 
 
 def test_i_opens_the_backpack_and_enter_equips(game: app.Game) -> None:
