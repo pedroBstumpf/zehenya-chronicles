@@ -167,3 +167,31 @@ def test_the_common_items_of_creation_exist_and_are_not_kits(tmp_path: Path) -> 
         "rules/characters: o item comum 'nothing' não existe",
         "rules/characters: o item comum 'healer_kit' é um Kit, que tem escolha própria",
     ]
+
+
+def test_the_training_slots_cite_aspects_and_forms_that_exist(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "config" / "test_party.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["members"][0]["themes"][0]["training"] = [{"aspect": "nobody"}, {"form": "nothing"}]
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert errors == [
+        "config/test_party 'test_1': o Treino cita o Aspecto 'nobody', que não existe",
+        "config/test_party 'test_1': o Treino cita a Forma 'nothing', que não existe",
+    ]
+
+
+def test_the_evolution_rules_give_successes_to_every_outcome(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "rules" / "evolution.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    del raw["successes"]["partial"]
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert len(errors) == 1
+    assert errors[0].startswith("rules/evolution:")

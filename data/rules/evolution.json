@@ -1,0 +1,20 @@
+{
+  "successes": {
+    "critical_success": 2,
+    "success": 1,
+    "partial": 1,
+    "failure": 0,
+    "critical_failure": -1
+  },
+  "new_aspect": 3,
+  "per_level": 6,
+  "max_level": 6,
+  "slots_per_theme": 2,
+  "scene_cap": 6,
+  "story_point_successes": 4,
+  "max_story_points": 2,
+  "starting_story_points": 1,
+  "flaw_reduction": 2,
+  "xp_per_level": 10,
+  "bar_points": 2
+}

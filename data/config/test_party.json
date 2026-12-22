@@ -4,6 +4,7 @@
     {
       "id": "test_1",
       "name_key": "test_party.test_1",
+      "story_points": 1,
       "portrait": "portraits/test/test_1",
       "backgrounds": [
         {
@@ -113,6 +114,7 @@
     {
       "id": "test_2",
       "name_key": "test_party.test_2",
+      "story_points": 1,
       "portrait": "portraits/test/test_2",
       "backgrounds": [
         {
@@ -225,6 +227,7 @@
     {
       "id": "test_3",
       "name_key": "test_party.test_3",
+      "story_points": 1,
       "portrait": "portraits/test/test_3",
       "backgrounds": [
         {

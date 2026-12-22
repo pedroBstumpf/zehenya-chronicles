@@ -56,6 +56,7 @@ from zehenya.domain.combat_rules import (
 )
 from zehenya.domain.combinations import Burst, Combination, JumpTo, Reaction, react
 from zehenya.domain.conditions import afflict, end_round, limit_bar, treat
+from zehenya.domain.evolution import Practice
 from zehenya.domain.grid import (
     CombatGrid,
     Scenery,
@@ -237,6 +238,7 @@ class Fighter:
     done: list[str] = field(default_factory=list)
     last_attacker: str | None = None
     robbed: bool = False
+    learning: tuple[Aspect, ...] = ()
 
     @property
     def side_len(self) -> int:
@@ -286,7 +288,9 @@ def fighter_from(
 def fighter_from_character(character: Character, book: CombatBook, square: Square) -> Fighter:
     """Um personagem do grupo, pela ficha (docs/06 §3, §7). As Escolas de Magia viram o
     Nível de cada Escola; a armadura e o amuleto em uso dão a armadura e o que ajuda. O que
-    as mãos seguram fica na mochila (`bag`) e vale na hora, pela mão de cada ação."""
+    as mãos seguram fica na mochila (`bag`) e vale na hora, pela mão de cada ação. Os
+    Aspectos novos em Treino vêm em `learning`, no Nível 0: não somam, mas treinam onde
+    apoiariam (docs/06 §5)."""
     aspects: list[Aspect] = []
     schools: dict[School, int] = {}
     for trait in character.aspects():
@@ -294,16 +298,16 @@ def fighter_from_character(character: Character, book: CombatBook, square: Squar
         if definition.school is not None:
             schools[definition.school] = trait.level
             continue
-        aspects.append(
-            Aspect(
-                definition.name_key,
-                trait.level,
-                magic=definition.magic,
-                filtered=definition.supports,
-                applies=definition.applies,
-                adds=frozenset(definition.adds),
-            )
-        )
+        aspects.append(_aspect(definition, trait.level))
+    known = {trait.id for trait in character.aspects()}
+    learning = tuple(
+        _aspect(book.aspects[slot.aspect], 0)
+        for theme in character.themes
+        for slot in theme.training
+        if slot.aspect is not None
+        and slot.aspect not in known
+        and book.aspects[slot.aspect].school is None
+    )
     armor, helps, worn, gear = 0, [], set(), set()
     for carried in character.items:
         item = book.items[carried.item]
@@ -334,6 +338,19 @@ def fighter_from_character(character: Character, book: CombatBook, square: Squar
         worn=frozenset(worn),
         gear_tags=frozenset(gear),
         bag=[Stock(c.item, c.uses, c.equipped, c.hand, c.bar) for c in character.items],
+        learning=learning,
+    )
+
+
+def _aspect(definition: AspectDef, level: int) -> Aspect:
+    return Aspect(
+        definition.name_key,
+        level,
+        magic=definition.magic,
+        filtered=definition.supports,
+        applies=definition.applies,
+        adds=frozenset(definition.adds),
+        id=definition.id,
     )
 
 
@@ -524,6 +541,7 @@ class Battle:
         self._undo: tuple[Square, int, bool] | None = None
         self.traps: list[Trap] = []
         self.silver = 0
+        self.practices: list[Practice] = []
         party = sum(1 for f in fighters if f.side == "party")
         for fighter in fighters:
             if fighter.boss is not None:
@@ -992,6 +1010,8 @@ class Battle:
         boosts = item_level + self._imbued(actor)
         dice = self.rng.roll(self._dice(actor), SIDES)
         if self._fumbled(actor, kept_sum(dice), sum(t.value for t in base)):
+            if targets:
+                self._practice(actor, picked, Outcome.CRITICAL_FAILURE, situation, tags, moment)
             self._consume_attack_boosts(actor)
             return
 
@@ -1000,6 +1020,7 @@ class Battle:
                 self._afflict(target, condition, left, self._wound_place(), tags)
 
         self._hit |= {t.id for t in targets}
+        outcomes: list[Outcome] = []
         for target in targets:
             aimed = replace(moment, other=target)
             terms = self._terms(actor, situation, tags, order.aspects, aimed)
@@ -1008,6 +1029,7 @@ class Battle:
             power += self._steps_bonus(reaction.advantage_steps)
             total = kept_sum(dice) + power
             outcome = outcome_of(total)
+            outcomes.append(outcome)
             result = power_result(outcome, power)
             boost = boosts - 2 * item_level if reaction.item_inverted else boosts
             final = final_power(outcome, result, boost)
@@ -1024,6 +1046,8 @@ class Battle:
             self._land(actor, target, left, condition, chosen, order.split, tags, wound=True)
             if reaction.jump is not None and not defense.escaped:
                 yield from self._jump(actor, target, final, reaction.jump, tags, "body", land)
+        if outcomes:
+            self._practice(actor, picked, _best(outcomes), situation, tags, moment)
         yield from self._touch_area(actor, squares, tags)
         self._consume_attack_boosts(actor)
 
@@ -1091,6 +1115,8 @@ class Battle:
         outcome = outcome_of(roll_total)
         final = power_result(outcome, power)
         self.log.append(Event("roll", actor.id, final, f"{target.id}:{roll_total}:{outcome}", dice))
+        picked = self._picked(actor, "strike", tags, order.aspects, moment)
+        self._practice(actor, picked, outcome, "strike", tags, moment)
         if final < 0:
             self._afflict(actor, self.book.rules.fumble, -final)
         if final > 0:
@@ -1335,9 +1361,12 @@ class Battle:
         modifier = self._sum(actor, "magic", tags, moment, aspects=False)
         dice = self.rng.roll(self._dice(actor), SIDES)
         whole = resolve_cast(dice, order.power, modifier, self.book.magic)
+        studied = frozenset({form.school}) | self._helper_ids(actor, form, method)
         if whole.power < 0:
             # Falha Crítica: a magia volta em quem a fez, e a Mana se perde (docs/06 §14).
             self._backfire(actor, form, method, -whole.power)
+            if targets and actor.player:
+                self.practices.append(Practice(actor.id, studied, Outcome.CRITICAL_FAILURE))
             targets, squares = [], []
 
         def land(target: Fighter, left: int) -> None:
@@ -1347,6 +1376,7 @@ class Battle:
                 )
 
         self._hit |= {t.id for t in targets}
+        outcomes: list[Outcome] = []
         for target in targets:
             hostile = not target.joined or target.side != actor.side or definition.reach == "ranged"
             reaction = self._combine(target, tags) if target is not actor else None
@@ -1356,6 +1386,7 @@ class Battle:
             aimed = replace(moment, other=target, attacking=hostile and target is not actor)
             mine = self._sum(actor, "magic", tags, aimed, aspects=False)
             cast = resolve_cast(dice, order.power, mine + steps, self.book.magic)
+            outcomes.append(cast.outcome)
             self.log.append(Event("roll", actor.id, cast.power, f"{target.id}:{cast.total}", dice))
             if cast.power <= 0:
                 continue
@@ -1377,6 +1408,8 @@ class Battle:
             land(target, left)
             if reaction is not None and reaction.jump is not None and not escaped:
                 yield from self._jump(actor, target, final, reaction.jump, tags, limit, land)
+        if outcomes and actor.player:
+            self.practices.append(Practice(actor.id, studied, _best(outcomes)))
         if squares:
             yield from self._touch_area(actor, squares, tags)
             self.zones.append(
@@ -1446,7 +1479,8 @@ class Battle:
                 if exit_square is None:
                     kind, armor = "block", 0
         hand = reply.hand if kind == "block" else None
-        power = self._sum(target, kind, (), _Moment(other=attacker, hand=hand))
+        moment = _Moment(other=attacker, hand=hand)
+        power = self._sum(target, kind, (), moment)
         power += self._fatigue(target) + penalty
         if kind == "dodge":
             power += 2 * max(attacker.size - target.size, 0)
@@ -1455,6 +1489,8 @@ class Battle:
         dice = self.rng.roll(self._dice(target), SIDES)
         total = kept_sum(dice) + power + timing
         outcome = outcome_of(total)
+        picked = self._picked(target, kind, (), None, moment)
+        self._practice(target, picked, outcome, kind, (), moment)
         result = power_result(outcome, power)
         if result < 0:
             self._afflict(target, self.book.rules.fumble, -result)
@@ -2446,6 +2482,8 @@ class Battle:
         outcome = outcome_of(total)
         final = power_result(outcome, power)
         self.log.append(Event("roll", actor.id, final, f"{definition.id}:{total}:{outcome}", dice))
+        picked = self._picked(actor, situation, tags, chosen, moment)
+        self._practice(actor, picked, outcome, situation, tags, moment)
         if final < 0:
             self._afflict(actor, self.book.rules.fumble, -final)
         return final
@@ -2523,16 +2561,47 @@ class Battle:
         return form, order.method
 
     def _helper(self, actor: Fighter, form: FormDef, method: Method | None = None) -> int:
-        """O melhor outro Aspecto mágico que combina com a Forma (docs/06 §14)."""
+        """O Nível do melhor outro Aspecto mágico que combina com a Forma (docs/06 §14)."""
+        helper = self._helper_aspect(actor, form, method)
+        return helper.level if helper is not None else 0
+
+    def _helper_aspect(
+        self, actor: Fighter, form: FormDef, method: Method | None = None
+    ) -> Aspect | None:
         context = Context(tags=frozenset(form.tags), method=method, school=form.school)
         return max(
             (
-                a.level
+                a
                 for a in actor.aspects
                 if a.magic and a.key not in SCHOOLS and a.fits("magic", context)
             ),
-            default=0,
+            key=lambda a: a.level,
+            default=None,
         )
+
+    def _helper_ids(self, actor: Fighter, form: FormDef, method: Method) -> frozenset[str]:
+        """O Aspecto mágico que ajudou, para o Treino (docs/06 §5)."""
+        helper = self._helper_aspect(actor, form, method)
+        return frozenset({helper.id}) if helper is not None and helper.id else frozenset()
+
+    def _practice(
+        self,
+        fighter: Fighter,
+        picked: Sequence[Aspect],
+        outcome: Outcome,
+        situation: Situation,
+        tags: frozenset[str] | tuple[str, ...],
+        moment: "_Moment",
+    ) -> None:
+        """Anota uma rolagem do jogador para o Treino: os Aspectos do par e os que ele
+        aprende, se apoiariam aqui (docs/06 §5). Na luta, há sempre risco."""
+        if not fighter.player:
+            return
+        context = self._context(fighter, tags, moment)
+        learning = [a for a in fighter.learning if a.fits(situation, context)]
+        ids = frozenset(a.id for a in (*picked, *learning) if a.id)
+        if ids:
+            self.practices.append(Practice(fighter.id, ids, outcome))
 
     def _cast_targets(
         self, actor: Fighter, form: FormDef, method: Method, order: Order
@@ -2603,6 +2672,12 @@ class _Combined:
     item_inverted: bool
     fired: tuple[str, ...]
     jump: JumpTo | None = None
+
+
+def _best(outcomes: Sequence[Outcome]) -> Outcome:
+    """O melhor grau de um lançamento numa área: ele treina uma vez só."""
+    order = list(Outcome)
+    return max(outcomes, key=order.index)
 
 
 def _odds(power: int, dice: int, boost: int) -> Odds:

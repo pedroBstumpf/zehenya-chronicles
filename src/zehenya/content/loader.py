@@ -28,6 +28,7 @@ from zehenya.domain.combinations import ApplyCondition, Burst, Combination, Remo
 from zehenya.domain.creation import CreationBook
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.encounters import EncounterDef
+from zehenya.domain.evolution import EvolutionBook, EvolutionRules
 from zehenya.domain.hands import item_kinds
 from zehenya.domain.items import ItemDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
@@ -164,6 +165,15 @@ def character_rules(content: ContentRepository) -> CharacterRules:
     return CharacterRules.model_validate(content.document("rules/characters"))
 
 
+def evolution_book(content: ContentRepository) -> EvolutionBook:
+    """O que a evolução lê (docs/06 §5)."""
+    return EvolutionBook(
+        rules=EvolutionRules.model_validate(content.document("rules/evolution")),
+        aspects=content.aspects,
+        forms=content.forms,
+    )
+
+
 def creation_book(content: ContentRepository) -> CreationBook:
     """O que a criação de personagem lê."""
     return CreationBook(
@@ -174,6 +184,7 @@ def creation_book(content: ContentRepository) -> CreationBook:
         items=content.items,
         forms=content.forms,
         kinds=item_kinds(content.items, content.weapons),
+        story_points=evolution_book(content).rules.starting_story_points,
     )
 
 

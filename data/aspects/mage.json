@@ -117,6 +117,7 @@
     },
     {
       "id": "scholar",
+      "teacher": true,
       "archetype": "mage",
       "name_key": "aspect.scholar.name",
       "text_key": "aspect.scholar.text",

@@ -207,3 +207,28 @@ def test_a_save_from_version_2_loads_its_party_without_bonds(repo: SaveRepositor
 
     assert [m.id for m in state.party] == [m.id for m in party]
     assert all(m.bonds == () for m in state.party)
+
+
+def test_a_save_from_version_4_loads_its_party_at_level_one(repo: SaveRepository) -> None:
+    party, _ = starting_party(load(ROOT / "data"))
+    new = ("level", "xp", "story_points", "bar_points")
+    raw = json.loads(save_file().model_dump_json())
+    raw["format_version"] = 4
+    members = [json.loads(member.model_dump_json()) for member in party]
+    for member in members:
+        for key in new:
+            del member[key]
+        for theme in member["themes"]:
+            del theme["training"]
+    raw["state"]["party"] = members
+    repo.folder.mkdir(parents=True, exist_ok=True)
+    repo.path("slot_1").write_text(json.dumps(raw), encoding="utf-8")
+
+    loaded = repo.read("slot_1")
+
+    assert loaded.format_version == FORMAT_VERSION == 5
+    state = loaded.state
+    assert [(m.level, m.xp, m.story_points, m.bar_points) for m in state.party] == [
+        (1, 0, 0, 0)
+    ] * 3
+    assert all(theme.training == () for m in state.party for theme in m.themes)

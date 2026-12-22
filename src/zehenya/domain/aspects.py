@@ -85,7 +85,8 @@ class Aspect:
     `supports`: situações sem filtro, como nas criaturas; `needs`, tags que a ação precisa
     ter nelas. `filtered`: as situações com filtro, dos Aspectos de `data/aspects/`.
     `magic`: soma no Poder máximo da magia. `applies` e `adds`: as Condições que acrescenta
-    à divisão e as tags que leva à ação, quando entra no par.
+    à divisão e as tags que leva à ação, quando entra no par. `id`: o de `data/aspects/`,
+    nos personagens, para o Treino; as criaturas não têm.
     """
 
     key: str
@@ -96,6 +97,7 @@ class Aspect:
     filtered: tuple[Support, ...] = ()
     applies: tuple[Applies, ...] = ()
     adds: frozenset[str] = frozenset()
+    id: str = ""
 
     def fits(self, situation: Situation, context: Context) -> bool:
         if situation in self.supports and self.needs <= context.tags:

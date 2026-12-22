@@ -23,6 +23,7 @@
     },
     {
       "id": "poisoner",
+      "teacher": true,
       "archetype": "thief",
       "name_key": "aspect.poisoner.name",
       "text_key": "aspect.poisoner.text",

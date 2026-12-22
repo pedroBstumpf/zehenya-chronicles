@@ -12,7 +12,8 @@ um fim. Toda tag de Forma de Magia chega em ao menos 2 combinações. As regras 
 combate (`rules/combat.json` e `rules/bosses.json`) citam Condições e tags que existem,
 e cada chefe tem as Fases da sua categoria. As fichas de `config/test_party.json`
 seguem as regras da criação (`rules/characters.json`) e citam itens, Formas e Condições
-que existem. Os outros itens dependem de dados que ainda não existem e entram com eles.
+que existem, também nos espaços de Treino; as regras da evolução (`rules/evolution.json`)
+valem. Os outros itens dependem de dados que ainda não existem e entram com eles.
 """
 
 import os
@@ -26,6 +27,7 @@ from zehenya.content.loader import (
     ContentError,
     ContentRepository,
     character_rules,
+    evolution_book,
     load,
     starting_party,
     unused_texts,
@@ -52,6 +54,7 @@ def check(root: Path = ROOT) -> tuple[list[str], list[str]]:
         *check_forms(content),
         *check_combat(content),
         *check_party(content),
+        *check_evolution(content),
         *check_maps(content, root / "assets"),
     ]
     return errors, warnings
@@ -149,7 +152,29 @@ def check_party(content: ContentRepository) -> list[str]:
             for c in member.conditions
             if c.definition not in content.conditions
         ]
+        slots = [slot for theme in member.themes for slot in theme.training]
+        found += [
+            f"{where}: o Treino cita o Aspecto '{s.aspect}', que não existe"
+            for s in slots
+            if s.aspect is not None and s.aspect not in content.aspects
+        ]
+        found += [
+            f"{where}: o Treino cita a Forma '{s.form}', que não existe"
+            for s in slots
+            if s.form is not None and s.form not in content.forms
+        ]
     return found
+
+
+def check_evolution(content: ContentRepository) -> list[str]:
+    """As regras da evolução valem (docs/06 §5)."""
+    try:
+        evolution_book(content)
+    except ValidationError as error:
+        return [
+            f"rules/evolution: {problem['loc']}: {problem['msg']}" for problem in error.errors()
+        ]
+    return []
 
 
 def check_forms(content: ContentRepository) -> list[str]:
