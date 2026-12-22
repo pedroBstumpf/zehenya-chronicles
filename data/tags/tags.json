@@ -319,6 +319,14 @@
       "situations": [
         "resist"
       ]
+    },
+    {
+      "id": "fog",
+      "name_key": "tag.fog.name"
+    },
+    {
+      "id": "slippery",
+      "name_key": "tag.slippery.name"
     }
   ]
 }

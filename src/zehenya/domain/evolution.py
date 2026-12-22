@@ -435,8 +435,9 @@ def spend_on_training(
 
 
 def reducible_flaws(character: Character) -> tuple[Trait, ...]:
-    """Os Defeitos que o PE baixa: os dos Temas e os da Idade, não o voluntário."""
-    return (*(theme.flaw for theme in character.themes), *character.age_flaws)
+    """Os Defeitos que o PE baixa: os dos Temas, os da Idade e as marcas (Cicatrizes e
+    Herança), não o voluntário."""
+    return (*(theme.flaw for theme in character.themes), *character.age_flaws, *character.marks)
 
 
 def spend_on_flaw(character: Character, index: int, book: EvolutionBook) -> Character:
@@ -447,12 +448,16 @@ def spend_on_flaw(character: Character, index: int, book: EvolutionBook) -> Char
     spent = _spend(character)
     flaw = flaws[index]
     lower = Trait(id=flaw.id, level=max(flaw.level - book.rules.flaw_reduction, 1))
-    themes = len(character.themes)
+    themes, ages = len(character.themes), len(character.age_flaws)
     if index < themes:
         return _with_theme(spent, index, flaw=lower)
-    age = list(spent.age_flaws)
-    age[index - themes] = lower
-    return spent.model_copy(update={"age_flaws": tuple(age)})
+    if index < themes + ages:
+        age = list(spent.age_flaws)
+        age[index - themes] = lower
+        return spent.model_copy(update={"age_flaws": tuple(age)})
+    marks = list(spent.marks)
+    marks[index - themes - ages] = lower
+    return spent.model_copy(update={"marks": tuple(marks)})
 
 
 def _spend(character: Character) -> Character:

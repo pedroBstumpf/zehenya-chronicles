@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "limping",
+      "name_key": "scar.limping.name",
+      "text_key": "scar.limping.text",
+      "limit": "body",
+      "when": [
+        {
+          "type": "moved"
+        }
+      ],
+      "tags": [
+        "leg"
+      ]
+    },
+    {
+      "id": "stiff_arm",
+      "name_key": "scar.stiff_arm.name",
+      "text_key": "scar.stiff_arm.text",
+      "limit": "body",
+      "when": [
+        {
+          "type": "attacking"
+        }
+      ],
+      "tags": [
+        "arm"
+      ]
+    },
+    {
+      "id": "chronic_pain",
+      "name_key": "scar.chronic_pain.name",
+      "text_key": "scar.chronic_pain.text",
+      "limit": "body",
+      "when": [
+        {
+          "type": "body_below_half"
+        }
+      ]
+    },
+    {
+      "id": "labored_breath",
+      "name_key": "scar.labored_breath.name",
+      "text_key": "scar.labored_breath.text",
+      "limit": "body",
+      "when": [
+        {
+          "type": "round_at_least",
+          "round": 4
+        }
+      ]
+    }
+  ]
+}

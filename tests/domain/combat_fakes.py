@@ -1,5 +1,6 @@
 """Lutadores e livro de regras para os testes do combate, com os dados reais de `data/`."""
 
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -15,8 +16,16 @@ LIMITS = {"body": 12, "mind": 12, "spirit": 12}
 
 
 @cache
-def book() -> CombatBook:
+def full_book() -> CombatBook:
+    """O livro inteiro, com a Rolagem de Morte de quem cai (`test_death.py`)."""
     return combat_book(load(ROOT / "data"))
+
+
+@cache
+def book() -> CombatBook:
+    """O livro sem a Rolagem de Morte: quem cai só sai da luta, e os dados combinados dos
+    testes não precisam contar os três da Sorte."""
+    return replace(full_book(), death=None)
 
 
 def fighter(

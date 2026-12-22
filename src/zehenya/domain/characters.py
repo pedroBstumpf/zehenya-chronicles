@@ -322,7 +322,8 @@ class Character(_State):
     de pontos. `forms`: o Grimório. `conditions`: o que ficou das lutas. `bonds`: os Laços.
     `level` e `xp`: o Nível e o XP juntado nele; `story_points`: os PE; `bar_points`: os
     pontos de barra que o Nível deu e ainda não foram postos (docs/06 §5). `abilities`: as
-    Habilidades de cada Aspecto (`domain/abilities.py`).
+    Habilidades de cada Aspecto (`domain/abilities.py`). `marks`: os Defeitos que a vida
+    trouxe, as Cicatrizes e o da Herança (`domain/death.py`).
     """
 
     id: str
@@ -345,14 +346,16 @@ class Character(_State):
     story_points: Annotated[int, Field(ge=0)] = 0
     bar_points: Annotated[int, Field(ge=0)] = 0
     abilities: tuple[AbilityPick, ...] = ()
+    marks: tuple[Trait, ...] = ()
 
     def aspects(self) -> tuple[Trait, ...]:
         return tuple(aspect for theme in self.themes for aspect in theme.aspects)
 
     def flaws(self) -> tuple[Trait, ...]:
-        """Todos os Defeitos: dos Temas, da Idade e o voluntário."""
+        """Todos os Defeitos: dos Temas, da Idade, o voluntário e as marcas."""
         voluntary = (self.voluntary,) if self.voluntary else ()
-        return (*(theme.flaw for theme in self.themes), *self.age_flaws, *voluntary)
+        themes = (theme.flaw for theme in self.themes)
+        return (*themes, *self.age_flaws, *voluntary, *self.marks)
 
 
 def equip(

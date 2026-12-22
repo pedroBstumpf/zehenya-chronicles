@@ -65,6 +65,7 @@ from zehenya.domain.combat_rules import (
 )
 from zehenya.domain.combinations import Burst, Combination, JumpTo, Reaction, react
 from zehenya.domain.conditions import afflict, end_round, limit_bar, treat
+from zehenya.domain.death import DeathRoll, DeathRules, Mortality, death_roll
 from zehenya.domain.evolution import Practice
 from zehenya.domain.grid import (
     CombatGrid,
@@ -103,13 +104,18 @@ from zehenya.domain.rolls import (
     outcome_of,
     power_result,
 )
+from zehenya.domain.story import StoryLabelDef
 
 Side = Literal["party", "foes"]
 ReactionKind = Literal["resist", "block", "dodge"]
-# Na Segunda Chance, rolar de novo o menor dado ou ficar com o que saiu.
-ReplyKind = Literal["resist", "block", "dodge", "reroll", "keep"]
+# Depois de uma Falha: a Segunda Chance rola de novo o menor dado; `story` gasta 1 PE e
+# rola tudo de novo, com o bônus no Poder final; `keep` fica com o que saiu.
+ReplyKind = Literal["resist", "block", "dodge", "reroll", "story", "keep"]
 PendingKind = Literal["reaction", "reroll"]
 Winner = Literal["party", "foes", "fled"]
+# Os usos do PE na luta, 1 vez por Cena cada (docs/06 §5): refazer e mudar o mundo.
+StoryUse = Literal["reroll", "label"]
+WORKED = (Outcome.PARTIAL, Outcome.SUCCESS, Outcome.CRITICAL_SUCCESS)
 Odds = tuple[tuple[int, float], ...]
 
 LIMITS: tuple[LimitName, ...] = ("body", "mind", "spirit")
@@ -124,7 +130,7 @@ class CombatError(ValueError):
 
 @dataclass(frozen=True)
 class CombatBook:
-    """Tudo o que o combate lê de `data/`."""
+    """Tudo o que o combate lê de `data/`. Sem `death`, quem cai não rola a Morte."""
 
     rules: CombatRules
     bosses: BossesRules
@@ -144,6 +150,8 @@ class CombatBook:
     abilities: Mapping[str, AbilityDef] = field(default_factory=dict)
     background_bonus: int = 2
     species: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    death: DeathRules | None = None
+    story_labels: Mapping[str, StoryLabelDef] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -212,8 +220,11 @@ class Fighter:
     """Quem luta. As definições ficam no `CombatBook`; aqui, só o que muda na luta.
 
     Habilidades (docs/06 §4): `talents`, as da ficha; `quick`, as ações da Rapidez que
-    sobram no turno, por Aspecto; `used`, os usos na Cena das que têm limite, por id;
-    `guarded`, as Salvaguardas nesta rodada.
+    sobram no turno, por Aspecto; `used`, os usos na Cena das que têm limite, por id, e os
+    do PE (`story.reroll`, `story.label`); `guarded`, as Salvaguardas nesta rodada.
+
+    Morte (docs/06 §15): `story_points`, os PE da ficha; `death`, a Rolagem de Morte de quem
+    chegou a 0; `blow`, as tags da Condição que o derrubou, para sortear a Cicatriz.
     """
 
     id: str
@@ -261,6 +272,9 @@ class Fighter:
     quick: dict[str, int] = field(default_factory=dict)
     used: dict[str, int] = field(default_factory=dict)
     guarded: int = 0
+    story_points: int = 0
+    death: DeathRoll | None = None
+    blow: frozenset[str] = frozenset()
 
     @property
     def side_len(self) -> int:
@@ -365,6 +379,7 @@ def fighter_from_character(character: Character, book: CombatBook, square: Squar
         bag=[Stock(c.item, c.uses, c.equipped, c.hand, c.bar) for c in character.items],
         learning=learning,
         talents=found,
+        story_points=character.story_points,
     )
 
 
@@ -381,9 +396,9 @@ def _aspect(definition: AspectDef, level: int) -> Aspect:
 
 
 def sheet_after(character: Character, fighter: Fighter, book: CombatBook) -> Character:
-    """A ficha depois da luta: o que resta na mochila, onde cada item ficou e as Condições
-    que duram. As passageiras acabam com a luta, até o relógio chegar (F3-01). Quem caiu volta
-    com 1 no Limite que alcançou, até a Rolagem de Morte (F2-04)."""
+    """A ficha depois da luta: o que resta na mochila, onde cada item ficou, os PE e as
+    Condições que duram. As passageiras acabam com a luta, até o relógio chegar (F3-01). Quem
+    caiu e não morreu volta com 1 no Limite que alcançou."""
     defs = book.conditions
     kept = [c for c in fighter.conditions if defs[c.definition].duration != "fades"]
     limit = fighter.out_limit if fighter.out == "down" else None
@@ -407,6 +422,7 @@ def sheet_after(character: Character, fighter: Fighter, book: CombatBook) -> Cha
         update={
             "conditions": tuple(Lasting.of(c) for c in kept),
             "items": tuple(items),
+            "story_points": fighter.story_points,
         }
     )
 
@@ -482,7 +498,9 @@ class Event:
     `spring` (pisou na armadilha) e `steal` (furtou, com as Pratas; `detail`, de quem).
     Das Habilidades: `counter` (o Contra-Ataque, com o Nível; `detail`, em quem), `reroll`
     (a Segunda Chance, com o dado novo), `surprise` (a Ação Surpresa) e `guard` (reagiu no
-    lugar de `detail`).
+    lugar de `detail`). Da Morte e do PE: `death` (a Rolagem de Morte, com os Pontos de
+    Sorte; `detail`, o que deram), `story_reroll` (refez a rolagem com 1 PE) e `story` (criou
+    o Rótulo `detail`, com o Nível).
     """
 
     kind: str
@@ -557,12 +575,14 @@ class TargetPreview:
 
 Job = Generator[Pending, Reply]
 Ask = Generator[Pending, Reply, Defense]
-Roll = Generator[Pending, Reply, tuple[tuple[int, ...], int]]
+Roll = Generator[Pending, Reply, tuple[tuple[int, ...], int, int]]
 Final = Generator[Pending, Reply, int]
 
 
 class Battle:
-    """Uma luta. Muda com as ordens; o mesmo `Rng` e as mesmas ordens repetem a luta."""
+    """Uma luta. Muda com as ordens; o mesmo `Rng` e as mesmas ordens repetem a luta.
+    `mortality`: na Branda, a Rolagem de Morte não mata (docs/06 §15). `exits`: as saídas do
+    mapa e as que a Rota de Fuga criou."""
 
     def __init__(
         self,
@@ -572,6 +592,7 @@ class Battle:
         rng: Rng,
         *,
         surprised: Side | None = None,
+        mortality: Mortality = "normal",
     ) -> None:
         self.fighters = {fighter.id: fighter for fighter in fighters}
         self.grid = grid
@@ -594,6 +615,8 @@ class Battle:
         self.traps: list[Trap] = []
         self.silver = 0
         self.practices: list[Practice] = []
+        self.mortality: Mortality = mortality
+        self.exits: set[Square] = set(grid.exits)
         party = sum(1 for f in fighters if f.side == "party")
         for fighter in fighters:
             if fighter.boss is not None:
@@ -668,7 +691,7 @@ class Battle:
     def flee(self) -> None:
         """Quem está numa saída deixa a luta (docs/09, "Fugir")."""
         fighter = self._actor()
-        if not set(fighter.spot) & self.grid.exits:
+        if not set(fighter.spot) & self.exits:
             raise CombatError("fugir só de uma saída do mapa")
         fighter.out = "fled"
         self.log.append(Event("fled", fighter.id))
@@ -704,7 +727,40 @@ class Battle:
         fighter.quick = {}
         self.log.append(Event("surprise", fighter_id))
 
+    def tell(self, label_id: str, target: Square | str | None = None) -> None:
+        """Mudar o mundo (docs/06 §5): quem age gasta 1 PE, sem gastar ação, e rola com os
+        dois melhores Aspectos; o Poder final vira o Nível do Rótulo (`domain/story.py`).
+        `target`: o lutador do `condition`, ou o canto da área do `zone` e do `trap`."""
+        if self.pending or self.winner:
+            raise CombatError("a luta espera uma Reação" if self.pending else "a luta acabou")
+        actor = self._actor()
+        label = self.book.story_labels.get(label_id)
+        if label is None or label.effect is None:
+            raise CombatError(f"o Rótulo '{label_id}' não cabe agora")
+        if not self.story_left(actor.id, "label"):
+            raise CombatError(f"'{actor.id}' não pode gastar PE agora")
+        place = self._story_place(actor, label, target)
+        job = self._story(actor, label, place)
+        self._job = job
+        try:
+            self._step(job, None)
+        except CombatError:
+            self._job = None
+            raise
+
     # --- O que a tela e a IA leem ---------------------------------------------------
+
+    def story_left(self, fighter_id: str, use: StoryUse) -> bool:
+        """O personagem do jogador tem PE e ainda não o usou assim nesta Cena."""
+        fighter = self.fighters[fighter_id]
+        used = fighter.used.get(f"story.{use}", 0)
+        return fighter.player and fighter.story_points > 0 and not used
+
+    def story_power(self, fighter_id: str) -> int:
+        """O Poder de mudar o mundo: os dois melhores Aspectos, Escolas incluídas."""
+        fighter = self.fighters[fighter_id]
+        levels = sorted((*(a.level for a in fighter.aspects), *fighter.schools.values()))
+        return sum(levels[-2:])
 
     def uses_left(self, fighter_id: str, effect: Effect) -> int:
         """Os usos que sobram na Cena de uma Habilidade com limite: Ação Surpresa e Segunda
@@ -923,12 +979,12 @@ class Battle:
 
     def suggest(self) -> Reply:
         """A Reação que a conta sugere para a `pending`, com a mão que bloqueia melhor: a
-        tela a deixa marcada. Na Segunda Chance, rolar de novo."""
+        tela a deixa marcada. Depois da Falha, a primeira opção: a Segunda Chance, ou o PE."""
         if self.pending is None:
             raise CombatError("nenhuma Reação pendente")
         pending = self.pending
         if pending.kind == "reroll":
-            return Reply("reroll")
+            return Reply(pending.options[0])
         target = self.fighters[pending.target]
         attacker = self.fighters[pending.attacker]
         physical = "block" in pending.options
@@ -1173,7 +1229,7 @@ class Battle:
         tags = tags | frozenset().union(*(aspect.adds for aspect in picked))
         base = self._terms(actor, situation, tags, order.aspects, moment)
         boosts = item_level + self._imbued(actor)
-        dice, bonus = yield from self._roll(actor, sum(t.value for t in base))
+        dice, bonus, lift = yield from self._roll(actor, sum(t.value for t in base))
         precision = self._talent(actor, "pierce", frozenset(a.id for a in picked))
         if self._fumbled(actor, kept_sum(dice) + bonus, sum(t.value for t in base)):
             if targets:
@@ -1198,7 +1254,7 @@ class Battle:
             outcomes.append(outcome)
             result = power_result(outcome, power)
             boost = boosts - 2 * item_level if reaction.item_inverted else boosts
-            final = final_power(outcome, result, boost)
+            final = final_power(outcome, result, boost + lift)
             if final > 0:
                 final += reaction.power_bonus
             self.log.append(Event("roll", actor.id, final, f"{target.id}:{total}:{outcome}", dice))
@@ -1287,10 +1343,10 @@ class Battle:
         moment = _Moment(definition.id, other=target, attacking=True, hand=order.hand)
         power = sum(t.value for t in self._terms(actor, "strike", tags, order.aspects, moment))
         power += self._advantage(actor, target, definition)
-        dice, bonus = yield from self._roll(actor, power)
+        dice, bonus, lift = yield from self._roll(actor, power)
         roll_total = kept_sum(dice) + power + bonus
         outcome = outcome_of(roll_total)
-        final = power_result(outcome, power)
+        final = final_power(outcome, power_result(outcome, power), lift)
         self.log.append(Event("roll", actor.id, final, f"{target.id}:{roll_total}:{outcome}", dice))
         picked = self._picked(actor, "strike", tags, order.aspects, moment)
         self._practice(actor, picked, outcome, "strike", tags, moment)
@@ -1556,7 +1612,7 @@ class Battle:
         involved = self._magic_ids(actor, form, method)
         precision = self._talent(actor, "pierce", involved)
         roll_bonus = self.book.magic.roll_bonus
-        dice, bonus = yield from self._roll(actor, order.power + modifier + roll_bonus)
+        dice, bonus, lift = yield from self._roll(actor, order.power + modifier + roll_bonus)
         modifier += bonus
         whole = resolve_cast(dice, order.power, modifier, self.book.magic)
         studied = frozenset({form.school}) | self._helper_ids(actor, form, method)
@@ -1590,6 +1646,8 @@ class Battle:
             mine = self._sum(actor, "magic", tags, aimed, aspects=False) + bonus
             mine += self._powerful_gap(actor, involved, target if target is not actor else None)
             cast = resolve_cast(dice, order.power, mine + steps, self.book.magic)
+            if lift and cast.outcome in WORKED:
+                cast = replace(cast, power=cast.power + lift)
             outcomes.append(cast.outcome)
             self.log.append(Event("roll", actor.id, cast.power, f"{target.id}:{cast.total}", dice))
             if cast.power <= 0:
@@ -1738,7 +1796,7 @@ class Battle:
             power += 2 * max(attacker.size - target.size, 0)
         target.reactions += 1
         timing = self.book.rules.timing[reply.timing] if reply.timing else 0
-        dice, bonus = yield from self._roll(target, power + timing)
+        dice, bonus, lift = yield from self._roll(target, power + timing)
         total = kept_sum(dice) + power + timing + bonus
         outcome = outcome_of(total)
         picked = self._picked(target, kind, (), None, moment)
@@ -1748,7 +1806,8 @@ class Battle:
         if result < 0:
             self._afflict(target, self.book.rules.fumble, -result)
             return Defense(0, dice=dice, aspects=ids)
-        final = max(final_power(outcome, result, armor if kind == "block" else 0) - pierce, 0)
+        boost = (armor if kind == "block" else 0) + lift
+        final = max(final_power(outcome, result, boost) - pierce, 0)
         if exit_square is not None and final >= threat:
             target.square = exit_square
             self.log.append(Event("move", target.id, 0, str(exit_square)))
@@ -2134,13 +2193,17 @@ class Battle:
         return False
 
     def _sight_to(self, actor: Fighter, target: Fighter) -> str:
-        """`clear`, `cover` (parte do alvo fora da linha ou atrás de mureta) ou `blocked`."""
+        """`clear`, `cover` (parte do alvo fora da linha, atrás de mureta ou num chão que
+        cobre, como a neblina) ou `blocked`."""
         seen = [
             self.grid.sight(actor.middle, actor.square[0], center(s, 1), s[0]) for s in target.spot
         ]
         if all(s == "blocked" for s in seen):
             return "blocked"
-        return "clear" if all(s == "clear" for s in seen) else "cover"
+        if any(s != "clear" for s in seen):
+            return "cover"
+        cover = self.book.rules.cover_tags
+        return "cover" if cover and self._zone_tags(target.spot) & set(cover) else "clear"
 
     def _sees(self, actor: Fighter, target: Fighter) -> bool:
         return self._sight_to(actor, target) != "blocked"
@@ -2183,18 +2246,37 @@ class Battle:
         definition = self.book.conditions[condition]
         if target.boss is not None and not definition.positive:
             self._phase_damage(target, level, action_tags)
-        self._check_out(target)
+        self._check_out(target, frozenset(definition.tags) | extra_tags)
 
-    def _check_out(self, fighter: Fighter) -> None:
-        """Chegar a 0 num Limite tira da luta. O chefe só sai pelas Fases."""
+    def _check_out(self, fighter: Fighter, blow: frozenset[str] = frozenset()) -> None:
+        """Chegar a 0 num Limite tira da luta e leva à Rolagem de Morte (docs/06 §15). O
+        chefe só sai pelas Fases."""
         if fighter.boss is not None or not fighter.standing:
             return
         for limit in LIMITS:
             bar = limit_bar(limit, fighter.limits[limit], fighter.conditions, self.book.conditions)
             if bar.reached:
-                fighter.out, fighter.out_limit = "down", limit
-                self.log.append(Event("down", fighter.id, 0, limit))
+                fighter.out_limit, fighter.blow = limit, blow
+                self._death_roll(fighter)
                 return
+
+    def _death_roll(self, fighter: Fighter) -> None:
+        """Do grupo, todo resultado tira da luta, e o que ele quer dizer se resolve depois
+        dela. O inimigo morre, fica fora de ação até o fim da luta ou foge."""
+        rules = self.book.death
+        if rules is None:
+            fighter.out = "down"
+            self.log.append(Event("down", fighter.id, 0, fighter.out_limit or ""))
+            return
+        roll = death_roll(self.rng, rules, self.mortality)
+        fighter.death = roll
+        fled = not fighter.player and roll.fate == "near"
+        fighter.out = "fled" if fled else "down"
+        if not fled:
+            self.log.append(Event("down", fighter.id, 0, fighter.out_limit or ""))
+        self.log.append(Event("death", fighter.id, roll.points, roll.fate, roll.dice))
+        if fled:
+            self.log.append(Event("fled", fighter.id))
 
     def _phase_damage(self, boss: Fighter, level: int, tags: frozenset[str]) -> None:
         state = boss.boss
@@ -2847,10 +2929,10 @@ class Battle:
         power = sum(t.value for t in terms if t.key != definition.condition)
         if target is not None:
             power += self._advantage(actor, target, definition)
-        dice, bonus = yield from self._roll(actor, power)
+        dice, bonus, lift = yield from self._roll(actor, power)
         total = kept_sum(dice) + power + bonus
         outcome = outcome_of(total)
-        final = power_result(outcome, power)
+        final = final_power(outcome, power_result(outcome, power), lift)
         self.log.append(Event("roll", actor.id, final, f"{definition.id}:{total}:{outcome}", dice))
         picked = self._picked(actor, situation, tags, chosen, moment)
         self._practice(actor, picked, outcome, situation, tags, moment)
@@ -2859,28 +2941,107 @@ class Battle:
         return final
 
     def _roll(self, fighter: Fighter, modifier: int) -> Roll:
-        """Os dados de uma rolagem, e o que a Segunda Chance soma só nela (docs/06 §4). Se
-        a rolagem com `modifier` dá Falha e o jogador tem a Habilidade com uso, a luta
-        pergunta; rolar de novo troca o menor dado."""
+        """Os dados de uma rolagem, o que se soma só nela e o que se soma no Poder final, se
+        der certo. Se a rolagem com `modifier` dá Falha, a luta pergunta ao jogador: a
+        Segunda Chance (docs/06 §4) troca o menor dado e soma o bônus dela na rolagem; 1 PE
+        (docs/06 §5) rola tudo de novo, e o Poder final ganha `story.reroll_bonus`."""
         dice = self.rng.roll(self._dice(fighter), SIDES)
         talent = self._talent(fighter, "reroll")
         total = kept_sum(dice) + modifier
         failed = outcome_of(total) in (Outcome.FAILURE, Outcome.CRITICAL_FAILURE)
-        if talent is None or not fighter.player or not failed:
-            return dice, 0
-        if not self.uses_left(fighter.id, "reroll"):
-            return dice, 0
-        options: tuple[ReplyKind, ...] = ("reroll", "keep")
+        if not fighter.player or not failed:
+            return dice, 0, 0
+        options: list[ReplyKind] = []
+        if talent is not None and self.uses_left(fighter.id, "reroll"):
+            options.append("reroll")
+        if self.story_left(fighter.id, "reroll"):
+            options.append("story")
+        if not options:
+            return dice, 0, 0
         reply = yield Pending(
-            fighter.id, fighter.id, 0, "body", options, kind="reroll", dice=dice, total=total
+            fighter.id,
+            fighter.id,
+            0,
+            "body",
+            (*options, "keep"),
+            kind="reroll",
+            dice=dice,
+            total=total,
         )
-        if reply.kind != "reroll":
-            return dice, 0
+        if reply.kind == "story":
+            self._spend_story(fighter, "reroll")
+            again = self.rng.roll(self._dice(fighter), SIDES)
+            self.log.append(Event("story_reroll", fighter.id, kept_sum(again), "", again))
+            return again, 0, self.book.rules.story.reroll_bonus
+        if reply.kind != "reroll" or talent is None:
+            return dice, 0, 0
         fighter.used[talent.ability.id] = fighter.used.get(talent.ability.id, 0) + 1
         low = dice.index(min(dice))
         (face,) = self.rng.roll(1, SIDES)
         self.log.append(Event("reroll", fighter.id, face, str(dice[low])))
-        return (*dice[:low], face, *dice[low + 1 :]), talent.bonus
+        return (*dice[:low], face, *dice[low + 1 :]), talent.bonus, 0
+
+    def _story_place(
+        self, actor: Fighter, label: StoryLabelDef, target: Square | str | None
+    ) -> Fighter | list[Square] | None:
+        """Onde o Rótulo fica, conferido antes de gastar o PE: o lutador à vista, ou os
+        quadrados da área, no chão e ao alcance."""
+        reach = self.book.rules.story.range
+        if label.effect == "condition":
+            chosen = self._fighter_target(actor, Order("story", target), reach)
+            if not chosen.joined:
+                raise CombatError(f"'{chosen.id}' está fora da luta")
+            return chosen
+        if label.effect not in ("zone", "trap"):
+            return None
+        if not isinstance(target, tuple):
+            raise CombatError("o Rótulo pede um quadrado")
+        squares = footprint(target, label.area)
+        floor_squares = self.book.rules.floor_squares
+        if any(
+            not self.grid.fits(s, 1)
+            or distance(actor.square, actor.side_len, s, 1, floor_squares) > reach
+            for s in squares
+        ):
+            raise CombatError("o Rótulo fica no chão e ao alcance")
+        return squares
+
+    def _story(
+        self, actor: Fighter, label: StoryLabelDef, place: Fighter | list[Square] | None
+    ) -> Job:
+        """A rolagem do Rótulo e o que ele vira na luta. Falhou: o PE se foi."""
+        self._spend_story(actor, "label")
+        power = self.story_power(actor.id)
+        dice, bonus, lift = yield from self._roll(actor, power)
+        total = kept_sum(dice) + power + bonus
+        outcome = outcome_of(total)
+        level = final_power(outcome, power_result(outcome, power), lift)
+        self.log.append(Event("roll", actor.id, level, f"story:{total}:{outcome}", dice))
+        if level < 0:
+            self._afflict(actor, self.book.rules.fumble, -level)
+        if level <= 0:
+            return
+        self.log.append(Event("story", actor.id, level, label.id))
+        condition = label.condition or ""
+        match label.effect:
+            case "condition" if isinstance(place, Fighter):
+                self._afflict(place, condition, level)
+            case "everyone":
+                for fighter in self.fighters.values():
+                    if fighter.standing and fighter.joined:
+                        self._afflict(fighter, condition, level)
+            case "zone" if isinstance(place, list):
+                self.zones.append(TempZone(frozenset(place), frozenset(label.tags), level))
+            case "trap" if isinstance(place, list):
+                self.traps.append(Trap(frozenset(place), level, condition, actor.side, actor.id))
+            case "exit":
+                self.exits |= set(actor.spot)
+
+    def _spend_story(self, fighter: Fighter, use: StoryUse) -> None:
+        if not self.story_left(fighter.id, use):
+            raise CombatError(f"'{fighter.id}' não pode gastar PE agora")
+        fighter.story_points -= 1
+        fighter.used[f"story.{use}"] = 1
 
     def _wound_place(self) -> frozenset[str]:
         """O lugar do ferimento, sorteado pela tabela de `rules/combat.json`."""
