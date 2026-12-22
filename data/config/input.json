@@ -31,7 +31,8 @@
     "group_2": ["f2"],
     "group_3": ["f3"],
     "group_4": ["f4"],
-    "group_5": ["f5"]
+    "group_5": ["f5"],
+    "group_6": ["f6"]
   },
   "mouse": {
     "confirm": "left",
@@ -70,7 +71,8 @@
       "menu_prev": ["page up"],
       "menu_next": ["page down"],
       "menu_random": ["ctrl+r"],
-      "menu_give": ["g"]
+      "menu_give": ["g"],
+      "menu_spend": ["p"]
     }
   },
   "combat": {

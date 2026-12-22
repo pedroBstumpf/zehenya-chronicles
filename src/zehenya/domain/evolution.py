@@ -120,6 +120,25 @@ def needed(level: int, rules: EvolutionRules) -> int:
     return rules.new_aspect if level == 0 else level * rules.per_level
 
 
+def xp_to_next(level: int, rules: EvolutionRules) -> int:
+    """O XP que o Nível `level` pede para passar ao seguinte."""
+    return level * rules.xp_per_level
+
+
+def progress(
+    character: Character, theme: int, slot: int, book: EvolutionBook
+) -> tuple[int, int] | None:
+    """Os Sucessos do espaço e os necessários; `None` no espaço livre."""
+    training = character.themes[theme].training
+    if not 0 <= slot < len(training) or training[slot].empty:
+        return None
+    current = training[slot]
+    if current.form is not None:
+        return current.successes, needed(book.forms[current.form].grade - 1, book.rules)
+    level = next((a.level for a in character.aspects() if a.id == current.aspect), 0)
+    return current.successes, needed(level, book.rules)
+
+
 # --- Treino ------------------------------------------------------------------------------
 
 
