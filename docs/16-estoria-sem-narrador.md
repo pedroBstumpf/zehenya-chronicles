@@ -81,6 +81,8 @@ O que não está aqui é igual ao livro; o [docs/06](06-sistemas-de-jogo.md) e o
 | Renome | alcance de 1 a 6 (p. 19) | igual, mais **Postura** de −6 a +6 por grupo (Pedro) | o livro deixa o sinal ao Narrador |
 | Promessa e Realização | 1 PE | 1 PE e 5 de XP | liga os dois sistemas |
 | Morte | Rolagem de Morte (p. 48) | igual, com opções Branda e Implacável | — |
+| Cicatriz | marca, força e PE, a critério do Narrador (p. 48) | a marca é um Defeito Nv. 2 da lista; a força, +2 no Limite que chegou a 0 (Pedro) | sem Narrador, a força precisa ser uma regra só |
+| Herança | um Bônus e um Ônus do anterior (p. 50) | um Aspecto do morto no Nv. 1 e um Defeito dele no Nv. 2, escolhidos entre dois pares (Pedro) | — |
 
 ## 3. Fora da v1.0.0
 | Regra | Página | Motivo |
