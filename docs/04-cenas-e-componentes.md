@@ -9,7 +9,7 @@
 | `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
 | `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
 | `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
-| `party` | Ficha em seis abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Evolução, Enter num espaço de Treino abre o que ele pode treinar, em colunas, e P gasta 1 PE nele, com pergunta; Enter também põe pontos de barra, escolhe Formas e Habilidades e baixa Defeitos. Na Ficha, cada Aspecto mostra as Habilidades dele. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-04 |
+| `party` | Ficha em seis abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Evolução, Enter num espaço de Treino abre o que ele pode treinar, em colunas, e P gasta 1 PE nele, com pergunta; num Tema sem Objetivo, Enter escolhe o modelo, o alvo e o nome, e P marca 1 Avanço. A linha da Realização abre os passos dela, um por lista. Enter também põe pontos de barra, escolhe Formas e Habilidades e baixa Defeitos. Na Ficha, cada Aspecto mostra as Habilidades dele, e cada Tema, o Objetivo; com 4 ou 5 Temas, os cartões estreitam. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-04d |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
 | `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
@@ -56,7 +56,7 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `menu_prev`, `menu_next` | PgUp e PgDn | Clique na aba ou no retrato: passos da criação, personagem da ficha |
 | `menu_random` | Ctrl+R | Sortear, na criação |
 | `menu_give` | G | "Dar para", na Mochila |
-| `menu_spend` | P | Gastar 1 PE no espaço de Treino, na Evolução |
+| `menu_spend` | P | Gastar 1 PE no espaço de Treino ou no Objetivo, na Evolução |
 | `story` | P: no combate, refaz com PE a rolagem que falhou | Clique na linha |
 
 ## Tela de combate
@@ -133,7 +133,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | ✓ |
 | `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | ✓ |
 | `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; escolhida com • e ouro; nota à direita; colunas; fonte por papel | Título, diálogo, itens, loja, editor, criação, ficha | F0-04 | ✓ |
-| `TextField` | Campo de uma linha: digita, apaga, Enter termina e Esc volta ao texto de antes; vazio, mostra a dica | Criação | F2-03b | ✓ |
+| `TextField` | Campo de uma linha: digita, apaga, Enter termina e Esc volta ao texto de antes; vazio, mostra a dica | Criação, nomes da Evolução | F2-03b | ✓ |
 | `DialogueBox` | Retrato, nome, fala e escolhas (um `MenuList`), embaixo da tela; recebe o texto pronto e devolve a escolha | Diálogo, eventos | F1-05 | ✓ |
 | `LimitBar` | Corpo, Mente e Espírito: quanto resta; diz que barra está sob o cursor, e o `Tooltip` lista as Condições | Combate, ficha | F2-02 | ✓ |
 | `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | ✓ |
@@ -143,7 +143,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `ConfirmDialog` | Pergunta e Sim/Não no meio da tela; foco começa no não, e Esc responde não | Saves, viagem, missões | F1-06 | ✓ |
 | `GridPicker` | Grade de ícones com foco, escolha (moldura de ouro), selo de sugerido e busca por nome | Criação, inventário, loja, biblioteca de assets | F2-03b | ✓ |
 | `AspectList` | Aspectos de um arquétipo, que ‹ › trocam, com o Nível, a escolha e uma nota ("par") | Ficha, criação | F2-03b | ✓ |
-| `ThemeCard` | Tema: nome, Aspectos e Defeito com o Nível; diz a linha sob o cursor. Objetivo e Treinos entram com a F2-04 | Ficha, criação, combate | F2-03b | ✓ |
+| `ThemeCard` | Tema: nome, Aspectos e Defeito com o Nível e, embaixo, a linha do Objetivo; diz a linha sob o cursor | Ficha, criação, combate | F2-03b | ✓ |
 | `LevelDiamond` | Número do nível num losango (`ui/diamond`, pintado): dourado, vermelho ou apagado | Ficha, criação | F2-03b | ✓ |
 | `TabBar` | Abas com filete dourado na ativa; fonte por papel | Magia, Movimento e Interação no combate, ficha, opções | F2-02 | ✓ |
 | `QuickBar` | Duas mãos nas pontas e seis espaços no meio: tecla, ícone, nota no canto, legenda em cima, moldura dourada no marcado, cinza com motivo | Combate, Mochila | F2-03c | ✓ |
