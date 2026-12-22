@@ -25,7 +25,7 @@ data/
 ├── aspects/     # um arquétipo por arquivo, schools.json (as Escolas de Magia) e flaws.json
 ├── magic/       # Formas de Magia, um arquivo por Escola
 ├── actions/     # as ações fixas, um arquivo por grupo: situação, alcance e a Condição que aplicam
-├── abilities/   # as 29 Habilidades do livro
+├── abilities/   # as 15 Habilidades da v1.0.0: efeito, valores do Nv. 1 e 2, situações
 ├── creatures/   # um arquivo por família; o chefe tem `boss`, com as Fases
 ├── behaviors/   # perfis de IA
 ├── items/       # weapons.json (tipos de arma) e items.json (as Cartas de Item)
@@ -347,7 +347,7 @@ Vale a primeira fala cujo `when` vale; a última não tem condição. Uma escolh
 
 ## Saves
 - Local: `%APPDATA%\ZehenyaChronicles\saves\`: `auto.json` e um arquivo por espaço (`slot_1.json`…). Quantos espaços e de quanto em quanto tempo salvar sozinho ficam em `data/rules/saves.json`.
-- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`, com os Laços e a evolução de cada um) e as Pratas (`silver`). Formato 5; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`; o 2 chega sem Laços; o 3, sem as mãos; o 4, no Nível 1, sem Treinos nem PE.
+- Conteúdo: `format_version`, `game_version`, `saved_at`, `play_seconds`, `rng` (o estado de cada gerador de sorte, por finalidade) e `state`, o `GameState`: flags, o mapa, o líder e o lugar de cada membro, a memória da névoa de cada mapa visitado (um texto por andar), as fichas do grupo (`party`, com os Laços, a evolução e as Habilidades de cada um) e as Pratas (`silver`). Formato 6; o 1 ganha grupo vazio e 0 Pratas, e o jogo põe o grupo de `test_party.json`; o 2 chega sem Laços; o 3, sem as mãos; o 4, no Nível 1, sem Treinos nem PE; o 5, sem Habilidades.
 - **Gravação segura**: escreve em `.tmp`, confere a leitura, guarda o anterior como `.bak` e troca num passo só. Um save ilegível não toma o lugar de um `.bak` bom.
 - **Leitura**: com limite de tamanho, e campo desconhecido é erro. Ilegível oferece o `.bak`; de versão mais nova aparece apagado, com o motivo (docs/02, "Erros").
 - **Migrações**: uma função por versão, `v1_to_v2`, aplicadas em sequência (`MIGRATIONS` em `content/saves.py`). Nunca se edita uma migração publicada.
@@ -368,7 +368,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
 7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
 8. Cada integrante de bando cita uma criatura e um andar que existem e está num ponto livre do mapa.
-9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem, também nos espaços de Treino. As regras da evolução valem e dão Sucessos a todo grau. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
+9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem, também nos espaços de Treino. As Habilidades da ficha cabem no Aspecto e no Nível dele. As regras da evolução valem e dão Sucessos a todo grau. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem.
 
 Entram com os dados que conferem:
 - transições para outros mapas num ponto livre (F3-03);
