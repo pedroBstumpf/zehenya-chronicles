@@ -31,6 +31,7 @@ from zehenya.domain.death import DeathRules, ScarDef
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.encounters import EncounterDef
 from zehenya.domain.evolution import EvolutionBook, EvolutionRules
+from zehenya.domain.goals import GoalDef
 from zehenya.domain.hands import item_kinds
 from zehenya.domain.items import ItemDef
 from zehenya.domain.labels import ConditionDef, Entry, TagDef
@@ -57,7 +58,8 @@ class ContentError(Exception):
 @dataclass(frozen=True)
 class ContentRepository:
     """Tudo o que foi lido de `data/`. Não muda durante o jogo. `scars`: as Cicatrizes,
-    Defeitos que só a Rolagem de Morte dá; `story_labels`: os Rótulos do PE."""
+    Defeitos que só a Rolagem de Morte dá; `story_labels`: os Rótulos do PE; `goals`: os
+    modelos de Objetivo."""
 
     tags: Mapping[str, TagDef]
     conditions: Mapping[str, ConditionDef]
@@ -79,6 +81,7 @@ class ContentRepository:
     abilities: Mapping[str, AbilityDef]
     scars: Mapping[str, ScarDef]
     story_labels: Mapping[str, StoryLabelDef]
+    goals: Mapping[str, GoalDef]
     texts: Mapping[str, str]
     documents: Mapping[str, Any]
 
@@ -114,6 +117,7 @@ class ContentRepository:
             ("abilities", self.abilities.values()),
             ("scars", self.scars.values()),
             ("story", self.story_labels.values()),
+            ("goals", self.goals.values()),
         ):
             for entry in entries:
                 yield kind, entry
@@ -143,6 +147,7 @@ def load(data: Path) -> ContentRepository:
         abilities=reader.definitions("abilities/*.json", AbilityDef),
         scars=reader.definitions("scars/*.json", ScarDef),
         story_labels=reader.definitions("story/*.json", StoryLabelDef),
+        goals=reader.definitions("goals/*.json", GoalDef),
         texts=reader.texts(),
         documents=reader.documents(),
     )
@@ -198,6 +203,9 @@ def evolution_book(content: ContentRepository) -> EvolutionBook:
         forms=content.forms,
         abilities=content.abilities,
         ability_levels=character_rules(content).ability_levels,
+        flaws=content.flaws,
+        goals=content.goals,
+        characters=character_rules(content),
     )
 
 

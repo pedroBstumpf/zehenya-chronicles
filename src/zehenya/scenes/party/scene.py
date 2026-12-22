@@ -260,7 +260,9 @@ class PartyScene:
                 for a in theme_sheet.aspects
             ]
             flaw = theme_sheet.flaw
-            traits.append(TraitView(text(content.flaws[flaw.id].name_key), flaw.level, "flaw"))
+            if flaw is not None:
+                name = text(content.flaws[flaw.id].name_key)
+                traits.append(TraitView(name, flaw.level, "flaw"))
             card.draw(LEFT + index * 590, TOP + 330, ThemeView(theme_sheet.name, traits))
         self._extra.draw(LEFT, TOP + 640)
 

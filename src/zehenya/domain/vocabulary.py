@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from zehenya.domain.goals import GoalBook, GoalEvent, mark
 from zehenya.domain.labels import Definition
 from zehenya.domain.state import GameState
 
@@ -74,16 +75,32 @@ class ClearFlag(Definition):
     flag: str
 
 
-Effect = Annotated[SetFlag | ClearFlag, Field(discriminator="type")]
+class MarkGoal(Definition):
+    """Conta um fato aos Objetivos do grupo (docs/06 §5): `clue` com o id do segredo marca
+    quem quer descobri-lo. Serve aos sistemas da Fase 3: missões, Laços, Postura."""
+
+    type: Literal["mark_goal"]
+    event: GoalEvent
+    target: str
 
 
-def apply_effects(effects: Iterable[Effect], state: GameState) -> GameState:
-    """Aplica os efeitos em ordem e devolve o estado novo."""
-    flags = set(state.flags)
+Effect = Annotated[SetFlag | ClearFlag | MarkGoal, Field(discriminator="type")]
+
+
+def apply_effects(
+    effects: Iterable[Effect], state: GameState, goals: GoalBook | None = None
+) -> GameState:
+    """Aplica os efeitos em ordem e devolve o estado novo. `goals`: os modelos de Objetivo,
+    que o `mark_goal` precisa."""
     for effect in effects:
         match effect:
             case SetFlag():
-                flags.add(effect.flag)
+                state = state.model_copy(update={"flags": state.flags | {effect.flag}})
             case ClearFlag():
-                flags.discard(effect.flag)
-    return state.model_copy(update={"flags": frozenset(flags)})
+                state = state.model_copy(update={"flags": state.flags - {effect.flag}})
+            case MarkGoal():
+                if goals is None:
+                    raise ValueError("mark_goal precisa dos modelos de Objetivo")
+                party = tuple(mark(c, effect.event, effect.target, goals) for c in state.party)
+                state = state.model_copy(update={"party": party})
+    return state

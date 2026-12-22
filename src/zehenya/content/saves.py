@@ -26,7 +26,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationErro
 from zehenya.domain.rng import RngState
 from zehenya.domain.state import GameState
 
-FORMAT_VERSION = 7
+FORMAT_VERSION = 8
 # Bem acima de um jogo inteiro (dezenas de mapas com memória da névoa, ~1 MB).
 MAX_BYTES = 16 * 1024 * 1024
 AUTO = "auto"
@@ -75,6 +75,13 @@ def _v6_to_v7(raw: dict[str, Any]) -> dict[str, Any]:
     return dict(raw)
 
 
+def _v7_to_v8(raw: dict[str, Any]) -> dict[str, Any]:
+    """O formato 8 guarda o Objetivo de cada Tema (F2-04d) e aceita Tema sem Defeito, que a
+    Realização pode tirar. Os Temas antigos não têm Objetivo: escolhe-se na aba Evolução. O
+    save passa como está."""
+    return dict(raw)
+
+
 MIGRATIONS: dict[int, Migration] = {
     1: _v1_to_v2,
     2: _v2_to_v3,
@@ -82,6 +89,7 @@ MIGRATIONS: dict[int, Migration] = {
     4: _v4_to_v5,
     5: _v5_to_v6,
     6: _v6_to_v7,
+    7: _v7_to_v8,
 }
 """`MIGRATIONS[n]` leva um save do formato n ao n + 1."""
 

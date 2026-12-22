@@ -23,7 +23,12 @@ def growth_lines(
     def part(item: Growth) -> str:
         line = text(f"evolution.{item.kind}")
         return line.format(
-            aspect=name_of(item.id), form=name_of(item.id), value=item.value, needed=item.needed
+            aspect=name_of(item.id),
+            form=name_of(item.id),
+            goal=item.id,
+            theme=item.id,
+            value=item.value,
+            needed=item.needed,
         )
 
     return [

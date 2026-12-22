@@ -20,6 +20,7 @@ from typing import Self
 
 from pydantic import Field, model_validator
 
+from zehenya.domain.goals import GoalBook
 from zehenya.domain.labels import Definition, Entry
 from zehenya.domain.state import GameState
 from zehenya.domain.vocabulary import Effect, When, apply_effects, holds
@@ -84,11 +85,13 @@ class Shown:
 
 
 class Conversation:
-    """Uma conversa em andamento. `node` é None quando ela acabou."""
+    """Uma conversa em andamento. `node` é None quando ela acabou. `goals`: os modelos de
+    Objetivo, para uma escolha com `mark_goal`."""
 
-    def __init__(self, dialogue: DialogueDef) -> None:
+    def __init__(self, dialogue: DialogueDef, goals: GoalBook | None = None) -> None:
         self.dialogue = dialogue
         self.node: str | None = dialogue.start
+        self._goals = goals
 
     @property
     def over(self) -> bool:
@@ -114,7 +117,7 @@ class Conversation:
         if not _all(choice.when, state):
             return state
         self.node = choice.next
-        return apply_effects(choice.effects, state)
+        return apply_effects(choice.effects, state, self._goals)
 
     def end(self) -> None:
         self.node = None

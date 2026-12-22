@@ -195,3 +195,35 @@ def test_the_evolution_rules_give_successes_to_every_outcome(tmp_path: Path) -> 
 
     assert len(errors) == 1
     assert errors[0].startswith("rules/evolution:")
+
+
+def test_the_goals_cite_models_and_targets_that_exist(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "config" / "test_party.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    themes = raw["members"][0]["themes"]
+    themes[0]["goal"] = {"model": "nothing", "target": "swordsman", "name": "x"}
+    themes[1]["goal"] = {"model": "master", "target": "nobody", "name": "x"}
+    themes[2]["goal"] = {"model": "protect", "target": "test_2", "name": "x"}
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert errors == [
+        "config/test_party 'test_1': o Objetivo cita o modelo 'nothing', que não existe",
+        "config/test_party 'test_1': 'nobody' não é alvo do modelo 'master'",
+        "config/test_party 'test_1': 'test_2' não é alvo do modelo 'protect'",
+    ]
+
+
+def test_a_goal_model_without_a_listed_target_waits_for_its_system(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "goals" / "goals.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    protect = next(entry for entry in raw["entries"] if entry["id"] == "protect")
+    del protect["waits_key"]
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert errors == ["goals 'protect': o alvo 'person' ainda não tem lista; ponha waits_key"]

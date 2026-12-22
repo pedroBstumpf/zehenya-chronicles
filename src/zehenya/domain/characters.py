@@ -243,14 +243,26 @@ class Training(_State):
         return self.aspect is None and self.form is None
 
 
+class Goal(_State):
+    """O Objetivo de um Tema (docs/06 §5): o modelo de `data/goals/`, o alvo (o id de um
+    Aspecto, em Dominar Aspecto), o nome que o jogador deu e a trilha: cada Avanço soma 1,
+    cada Abandono tira 1, e nos extremos (`goal_marks`) vem a Realização."""
+
+    model: str
+    target: str
+    name: str
+    track: int = 0
+
+
 class Theme(_State):
-    """Um Tema: nome livre, os Aspectos, o Defeito e os espaços de Treino (docs/06 §3, §5).
-    O Objetivo entra com a F2-04d."""
+    """Um Tema: nome livre, os Aspectos, o Defeito, os espaços de Treino e o Objetivo
+    (docs/06 §3, §5). Sem Defeito, a Realização o tirou; sem Objetivo, falta escolher."""
 
     name: str
     aspects: tuple[Trait, ...]
-    flaw: Trait
+    flaw: Trait | None
     training: tuple[Training, ...] = ()
+    goal: Goal | None = None
 
 
 class BackgroundPick(_State):
@@ -354,7 +366,7 @@ class Character(_State):
     def flaws(self) -> tuple[Trait, ...]:
         """Todos os Defeitos: dos Temas, da Idade, o voluntário e as marcas."""
         voluntary = (self.voluntary,) if self.voluntary else ()
-        themes = (theme.flaw for theme in self.themes)
+        themes = (theme.flaw for theme in self.themes if theme.flaw is not None)
         return (*themes, *self.age_flaws, *voluntary, *self.marks)
 
 
@@ -454,7 +466,9 @@ def problems(
     for theme in character.themes:
         if len(theme.aspects) != rules.aspects_per_theme:
             found.append(f"o Tema '{theme.name}' precisa de {rules.aspects_per_theme} Aspectos")
-        if theme.flaw.level != rules.theme_flaw_level:
+        if theme.flaw is None:
+            found.append(f"o Tema '{theme.name}' precisa de um Defeito")
+        elif theme.flaw.level != rules.theme_flaw_level:
             found.append(f"o Defeito de '{theme.name}' começa no Nível {rules.theme_flaw_level}")
     traits = character.aspects()
     ids = [trait.id for trait in traits]

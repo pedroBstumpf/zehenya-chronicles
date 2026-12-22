@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "master",
+      "name_key": "goal.master.name",
+      "text_key": "goal.master.text",
+      "target": "aspect",
+      "advance": ["aspect_level", "teacher_found"],
+      "abandon": ["training_dropped"],
+      "points": 2
+    },
+    {
+      "id": "be_someone",
+      "name_key": "goal.be_someone.name",
+      "text_key": "goal.be_someone.text",
+      "target": "place",
+      "advance": ["standing_up", "quest_done"],
+      "abandon": ["crime", "quest_failed"],
+      "points": 3,
+      "waits_key": "goal.waits.renown"
+    },
+    {
+      "id": "protect",
+      "name_key": "goal.protect.name",
+      "text_key": "goal.protect.text",
+      "target": "person",
+      "advance": ["bond_up", "danger_averted"],
+      "abandon": ["left_in_danger", "promise_broken"],
+      "points": 3,
+      "waits_key": "goal.waits.bonds"
+    },
+    {
+      "id": "defeat",
+      "name_key": "goal.defeat.name",
+      "text_key": "goal.defeat.text",
+      "target": "enemy",
+      "advance": ["clue", "servant_defeated", "confrontation"],
+      "abandon": ["pact"],
+      "points": 5,
+      "waits_key": "goal.waits.villain"
+    },
+    {
+      "id": "discover",
+      "name_key": "goal.discover.name",
+      "text_key": "goal.discover.text",
+      "target": "secret",
+      "advance": ["clue"],
+      "abandon": ["lied", "clue_sold"],
+      "points": 4,
+      "waits_key": "goal.waits.quests"
+    },
+    {
+      "id": "possess",
+      "name_key": "goal.possess.name",
+      "text_key": "goal.possess.text",
+      "target": "possession",
+      "advance": ["saved_up", "bargained", "bought"],
+      "abandon": ["big_spend"],
+      "points": 2,
+      "waits_key": "goal.waits.economy"
+    },
+    {
+      "id": "debt",
+      "name_key": "goal.debt.name",
+      "text_key": "goal.debt.text",
+      "target": "debt",
+      "advance": ["amends"],
+      "abandon": ["repeated_wrong"],
+      "points": 3,
+      "waits_key": "goal.waits.quests"
+    }
+  ]
+}
