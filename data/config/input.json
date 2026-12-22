@@ -86,7 +86,8 @@
       "react_dodge": ["left shift", "right shift"],
       "react_resist": ["r"],
       "ability": ["g"],
-      "surprise": ["v"]
+      "surprise": ["v"],
+      "story": ["p"]
     }
   }
 }

@@ -3,14 +3,14 @@ docs/04, "Tela de combate"; docs/09).
 
 O mapa, a câmera e a névoa continuam os da exploração. Aqui ficam a luta (`Battle`), quem
 anima os eventos dela (`EventAnimator`) e a interface: as mãos e a barra rápida
-(`QuickBar`), as abas de Magia, Movimento e Interação, a prévia, o teste de tempo, os
-dados e as barras de Limite.
+(`QuickBar`), as abas de Magia, Movimento, Interação e Estória, a prévia, o teste de
+tempo, os dados e as barras de Limite.
 
 **Vez do grupo**: clicar num aliado que ainda não agiu o escolhe (vez livre), até o
 turno dele começar. Z e X abrem as ações da mão esquerda e da direita: os golpes do que
 ela segura, Preparar defesa, Mirar, Empurrar, Furtar e a Magia. 1 a 6 usam o item do
-espaço da barra; a arma ou o escudo da barra vai para a mão (Trocar a arma). F1 a F3
-abrem Magia, Movimento e Interação. W e S, ou o mouse, trocam a ação. O cursor no mapa
+espaço da barra; a arma ou o escudo da barra vai para a mão (Trocar a arma). F1 a F4
+abrem Magia, Movimento, Interação e Estória. W e S, ou o mouse, trocam a ação. O cursor no mapa
 mira, e a prévia mostra chance, Poder, as tags que reagem, distância, cobertura e andar,
 sempre antes do clique. Clique, ou Enter, confirma. Backspace desfaz o andar; R fecha o
 turno, que também fecha sozinho quando as ações acabam.
@@ -31,6 +31,10 @@ perto, G passa a Reação para ele, que recebe o que sobra.
 **Habilidades de gatilho** (docs/06 §4): a Segunda Chance pergunta depois de uma Falha
 (Enter rola de novo o menor dado, Esc fica); V pede a Ação Surpresa, que entra na próxima
 brecha entre turnos; G liga o Engrandecer na magia com área.
+
+**Pontos de Estória** (docs/06 §5), 1 vez por Cena cada: depois de uma Falha, P gasta 1 PE
+e rola tudo de novo, com +5 no Poder final se der certo; a aba Estória (F4) lista os
+Rótulos que mudam o mundo, e os que esperam um sistema aparecem apagados, com o motivo.
 
 **Vez dos outros**: a IA dá um passo por vez (`combat_ai.step`), e cada passo espera a
 animação do anterior. Ninguém pressiona a escolha do jogador: só o marcador corre.
@@ -65,6 +69,7 @@ from zehenya.domain.maps import Point
 from zehenya.domain.movement import SQUARE
 from zehenya.domain.rng import Rng
 from zehenya.domain.rolls import outcome_of
+from zehenya.domain.story import StoryEffect
 from zehenya.engine.camera import Camera
 from zehenya.engine.canvas import Area, Canvas
 from zehenya.engine.effects import EffectPlayer
@@ -87,8 +92,10 @@ from zehenya.ui.tab_bar import TabBar
 from zehenya.ui.timing_bar import TimingBar
 from zehenya.ui.tooltip import Tooltip
 
-# As abas; Itens e Combate ficaram nas mãos e na barra (F2-03c).
-GROUPS = ("magic", "movement", "interaction")
+# As abas; Itens e Combate ficaram nas mãos e na barra (F2-03c). Estória não é ação: são
+# os Rótulos do PE.
+GROUPS = ("magic", "movement", "interaction", "story")
+STORY = "story."
 TAB_KEYS = tuple(f"group_{n}" for n in range(1, len(GROUPS) + 1))
 HAND_KEYS: dict[str, Hand] = {"hand_left": "left", "hand_right": "right"}
 QUICK_KEYS = tuple(f"quick_{n}" for n in range(1, BAR_SLOTS + 1))
@@ -108,6 +115,14 @@ GRADES: tuple[Timing, ...] = ("center", "band", "miss")
 Aim = Literal["none", "square", "area", "fighter", "open", "tab"]
 # Como mirar a magia, pelo alcance do Método: En em si, In num lutador, Po numa área.
 CAST_AIMS: dict[Reach, Aim] = {"self": "none", "touch": "fighter", "ranged": "area"}
+# Como mirar o Rótulo do PE, pelo efeito dele.
+STORY_AIMS: dict[StoryEffect, Aim] = {
+    "condition": "fighter",
+    "everyone": "none",
+    "zone": "area",
+    "trap": "area",
+    "exit": "none",
+}
 # A primeira é a de partida (docs/06 §3, "Dividir o Poder").
 SPLITS: tuple[Split, ...] = ("half", "first", "second")
 # Onde as Condições dos Aspectos entram na divisão do Poder.
@@ -215,7 +230,7 @@ class CombatMode:
         self._menu_bottom = bar_y - CAPTION
         # A linha da Reação: quem reage, Esquivar, Resistir e a Magia, em cima da barra.
         self._strip_title = Label(theme, "", role="reading", color="parchment_50")
-        self._strip_options = [Label(theme, "", role="reading") for _ in range(2)]
+        self._strip_options = [Label(theme, "", role="reading") for _ in range(3)]
         self._strip_magic = Label(theme, "", role="reading", color="parchment_400")
         self._strip_footer = Label(theme, "", role="measure", color="parchment_400")
         self._strip_guard = Label(theme, "", role="reading", color="parchment_400")
@@ -588,6 +603,9 @@ class CombatMode:
         if choice.aim == "tab":
             self._open("magic")
             return
+        if key.startswith(STORY):
+            self._tell(choice)
+            return
         order = self._order(choice)
         if order is None:
             self._say(self._text("combat.preview.pick"))
@@ -608,6 +626,28 @@ class CombatMode:
         self.animator.sync()
         if order.action == "move" and battle.active is not None:
             self._open("right")
+        self._close_turn()
+
+    def _tell(self, choice: Choice) -> None:
+        """Mudar o mundo com 1 PE: o Rótulo, no alvo sob o cursor. Não gasta ação."""
+        battle, actor = self.battle, self.chosen or ""
+        reason = self._unavailable(battle.fighters[actor], choice)
+        if reason:
+            self._say(reason)
+            return
+        order = self._order(choice)
+        if order is None:
+            self._say(self._text("combat.preview.pick"))
+            return
+        try:
+            if battle.active is None:
+                battle.begin(actor)
+                self._last = "party"
+            battle.tell(choice.key.removeprefix(STORY), order.target)
+        except CombatError:
+            self._say(self._text("combat.invalid"))
+            return
+        self.animator.sync()
         self._close_turn()
 
     def _check(self, order: Order, actor: str) -> None:
@@ -701,6 +741,17 @@ class CombatMode:
 
     def _choices_for(self, fighter: Fighter, group: str) -> list[Choice]:
         book, text = self.battle.book, self._text
+        if group == "story":
+            return [
+                Choice(
+                    f"{STORY}{label.id}",
+                    text(label.name_key),
+                    Order("story"),
+                    STORY_AIMS[label.effect] if label.effect else "none",
+                    label.area,
+                )
+                for label in book.story_labels.values()
+            ]
         found: list[Choice] = []
         for action in (a for a in book.actions.values() if a.group == group):
             name = text(action.name_key)
@@ -725,7 +776,7 @@ class CombatMode:
                     found.append(Choice(action.id, name, Order(action.id), "fighter"))
                 case _:
                     found.append(Choice(action.id, name, Order(action.id), "none"))
-        if group == "movement" and set(fighter.spot) & self.battle.grid.exits:
+        if group == "movement" and set(fighter.spot) & self.battle.exits:
             found.append(Choice("flee", text("combat.flee"), Order("move"), "none"))
         return found
 
@@ -819,7 +870,8 @@ class CombatMode:
                 return replace(order, target=corner_at(self._focus, point, side))
             case "fighter":
                 target = self._fighter_at(point) if point is not None else None
-                kind = self.battle.book.actions[order.action].kind
+                actions = self.battle.book.actions
+                kind = actions[order.action].kind if order.action in actions else None
                 foe = target is not None and self.battle.fighters[target].side != actor.side
                 if kind in ("defend", "use_item") and (target is None or foe):
                     target = actor.id
@@ -1010,8 +1062,9 @@ class CombatMode:
         return self._text("combat.reaction.guard_back").format(name=name)
 
     def _show_reroll(self, pending: Pending) -> None:
-        """A Segunda Chance (docs/06 §4): a rolagem deu Falha; Enter rola de novo o menor
-        dado, Esc fica com ela."""
+        """A rolagem deu Falha: a Segunda Chance (docs/06 §4) rola de novo o menor dado; o
+        PE (docs/06 §5, P) rola tudo de novo, com bônus no Poder final; Esc fica com ela.
+        Enter escolhe a primeira."""
         battle, text = self.battle, self._text
         fighter = battle.fighters[pending.target]
         bonus = next((t.bonus for t in fighter.talents if t.effect == "reroll"), 0)
@@ -1022,25 +1075,36 @@ class CombatMode:
         self._show_dice(pending.dice, title)
         self._bar.set(self._slots(fighter, {}, None))
         extra = text("combat.reroll.bonus").format(bonus=bonus) if bonus else ""
-        again = text("combat.reroll.again").format(low=min(pending.dice), bonus=extra)
-        lines: list[tuple[str, ReplyKind]] = [
-            (again, "reroll"),
-            (text("combat.reroll.keep"), "keep"),
-        ]
+        story = text("combat.reroll.story").format(
+            points=fighter.story_points, bonus=battle.book.rules.story.reroll_bonus
+        )
+        texts: dict[ReplyKind, str] = {
+            "reroll": text("combat.reroll.again").format(low=min(pending.dice), bonus=extra),
+            "story": story,
+            "keep": text("combat.reroll.keep"),
+        }
         self._strip_kinds = []
-        for label, (line, kind) in zip(self._strip_options, lines, strict=True):
-            label.set(line, "gold_300" if kind == "reroll" else "text")
+        for label, kind in zip(self._strip_options, pending.options, strict=False):
+            label.set(texts[kind], "gold_300" if kind == pending.options[0] else "text")
             self._strip_kinds.append(kind)
         uses = battle.uses_left(fighter.id, "reroll")
-        self._strip_magic.set(text("combat.reroll.uses").format(uses=uses))
+        notes = (
+            [text("combat.reroll.uses").format(uses=uses)] if "reroll" in pending.options else []
+        )
+        self._strip_magic.set(" · ".join(notes))
         self._strip_guard.set("")
         self._strip_footer.set("")
         self._panel_shown = True
 
     def _handle_reroll(self, action: Action) -> None:
         reply: Reply | None = None
+        pending = self.battle.pending
+        if pending is None:
+            return
         if action.name == "confirm" and action.pos is None:
-            reply = Reply("reroll")
+            reply = Reply(pending.options[0])
+        elif action.name == "story" and "story" in pending.options:
+            reply = Reply("story")
         elif action.name == "cancel":
             reply = Reply("keep")
         elif action.name == "confirm" and action.pos is not None:
@@ -1141,6 +1205,11 @@ class CombatMode:
                 for floor in {s[0] for s in piece.squares}:
                     cells = [(s[1], s[2]) for s in piece.squares if s[0] == floor]
                     found.append((floor, self._grid.fill(cells, fire, colors["fire_alpha"])))
+        zone = theme.color(colors["zone"])
+        for temporary in battle.zones:
+            for floor in {s[0] for s in temporary.squares}:
+                cells = [(s[1], s[2]) for s in temporary.squares if s[0] == floor]
+                found.append((floor, self._grid.fill(cells, zone, colors["zone_alpha"])))
         trap = theme.color(colors["trap"])
         for placed in battle.traps:
             if placed.side != "party":
@@ -1450,6 +1519,8 @@ class CombatMode:
         return self._text("combat.power").format(power=power, left=left)
 
     def _unavailable(self, fighter: Fighter, choice: Choice) -> str | None:
+        if choice.key.startswith(STORY):
+            return self._story_reason(fighter, choice)
         if self.battle.active != fighter.id:
             return None
         walking = fighter.moving and fighter.move_left > 0
@@ -1460,6 +1531,32 @@ class CombatMode:
             if form.methods[choice.order.method or "en"].extra_action:
                 return None
         return self._text("combat.no_actions")
+
+    def _story_reason(self, fighter: Fighter, choice: Choice) -> str | None:
+        """Por que o Rótulo não cabe: espera um sistema, falta PE ou já mudou o mundo."""
+        label = self.battle.book.story_labels[choice.key.removeprefix(STORY)]
+        if label.waits_key is not None:
+            return self._text(label.waits_key)
+        if self.battle.story_left(fighter.id, "label"):
+            return None
+        used = fighter.used.get("story.label", 0)
+        return self._text("combat.story.used" if used else "combat.story.no_points")
+
+    def _story_lines(self, choice: Choice) -> list[PreviewLine]:
+        """A prévia do Rótulo: o que ele faz, o PE que gasta e o Poder da rolagem."""
+        battle, text = self.battle, self._text
+        fighter = battle.fighters[self.chosen or ""]
+        label = battle.book.story_labels[choice.key.removeprefix(STORY)]
+        found = [PreviewLine(choice.text, "gold_300"), PreviewLine(text(label.text_key))]
+        reason = self._story_reason(fighter, choice)
+        if reason:
+            return [*found, PreviewLine(reason, "seal_light")]
+        power = battle.story_power(fighter.id)
+        line = text("combat.story.cost").format(points=fighter.story_points, power=f"{power:+d}")
+        found.append(PreviewLine(line, "parchment_200"))
+        if choice.aim != "none" and self._order(choice) is None:
+            found.append(PreviewLine(text("combat.preview.pick"), "parchment_400"))
+        return found
 
     def _draw_preview(self, canvas: Canvas) -> None:
         choice = self._focused()
@@ -1502,6 +1599,9 @@ class CombatMode:
         self._tune_lines = {}
         text = self._text
         title = PreviewLine(choice.text, "gold_300")
+        if choice.key.startswith(STORY):
+            self._cached_preview = self._story_lines(choice)
+            return self._cached_preview
         kind = battle.book.actions[order.action].kind if order is not None else None
         if choice.aim == "open":
             found = [title, PreviewLine(text("combat.preview.method"), "parchment_400")]
@@ -1605,10 +1705,10 @@ class CombatMode:
 
     # --- Apoio ----------------------------------------------------------------------
 
-    def _show_dice(self, faces: Sequence[int], line: str) -> None:
-        """Os dois maiores contam; o chefe rola três."""
-        kept = sorted(range(len(faces)), key=lambda i: faces[i])[-2:]
-        self._tray.show(faces, kept, line)
+    def _show_dice(self, faces: Sequence[int], line: str, every: bool = False) -> None:
+        """Os dois maiores contam; o chefe rola três. `every`: contam todos (a Sorte)."""
+        order = sorted(range(len(faces)), key=lambda i: faces[i])
+        self._tray.show(faces, order if every else order[-2:], line)
 
     def _conditions_text(self, fighter_id: str, limit: str) -> str:
         fighter, books = self.battle.fighters[fighter_id], self.battle.book.conditions

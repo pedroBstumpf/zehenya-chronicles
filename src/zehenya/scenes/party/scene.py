@@ -212,10 +212,12 @@ class PartyScene:
         self._conditions.set(", ".join(conditions) or text("party.no_conditions"))
         extra = []
         flaws = [*character.age_flaws, *((character.voluntary,) if character.voluntary else ())]
+        defs = content.every_flaw
         if flaws:
-            extra.append(
-                ", ".join(f"{text(content.flaws[f.id].name_key)} {f.level}" for f in flaws)
-            )
+            extra.append(", ".join(f"{text(defs[f.id].name_key)} {f.level}" for f in flaws))
+        if character.marks:
+            marks = ", ".join(f"{text(defs[f.id].name_key)} {f.level}" for f in character.marks)
+            extra.append(text("party.marks", marks=marks))
         if character.forms:
             names = ", ".join(text(content.forms[f].name_key) for f in character.forms)
             extra.append(text("party.forms", forms=names))

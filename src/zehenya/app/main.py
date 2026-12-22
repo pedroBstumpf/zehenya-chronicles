@@ -14,6 +14,7 @@ from pathlib import Path
 
 from zehenya.content.loader import ContentRepository, load
 from zehenya.content.saves import SaveRepository, default_folder
+from zehenya.domain.death import Fall
 from zehenya.domain.maps import MapDef, Place
 from zehenya.engine import loop
 from zehenya.engine.assets import AssetStore
@@ -22,6 +23,7 @@ from zehenya.engine.input import Bindings, InputMap
 from zehenya.engine.scenes import SceneManager
 from zehenya.presentation.context import GameContext
 from zehenya.scenes.character_creation.scene import CharacterCreationScene
+from zehenya.scenes.death_roll.scene import DeathRollScene
 from zehenya.scenes.exploration.scene import ExplorationScene
 from zehenya.scenes.map_editor.scene import MapEditorScene
 from zehenya.scenes.party.scene import PartyScene
@@ -97,6 +99,9 @@ def build_game(
     def saves_scene(mode: Mode, in_game: bool = False) -> SavesScene:
         return SavesScene(context, mode, in_game)
 
+    def death_roll(falls: Sequence[Fall], defeated: bool, map_id: str) -> DeathRollScene:
+        return DeathRollScene(context, falls, defeated, map_id)
+
     scenes.register("exploration", exploration)
     scenes.register("map_test", map_test)
     scenes.register("pause", lambda: PauseScene(context))
@@ -104,6 +109,7 @@ def build_game(
     scenes.register("party", lambda tab="sheet": PartyScene(context, tab))
     scenes.register("saves", saves_scene)
     scenes.register("map_editor", lambda map_id: MapEditorScene(context, map_id, data_root))
+    scenes.register("death_roll", death_roll)
     scenes.push("title")
     if start_map is not None:
         scenes.push("exploration", content.maps[start_map])

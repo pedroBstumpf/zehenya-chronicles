@@ -16,7 +16,7 @@ import math
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol
 
 from zehenya.domain.combat import Battle, Event, Fighter
 from zehenya.domain.combinations import Combination
@@ -28,7 +28,15 @@ from zehenya.engine.effects import EffectPlayer, EffectSpec
 from zehenya.engine.tween import ease_out
 
 Point = tuple[float, float]
-DiceShow = Callable[[tuple[int, ...], str], None]
+
+
+class DiceShow(Protocol):
+    """Mostra os dados e a conta. `every`: todos contam, como os 3d6 da Sorte; senão, os
+    dois maiores."""
+
+    def __call__(self, faces: Sequence[int], line: str, every: bool = False) -> None: ...
+
+
 # Quanto do caminho até o alvo a investida anda antes de voltar.
 LUNGE = 0.35
 SHAKE = 0.08
@@ -351,6 +359,32 @@ class EventAnimator:
         name = self.names.get(event.fighter, event.fighter)
         target = self.names.get(event.detail, event.detail)
         return [_Step(0, lambda: self._log("guard", name=name, target=target))]
+
+    def _on_death(self, event: Event) -> list[_Step]:
+        """A Rolagem de Morte, com os três dados da Sorte (docs/06 §15)."""
+        name = self.names.get(event.fighter, event.fighter)
+        side = "party" if self.battle.fighters[event.fighter].player else "foe"
+        fate = self.texts[f"death.{side}.{event.detail}"]
+        line = self.texts["combat.log.death"].format(
+            name=name, points=f"{event.value:+d}", fate=fate
+        )
+        dice = event.dice
+
+        def begin() -> None:
+            self.dice(dice, line, True)
+            self.say(line)
+
+        return [_Step(2 * self._time.pause_seconds, begin=begin)]
+
+    def _on_story_reroll(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        return [_Step(self._time.pause_seconds, lambda: self._log("story_reroll", name=name))]
+
+    def _on_story(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        label = self.texts[self.battle.book.story_labels[event.detail].name_key]
+        values = {"name": name, "label": label, "level": event.value}
+        return [_Step(self._time.pause_seconds, lambda: self._log("story", **values))]
 
     # --- Peças dos passos -----------------------------------------------------------
 

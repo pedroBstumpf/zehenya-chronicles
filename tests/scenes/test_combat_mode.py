@@ -5,8 +5,9 @@ import pytest
 
 from zehenya.app import main as app
 from zehenya.domain.abilities import Talent
-from zehenya.domain.characters import Training
-from zehenya.domain.combat import Pending, Reply
+from zehenya.domain.characters import Bond, Training
+from zehenya.domain.combat import Pending, Reply, Winner
+from zehenya.domain.death import DeathRoll, Fate
 from zehenya.domain.encounters import defeated_flag
 from zehenya.domain.evolution import Practice
 from zehenya.domain.interaction import gone_flag
@@ -15,9 +16,9 @@ from zehenya.domain.rng import Rng
 from zehenya.domain.rolls import Outcome
 from zehenya.engine.input import Action
 from zehenya.presentation.event_animator import center_of
+from zehenya.scenes.death_roll.scene import DeathRollScene
 from zehenya.scenes.exploration.combat import CombatMode
 from zehenya.scenes.exploration.scene import ExplorationScene
-from zehenya.scenes.title.scene import TitleScene
 
 # Daqui o grupo vê os lobos do `sandbox`; os soldados ficam longe, de fora.
 NEAR_WOLVES = Place(floor=0, at=(30, 12))
@@ -151,15 +152,70 @@ def test_the_result_tells_what_each_one_trained_and_the_sheet_keeps_it(game: app
     assert scene.state.party[0].themes[0].training == (Training(aspect="swordsman", successes=1),)
 
 
-def test_losing_goes_back_to_the_title(game: app.Game) -> None:
-    _, combat = fight(game)
-    combat.battle.winner = "foes"
-    settle(game, 0.2)
+def fall(combat: CombatMode, fighter_id: str, fate: Fate) -> None:
+    """Derruba um do grupo com a Rolagem de Morte que o teste quer."""
+    fighter = combat.battle.fighters[fighter_id]
+    points = {"death": -6, "thread": 0, "near": 6}[fate]
+    fighter.out, fighter.out_limit = "down", "body"
+    fighter.death = DeathRoll((1, 1, 1) if points < 0 else (3, 3, 3), points, fate)
 
+
+def finish(game: app.Game, combat: CombatMode, winner: Winner) -> None:
+    if winner == "party":
+        for fighter in combat.battle.fighters.values():
+            if fighter.band == "sandbox_wolves":
+                fighter.out = "down"
+    combat.battle.winner = winner
+    settle(game, 0.2)
     press(game, "return")
     game.scenes.update(0.01)
 
-    assert isinstance(game.scenes.top, TitleScene)
+
+def test_losing_with_someone_alive_wakes_the_party_at_the_entrance(game: app.Game) -> None:
+    _, combat = fight(game)
+    for member in ("test_1", "test_2", "test_3"):
+        fall(combat, member, "near")
+    finish(game, combat, "foes")
+    assert isinstance(game.scenes.top, DeathRollScene)
+
+    for _ in range(3):
+        press(game, "return")  # a primeira Cicatriz de cada um
+    press(game, "return")  # "o grupo acorda na entrada"
+
+    scene = game.scenes.top
+    assert isinstance(scene, ExplorationScene)
+    entry = next(iter(game.context.content.maps["sandbox"].entries.values()))
+    assert scene.party.leader.place == entry
+    party = game.context.state.party
+    assert all(len(m.marks) == 1 and m.marks[0].level == 2 for m in party)
+
+
+def test_when_everyone_dies_the_game_goes_back_to_the_save_of_the_fight(game: app.Game) -> None:
+    _, combat = fight(game)  # o jogo salvou ao começar a luta
+    for member in ("test_1", "test_2", "test_3"):
+        fall(combat, member, "death")
+    finish(game, combat, "foes")
+    for _ in range(3):
+        press(game, "return")  # a despedida de cada um
+    press(game, "return")  # "volta ao último save"
+
+    assert isinstance(game.scenes.top, ExplorationScene)
+    assert [m.id for m in game.context.state.party] == ["test_1", "test_2", "test_3"]
+
+
+def test_a_dead_companion_leaves_and_who_had_a_bond_mourns(game: app.Game) -> None:
+    state = game.context.state
+    hero = state.party[0].model_copy(update={"bonds": (Bond(id="test_2", level=3),)})
+    game.context.state = state.model_copy(update={"party": (hero, *state.party[1:])})
+    _, combat = fight(game)
+    fall(combat, "test_2", "death")
+    finish(game, combat, "party")
+    press(game, "return")  # despedir-se: sem mais nada a dizer, o mapa abre de novo
+
+    assert isinstance(game.scenes.top, ExplorationScene)
+    party = game.context.state.party
+    assert [m.id for m in party] == ["test_1", "test_3"]
+    assert [(c.definition, c.level) for c in party[0].conditions] == [("mourning", 3)]
 
 
 def test_each_hand_lists_what_it_holds_and_the_bar_uses_its_items(game: app.Game) -> None:
