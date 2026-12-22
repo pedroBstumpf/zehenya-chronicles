@@ -108,7 +108,16 @@ def advantage_bonus(steps: int, *, cap: int, size_steps: int = 0) -> int:
 
 
 TermKind = Literal[
-    "aspect", "condition", "flaw", "item", "bond", "species", "background", "title", "advantage"
+    "aspect",
+    "condition",
+    "flaw",
+    "item",
+    "bond",
+    "species",
+    "background",
+    "title",
+    "advantage",
+    "ability",
 ]
 
 
