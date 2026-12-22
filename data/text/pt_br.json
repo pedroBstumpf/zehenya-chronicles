@@ -914,5 +914,6 @@
   "evolution.spend": "Gastar 1 PE",
   "evolution.confirm_slot": "Gastar 1 Ponto de Estória neste Treino? Ele dá 4 Sucessos.",
   "evolution.confirm_flaw": "Gastar 1 Ponto de Estória para baixar este Defeito em 2 Níveis?",
-  "evolution.refused": "Isso não vale agora."
+  "evolution.refused": "Isso não vale agora.",
+  "evolution.full": "cheio: gaste um PE, ou o do próximo Nível se perde"
 }

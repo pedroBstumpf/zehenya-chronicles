@@ -9,7 +9,7 @@
 | `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
 | `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
 | `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
-| `party` | Ficha em cinco abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-03c |
+| `party` | Ficha em seis abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Evolução, Enter num espaço de Treino abre o que ele pode treinar, em colunas, e P gasta 1 PE nele, com pergunta; Enter também põe pontos de barra, escolhe Formas e baixa Defeitos. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-04 |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
 | `journal` | Objetivos próprios, missões, prazos, rumores e crônica | F3-05 |
 | `travel_event` | Ilustração, texto, escolhas e resultado | F3-05 |
@@ -42,7 +42,7 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `inspect` | Tab | Passar o cursor. Na criação, passa da lista aos espaços (Temas, Defeitos, frases do Histórico) |
 | `end_turn` | R | Botão na tela |
 | `undo_move` | Backspace | — |
-| `group_1` a `group_5` | F1 a F5. No combate, F1 a F3: Magia, Movimento e Interação | Clique na aba |
+| `group_1` a `group_6` | F1 a F6. No combate, F1 a F3: Magia, Movimento e Interação | Clique na aba |
 | `hand_left`, `hand_right` | Z e X: ações da mão no turno, Bloquear ou Aparar com ela na Reação; na Mochila, põe o item na mão | Clique na mão |
 | `quick_1` a `quick_6` | 1 a 6: usa o item do espaço; na Mochila, põe o item no espaço | Clique no espaço |
 | `react_dodge` | Shift: Esquivar, na Reação | Clique na linha |
@@ -54,6 +54,7 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `menu_prev`, `menu_next` | PgUp e PgDn | Clique na aba ou no retrato: passos da criação, personagem da ficha |
 | `menu_random` | Ctrl+R | Sortear, na criação |
 | `menu_give` | G | "Dar para", na Mochila |
+| `menu_spend` | P | Gastar 1 PE no espaço de Treino, na Evolução |
 
 ## Tela de combate
 ```text
@@ -75,7 +76,7 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 
 **Ações**: as mesmas para todos ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Embaixo, as duas mãos nas pontas e seis espaços de uso rápido no meio (`QuickBar`). Z e X abrem a lista da mão: os ataques do que ela segura (com escudo, primeiro Preparar defesa), depois Preparar defesa, Mirar, Empurrar, Furtar e Magia. De 1 a 6, o item do espaço: arma ou escudo vai para a mão na hora (Trocar a arma); o resto mostra Usar, Arremessar ou Armar. Magia, Movimento e Interação ficam nas abas, em F1 a F3. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam.
 
-O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa e sem salvamento automático até o fim da luta.
+O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa e sem salvamento automático até o fim da luta. No fim, o painel do resultado lista o que cada um treinou, aprendeu ou alcançou (`growth_lines`); Enter fecha, e a ficha guarda.
 
 ### Reação
 Quando um personagem do jogador é alvo, a mesma barra de baixo vira a Reação, sem painel. O jogo espera o tempo que for preciso.
@@ -153,6 +154,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `MapView` | Mapa do domínio → andares fundidos; por cima de cada um, portas, objetos vivos (usados com a outra imagem), tokens e coberturas que somem com o grupo embaixo; o chão de cada andar para o movimento e a visão; a névoa no andar em foco e nos de baixo | Exploração, editor | F1-01 | ✓ |
 | `EventAnimator` | Evento do domínio → animação, em fila e por `dt`: passo, investida, tremor, queda, números, efeitos e o registro; o som entra com o `AudioPlayer` | Combate, terreno | F2-02 | ✓ |
 | `item_card` | Item do domínio → `ItemCard`: Rótulos com o modo, espaço e usos (`presentation/item_view.py`) | Criação, ficha, loja, saque | F2-03b | ✓ |
+| `growth_lines` | O que cresceu (`Growth`) → uma linha por personagem: Sucessos, Aspecto que subiu, Forma, Nível (`presentation/growth_view.py`) | Resultado da luta, ficha; Desafios e Acampamento | F2-04 | ✓ |
 | `ActionPreview` | Prévia do domínio → linhas do painel: Poder, chances, média, distância, cobertura, andar e o motivo de cada tag que reage | Combate, testes em eventos | F2-02 | ✓ |
 
 ### Peças do mapa
