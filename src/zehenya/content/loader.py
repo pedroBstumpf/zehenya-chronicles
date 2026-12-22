@@ -27,6 +27,7 @@ from zehenya.domain.combat_rules import (
 )
 from zehenya.domain.combinations import ApplyCondition, Burst, Combination, RemoveCondition
 from zehenya.domain.creation import CreationBook
+from zehenya.domain.death import DeathRules, ScarDef
 from zehenya.domain.dialogue import DialogueDef
 from zehenya.domain.encounters import EncounterDef
 from zehenya.domain.evolution import EvolutionBook, EvolutionRules
@@ -37,6 +38,7 @@ from zehenya.domain.magic import FormDef, MagicRules
 from zehenya.domain.maps import MapDef, PropDef
 from zehenya.domain.movement import MovementRules
 from zehenya.domain.npcs import NpcDef
+from zehenya.domain.story import StoryLabelDef
 
 SCHEMA = 1
 TEXTS = "text/pt_br.json"
@@ -54,7 +56,8 @@ class ContentError(Exception):
 
 @dataclass(frozen=True)
 class ContentRepository:
-    """Tudo o que foi lido de `data/`. Não muda durante o jogo."""
+    """Tudo o que foi lido de `data/`. Não muda durante o jogo. `scars`: as Cicatrizes,
+    Defeitos que só a Rolagem de Morte dá; `story_labels`: os Rótulos do PE."""
 
     tags: Mapping[str, TagDef]
     conditions: Mapping[str, ConditionDef]
@@ -74,8 +77,15 @@ class ContentRepository:
     backgrounds: Mapping[str, BackgroundDef]
     items: Mapping[str, ItemDef]
     abilities: Mapping[str, AbilityDef]
+    scars: Mapping[str, ScarDef]
+    story_labels: Mapping[str, StoryLabelDef]
     texts: Mapping[str, str]
     documents: Mapping[str, Any]
+
+    @property
+    def every_flaw(self) -> dict[str, FlawDef]:
+        """Os Defeitos da criação e os das Cicatrizes: os que uma ficha pode ter."""
+        return {**self.flaws, **self.scars}
 
     def document(self, name: str) -> Any:  # noqa: ANN401  (JSON livre, validado por quem usa)
         """Um arquivo de `config/` ou `ui/`, pelo caminho sem extensão: `"config/palette"`."""
@@ -102,6 +112,8 @@ class ContentRepository:
             ("backgrounds", self.backgrounds.values()),
             ("items", self.items.values()),
             ("abilities", self.abilities.values()),
+            ("scars", self.scars.values()),
+            ("story", self.story_labels.values()),
         ):
             for entry in entries:
                 yield kind, entry
@@ -129,6 +141,8 @@ def load(data: Path) -> ContentRepository:
         backgrounds=reader.definitions("backgrounds/*.json", BackgroundDef),
         items=reader.definitions("items/items.json", ItemDef),
         abilities=reader.definitions("abilities/*.json", AbilityDef),
+        scars=reader.definitions("scars/*.json", ScarDef),
+        story_labels=reader.definitions("story/*.json", StoryLabelDef),
         texts=reader.texts(),
         documents=reader.documents(),
     )
@@ -157,13 +171,19 @@ def combat_book(content: ContentRepository) -> CombatBook:
         behaviors=content.behaviors,
         fall_power=movement.fall_power_per_floor,
         aspects=content.aspects,
-        flaws=content.flaws,
+        flaws=content.every_flaw,
         backgrounds=content.backgrounds,
         items=content.items,
         abilities=content.abilities,
         background_bonus=characters.background_bonus,
         species=characters.species,
+        death=death_rules(content),
+        story_labels=content.story_labels,
     )
+
+
+def death_rules(content: ContentRepository) -> DeathRules:
+    return DeathRules.model_validate(content.document("rules/death"))
 
 
 def character_rules(content: ContentRepository) -> CharacterRules:
@@ -340,6 +360,13 @@ def _missing_ids(content: ContentRepository) -> list[str]:
         elif isinstance(entry, FlawDef):
             tags = tuple(t for check in entry.when for t in check.tags)
             conditions = tuple(c for check in entry.when for c in check.conditions)
+            if isinstance(entry, ScarDef):
+                tags += entry.tags
+                if entry.id in content.flaws:
+                    problems.append(f"scars '{entry.id}': o id é também de um Defeito")
+        elif isinstance(entry, StoryLabelDef):
+            tags = entry.tags
+            conditions = (entry.condition,) if entry.condition else ()
         elif isinstance(entry, BackgroundDef):
             tags = _support_tags(entry.supports)
             problems += _weapon_problems(f"backgrounds '{entry.id}'", entry.supports, content)
@@ -425,6 +452,9 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             for k in sorted(_keys(entry.model_dump()))
             if k not in content.texts
         ]
+    death = content.documents.get("rules/death")
+    if isinstance(death, dict) and death.get("mourning") not in content.conditions:
+        problems.append(f"rules/death: a Condição '{death.get('mourning')}' não existe")
     new_game = content.documents.get("config/new_game")
     if isinstance(new_game, dict) and new_game.get("map") not in content.maps:
         problems.append(f"config/new_game: o mapa '{new_game.get('map')}' não existe")

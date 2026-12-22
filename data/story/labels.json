@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "fog",
+      "name_key": "story.fog.name",
+      "text_key": "story.fog.text",
+      "effect": "zone",
+      "tags": [
+        "fog"
+      ],
+      "area": 4
+    },
+    {
+      "id": "rain",
+      "name_key": "story.rain.name",
+      "text_key": "story.rain.text",
+      "effect": "everyone",
+      "condition": "wet"
+    },
+    {
+      "id": "darkness",
+      "name_key": "story.darkness.name",
+      "text_key": "story.darkness.text",
+      "waits_key": "story.waits.clock"
+    },
+    {
+      "id": "strong_wind",
+      "name_key": "story.strong_wind.name",
+      "text_key": "story.strong_wind.text",
+      "waits_key": "story.waits.weather"
+    },
+    {
+      "id": "slippery_ground",
+      "name_key": "story.slippery_ground.name",
+      "text_key": "story.slippery_ground.text",
+      "effect": "zone",
+      "tags": [
+        "slippery"
+      ],
+      "area": 2
+    },
+    {
+      "id": "distracted",
+      "name_key": "story.distracted.name",
+      "text_key": "story.distracted.text",
+      "effect": "condition",
+      "condition": "distracted"
+    },
+    {
+      "id": "escape_route",
+      "name_key": "story.escape_route.name",
+      "text_key": "story.escape_route.text",
+      "effect": "exit"
+    },
+    {
+      "id": "hideout",
+      "name_key": "story.hideout.name",
+      "text_key": "story.hideout.text",
+      "waits_key": "story.waits.stealth"
+    },
+    {
+      "id": "friendly_witness",
+      "name_key": "story.friendly_witness.name",
+      "text_key": "story.friendly_witness.text",
+      "waits_key": "story.waits.renown"
+    },
+    {
+      "id": "flammable_object",
+      "name_key": "story.flammable_object.name",
+      "text_key": "story.flammable_object.text",
+      "effect": "zone",
+      "tags": [
+        "flammable"
+      ]
+    },
+    {
+      "id": "rope_at_hand",
+      "name_key": "story.rope_at_hand.name",
+      "text_key": "story.rope_at_hand.text",
+      "waits_key": "story.waits.climb"
+    },
+    {
+      "id": "ready_trap",
+      "name_key": "story.ready_trap.name",
+      "text_key": "story.ready_trap.text",
+      "effect": "trap",
+      "condition": "puncture"
+    }
+  ]
+}

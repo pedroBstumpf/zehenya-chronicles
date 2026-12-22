@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "fear_of_fire",
+      "name_key": "scar.fear_of_fire.name",
+      "text_key": "scar.fear_of_fire.text",
+      "limit": "mind",
+      "when": [
+        {
+          "type": "fire_within",
+          "squares": 4
+        }
+      ]
+    },
+    {
+      "id": "nightmares",
+      "name_key": "scar.nightmares.name",
+      "text_key": "scar.nightmares.text",
+      "limit": "mind",
+      "when": [
+        {
+          "type": "round_at_most",
+          "round": 1
+        }
+      ],
+      "tags": [
+        "confused"
+      ]
+    },
+    {
+      "id": "startled",
+      "name_key": "scar.startled.name",
+      "text_key": "scar.startled.text",
+      "limit": "mind",
+      "when": [
+        {
+          "type": "enemies_within",
+          "squares": 2,
+          "count": 2
+        }
+      ],
+      "tags": [
+        "morale"
+      ]
+    },
+    {
+      "id": "dread_of_giants",
+      "name_key": "scar.dread_of_giants.name",
+      "text_key": "scar.dread_of_giants.text",
+      "limit": "mind",
+      "when": [
+        {
+          "type": "target_larger"
+        }
+      ],
+      "tags": [
+        "morale"
+      ]
+    }
+  ]
+}

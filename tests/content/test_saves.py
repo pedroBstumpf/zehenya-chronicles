@@ -247,5 +247,26 @@ def test_a_save_from_version_5_loads_its_party_without_abilities(repo: SaveRepos
 
     loaded = repo.read("slot_1")
 
-    assert loaded.format_version == FORMAT_VERSION == 6
+    assert loaded.format_version == FORMAT_VERSION
     assert all(m.abilities == () for m in loaded.state.party)
+
+
+def test_a_save_from_version_6_loads_without_marks_and_with_normal_mortality(
+    repo: SaveRepository,
+) -> None:
+    party, _ = starting_party(load(ROOT / "data"))
+    raw = json.loads(save_file().model_dump_json())
+    raw["format_version"] = 6
+    del raw["state"]["mortality"]
+    members = [json.loads(member.model_dump_json()) for member in party]
+    for member in members:
+        del member["marks"]
+    raw["state"]["party"] = members
+    repo.folder.mkdir(parents=True, exist_ok=True)
+    repo.path("slot_1").write_text(json.dumps(raw), encoding="utf-8")
+
+    loaded = repo.read("slot_1")
+
+    assert loaded.format_version == FORMAT_VERSION == 7
+    assert loaded.state.mortality == "normal"
+    assert all(m.marks == () for m in loaded.state.party)

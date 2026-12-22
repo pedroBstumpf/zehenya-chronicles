@@ -1,0 +1,12 @@
+{
+  "death_max": -2,
+  "near_min": 2,
+  "scar_level": 2,
+  "grave_level": 6,
+  "scar_limit": 2,
+  "scar_story_points": 1,
+  "choices": 2,
+  "heritage_aspect_level": 1,
+  "heritage_flaw_level": 2,
+  "mourning": "mourning"
+}

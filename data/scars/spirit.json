@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "mana_void",
+      "name_key": "scar.mana_void.name",
+      "text_key": "scar.mana_void.text",
+      "limit": "spirit",
+      "when": [
+        {
+          "type": "magic_used"
+        }
+      ]
+    },
+    {
+      "id": "whispering_voice",
+      "name_key": "scar.whispering_voice.name",
+      "text_key": "scar.whispering_voice.text",
+      "limit": "spirit",
+      "when": [
+        {
+          "type": "still"
+        }
+      ]
+    },
+    {
+      "id": "broken_will",
+      "name_key": "scar.broken_will.name",
+      "text_key": "scar.broken_will.text",
+      "limit": "spirit",
+      "when": [
+        {
+          "type": "threat_to_mind"
+        }
+      ]
+    },
+    {
+      "id": "lonely_soul",
+      "name_key": "scar.lonely_soul.name",
+      "text_key": "scar.lonely_soul.text",
+      "limit": "spirit",
+      "when": [
+        {
+          "type": "no_ally_within",
+          "squares": 4
+        }
+      ]
+    }
+  ]
+}

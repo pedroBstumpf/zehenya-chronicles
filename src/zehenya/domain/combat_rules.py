@@ -208,8 +208,17 @@ class StealRules(Definition):
     silver: Annotated[int, Field(ge=1)]
 
 
+class StoryRules(Definition):
+    """O PE na luta (docs/06 §5, "Pontos de Estória"): refazer soma `reroll_bonus` no Poder
+    final, se der certo; o Rótulo fica a até `range` quadrados de quem o cria."""
+
+    reroll_bonus: Annotated[int, Field(ge=0)]
+    range: Squares
+
+
 class CombatRules(Definition):
-    """`data/rules/combat.json`: os números do combate, em quadrados quando são distância."""
+    """`data/rules/combat.json`: os números do combate, em quadrados quando são distância.
+    `cover_tags`: o chão com uma delas dá cobertura a quem está nele, como a neblina."""
 
     actions_per_turn: Annotated[int, Field(ge=1)]
     advantage_cap: Annotated[int, Field(ge=0)]
@@ -223,6 +232,7 @@ class CombatRules(Definition):
     low_wall_squares: Squares
     touch_squares: Annotated[int, Field(ge=1)]
     difficult_tags: tuple[str, ...] = ()
+    cover_tags: tuple[str, ...] = ()
     zone_hazards: tuple[Hazard, ...] = ()
     fire_spread: FireSpread
     body_parts: tuple[BodyPart, ...] = Field(min_length=1)
@@ -238,6 +248,7 @@ class CombatRules(Definition):
     allies_squares: Squares
     trap_reaction: int
     steal: StealRules
+    story: StoryRules
 
     @model_validator(mode="after")
     def _every_timing(self) -> Self:

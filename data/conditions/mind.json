@@ -55,6 +55,15 @@
         "off_guard"
       ],
       "duration": "fades"
+    },
+    {
+      "id": "mourning",
+      "name_key": "condition.mourning.name",
+      "limit": "mind",
+      "tags": [
+        "morale"
+      ],
+      "duration": "fades"
     }
   ]
 }

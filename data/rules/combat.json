@@ -23,7 +23,11 @@
   "low_wall_squares": 3,
   "touch_squares": 2,
   "difficult_tags": [
-    "water"
+    "water",
+    "slippery"
+  ],
+  "cover_tags": [
+    "fog"
   ],
   "zone_hazards": [
     {
@@ -83,5 +87,9 @@
   "steal": {
     "tag": "person",
     "silver": 10
+  },
+  "story": {
+    "reroll_bonus": 5,
+    "range": 8
   }
 }
