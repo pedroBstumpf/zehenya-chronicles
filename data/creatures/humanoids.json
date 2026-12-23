@@ -127,16 +127,16 @@
       "name_key": "creature.raider_archer.name",
       "portrait": "portraits/creature/raider_archer",
       "size": 3,
-      "level": 3,
+      "level": 2,
       "limits": {
-        "body": 5,
-        "mind": 5,
+        "body": 4,
+        "mind": 4,
         "spirit": 4
       },
       "aspects": [
         {
           "name_key": "creature.label.attack",
-          "level": 5,
+          "level": 3,
           "supports": [
             "strike",
             "shoot"
@@ -144,7 +144,7 @@
         },
         {
           "name_key": "creature.label.defense",
-          "level": 3,
+          "level": 2,
           "supports": [
             "block",
             "dodge",
