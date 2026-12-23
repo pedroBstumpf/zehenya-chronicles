@@ -1,6 +1,6 @@
 [project]
 name = "zehenya"
-version = "0.0.0"
+version = "0.1.0"
 description = "Zehenya Chronicles: RPG tático por turnos baseado em tags"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"

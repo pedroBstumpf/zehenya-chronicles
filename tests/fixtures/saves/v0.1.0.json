@@ -1,0 +1,344 @@
+{
+  "format_version": 8,
+  "game_version": "0.1.0",
+  "saved_at": "2026-12-23T13:39:41.883995-03:00",
+  "play_seconds": 0.0,
+  "rng": {},
+  "state": {
+    "flags": [],
+    "location": {
+      "map": "village",
+      "leader": "hero",
+      "members": [
+        {
+          "id": "hero",
+          "place": {
+            "floor": 0,
+            "at": [
+              12.0,
+              38.5
+            ]
+          }
+        },
+        {
+          "id": "companion_1",
+          "place": {
+            "floor": 0,
+            "at": [
+              12.0,
+              38.5
+            ]
+          }
+        }
+      ]
+    },
+    "explored": {
+      "village": [
+        "240x336:eJzt2DGOgzAQhWFHFJQ5Qq6wN9ijxUfzUdxtm24pVkyIkTZOM/6JZAl23yuoPoExMIwdgqIoiqIoiqIoiqIoB8kJyyFj+YOlcZmgHG3Ckg50NDrQRSYmz2YZyxuW8JYWOTN5MXrzDxmxTFhmJD+NTtNDsndkm2RXvx5E2l+Tp93LWI4DkBnLCcsZy/UrH4nMWE5POSRXzk958WUZ6LlIv96sRabIb7/eWJ2jSHfuJXch3f/MG+f8wjIuLz6VIXwg6aF3ZewgM5bNxsrw5eGjfJGtbm0FhaaGvP3KRm+znok8JqtGm105VdKf0lxJ0ld2lG24WZLue6skvX8/mbAE8FgSLaV2INHikFSGSqLuFxSGWiYsI5YEBrzO/98Sbh10knh7qYvMVEYKFUVRXnIHbwgHTg==",
+        "240x336:eJztwTEBAAAAwqD1T+1vBqAAAAAAAAAAAACANydgAAE="
+      ]
+    },
+    "party": [
+      {
+        "id": "hero",
+        "name": "Mauro",
+        "portrait": "portraits/hero/hero_5",
+        "age": "adult",
+        "species": "human",
+        "size": 3,
+        "backgrounds": [
+          {
+            "id": "merchant_child",
+            "note": ""
+          },
+          {
+            "id": "shepherd_child",
+            "note": ""
+          },
+          {
+            "id": "militia_watch",
+            "note": ""
+          }
+        ],
+        "themes": [
+          {
+            "name": "Druida",
+            "aspects": [
+              {
+                "id": "shapeshifter",
+                "level": 1
+              },
+              {
+                "id": "rainmaker",
+                "level": 2
+              },
+              {
+                "id": "sower",
+                "level": 3
+              }
+            ],
+            "flaw": {
+              "id": "slow_to_react",
+              "level": 2
+            },
+            "training": [],
+            "goal": null
+          },
+          {
+            "name": "Aventureiro",
+            "aspects": [
+              {
+                "id": "whipper",
+                "level": 1
+              },
+              {
+                "id": "grenadier",
+                "level": 2
+              },
+              {
+                "id": "improviser",
+                "level": 2
+              }
+            ],
+            "flaw": {
+              "id": "fire_dread",
+              "level": 2
+            },
+            "training": [],
+            "goal": null
+          },
+          {
+            "name": "Caçador",
+            "aspects": [
+              {
+                "id": "crossbowman",
+                "level": 2
+              },
+              {
+                "id": "ambusher",
+                "level": 1
+              },
+              {
+                "id": "incendiary",
+                "level": 1
+              }
+            ],
+            "flaw": {
+              "id": "squeamish",
+              "level": 2
+            },
+            "training": [],
+            "goal": null
+          }
+        ],
+        "age_flaws": [],
+        "voluntary": null,
+        "limits": {
+          "body": 12,
+          "mind": 12,
+          "spirit": 12
+        },
+        "items": [
+          {
+            "item": "crossbow",
+            "uses": null,
+            "equipped": false,
+            "hand": "right",
+            "bar": null
+          },
+          {
+            "item": "whip",
+            "uses": null,
+            "equipped": false,
+            "hand": null,
+            "bar": 0
+          },
+          {
+            "item": "shield",
+            "uses": null,
+            "equipped": false,
+            "hand": null,
+            "bar": 1
+          },
+          {
+            "item": "smith_kit",
+            "uses": 5,
+            "equipped": false,
+            "hand": null,
+            "bar": null
+          }
+        ],
+        "forms": [],
+        "conditions": [],
+        "bonds": [
+          {
+            "id": "companion_1",
+            "level": 2
+          }
+        ],
+        "level": 1,
+        "xp": 0,
+        "story_points": 1,
+        "bar_points": 0,
+        "abilities": [
+          {
+            "aspect": "sower",
+            "ability": "garrisoned"
+          }
+        ],
+        "marks": []
+      },
+      {
+        "id": "companion_1",
+        "name": "Rosa",
+        "portrait": "portraits/hero/hero_5",
+        "age": "adult",
+        "species": "human",
+        "size": 3,
+        "backgrounds": [
+          {
+            "id": "scribe_apprentice",
+            "note": ""
+          },
+          {
+            "id": "miner",
+            "note": ""
+          },
+          {
+            "id": "shepherd_child",
+            "note": ""
+          }
+        ],
+        "themes": [
+          {
+            "name": "Mago",
+            "aspects": [
+              {
+                "id": "runist",
+                "level": 3
+              },
+              {
+                "id": "telekinetic",
+                "level": 1
+              },
+              {
+                "id": "scholar",
+                "level": 2
+              }
+            ],
+            "flaw": {
+              "id": "fear_of_heights",
+              "level": 2
+            },
+            "training": [],
+            "goal": null
+          },
+          {
+            "name": "Aventureiro",
+            "aspects": [
+              {
+                "id": "grenadier",
+                "level": 2
+              },
+              {
+                "id": "whipper",
+                "level": 1
+              },
+              {
+                "id": "medic",
+                "level": 2
+              }
+            ],
+            "flaw": {
+              "id": "proud",
+              "level": 2
+            },
+            "training": [],
+            "goal": null
+          },
+          {
+            "name": "Mago",
+            "aspects": [
+              {
+                "id": "abjurer",
+                "level": 1
+              },
+              {
+                "id": "chronomancer",
+                "level": 2
+              },
+              {
+                "id": "drainer",
+                "level": 1
+              }
+            ],
+            "flaw": {
+              "id": "coward",
+              "level": 2
+            },
+            "training": [],
+            "goal": null
+          }
+        ],
+        "age_flaws": [],
+        "voluntary": null,
+        "limits": {
+          "body": 12,
+          "mind": 12,
+          "spirit": 12
+        },
+        "items": [
+          {
+            "item": "whip",
+            "uses": null,
+            "equipped": false,
+            "hand": "right",
+            "bar": null
+          },
+          {
+            "item": "dagger",
+            "uses": null,
+            "equipped": false,
+            "hand": null,
+            "bar": 0
+          },
+          {
+            "item": "lucky_charm",
+            "uses": null,
+            "equipped": true,
+            "hand": null,
+            "bar": null
+          },
+          {
+            "item": "smith_kit",
+            "uses": 5,
+            "equipped": false,
+            "hand": null,
+            "bar": null
+          }
+        ],
+        "forms": [],
+        "conditions": [],
+        "bonds": [
+          {
+            "id": "hero",
+            "level": 2
+          }
+        ],
+        "level": 1,
+        "xp": 0,
+        "story_points": 1,
+        "bar_points": 0,
+        "abilities": [
+          {
+            "aspect": "runist",
+            "ability": "second_chance"
+          }
+        ],
+        "marks": []
+      }
+    ],
+    "silver": 900,
+    "mortality": "normal"
+  }
+}
