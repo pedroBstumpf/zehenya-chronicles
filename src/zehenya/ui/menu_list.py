@@ -64,6 +64,10 @@ class MenuList:
         """Falso: outra parte da tela tem o foco, e a marca não aparece."""
         self.set_items(items)
 
+    def move_to(self, x: float, y: float) -> None:
+        """Muda onde a lista começa, para quem só sabe a posição na hora de desenhar."""
+        self._x, self._y = x, y
+
     def set_items(self, items: Sequence[MenuItem]) -> None:
         """Troca as opções e mantém o foco, se ainda cabe."""
         self._items = tuple(items)

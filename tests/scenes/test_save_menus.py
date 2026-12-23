@@ -129,7 +129,7 @@ def test_leaving_to_the_title_saves_on_the_automatic_slot(game: app.Game) -> Non
 
     act(game, "cancel")
     top(game, PauseScene)
-    act(game, "move_down", "move_down", "move_down", "confirm")
+    act(game, "move_down", "move_down", "move_down", "move_down", "confirm")  # Sair
 
     top(game, TitleScene)
     auto = game.context.saves.slot("auto").save
@@ -204,3 +204,16 @@ def test_a_save_from_before_the_hands_opens_with_the_weapon_in_hand(game: app.Ga
         ("shield", "left", False),
         ("healing_potion", None, False),
     ]
+
+
+def test_the_pause_shows_the_keys_and_goes_back(game: app.Game) -> None:
+    new_game(game)
+    act(game, "cancel", "move_down", "move_down", "move_down", "confirm")  # Teclas
+    pause = top(game, PauseScene)
+    game.scenes.draw(game.context.theme.canvas)
+    assert pause._keys_open
+
+    act(game, "cancel")
+
+    assert not pause._keys_open
+    assert game.scenes.top is pause

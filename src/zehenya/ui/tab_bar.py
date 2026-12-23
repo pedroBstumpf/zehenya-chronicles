@@ -1,7 +1,9 @@
 """TabBar: abas lado a lado, com um filete dourado na ativa (docs/04).
 
-No combate, são os cinco grupos de ações. Recebe os nomes prontos; devolve a aba
-clicada. A tecla de cada aba fica com quem usa (no combate, F1 a F5).
+No combate, são os grupos de ações. Recebe os nomes prontos; devolve a aba clicada. A
+tecla de cada aba fica com quem usa (no combate, F1 a F4). Se os nomes cabem em partes
+iguais, as abas são iguais; se não, cada uma tem a largura do nome, e nenhuma invade a
+outra.
 """
 
 from collections.abc import Sequence
@@ -12,6 +14,8 @@ from zehenya.ui.label import Label
 from zehenya.ui.theme import Theme
 
 LINE = 4
+# O espaço de cada lado do nome, quando a aba tem a largura dele.
+TAB_PADDING = 12
 
 
 class TabBar:
@@ -24,9 +28,18 @@ class TabBar:
         self.active = 0
 
     def tab_rect(self, index: int) -> Area:
-        x, y, w, h = self._area
-        width = w / len(self._labels)
-        return x + index * width, y, width, h
+        x, y, _, h = self._area
+        widths = self._widths()
+        return x + sum(widths[:index]), y, widths[index], h
+
+    def _widths(self) -> list[float]:
+        width = self._area[2]
+        natural = [label.size[0] + 2 * TAB_PADDING for label in self._labels]
+        equal = width / len(self._labels)
+        if max(natural) <= equal:
+            return [equal] * len(natural)
+        extra = max(width - sum(natural), 0) / len(natural)
+        return [each + extra for each in natural]
 
     def handle(self, action: Action) -> int | None:
         """Clique numa aba: ela fica ativa, e o índice volta."""

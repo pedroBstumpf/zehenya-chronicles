@@ -80,8 +80,8 @@ def map_journey(assets_root: Path) -> tuple[float, float]:
         assert isinstance(exploration, ExplorationScene)
         for key in ("page up", "page up", "="):
             pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.key.key_code(key)))
-        # Esc abre a pausa; "Sair para o título" é a quarta opção; no título, "Sair" a quinta.
-        for key in ("escape", "down", "down", "down", "return", *["down"] * 4, "return"):
+        # Esc abre a pausa; "Sair para o título" é a quinta opção; no título, "Sair" também.
+        for key in ("escape", *["down"] * 4, "return", *["down"] * 4, "return"):
             pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.key.key_code(key)))
         loop.run(canvas, game.scenes, game.inputs, game.background)
         assert exploration.focus == 2

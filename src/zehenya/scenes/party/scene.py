@@ -29,7 +29,7 @@ from zehenya.ui.aspect_list import ArchetypeView, AspectList, AspectRow
 from zehenya.ui.item_card import ItemCard
 from zehenya.ui.label import Label
 from zehenya.ui.level_diamond import LevelDiamond
-from zehenya.ui.limit_bar import BarValue, LimitBar
+from zehenya.ui.limit_bar import COLUMN, BarValue, LimitBar
 from zehenya.ui.menu_list import MenuItem, MenuList
 from zehenya.ui.panel import Panel
 from zehenya.ui.quick_bar import QuickBar, Slot
@@ -67,7 +67,8 @@ class PartyScene:
         self._name = Label(theme, "", role="heading", color="gold_300")
         self._about = Label(theme, "", role="reading", color="parchment_200", wrap_width=700)
         self._limits_title = Label(theme, self._text("party.limits"), role="ui", color="gold_300")
-        self._limits = LimitBar(theme, 560)
+        # Sem nome: só as três colunas, a partir do título.
+        self._limits = LimitBar(theme, 3 * COLUMN)
         self._conditions = Label(theme, "", role="reading", color="parchment_200", wrap_width=760)
         # Os cartões dos Temas, pelo número deles: com 4 ou 5, ficam mais estreitos.
         self._cards: dict[int, list[ThemeCard]] = {}

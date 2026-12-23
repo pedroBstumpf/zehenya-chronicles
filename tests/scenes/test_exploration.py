@@ -178,7 +178,7 @@ def test_every_floor_draws_and_cancel_opens_the_pause_over_the_map(game: app.Gam
 
     press(game, "escape")
     game.scenes.draw(canvas)
-    for key in ("down", "down", "down", "return"):  # Sair para o título
+    for key in ("down", "down", "down", "down", "return"):  # Sair para o título
         press(game, key)
 
     assert isinstance(game.scenes.top, TitleScene)
