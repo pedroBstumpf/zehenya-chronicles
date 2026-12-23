@@ -37,7 +37,8 @@ Missing = tuple[str, Mapping[str, int]]
 
 @dataclass(frozen=True)
 class CreationBook:
-    """O conteúdo que a criação lê. `story_points`: os PE com que se começa (docs/06 §5)."""
+    """O conteúdo que a criação lê. `story_points`: os PE com que se começa (docs/06 §5).
+    `theme_names`: o nome de cada arquétipo, que o Tema ganha sozinho."""
 
     rules: CharacterRules
     aspects: Mapping[str, AspectDef]
@@ -48,6 +49,7 @@ class CreationBook:
     kinds: Mapping[str, Kind]
     story_points: int = 0
     abilities: Mapping[str, AbilityDef] = field(default_factory=dict)
+    theme_names: Mapping[str, str] = field(default_factory=dict)
 
     def kits(self) -> tuple[str, ...]:
         return tuple(item.id for item in self.items.values() if item.kit)
@@ -140,20 +142,37 @@ def rename_theme(draft: Draft, index: int, name: str) -> Draft:
 
 
 def toggle_aspect(draft: Draft, index: int, aspect: str, book: CreationBook) -> Draft:
-    """Põe o Aspecto no Tema `index`, ou tira, se já está. Recusa o repetido e o quarto."""
+    """Põe o Aspecto no Tema `index`, ou tira, se já está. Recusa o repetido e o quarto.
+    O Tema sem nome do jogador fica com o nome do arquétipo (`theme_name`)."""
     theme = draft.themes[index]
     if aspect in theme.aspects:
         points = {k: v for k, v in draft.points.items() if k != aspect}
+        aspects = tuple(a for a in theme.aspects if a != aspect)
         changed = _with_theme(
-            replace(draft, points=points),
-            index,
-            replace(theme, aspects=tuple(a for a in theme.aspects if a != aspect)),
+            replace(draft, points=points), index, _named(replace(theme, aspects=aspects), book)
         )
         return _prune(changed, book)
     full = len(theme.aspects) >= book.rules.aspects_per_theme
     if aspect not in book.aspects or aspect in draft.aspects() or full:
         return draft
-    return _with_theme(draft, index, replace(theme, aspects=(*theme.aspects, aspect)))
+    return _with_theme(draft, index, _named(replace(theme, aspects=(*theme.aspects, aspect)), book))
+
+
+def theme_name(aspects: Sequence[str], book: CreationBook) -> str:
+    """O nome do arquétipo com mais Aspectos no Tema; no empate, o do primeiro."""
+    archetypes = [book.aspects[a].archetype for a in aspects]
+    if not archetypes:
+        return ""
+    top = max(archetypes, key=archetypes.count)  # `max` fica com o primeiro do empate
+    return book.theme_names.get(top, top)
+
+
+def _named(theme: ThemeDraft, book: CreationBook) -> ThemeDraft:
+    """O nome automático segue os Aspectos; o que o jogador escreveu fica."""
+    automatic = {"", *book.theme_names.values(), *(a.archetype for a in book.aspects.values())}
+    if theme.name not in automatic:
+        return theme
+    return replace(theme, name=theme_name(theme.aspects, book))
 
 
 def points_left(draft: Draft, book: CreationBook) -> int:
@@ -502,17 +521,16 @@ def random_draft(
     book: CreationBook,
     character_id: str,
     names: Sequence[str],
-    theme_names: Mapping[str, str],
 ) -> Draft:
-    """O botão Sortear: uma ficha completa e válida, Adulta. `theme_names`: o nome que o
-    Tema ganha pelo arquétipo do primeiro Aspecto."""
+    """O botão Sortear: uma ficha completa e válida, Adulta. Cada Tema sai de um arquétipo
+    só e ganha o nome dele."""
     rules = book.rules
     draft = new_draft(character_id, _choice(rng, rules.portraits), rules)
     draft = replace(draft, name=_choice(rng, names))
     for background in _sample(rng, sorted(book.backgrounds), rules.backgrounds):
         draft = toggle_background(draft, background, book)
     for index in range(rules.themes):
-        draft = _random_theme(rng, draft, index, book, theme_names)
+        draft = _random_theme(rng, draft, index, book)
     for _ in range(points_left(draft, book)):
         room = [a for a in draft.aspects() if draft.level(a) < rules.creation_max_level]
         draft = raise_level(draft, _choice(rng, room), book)
@@ -538,9 +556,7 @@ def random_draft(
     return draft
 
 
-def _random_theme(
-    rng: Rng, draft: Draft, index: int, book: CreationBook, theme_names: Mapping[str, str]
-) -> Draft:
+def _random_theme(rng: Rng, draft: Draft, index: int, book: CreationBook) -> Draft:
     count = book.rules.aspects_per_theme
     free: dict[str, list[str]] = {}
     for aspect in sorted(book.aspects):
@@ -549,7 +565,7 @@ def _random_theme(
     archetype = _choice(rng, sorted(a for a, ids in free.items() if len(ids) >= count))
     for aspect in _sample(rng, free[archetype], count):
         draft = toggle_aspect(draft, index, aspect, book)
-    return rename_theme(draft, index, theme_names.get(archetype, archetype))
+    return draft
 
 
 def _supports(aspect: AspectDef) -> tuple[Support, ...]:

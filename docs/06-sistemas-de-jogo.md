@@ -154,7 +154,7 @@ Teto proposto: ±6 por rolagem, fora o Tamanho, para o posicionamento não anula
 | **Objetivo** | 1, com 6 marcos de Avanço e 6 de Abandono (§5) | 1 |
 | **Treinos** | 2 espaços | 2 |
 
-**Aspecto** é o que ele é ou sabe fazer, e **o nome diz isso**: Espadachim, Herbalista, Acrobata (Pedro, 17/12/2026). O jogador **escolhe de uma lista**, porque o programa precisa saber o que cada um faz. O nome do Tema é livre, e o tipo dele (p. 22) serve de inspiração na tela: Capacidade, Conhecimento, Classe, Povo, Devoção, História, Missão, Social, Personalidade, Natureza, Serviço ou Mistério.
+**Aspecto** é o que ele é ou sabe fazer, e **o nome diz isso**: Espadachim, Herbalista, Acrobata (Pedro, 17/12/2026). O jogador **escolhe de uma lista**, porque o programa precisa saber o que cada um faz. O nome do Tema é livre; até o jogador escrever um, o Tema leva o nome do arquétipo com mais Aspectos nele (Pedro). O tipo dele (p. 22) serve de inspiração na tela: Capacidade, Conhecimento, Classe, Povo, Devoção, História, Missão, Social, Personalidade, Natureza, Serviço ou Mistério.
 
 **Um Aspecto não muda regra** (Pedro, 16/12/2026). Ele faz só duas coisas: **soma o Nível no Poder** quando a situação combina com ele, e **aplica Condições**, num alvo ou na Cena, condizentes com o nome. **As ações são as mesmas para todos** (§4): `Espadachim 2` soma +2 ao cortar com uma espada, e quem não tem o Aspecto corta sem esse bônus. Ação a mais, ignorar armadura, Poder fixo numa Falha, área maior: isso é **Habilidade**, e só as Habilidades mudam regras. Efeitos específicos de magia vêm das **Formas de Magia** (§14).
 
@@ -609,7 +609,7 @@ O protagonista é **um camponês comum de Zehenya**. Não vem de outro mundo, ne
 | Mochila | 3 itens e 1 Kit, sugeridos pelos Aspectos; Pratas: 3d6, o segundo menor × 100, de cada criado, mais as dos Backgrounds. Os itens são os **comuns**, sem repetir: Rótulos de Nível 1, sem poção, bomba, cota nem espada afiada, que são prêmio do mundo (Pedro, 21/12/2026); a lista está em `rules/characters.json` |
 | Laços | com o companheiro criado, se houver: Nível 2. Na criação, **um** companheiro, opcional (Pedro, 21/12/2026); os outros chegam pela taverna e pelas conversas (§8) |
 
-Um botão **Sortear** (Ctrl+R) preenche tudo, e a tela **sugere pares** de Aspectos que se apoiam: os que somam na mesma rolagem, sem armas que se excluam. Quem tem uma Escola de Magia escolhe as Formas prontas dela, uma por Nível (§14). O Resumo diz o que falta, e Começar só vale com nada faltando.
+Um botão **Sortear** (Ctrl+R) preenche tudo, e pergunta antes se o jogador já mexeu na ficha, e a tela **sugere pares** de Aspectos que se apoiam: os que somam na mesma rolagem, sem armas que se excluam. Quem tem uma Escola de Magia escolhe as Formas prontas dela, uma por Nível (§14). O Resumo diz o que falta, e Começar só vale com nada faltando.
 
 ### Background
 | Rótulo (exemplos) | Efeito |

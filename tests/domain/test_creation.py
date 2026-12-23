@@ -23,6 +23,7 @@ from zehenya.domain.creation import (
     points_left,
     raise_level,
     random_draft,
+    rename_theme,
     set_age,
     set_flaw,
     set_kit,
@@ -57,7 +58,7 @@ def blank() -> Draft:
 
 
 def sorted_draft(seed: int = 1) -> Draft:
-    return random_draft(Rng(seed), book(), "hero", NAMES, {})
+    return random_draft(Rng(seed), book(), "hero", NAMES)
 
 
 def keys(draft: Draft) -> list[str]:
@@ -104,6 +105,25 @@ def test_an_aspect_goes_in_one_theme_only_and_three_per_theme() -> None:
     assert toggle_aspect(draft, 0, "archer", book()) == draft
     assert draft.themes[0].aspects == ("swordsman", "axeman", "spearman")
     assert toggle_aspect(draft, 0, "axeman", book()).themes[0].aspects == ("swordsman", "spearman")
+
+
+def test_the_theme_is_named_after_the_archetype_with_most_aspects() -> None:
+    draft = toggle_aspect(blank(), 0, "archer", book())
+    assert draft.themes[0].name == "Caçador"
+    draft = toggle_aspect(draft, 0, "swordsman", book())
+    assert draft.themes[0].name == "Caçador"  # empate: o do primeiro Aspecto
+    draft = toggle_aspect(draft, 0, "axeman", book())
+    assert draft.themes[0].name == "Guerreiro"
+    for aspect in ("archer", "swordsman", "axeman"):
+        draft = toggle_aspect(draft, 0, aspect, book())
+    assert draft.themes[0].name == ""
+
+
+def test_a_theme_name_written_by_the_player_stays() -> None:
+    draft = rename_theme(toggle_aspect(blank(), 0, "archer", book()), 0, "Olhos da mata")
+    for aspect in ("swordsman", "axeman"):
+        draft = toggle_aspect(draft, 0, aspect, book())
+    assert draft.themes[0].name == "Olhos da mata"
 
 
 def test_points_stop_at_the_age_and_at_level_four() -> None:

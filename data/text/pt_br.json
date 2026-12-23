@@ -891,6 +891,7 @@
   "creation.random": "Sortear (Ctrl+R)",
   "creation.pages": "PgUp ‹  › PgDn",
   "creation.leave": "Abandonar a criação e voltar ao título?",
+  "creation.random_confirm": "Sortear apaga o que você fez nesta ficha. Sortear mesmo assim?",
   "creation.name": "Nome",
   "creation.name_hint": "Escreva o nome",
   "creation.portrait": "Retrato",

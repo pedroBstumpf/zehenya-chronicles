@@ -1,7 +1,8 @@
 """Criação de personagem (docs/06 §12; docs/04): o Novo jogo abre aqui.
 
 Passos em abas, que PgUp e PgDn trocam: Cartão, Histórico, Temas, Defeitos, Habilidades,
-Magia, Mochila e Resumo. Ctrl+R sorteia uma ficha inteira. No Resumo aparece o que falta
+Magia, Mochila e Resumo. Ctrl+R sorteia uma ficha inteira; se o jogador já mexeu nela,
+pergunta antes. No Resumo aparece o que falta
 (`domain/creation.missing`); com nada faltando, Começar abre o jogo com o grupo criado.
 Dá para criar um companheiro depois do protagonista (`rules.companions`); os dois
 começam com Laço entre si. Esc pergunta se abandona e volta ao título.
@@ -51,9 +52,12 @@ class CharacterCreationScene:
         self._background = theme.assets.image(layout["background"])
         portraits = self.book.rules.portraits
         self.drafts = [new_draft(HERO, portraits[0], self.book.rules)]
+        # Cada ficha como nasceu ou saiu do último sorteio: diferente, o jogador mexeu.
+        self._settled = list(self.drafts)
         self.current = 0
         self._editing: tuple[TextField, Callable[[str], None]] | None = None
-        self._confirm: ConfirmDialog | None = None
+        # A pergunta aberta e o que o "sim" faz.
+        self._confirm: tuple[ConfirmDialog, Callable[[], None]] | None = None
         self._steps = steps(self)
         names = [self.text(f"creation.step.{key}") for key, _ in self._steps]
         names.append(self.text("creation.step.summary"))
@@ -103,15 +107,16 @@ class CharacterCreationScene:
             self._type(action, *self._editing)
             return
         if self._confirm is not None:
-            answer = self._confirm.handle(action)
+            dialog, yes = self._confirm
+            answer = dialog.handle(action)
             if answer is not None:
                 self._confirm = None
             if answer:
-                self.context.scenes.pop()
+                yes()
             return
         match action.name:
             case "cancel":
-                self._confirm = self._ask_leave()
+                self._confirm = (self._ask("creation.leave"), self.context.scenes.pop)
                 return
             case "menu_prev" | "menu_next":
                 step = -1 if action.name == "menu_prev" else 1
@@ -145,23 +150,31 @@ class CharacterCreationScene:
         self._random.draw(LEFT, BOTTOM + 50)
         self._pages.draw(RIGHT - self._pages.size[0], BOTTOM + 50)
         if self._confirm is not None:
-            self._confirm.draw()
+            self._confirm[0].draw()
 
     # Ações.
 
     def randomize(self) -> None:
-        """Ctrl+R: uma ficha inteira e válida no lugar do rascunho atual."""
+        """Ctrl+R: uma ficha inteira e válida no lugar do rascunho atual. Se o jogador
+        mexeu nela, pergunta antes, para não perder o feito sem querer."""
+        if self.draft != self._settled[self.current]:
+            self._confirm = (self._ask("creation.random_confirm"), self._randomize)
+            return
+        self._randomize()
+
+    def _randomize(self) -> None:
         names = self.context.content.document("config/names")["names"]
-        archetypes = {a.archetype for a in self.book.aspects.values()}
-        theme_names: dict[str, str] = {a: self.text(f"archetype.{a}.name") for a in archetypes}
         rng = self.context.rng("creation")
-        self.change(random_draft(rng, self.book, self.draft.id, names, theme_names))
+        draft = random_draft(rng, self.book, self.draft.id, names)
+        self._settled[self.current] = draft
+        self.change(draft)
 
     def add_companion(self) -> None:
         portraits = self.book.rules.portraits
         free = [p for p in portraits if p != self.drafts[0].portrait]
         number = len(self.drafts)
         self.drafts.append(new_draft(f"companion_{number}", free[0], self.book.rules))
+        self._settled.append(self.drafts[-1])
         self.current = number
         self._tabs.active = 0
         self._summary.menu.focus = 0
@@ -169,6 +182,7 @@ class CharacterCreationScene:
 
     def drop_companion(self) -> None:
         del self.drafts[1:]
+        del self._settled[1:]
         self.current = 0
         self._summary.menu.focus = 0
         self.refresh()
@@ -194,12 +208,12 @@ class CharacterCreationScene:
         width, height = self._random.size
         return LEFT <= pos[0] < LEFT + width and BOTTOM + 50 <= pos[1] < BOTTOM + 50 + height
 
-    def _ask_leave(self) -> ConfirmDialog:
+    def _ask(self, key: str) -> ConfirmDialog:
         menus = self.context.content.document("ui/menus")
         return ConfirmDialog(
             self.context.theme,
             self.panel,
-            self.text("creation.leave"),
+            self.text(key),
             yes=self.text("confirm.yes"),
             no=self.text("confirm.no"),
             width=menus["confirm_width"],

@@ -7,6 +7,7 @@ import pytest
 
 from zehenya.app import main as app
 from zehenya.domain.characters import Goal, Trait
+from zehenya.domain.creation import rename_theme
 from zehenya.engine.input import TEXT, TEXT_BACK, Action
 from zehenya.scenes.character_creation.scene import CharacterCreationScene
 from zehenya.scenes.exploration.scene import ExplorationScene
@@ -112,6 +113,25 @@ def test_the_themes_step_takes_aspects_and_points_from_the_keyboard(game: app.Ga
     assert scene.draft.level(chosen[0]) == 3
     act(game, "move_left")
     assert scene.draft.level(chosen[0]) == 2
+
+
+def test_random_asks_before_replacing_a_sheet_the_player_changed(game: app.Game) -> None:
+    scene = creation(game)
+    act(game, "menu_random")  # ficha em branco: sorteia sem perguntar
+    first = scene.draft
+    act(game, "menu_random")  # a sorteada, sem mudança: também
+    second = scene.draft
+    assert second != first
+
+    scene.change(rename_theme(scene.draft, 0, "Outro nome"))  # o jogador mexeu
+    changed = scene.draft
+    act(game, "menu_random")
+    assert scene.draft == changed  # pergunta; o foco começa no não
+    act(game, "confirm")
+    assert scene.draft == changed
+
+    act(game, "menu_random", "move_up", "confirm")  # sim
+    assert scene.draft != changed
 
 
 def test_escape_asks_before_leaving_the_creation(game: app.Game) -> None:
