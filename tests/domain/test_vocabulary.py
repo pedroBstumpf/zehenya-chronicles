@@ -1,6 +1,8 @@
 import pytest
 from pydantic import TypeAdapter, ValidationError
+from test_characters import content, hero
 
+from zehenya.content.loader import ContentRepository
 from zehenya.domain.state import GameState
 from zehenya.domain.vocabulary import Effect, When, apply_effects, holds
 
@@ -63,3 +65,28 @@ def test_clearing_a_missing_flag_changes_nothing() -> None:
     effects = EFFECTS.validate_python([{"type": "clear_flag", "flag": "saw_wolf"}])
 
     assert apply_effects(effects, STATE) == STATE
+
+
+def party_state() -> tuple[GameState, ContentRepository]:
+    return GameState(party=(hero(),)), content()
+
+
+def test_has_background_looks_at_everyone_in_the_party() -> None:
+    state, _ = party_state()
+    owned = state.party[0].backgrounds[0].id
+
+    assert holds(when({"type": "has_background", "background": owned}), state)
+    assert not holds(when({"type": "has_background", "background": "nobody_has_it"}), state)
+
+
+def test_give_item_puts_it_in_the_bag_of_the_first_of_the_party() -> None:
+    state, repository = party_state()
+    before = len(state.party[0].items)
+    effects = EFFECTS.validate_python([{"type": "give_item", "item": "healer_kit"}])
+
+    after = apply_effects(effects, state, items=repository.items)
+
+    found = after.party[0].items[before:]
+    assert [(c.item, c.uses, c.equipped) for c in found] == [("healer_kit", 5, False)]
+    with pytest.raises(ValueError, match="Cartas de Item"):
+        apply_effects(effects, state)

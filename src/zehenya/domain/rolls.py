@@ -111,6 +111,7 @@ TermKind = Literal[
     "aspect",
     "condition",
     "flaw",
+    "weakness",
     "item",
     "bond",
     "species",

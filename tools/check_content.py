@@ -75,7 +75,8 @@ def check_dialogues(content: ContentRepository) -> list[str]:
 
 
 def check_combat(content: ContentRepository) -> list[str]:
-    """As regras do combate valem e citam o que existe; os chefes têm as Fases certas."""
+    """As regras do combate valem e citam o que existe; os chefes têm as Fases certas e
+    não passam do teto de Características Lendárias."""
     try:
         rules = CombatRules.model_validate(content.document("rules/combat"))
         bosses = BossesRules.model_validate(content.document("rules/bosses"))
@@ -112,9 +113,14 @@ def check_combat(content: ContentRepository) -> list[str]:
     for creature in content.creatures.values():
         if creature.boss is None:
             continue
-        wanted = bosses.categories[creature.boss.category].phases
-        if len(creature.boss.phases) != wanted:
-            problems.append(f"creatures '{creature.id}': a categoria pede {wanted} Fases")
+        category = bosses.categories[creature.boss.category]
+        if len(creature.boss.phases) != category.phases:
+            problems.append(f"creatures '{creature.id}': a categoria pede {category.phases} Fases")
+        if len(creature.boss.traits) > category.traits:
+            problems.append(
+                f"creatures '{creature.id}': a categoria tem até {category.traits} "
+                "Características Lendárias"
+            )
     return problems
 
 

@@ -11,8 +11,8 @@ e alavanca com a flag estão abertos ou puxados. Assim:
 - o save (F1-06) guarda tudo isso junto com as outras flags.
 
 Porta trancada (`locked`) não abre com a mão, só pelo que muda a flag dela. Baú
-(`use: "open"`) abre uma vez; alavanca (`"toggle"`) vai e volta. Morador também é
-alvo: usá-lo é conversar, e quem abre o diálogo é a cena.
+(`use: "open"`) abre uma vez e dá os `items` que guarda, uma vez só; alavanca (`"toggle"`)
+vai e volta. Morador também é alvo: usá-lo é conversar, e quem abre o diálogo é a cena.
 
 Tudo em metros. A distância conta da borda do token até a coisa (`reach`).
 """
@@ -22,11 +22,12 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from zehenya.domain.items import ItemDef
 from zehenya.domain.map_editing import distance_to_segment
 from zehenya.domain.maps import MapDef, Place, PlacedProp, Point, PropDef, Wall
 from zehenya.domain.movement import inside_box
 from zehenya.domain.state import GameState
-from zehenya.domain.vocabulary import ClearFlag, SetFlag, apply_effects
+from zehenya.domain.vocabulary import ClearFlag, GiveItem, SetFlag, apply_effects
 
 TargetKind = Literal["door", "prop", "npc"]
 Notice = Literal["locked", "blocked"]
@@ -58,11 +59,13 @@ class Target:
 
 @dataclass(frozen=True)
 class Used:
-    """O que resultou de usar: o estado novo, um aviso e o texto do objeto, se houver."""
+    """O que resultou de usar: o estado novo, um aviso e o texto do objeto, se houver.
+    `found`: os itens que o baú deu."""
 
     state: GameState
     notice: Notice | None = None
     text_key: str | None = None
+    found: tuple[str, ...] = ()
 
 
 class Interactions:
@@ -74,10 +77,13 @@ class Interactions:
         *,
         radius: float,
         reach: float,
+        items: Mapping[str, ItemDef] | None = None,
     ) -> None:
-        """`radius`: o dos tokens. `reach`: metros da borda do token até a coisa."""
+        """`radius`: o dos tokens. `reach`: metros da borda do token até a coisa. `items`:
+        as Cartas de Item, para o que os baús dão."""
         self.map = game_map
         self._props = props
+        self._items = items
         self._npcs = tuple(npcs)
         self._radius = radius
         self._reach = reach
@@ -204,7 +210,15 @@ class Interactions:
             return Used(_toggled(state, self.flag(wall.id)))
         if target.kind == "prop":
             placed = self._placed[target.id][1]
-            return Used(_toggled(state, self.flag(placed.id)), text_key=placed.text_key)
+            state = _toggled(state, self.flag(placed.id))
+            looted = f"{self.flag(placed.id)}.looted"
+            if not placed.items or looted in state.flags:
+                return Used(state, text_key=placed.text_key)
+            gifts = [GiveItem(type="give_item", item=i) for i in placed.items]
+            state = apply_effects(
+                [*gifts, SetFlag(type="set_flag", flag=looted)], state, items=self._items
+            )
+            return Used(state, text_key=placed.text_key, found=placed.items)
         return Used(state)
 
     # Cálculo.

@@ -40,6 +40,7 @@ from zehenya.domain.maps import MapDef, PropDef
 from zehenya.domain.movement import MovementRules
 from zehenya.domain.npcs import NpcDef
 from zehenya.domain.story import StoryLabelDef
+from zehenya.domain.vocabulary import AllOf, AnyOf, GiveItem, HasBackground, Not, When
 
 SCHEMA = 1
 TEXTS = "text/pt_br.json"
@@ -372,6 +373,8 @@ def _missing_ids(content: ContentRepository) -> list[str]:
                 tags += entry.tags
                 if entry.id in content.flaws:
                     problems.append(f"scars '{entry.id}': o id é também de um Defeito")
+        elif isinstance(entry, DialogueDef):
+            problems += _dialogue_problems(entry, content)
         elif isinstance(entry, StoryLabelDef):
             tags = entry.tags
             conditions = (entry.condition,) if entry.condition else ()
@@ -407,8 +410,18 @@ def _missing_ids(content: ContentRepository) -> list[str]:
         elif isinstance(entry, CreatureDef):
             boss = entry.boss
             phases = boss.phases if boss else ()
-            tags = (*entry.tags, *(phase.counts for phase in phases))
-            conditions = tuple(gain.condition for phase in phases for gain in phase.gains)
+            lair = boss.lair if boss else ()
+            flaws = boss.flaws if boss else ()
+            tags = (
+                *entry.tags,
+                *(phase.counts for phase in phases),
+                *(t for label in lair for t in label.tags),
+                *(t for flaw in flaws for t in flaw.tags),
+            )
+            conditions = (
+                *(gain.condition for phase in phases for gain in phase.gains),
+                *(label.condition for label in lair if label.condition),
+            )
             problems += _creature_problems(entry, content)
         elif isinstance(entry, Combination):
             bursts = [e for e in entry.effects if isinstance(e, Burst)]
@@ -445,6 +458,13 @@ def _missing_ids(content: ContentRepository) -> list[str]:
             if p not in content.props
         ]
         if isinstance(entry, MapDef):
+            problems += [
+                f"{owner}: o item '{i}' do objeto '{p.id}' não existe"
+                for f in entry.floors
+                for p in f.props
+                for i in p.items
+                if i not in content.items
+            ]
             problems += [
                 f"{owner}: a cobertura '{stamp.prop}' precisa ser objeto vivo, não asset fixo"
                 for f in entry.floors
@@ -496,6 +516,31 @@ def _opposite_problems(condition: ConditionDef, content: ContentRepository) -> l
     return []
 
 
+def _dialogue_problems(dialogue: DialogueDef, content: ContentRepository) -> list[str]:
+    """Os itens que as escolhas dão e os Backgrounds a que as falas reagem existem."""
+    owner = f"dialogues '{dialogue.id}'"
+    whens: list[When] = []
+    found: list[str] = []
+    for node in dialogue.nodes:
+        whens += [w for line in node.lines for w in line.when]
+        for choice in node.choices:
+            whens += choice.when
+            found += [
+                f"{owner}: o item '{e.item}' não existe"
+                for e in choice.effects
+                if isinstance(e, GiveItem) and e.item not in content.items
+            ]
+    while whens:
+        when = whens.pop()
+        if isinstance(when, AllOf | AnyOf):
+            whens += when.conditions
+        elif isinstance(when, Not):
+            whens.append(when.condition)
+        elif isinstance(when, HasBackground) and when.background not in content.backgrounds:
+            found.append(f"{owner}: o Background '{when.background}' não existe")
+    return found
+
+
 def _creature_problems(creature: CreatureDef, content: ContentRepository) -> list[str]:
     owner = f"creatures '{creature.id}'"
     found = []
@@ -503,6 +548,12 @@ def _creature_problems(creature: CreatureDef, content: ContentRepository) -> lis
         found.append(f"{owner}: a arma '{creature.weapon.id}' não existe")
     if creature.behavior not in content.behaviors:
         found.append(f"{owner}: o comportamento '{creature.behavior}' não existe")
+    traits = creature.boss.traits if creature.boss else ()
+    found += [
+        f"{owner}: o saque '{trait.loot}' não existe"
+        for trait in traits
+        if trait.loot is not None and trait.loot not in content.items
+    ]
     return found
 
 

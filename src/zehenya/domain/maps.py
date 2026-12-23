@@ -129,6 +129,7 @@ class PlacedProp(Definition):
     """Objeto vivo: desenhado a cada quadro, porque se move, anima ou reage.
 
     `text_key`: o que aparece quando o líder o usa, como "O baú está vazio."
+    `items`: o que o baú guarda; vai para o grupo na primeira vez que ele se abre.
     """
 
     id: str
@@ -136,6 +137,7 @@ class PlacedProp(Definition):
     at: Point
     rotation: float = 0
     text_key: str | None = None
+    items: tuple[str, ...] = ()
 
 
 class MapPoint(Definition):

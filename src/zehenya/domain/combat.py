@@ -58,9 +58,11 @@ from zehenya.domain.combat_rules import (
     BossesRules,
     CombatRules,
     CreatureDef,
+    HiddenFlaw,
     Phase,
     Split,
     Timing,
+    Trait,
     WeaponDef,
 )
 from zehenya.domain.combinations import Burst, Combination, JumpTo, Reaction, react
@@ -204,7 +206,12 @@ class Trap:
 
 @dataclass
 class BossState:
-    """O chefe na luta: em que Fase está, quanto do Limite dela já encheu e os turnos."""
+    """O chefe na luta: em que Fase está, quanto do Limite dela já encheu e os turnos.
+
+    `traits`: as Características Lendárias; `wear`, os Níveis que cada uma já recebeu, e
+    `broken`, as quebradas. `flaws`: os Defeitos escondidos; `known`, os que o grupo já
+    descobriu. `lair`: os Rótulos do Covil; `lair_used`, se já criou um nesta rodada, e
+    `lair_next`, qual vem depois."""
 
     category: BossCategory
     phases: tuple[Phase, ...]
@@ -213,6 +220,20 @@ class BossState:
     limit: int = 0
     turns: int = 0
     legendary: int = 0
+    traits: tuple[Trait, ...] = ()
+    wear: dict[str, int] = field(default_factory=dict)
+    broken: set[str] = field(default_factory=set)
+    flaws: tuple[HiddenFlaw, ...] = ()
+    known: set[str] = field(default_factory=set)
+    lair: tuple[StoryLabelDef, ...] = ()
+    lair_used: bool = False
+    lair_next: int = 0
+
+    def trait(self, trait_id: str) -> Trait | None:
+        """A Característica Lendária ainda inteira com este id."""
+        if trait_id in self.broken:
+            return None
+        return next((t for t in self.traits if t.id == trait_id), None)
 
 
 @dataclass
@@ -298,12 +319,29 @@ class Fighter:
 
 
 def fighter_from(
-    creature: CreatureDef, fighter_id: str, square: Square, side: Side = "foes"
+    creature: CreatureDef,
+    fighter_id: str,
+    square: Square,
+    side: Side = "foes",
+    known: frozenset[str] = frozenset(),
 ) -> Fighter:
-    """Um lutador a partir de uma criatura de `data/creatures/`."""
+    """Um lutador a partir de uma criatura de `data/creatures/`. Do chefe, as
+    Características Lendárias já reforçam a arma e a armadura; `known`: os Defeitos
+    escondidos que o grupo já descobriu."""
     boss = None
+    weapon, armor = creature.weapon.level, creature.armor
     if creature.boss is not None:
-        boss = BossState(creature.boss.category, creature.boss.phases)
+        definition = creature.boss
+        boss = BossState(
+            definition.category,
+            definition.phases,
+            traits=definition.traits,
+            flaws=definition.flaws,
+            known={f.id for f in definition.flaws if f.id in known},
+            lair=definition.lair,
+        )
+        weapon += sum(t.weapon for t in definition.traits)
+        armor += sum(t.armor for t in definition.traits)
     return Fighter(
         id=fighter_id,
         side=side,
@@ -311,8 +349,8 @@ def fighter_from(
         square=square,
         limits=dict(creature.limits),
         aspects=tuple(Aspect(a.name_key, a.level, frozenset(a.supports)) for a in creature.aspects),
-        weapons=(Weapon(creature.weapon.id, creature.weapon.level),),
-        armor=creature.armor,
+        weapons=(Weapon(creature.weapon.id, weapon),),
+        armor=armor,
         shield=creature.shield,
         tags=frozenset(creature.tags),
         behavior=creature.behavior,
@@ -433,7 +471,8 @@ class Order:
     de um lutador. `aspects`: a troca do par pelo jogador. `split`: como o Poder se divide
     entre a Condição da ação e as dos Aspectos. `item`: o lugar do item na mochila; na luta,
     só o das mãos e da barra. `hand`: a mão que age (Z ou X): o golpe usa a arma dela, e o
-    que ela segura ajuda (docs/06 §7). `enlarge`: a magia com Engrandecer (docs/06 §4)."""
+    que ela segura ajuda (docs/06 §7). `enlarge`: a magia com Engrandecer (docs/06 §4).
+    `aim`: a Característica Lendária do chefe que o golpe mira (docs/09, "Chefes")."""
 
     action: str
     target: Square | str | None = None
@@ -445,6 +484,7 @@ class Order:
     item: int | None = None
     hand: Hand | None = None
     enlarge: bool = False
+    aim: str | None = None
 
 
 @dataclass(frozen=True)
@@ -500,7 +540,9 @@ class Event:
     (a Segunda Chance, com o dado novo), `surprise` (a Ação Surpresa) e `guard` (reagiu no
     lugar de `detail`). Da Morte e do PE: `death` (a Rolagem de Morte, com os Pontos de
     Sorte; `detail`, o que deram), `story_reroll` (refez a rolagem com 1 PE) e `story` (criou
-    o Rótulo `detail`, com o Nível).
+    o Rótulo `detail`, com o Nível). Do chefe: `lair` (o Covil criou o Rótulo `detail`, com
+    o Nível), `wear` (a Característica `detail` recebeu os Níveis), `broken` (ela quebrou)
+    e `weakness` (o Defeito escondido `detail` foi descoberto).
     """
 
     kind: str
@@ -747,6 +789,49 @@ class Battle:
         except CombatError:
             self._job = None
             raise
+
+    def lair(self, boss_id: str, target: Square | str | None = None) -> None:
+        """O Covil (docs/09, "Chefes"): uma vez por rodada, na vez do chefe e sem gastar
+        ação, ele rola com o melhor Aspecto, e o Poder final vira o Nível do Rótulo seguinte
+        da lista. A armadilha do Covil cai na hora em quem está embaixo. `target`: o
+        lutador do `condition`, ou o canto da área do `zone` e do `trap`."""
+        label = self.lair_label(boss_id)
+        if label is None:
+            raise CombatError(f"'{boss_id}' não pode usar o Covil agora")
+        boss = self.fighters[boss_id]
+        state = boss.boss
+        if state is None:
+            raise CombatError(f"'{boss_id}' não é chefe")
+        # Gasto antes de conferir o lugar: um lugar ruim perde o Covil da rodada.
+        state.lair_used = True
+        state.lair_next += 1
+        reach = max(self.grid.columns, self.grid.rows)
+        place = self._story_place(boss, label, target, reach)
+        self._job = self._lair(boss, label, place)
+        self._step(self._job, None)
+
+    def lair_label(self, boss_id: str) -> StoryLabelDef | None:
+        """O Rótulo que o Covil cria agora; None se o chefe não pode usá-lo."""
+        boss = self.fighters[boss_id]
+        state = boss.boss
+        if state is None or not state.lair or state.lair_used or not boss.standing:
+            return None
+        if self.active != boss_id or self.pending or self.winner:
+            return None
+        return state.lair[state.lair_next % len(state.lair)]
+
+    def loot(self) -> list[str]:
+        """Os itens das Características Lendárias inteiras dos chefes vencidos (docs/09):
+        quebrar uma deixa a luta mais fácil, mas ela se perde."""
+        if self.winner != "party":
+            return []
+        return [
+            trait.loot
+            for fighter in self.fighters.values()
+            if fighter.boss is not None and fighter.out == "down"
+            for trait in fighter.boss.traits
+            if trait.loot is not None and trait.id not in fighter.boss.broken
+        ]
 
     # --- O que a tela e a IA leem ---------------------------------------------------
 
@@ -1205,6 +1290,10 @@ class Battle:
         squares = self._area(actor, order, weapon.area, weapon.range, definition.attack == "shoot")
         if definition.attack not in weapon.attacks:
             raise CombatError(f"a arma '{weapon.id}' não permite '{definition.attack}'")
+        if order.aim is not None and not any(
+            t.boss is not None and t.boss.trait(order.aim) for t in self._targets_in(squares, actor)
+        ):
+            raise CombatError(f"nenhum chefe na área tem '{order.aim}' inteira")
         self._spend(actor, order)
         tags = self._attack_tags(actor, definition, weapon)
         condition = definition.condition or ""
@@ -1260,6 +1349,7 @@ class Battle:
             self.log.append(Event("roll", actor.id, final, f"{target.id}:{total}:{outcome}", dice))
             if final <= 0:
                 continue
+            self._discover(actor, target, tags)
             defense = yield from self._react(
                 target,
                 actor,
@@ -1274,7 +1364,10 @@ class Battle:
             left = 0 if defense.escaped else max(final - defense.final, 0)
             chosen = self._picked(actor, situation, tags, order.aspects, aimed)
             receiver = self.fighters[defense.receiver] if defense.receiver else target
-            self._land(actor, receiver, left, condition, chosen, order.split, tags, wound=True)
+            if order.aim and receiver.boss is not None and receiver.boss.trait(order.aim):
+                self._wear(receiver, order.aim, left)
+            else:
+                self._land(actor, receiver, left, condition, chosen, order.split, tags, wound=True)
             if not defense.escaped:
                 self._counter(receiver, actor, defense, final, condition)
             if reaction.jump is not None and not defense.escaped:
@@ -1652,6 +1745,8 @@ class Battle:
             self.log.append(Event("roll", actor.id, cast.power, f"{target.id}:{cast.total}", dice))
             if cast.power <= 0:
                 continue
+            if hostile and target is not actor:
+                self._discover(actor, target, tags)
             final = cast.power + (reaction.power_bonus if reaction else 0)
             left = final
             receiver = target
@@ -1935,6 +2030,13 @@ class Battle:
                     self._holds(check, fighter, moment, picked) for check in flaw.when
                 ):
                     terms.append(Term("flaw", flaw.name_key, -level))
+        other = moment.other
+        if moment.attacking and other is not None and other.boss is not None:
+            terms += [
+                Term("weakness", flaw.name_key, flaw.level)
+                for flaw in self._weaknesses(fighter, other, tags)
+                if flaw.id in other.boss.known
+            ]
         return tuple(terms)
 
     def _powerful(
@@ -2408,6 +2510,7 @@ class Battle:
                 category = self.book.bosses.categories[fighter.boss.category]
                 fighter.boss.turns = self._boss_turns(party)
                 fighter.boss.legendary = category.legendary_actions
+                fighter.boss.lair_used = False
             self._check_out(fighter)
         self.zones = [
             replace(zone, rounds=zone.rounds - 1) for zone in self.zones if zone.rounds > 1
@@ -2982,11 +3085,16 @@ class Battle:
         return (*dice[:low], face, *dice[low + 1 :]), talent.bonus, 0
 
     def _story_place(
-        self, actor: Fighter, label: StoryLabelDef, target: Square | str | None
+        self,
+        actor: Fighter,
+        label: StoryLabelDef,
+        target: Square | str | None,
+        reach: int | None = None,
     ) -> Fighter | list[Square] | None:
         """Onde o Rótulo fica, conferido antes de gastar o PE: o lutador à vista, ou os
-        quadrados da área, no chão e ao alcance."""
-        reach = self.book.rules.story.range
+        quadrados da área, no chão e ao alcance (`reach`; sem ele, o do PE)."""
+        if reach is None:
+            reach = self.book.rules.story.range
         if label.effect == "condition":
             chosen = self._fighter_target(actor, Order("story", target), reach)
             if not chosen.joined:
@@ -3022,6 +3130,80 @@ class Battle:
         if level <= 0:
             return
         self.log.append(Event("story", actor.id, level, label.id))
+        self._make_label(actor, label, place, level)
+
+    def _lair(
+        self, boss: Fighter, label: StoryLabelDef, place: Fighter | list[Square] | None
+    ) -> Job:
+        """A rolagem do Covil, com o melhor Aspecto até o teto do chefe, e o Rótulo."""
+        cap = self.book.bosses.aspect_cap
+        power = max((min(a.level, cap) for a in boss.aspects), default=0)
+        dice, bonus, lift = yield from self._roll(boss, power)
+        total = kept_sum(dice) + power + bonus
+        outcome = outcome_of(total)
+        level = final_power(outcome, power_result(outcome, power), lift)
+        self.log.append(Event("roll", boss.id, level, f"lair:{total}:{outcome}", dice))
+        if level <= 0:
+            return
+        self.log.append(Event("lair", boss.id, level, label.id))
+        self._make_label(boss, label, place, level)
+        if label.effect == "trap" and isinstance(place, list):
+            under = set(place)
+            for fighter in list(self.fighters.values()):
+                if fighter.side != boss.side and fighter.joined and set(fighter.spot) & under:
+                    yield from self._spring(fighter)
+
+    def _weaknesses(
+        self, actor: Fighter, target: Fighter, tags: frozenset[str] | tuple[str, ...]
+    ) -> list[HiddenFlaw]:
+        """Os Defeitos escondidos do chefe que este ataque explora: com a tag, pelo flanco."""
+        state = target.boss
+        if state is None or actor.side == target.side:
+            return []
+        found = set(tags)
+        return [
+            flaw
+            for flaw in state.flaws
+            if (not flaw.tags or found & set(flaw.tags))
+            and (not flaw.flank or self._flanked(actor, target))
+        ]
+
+    def _discover(
+        self, actor: Fighter, target: Fighter, tags: frozenset[str] | tuple[str, ...]
+    ) -> None:
+        """O golpe que explora um Defeito escondido o revela; daí em diante, ele soma."""
+        state = target.boss
+        if state is None:
+            return
+        for flaw in self._weaknesses(actor, target, tags):
+            if flaw.id not in state.known:
+                state.known.add(flaw.id)
+                self.log.append(Event("weakness", target.id, flaw.level, flaw.id))
+
+    def _wear(self, boss: Fighter, trait_id: str, level: int) -> None:
+        """A Característica Lendária mirada recebe o que sobrou; cheia, quebra, e o
+        reforço dela some da arma e da armadura."""
+        state = boss.boss
+        trait = state.trait(trait_id) if state is not None else None
+        if state is None or trait is None or level <= 0:
+            return
+        state.wear[trait.id] = state.wear.get(trait.id, 0) + level
+        self.log.append(Event("wear", boss.id, level, trait.id))
+        if state.wear[trait.id] < trait.durability:
+            return
+        state.broken.add(trait.id)
+        boss.armor = max(boss.armor - trait.armor, 0)
+        boss.weapons = tuple(replace(w, level=max(w.level - trait.weapon, 0)) for w in boss.weapons)
+        self.log.append(Event("broken", boss.id, 0, trait.id))
+
+    def _make_label(
+        self,
+        actor: Fighter,
+        label: StoryLabelDef,
+        place: Fighter | list[Square] | None,
+        level: int,
+    ) -> None:
+        """O que o Rótulo vira na luta, com o Nível: do PE ou do Covil."""
         condition = label.condition or ""
         match label.effect:
             case "condition" if isinstance(place, Fighter):

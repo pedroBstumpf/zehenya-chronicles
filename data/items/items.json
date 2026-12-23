@@ -424,6 +424,43 @@
       "trap": {
         "condition": "puncture"
       }
+    },
+    {
+      "id": "guardian_horn",
+      "name_key": "item.guardian_horn.name",
+      "text_key": "item.guardian_horn.text",
+      "icon": "icons/items/guardian_horn",
+      "slot": "amulet",
+      "tags": [
+        "organic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.guardian.name",
+          "level": 1,
+          "mode": "help",
+          "situations": [
+            "strike"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minotaur_hide",
+      "name_key": "item.minotaur_hide.name",
+      "text_key": "item.minotaur_hide.text",
+      "icon": "icons/items/minotaur_hide",
+      "slot": "armor",
+      "tags": [
+        "organic"
+      ],
+      "labels": [
+        {
+          "name_key": "label.sturdy.name",
+          "level": 2,
+          "mode": "boost"
+        }
+      ]
     }
   ]
 }

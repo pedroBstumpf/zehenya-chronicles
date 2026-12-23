@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "minotaur",
+      "name_key": "creature.minotaur.name",
+      "portrait": "portraits/creature/minotaur",
+      "size": 4,
+      "level": 3,
+      "limits": {
+        "body": 12,
+        "mind": 12,
+        "spirit": 12
+      },
+      "aspects": [
+        {
+          "name_key": "creature.minotaur.attack",
+          "level": 4,
+          "supports": [
+            "strike"
+          ]
+        },
+        {
+          "name_key": "creature.minotaur.defense",
+          "level": 6,
+          "supports": [
+            "block",
+            "dodge",
+            "resist"
+          ]
+        }
+      ],
+      "weapon": {
+        "id": "axe",
+        "level": 1
+      },
+      "armor": 1,
+      "behavior": "brute",
+      "tags": [
+        "beast"
+      ],
+      "boss": {
+        "category": "minor",
+        "phases": [
+          {
+            "text_key": "boss.minotaur.phase_guard"
+          },
+          {
+            "text_key": "boss.minotaur.phase_fury",
+            "gains": [
+              {
+                "condition": "furious",
+                "level": 2
+              }
+            ]
+          }
+        ],
+        "traits": [
+          {
+            "id": "iron_horns",
+            "name_key": "boss.minotaur.iron_horns",
+            "weapon": 1,
+            "durability": 6,
+            "loot": "guardian_horn"
+          },
+          {
+            "id": "thick_hide",
+            "name_key": "boss.minotaur.thick_hide",
+            "armor": 3,
+            "durability": 10,
+            "loot": "minotaur_hide"
+          }
+        ],
+        "flaws": [
+          {
+            "id": "fear_of_fire",
+            "name_key": "boss.minotaur.fear_of_fire",
+            "text_key": "boss.minotaur.fear_of_fire_text",
+            "level": 3,
+            "tags": [
+              "fire"
+            ]
+          },
+          {
+            "id": "blind_eye",
+            "name_key": "boss.minotaur.blind_eye",
+            "text_key": "boss.minotaur.blind_eye_text",
+            "level": 2,
+            "flank": true
+          }
+        ],
+        "lair": [
+          {
+            "id": "unstable_ceiling",
+            "name_key": "boss.minotaur.unstable_ceiling",
+            "text_key": "boss.minotaur.unstable_ceiling_text",
+            "effect": "trap",
+            "condition": "bruise",
+            "area": 3
+          },
+          {
+            "id": "dust",
+            "name_key": "boss.minotaur.dust",
+            "text_key": "boss.minotaur.dust_text",
+            "effect": "zone",
+            "tags": [
+              "fog"
+            ],
+            "area": 4
+          },
+          {
+            "id": "bellow",
+            "name_key": "boss.minotaur.bellow",
+            "text_key": "boss.minotaur.bellow_text",
+            "effect": "condition",
+            "condition": "frightened"
+          }
+        ]
+      }
+    }
+  ]
+}

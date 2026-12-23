@@ -10,6 +10,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, model_validator
 
 from zehenya.domain.labels import Definition, Entry, LimitName, Situation
+from zehenya.domain.story import StoryLabelDef
 
 # Os jeitos de atacar que uma arma permite (docs/06 §4, "Os ataques vêm da arma").
 AttackKind = Literal["slash", "pierce", "crush", "shoot"]
@@ -125,16 +126,61 @@ class Phase(Definition):
     gains: tuple[Gain, ...] = ()
 
 
+class Trait(Definition):
+    """Uma Característica Lendária (docs/09, "Chefes"): um item do chefe, que reforça a
+    arma (`weapon`) ou a armadura (`armor`). Quem a mira gasta o que sobra da Reação nela,
+    e não na Fase; com `durability` Níveis, quebra e o reforço some. Inteira no fim da
+    luta, vira o item `loot` do grupo."""
+
+    id: str
+    name_key: str
+    weapon: Annotated[int, Field(ge=0)] = 0
+    armor: Annotated[int, Field(ge=0)] = 0
+    durability: Annotated[int, Field(ge=1)]
+    loot: str | None = None
+
+
+class HiddenFlaw(Definition):
+    """Um Defeito escondido do chefe (docs/09): quem o explora soma o `level` à rolagem
+    do ataque. Explora quem ataca com uma das `tags` ou, com `flank`, pelo flanco.
+    Conhecido pela conversa (a flag de `flaw_flag`) ou no primeiro golpe que o explora."""
+
+    id: str
+    name_key: str
+    text_key: str
+    level: Annotated[int, Field(ge=1, le=12)]
+    tags: tuple[str, ...] = ()
+    flank: bool = False
+
+    @model_validator(mode="after")
+    def _explored_somehow(self) -> Self:
+        if not self.tags and not self.flank:
+            raise ValueError("tags ou flank: o Defeito precisa de um jeito de ser explorado")
+        return self
+
+
 class BossDef(Definition):
+    """`lair`: os Rótulos que o Covil cria, um por rodada, na ordem (docs/09)."""
+
     category: BossCategory
     phases: tuple[Phase, ...] = Field(min_length=1)
+    traits: tuple[Trait, ...] = ()
+    flaws: tuple[HiddenFlaw, ...] = ()
+    lair: tuple[StoryLabelDef, ...] = ()
 
     @model_validator(mode="after")
     def _limits_never_grow(self) -> Self:
         scales = [phase.limit_scale for phase in self.phases]
         if any(later > earlier for earlier, later in pairwise(scales)):
             raise ValueError("phases: o Limite seguinte é igual ou menor (docs/09)")
+        if any(label.effect in (None, "exit") for label in self.lair):
+            raise ValueError("lair: só Rótulos de condition, everyone, zone ou trap")
         return self
+
+
+def flaw_flag(creature_id: str, flaw_id: str) -> str:
+    """A flag de quem já sabe do Defeito escondido: a conversa marca, a luta também."""
+    return f"{creature_id}.flaw.{flaw_id}"
 
 
 class CreatureDef(Entry):
@@ -258,7 +304,8 @@ class CombatRules(Definition):
 
 
 class BossRules(Definition):
-    """Uma categoria de chefe: dados rolados, Fases, Limite de Fase por personagem e turno."""
+    """Uma categoria de chefe: dados rolados, Fases, Limite de Fase por personagem, turno
+    e quantas Características Lendárias pode ter (`traits`)."""
 
     dice: Annotated[int, Field(ge=2)]
     phases: Annotated[int, Field(ge=1)]
@@ -266,6 +313,7 @@ class BossRules(Definition):
     actions: Annotated[int, Field(ge=1)]
     free_move: bool
     legendary_actions: Annotated[int, Field(ge=0)] = 0
+    traits: Annotated[int, Field(ge=0)]
 
 
 class BossesRules(Definition):
