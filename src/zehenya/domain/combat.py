@@ -2843,6 +2843,10 @@ class Battle:
                 return Weapon(item.weapon, item.boost(), item.id)
         return fighter.weapon
 
+    def held(self, fighter_id: str) -> bool:
+        """Preso: não anda até gastar uma ação para se soltar."""
+        return self._held(self.fighters[fighter_id])
+
     def _held(self, fighter: Fighter) -> bool:
         return any(self._tags_of(c) & self._hold_tags() for c in fighter.conditions)
 

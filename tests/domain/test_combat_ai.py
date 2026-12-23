@@ -66,3 +66,17 @@ def test_one_step_at_a_time_plays_the_same_fight_as_the_whole_run() -> None:
 
     assert stepped.log == whole.log
     assert stepped.winner == whole.winner
+
+
+def test_a_held_fighter_far_from_everyone_breaks_free_before_walking() -> None:
+    held = foe("x", (0, 18, 10), conditions=(Condition("stuck", 3),))
+    fight = battle(fighter("a", (0, 0, 0)), held, rng=Rng(1))
+    fight.begin("a")
+    fight.end_turn()
+    fight.begin("x")
+
+    act(fight, Rng(1))
+
+    assert held.square == (0, 18, 10)
+    assert held.actions == 1
+    assert fight.log[-1].kind == "roll"
