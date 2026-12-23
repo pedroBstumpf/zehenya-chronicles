@@ -289,3 +289,20 @@ def test_a_save_from_version_7_loads_its_themes_without_goals(repo: SaveReposito
     assert loaded.format_version == FORMAT_VERSION == 8
     assert all(theme.goal is None for m in loaded.state.party for theme in m.themes)
     assert all(theme.flaw is not None for m in loaded.state.party for theme in m.themes)
+
+
+@pytest.mark.parametrize(
+    "fixture", sorted((ROOT / "tests" / "fixtures" / "saves").glob("*.json")), ids=lambda p: p.stem
+)
+def test_the_save_of_every_released_version_still_opens(
+    repo: SaveRepository, fixture: Path
+) -> None:
+    # docs/03, "Antes da tag": cada versão lançada deixa um save aqui.
+    repo.folder.mkdir(parents=True, exist_ok=True)
+    repo.path("slot_1").write_bytes(fixture.read_bytes())
+
+    loaded = repo.read("slot_1")
+
+    assert loaded.format_version == FORMAT_VERSION
+    assert loaded.state.location is not None
+    assert loaded.state.location.map in load(ROOT / "data").maps
