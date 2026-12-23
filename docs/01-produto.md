@@ -97,7 +97,6 @@ Um jogo completo, com começo, meio e finais, de **5 a 8 horas** por partida. Em
 | Nível do personagem | Medida do jogo, não do livro. Começa em 1 e termina perto do 6 ou 7. Sobe com XP = Nível × 10. O da party é a média |
 | XP | Ganha-se 5 por missão, Realização, Promessa, Questline ou Ato, e, por Treino, o Nível que o Aspecto alcançou |
 | Reação | Resposta de quem é atacado. Cada ponto de Poder anula 1 Nível da Ameaça. Cada Reação a mais na rodada perde 2 |
-| Teste de tempo | Marcador que o jogador para na faixa clara ao reagir. Muda a chance da Reação. Pode ser desligado |
 | Combinação de tags | Regra em dados: uma tag encontra outra e algo acontece, como `fogo` e `inflamável` |
 | Ponto de Estória (PE) | No máximo 2. Acelera a evolução, cria um Rótulo no mundo ou refaz uma rolagem |
 | Promessa | Palavra dada a alguém, com 5 marcos. Cumprir: Laço +2, 1 PE, 5 de XP e uma recompensa. Abandonar: Laço −2 |
@@ -156,4 +155,4 @@ O que já está decidido está em [decisoes.md](decisoes.md) e no documento de c
 | Quem são os 4 companheiros prontos? | Um por faixa de Nível ([docs/06 §8](06-sistemas-de-jogo.md#8-companheiros)), cada um com uma Questline pessoal | F3-06 |
 | Um bando no mapa-múndi vira quantos na luta? | 1 integrante = 1 token, até 8; quem sobra, foge | F3-04 |
 | Morador importante pode morrer? | Cai e se recupera, salvo se o jogador insistir, com aviso | F3-02 |
-| Há níveis de dificuldade? | Três, que mudam só o teste das Reações: +2, 0, −2 | F5-02 |
+| Há níveis de dificuldade? | Três; o que cada um muda, o Pedro decide | F5-02 |

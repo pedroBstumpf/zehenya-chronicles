@@ -101,19 +101,6 @@ Quadrados de 75 cm, que só aparecem no combate.
 
 Vale para todos, menos para quem tem **Defensor**, em que o cansaço começa mais tarde. **Cercar e atacar em sequência** é a melhor forma de furar uma defesa forte. A tela mostra o cansaço em cada token. `Resistir` não rola e não cansa.
 
-## Teste de tempo
-Ao reagir com rolagem, um marcador atravessa uma barra, e o jogador o para na faixa clara (Pedro, 16/12/2026). Soma **só na rolagem**, como o +4 da Segunda Chance do livro: muda a chance, não o Poder.
-
-| Acerto | Na rolagem |
-|--------|:---:|
-| No centro | +5 |
-| Na faixa | +2 |
-| Fora | −1 |
-
-- Só o jogador tem. Inimigos reagem só com os dados.
-- **Acessibilidade**: `Normal`, 1,2 s; `Calmo`, 2,3 s e faixa maior; `Desligado`, +1 fixo. Trocável no meio da luta.
-- O tempo nunca pressiona a **escolha**, só o teste. Código no [ADR-0014](decisoes.md#adr-0014).
-
 ## Limites e Condições
 **Não há pontos de vida** (p. 30). Cada personagem tem três **Limites**, e as Condições que **danificam** um deles se acumulam **de zero até o teto**:
 

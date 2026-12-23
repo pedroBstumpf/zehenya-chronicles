@@ -159,3 +159,11 @@ Elementarística, Ilusão, Arcanismo, Conjuração e Taumaturgia são Aspectos; 
 Cada personagem tem duas mãos e seis espaços de uso rápido; a armadura e o amuleto continuam em uso ([docs/06 §7](06-sistemas-de-jogo.md#7-itens-e-equipamento)). Um item está em no máximo um lugar, e as regras de lugar ficam em `domain/hands.py`, as mesmas para a ficha e para a luta. Os ataques e o Bloquear saem da mão escolhida; Trocar a arma traz da barra; o resto da mochila fica fora da luta. A tela troca as abas Itens e Combate e o painel de Reação pela barra ([docs/04](04-cenas-e-componentes.md#tela-de-combate)). Saves antigos põem a arma e o escudo equipados nas mãos ao carregar, porque a migração não conhece os itens.
 
 *Descartado*: uma arma equipada e o escudo na mão livre (não deixa escolher com que mão bloquear nem guardar uma arma de reserva à mão); a mochila inteira no combate (lista longa, e a troca de arma deixa de ser escolha).
+
+## ADR-0023
+**Reação só com os dados** (Pedro · Claude: a lista com teclas). Substitui o [ADR-0014](#adr-0014).
+
+O jogador escolhe a Reação, e o resultado sai só da rolagem, como no livro e como para os inimigos. O painel lista as opções com a tecla de cada uma, o que se recebe em cada grau e a chance de sair ileso; teclas, setas e Enter ou clique escolhem ([docs/04](04-cenas-e-componentes.md#reação)). Sai o marcador, com os modos e a tecla F8. Nunca se salva com uma Reação pendente ([docs/09](09-combate.md#reação)).
+
+*Descartado*: manter o teste de tempo desligado por padrão (código e opção que ninguém pediria); só as teclas, sem lista (esconde as opções de quem joga com o mouse).
+
