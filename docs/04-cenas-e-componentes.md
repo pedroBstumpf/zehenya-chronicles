@@ -22,7 +22,7 @@
 O `SceneManager` guarda as cenas numa pilha: `push` abre um menu sobre o jogo, `pop` volta, `replace` troca o topo e `reset` troca a pilha inteira, como ao carregar um save. As cenas são pedidas pelo nome; quem sabe criar cada uma é o `app`, que as registra. As transições são componentes do motor.
 
 ## Controles padrão
-O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)); as `menu_*`, na seção `menus`; as do combate e da Mochila (`quick_*`, `react_*`, `ability`, `surprise`), na seção `combat`.
+O código usa só o nome da ação. As teclas ficam em `data/config/input.json` e podem ser trocadas nas opções. As do editor ficam na seção `editor` do mesmo arquivo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)); as `menu_*`, na seção `menus`; as do combate e da Mochila (`quick_*`, `react_*`, `ability`, `surprise`, `aim_trait`), na seção `combat`.
 
 Num campo de texto, como o nome do personagem, as letras viram texto e as teclas não fazem o de sempre: só Enter (termina), Esc (desfaz) e Backspace valem.
 
@@ -81,6 +81,8 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 
 **Habilidades de gatilho** ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)): à direita da barra, sempre à vista, a Ação Surpresa diz quem a faz e os usos (V). Na magia com área, a prévia mostra o Engrandecer e a área que fica (G). Quando uma rolagem do grupo dá Falha e há Segunda Chance ou PE, a faixa da Reação pergunta: Enter faz a primeira opção (a Segunda Chance rola de novo o menor dado), P refaz tudo com PE e +5, Esc fica. O registro conta o Contra-Ataque, a Segunda Chance, a Ação Surpresa, a Salvaguarda, o PE e a Rolagem de Morte.
 
+**Chefes** ([docs/09](09-combate.md#chefes)): com um chefe na área do golpe, B passa pelas Características Lendárias inteiras dele, e a prévia diz em qual o dano vai. O Defeito revelado aparece na prévia como uma soma. A armadilha do Covil tem a cor própria, e o registro conta o Covil, o desgaste, a quebra e o Defeito descoberto. Ao vencer, a mensagem diz o que foi saqueado.
+
 O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa; salva sozinho ao começar, e não no meio. No fim, o painel do resultado lista o que cada um treinou, aprendeu ou alcançou (`growth_lines`); Enter fecha, e a ficha guarda. Se alguém caiu, ou o grupo perdeu, vem a cena `death_roll`.
 
 ### Reação
@@ -124,7 +126,7 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `ShapePainter` | Caminho e área de visão | Combate, editor | F3-02 | |
 | `EffectPlayer` | Efeitos por tag, montados por dados (`data/ui/combat.json`): uma imagem branca pintada, que cresce e some, ou um feixe de um ponto a outro | Combate, terreno, eventos | F2-02 | ✓ |
 | `DaylightTint` | Cor da hora e da estação sobre o mapa | Exploração, mapa-múndi | F3-01 | |
-| `AudioPlayer` | Música, ambiente e efeitos, com volumes separados | Todas | F2-05 | |
+| `AudioPlayer` | Música, ambiente e efeitos, com volumes separados | Todas | F5-04 | |
 
 ### Interface (`ui/`)
 | Componente | Faz | Reutilizado em | Tarefa | ✓ |

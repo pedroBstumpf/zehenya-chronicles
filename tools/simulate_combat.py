@@ -1,6 +1,6 @@
 """Simulador de lutas (docs/09, "Metas de balanceamento").
 
-Uso: `uv run python tools/simulate_combat.py [--fights 300] [--seed 1] [--bosses]`
+Uso: `uv run python tools/simulate_combat.py [--fights 300] [--seed 1] [--bosses] [--bands]`
 
 Joga lutas inteiras com as regras do domínio e a IA nos dois lados, na grade: os
 inimigos são os de `data/creatures/`, e o grupo segue os perfis de referência do docs/09
@@ -77,6 +77,8 @@ BOSSES = (
 # Os chefes de `data/creatures/`, com Covil, Características Lendárias e Defeitos, e o
 # grupo de referência de cada um.
 DATA_BOSSES = (("minotaur", "começo"),)
+# Os bandos de `data/encounters/` que o grupo do começo enfrenta, com 1 a 3 personagens.
+DATA_BANDS = ("village_wolves", "village_goblins", "village_raiders")
 
 
 @dataclass
@@ -281,15 +283,52 @@ def boss_cases(content: ContentRepository, fights: int, seed: int) -> list[str]:
     return lines
 
 
+def band_cases(content: ContentRepository, fights: int, seed: int) -> list[str]:
+    """Os bandos de `DATA_BANDS` como estão nos dados, contra o grupo do começo."""
+    lines = [
+        "| Bando de `data/` | 1 | 2 | 3 | Rodadas |",
+        "|-------|:---:|:---:|:---:|:---:|",
+    ]
+    for band_id in DATA_BANDS:
+        creatures = [content.creatures[m.creature] for m in content.encounters[band_id].members]
+        side = max(2 if c.size <= 3 else 3 for c in creatures)
+
+        def foes(creatures: list[CreatureDef] = creatures, side: int = side) -> list[Fighter]:
+            return [
+                fighter_from(creature, f"foe{i}", (0, COLUMNS - 1 - side, row))
+                for i, (creature, row) in enumerate(
+                    zip(creatures, rows(len(creatures), side), strict=True)
+                )
+            ]
+
+        cells, overall = [], Tally()
+        for party_size in (1, 2, 3):
+            tally = Tally()
+            for number in range(fights):
+                party = party_of(PROFILES["começo"], party_size)
+                battle = fight(content, party, foes, False, seed + number)
+                tally.add(battle)
+                overall.add(battle)
+            win, rounds, _ = tally.row()
+            cells.append(f"{win} em {rounds}")
+        lines.append(f"| {band_id} | {' | '.join(cells)} | {overall.row()[1]} |")
+    return lines
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--fights", type=int, default=300)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--bosses", action="store_true", help="só os chefes")
+    parser.add_argument("--bands", action="store_true", help="só os bandos de data/")
     args = parser.parse_args(argv)
     content = load(ROOT / "data")
-    lines = [] if args.bosses else common_cases(content, args.fights, args.seed)
-    lines += ["", *boss_cases(content, args.fights, args.seed)]
+    if args.bands:
+        lines = band_cases(content, args.fights, args.seed)
+    else:
+        lines = [] if args.bosses else common_cases(content, args.fights, args.seed)
+        lines += ["", *boss_cases(content, args.fights, args.seed)]
+        lines += ["", *band_cases(content, args.fights, args.seed)]
     sys.stdout.write("\n".join(lines) + "\n")
     return 0
 

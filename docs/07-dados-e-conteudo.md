@@ -206,7 +206,7 @@ O tipo de arma: os jeitos de atacar (`slash`, `pierce`, `crush`, `shoot`), o alc
   "behavior": "hunter"
 }
 ```
-`size` é o Passo de Tamanho ([docs/09](09-combate.md#grade-dinâmica)); `armor`, `shield` e `tags` são opcionais. Os valores seguem a tabela de força do [docs/09](09-combate.md#força-dos-inimigos). Um chefe tem `boss`: a categoria e uma Fase por linha, com o texto, a tag que conta para o Limite dela (`counts`), a escala do Limite e as Condições que ganha ao entrar. `portrait` é o retrato do token. Defeitos e saque entram com a F2-04 e a F2-05.
+`size` é o Passo de Tamanho ([docs/09](09-combate.md#grade-dinâmica)); `armor`, `shield` e `tags` são opcionais. Os valores seguem a tabela de força do [docs/09](09-combate.md#força-dos-inimigos). Um chefe tem `boss`: a categoria e uma Fase por linha, com o texto, a tag que conta para o Limite dela (`counts`), a escala do Limite e as Condições que ganha ao entrar. `portrait` é o retrato do token. O chefe também pode ter `traits` (Características Lendárias: `weapon` e `armor` que somam, `durability` e o item de `loot`), `flaws` (Defeitos escondidos: `level`, as `tags` que o exploram ou `flank`, e o `text_key` que a tela mostra) e `lair` (os Rótulos do Covil, no formato dos de `data/story/`, só Condição, zona ou armadilha). As regras estão no [docs/09](09-combate.md#chefes); o Minotauro, em `data/creatures/bosses.json`, é o exemplo.
 
 <a id="bandos"></a>
 **Bando** (`data/encounters/forest.json`)
@@ -271,6 +271,8 @@ Costumes de NPCs, Defeitos, eventos, diálogos, missões, mapas e itens usam **o
 
 Tipo novo só quando duas peças de conteúdo precisarem dele. Cada um tem teste.
 
+`give_item` põe um item na mochila do primeiro do grupo (`{ "type": "give_item", "item": "fire_bomb" }`), e `has_background` testa se alguém do grupo tem o Background (`"background": "deserter"`): os moradores da vila reagem assim. Hoje os dois funcionam nos diálogos.
+
 `mark_goal` conta um evento aos Objetivos do grupo: `{ "type": "mark_goal", "event": "clue", "target": "<id do segredo>" }` anda a trilha de quem tem esse alvo, para o lado que o modelo diz. Hoje funciona nos diálogos; o aviso na tela entra com o sistema que o usar.
 
 ## Mapas
@@ -316,7 +318,7 @@ Feitos no editor do jogo ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-d
 - O tamanho de um carimbo vem do prop, vezes `scale`; `tint` multiplica as cores.
 - As aberturas vêm da transparência do andar fundido, calculadas ao abrir o mapa ([ADR-0019](decisoes.md#adr-0019)). O mapa não guarda máscara delas.
 - O estado que muda (porta aberta, barril destruído, névoa explorada) fica no save, não no mapa. Portas e objetos que se usam guardam o estado em flags ([docs/14 §2](14-mapas-andares-e-visao.md#portas-baús-e-alavancas)).
-- A porta pode ter `"locked": true` (não abre com a mão) e `"flag"` (a de uma alavanca, por exemplo). O objeto vivo pode ter `text_key`, o que aparece quando é usado.
+- A porta pode ter `"locked": true` (não abre com a mão) e `"flag"` (a de uma alavanca, por exemplo). O objeto vivo pode ter `text_key`, o que aparece quando é usado, e `items`, os ids de `data/items/` que o grupo leva no primeiro uso (o baú escondido do sótão do moinho, na vila).
 - As formas são próximas das do VTT do Pedro, o que permite escrever um importador, se um dia fizer falta.
 
 **Prop** (`data/props/forest.json`)
@@ -391,7 +393,7 @@ Roda no job `qualidade` do CI, com o mesmo leitor que o jogo usa ao abrir.
 4. Nos mapas, entradas e pontas de ligação caem num ponto livre e se alcançam a partir da primeira entrada. Um vão mais estreito que um token no caminho aparece como lugar inalcançável. Cobertura não é asset fixo.
 5. Nos diálogos, todo nó se alcança do começo e chega a um fim. O morador cita um mapa, pontos desse mapa (do tipo certo) e um diálogo que existem.
 6. Toda tag de Forma de Magia chega em ao menos duas combinações.
-7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria.
+7. No combate, as Condições opostas formam pares; a arma e o comportamento de cada criatura existem; as Condições e tags citadas em `rules/combat.json` existem; cada chefe tem as Fases da sua categoria e no máximo as Características Lendárias dela, com saque que existe; o Covil e os Defeitos citam tags e Condições que existem.
 8. Cada integrante de bando cita uma criatura e um andar que existem e está num ponto livre do mapa.
 9. As fichas de `config/test_party.json` seguem as regras da criação (`rules/characters.json`: Temas, pontos, Níveis, Defeitos, Backgrounds) e citam itens, Formas e Condições que existem, também nos espaços de Treino; o Objetivo cita um modelo que existe e um alvo que ele aceita. As Habilidades da ficha cabem no Aspecto e no Nível dele. As regras da evolução valem e dão Sucessos a todo grau. Os itens comuns da criação existem e não são Kits. Aspectos, Defeitos e Backgrounds citam situações, tags, armas e Condições que existem. Cicatrizes citam tags que existem e não repetem id de Defeito; Rótulos citam tags e Condições que existem; a Condição do Luto (`rules/death.json`) existe. Um modelo de Objetivo sem `waits_key` tem um alvo que o jogo lista.
 

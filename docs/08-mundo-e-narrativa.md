@@ -124,6 +124,10 @@ Três finais **desde a primeira hora**, sem escrever três jogos.
 | 3 · Escolha | Com duas marcas iguais, o caminho se firma. Marcas misturadas: o jogador escolhe | uma missão própria de cada caminho |
 | 4 · Descida | Terra Corrompida e final | três finais |
 
+**O começo do ato 1** é igual para todos, na Vila Nascente (`data/maps/village.json`): a nascente apodrece e fica roxa, e o ancião manda o protagonista ao santuário em ruínas, que o Minotauro guarda (Pedro). Os moradores reagem ao Background; o ancião e o caçador contam os Defeitos do Minotauro, o ferreiro e a curandeira dão um item. Vencido o Minotauro, o ancião fecha a primeira parte. A voz do vilão entra com a F3-08.
+
+**Uma ideia por vez**: a vila ensina a andar e conversar; os lobos, a luta; os goblins, as tags, com grama seca e barris no campo; os saqueadores, o andar de cima, com o arqueiro na torre; o fim de cada luta mostra o Aspecto que treinou. **Todo mapa tem 1 segredo em outro andar e 1 atalho**: na vila, o baú do sótão do moinho e a alavanca de fora que abre o portão norte.
+
 A voz volta a cada marca e reage ao que você fez. Assim, Nêmesis não é um botão no fim, e o vilão tem **presença, opinião e rosto** desde o começo.
 
 ### Os finais
