@@ -5,14 +5,16 @@
       "phases": 2,
       "phase_limit_per_character": 3,
       "actions": 1,
-      "free_move": true
+      "free_move": true,
+      "traits": 8
     },
     "boss": {
       "dice": 3,
       "phases": 2,
       "phase_limit_per_character": 4,
       "actions": 1,
-      "free_move": true
+      "free_move": true,
+      "traits": 10
     },
     "legendary": {
       "dice": 4,
@@ -20,7 +22,8 @@
       "phase_limit_per_character": 5,
       "actions": 2,
       "free_move": false,
-      "legendary_actions": 1
+      "legendary_actions": 1,
+      "traits": 12
     }
   },
   "aspect_cap": 6,

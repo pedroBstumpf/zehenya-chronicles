@@ -2,6 +2,7 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
+from test_vocabulary import party_state
 
 from zehenya.domain.interaction import Interactions, Npc, Target, gone_flag
 from zehenya.domain.maps import MapDef, Place, PropDef, Wall
@@ -150,6 +151,22 @@ def test_the_chest_opens_once_and_says_its_text() -> None:
     assert things.used_props(used.state) == {"p1"}
     assert things.nearest(here, EMPTY) == CHEST
     assert things.nearest(here, used.state) is None
+
+
+def test_a_chest_gives_what_it_holds_to_the_party_only_once() -> None:
+    state, repository = party_state()
+    chest = {"id": "p1", "prop": "chest", "at": [5, 10], "items": ["healing_potion"]}
+    things = Interactions(
+        game_map(props=[chest]), PROPS, radius=RADIUS, reach=REACH, items=repository.items
+    )
+    before = len(state.party[0].items)
+
+    used = things.use(CHEST, state, [])
+    again = things.use(CHEST, things.use(CHEST, used.state, []).state, [])
+
+    assert used.found == ("healing_potion",)
+    assert [c.item for c in used.state.party[0].items[before:]] == ["healing_potion"]
+    assert again.found == () and len(again.state.party[0].items) == before + 1
 
 
 def test_the_lever_goes_back_and_forth() -> None:

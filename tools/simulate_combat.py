@@ -74,6 +74,9 @@ BOSSES = (
     BossCase("boss", "meio", 6, 6, 3, 2, 4, 2),
     BossCase("legendary", "fim", 6, 6, 4, 3, 5, 3),
 )
+# Os chefes de `data/creatures/`, com Covil, Características Lendárias e Defeitos, e o
+# grupo de referência de cada um.
+DATA_BOSSES = (("minotaur", "começo"),)
 
 
 @dataclass
@@ -241,6 +244,40 @@ def boss_cases(content: ContentRepository, fights: int, seed: int) -> list[str]:
         lines.append(
             f"| {case.category} | {case.profile} | {' | '.join(cells)} | {overall.row()[1]} |"
         )
+    lines += [
+        "",
+        "| Chefe de `data/` | Grupo | 2 | 3 | 4 | 5 | Rodadas |",
+        "|-------|-------|:---:|:---:|:---:|:---:|:---:|",
+    ]
+    for creature_id, profile in DATA_BOSSES:
+        creature = content.creatures[creature_id]
+        name = content.texts[creature.name_key]
+        for known in (False, True):
+            flaws = (
+                frozenset(f.id for f in creature.boss.flaws)
+                if known and creature.boss
+                else frozenset()
+            )
+            cells, overall = [], Tally()
+            for party_size in (2, 3, 4, 5):
+                tally = Tally()
+
+                def data_foes(
+                    creature: CreatureDef = creature, flaws: frozenset[str] = flaws
+                ) -> list[Fighter]:
+                    return [
+                        fighter_from(creature, "boss", (0, COLUMNS - 6, ROWS // 2 - 2), known=flaws)
+                    ]
+
+                for number in range(fights):
+                    party = party_of(PROFILES[profile], party_size)
+                    battle = fight(content, party, data_foes, False, seed + number)
+                    tally.add(battle)
+                    overall.add(battle)
+                win, rounds, _ = tally.row()
+                cells.append(f"{win} em {rounds}")
+            label = f"{name}, Defeitos {'conhecidos' if known else 'escondidos'}"
+            lines.append(f"| {label} | {profile} | {' | '.join(cells)} | {overall.row()[1]} |")
     return lines
 
 

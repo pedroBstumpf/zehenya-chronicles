@@ -431,6 +431,18 @@ def give(giver: Character, index: int, receiver: Character) -> tuple[Character, 
     )
 
 
+def receive(
+    party: Sequence[Character], item_ids: Sequence[str], items: Mapping[str, ItemDef]
+) -> tuple[Character, ...]:
+    """Itens achados (baú, saque, presente) entram na mochila do primeiro do grupo, o
+    protagonista, fora de uso; os Kits, com os usos cheios. Ele pode dar depois."""
+    if not party or not item_ids:
+        return tuple(party)
+    found = tuple(Carried(item=i, uses=items[i].uses) for i in item_ids)
+    first = party[0].model_copy(update={"items": (*party[0].items, *found)})
+    return (first, *party[1:])
+
+
 def _places(character: Character) -> list[Place]:
     return [carried.place for carried in character.items]
 

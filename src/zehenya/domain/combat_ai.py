@@ -9,6 +9,7 @@ pelos lugares que os inimigos não veem.
 cada passo. `play_turn` e `run` são para o simulador e os testes.
 """
 
+import contextlib
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -51,6 +52,10 @@ def act(battle: Battle, rng: Rng) -> None:
         return
     actor = battle.fighters[battle.active]
     behavior = battle.book.behaviors.get(actor.behavior, DEFAULT)
+    if battle.lair_label(actor.id) is not None:
+        with contextlib.suppress(CombatError):
+            battle.lair(actor.id, _lair_target(battle, actor))
+        return
     can_move = actor.actions > 0 or actor.free_move or (actor.moving and actor.move_left > 0)
     if _fleeing(battle, actor, behavior):
         if set(actor.spot) & battle.grid.exits:
@@ -76,6 +81,38 @@ def act(battle: Battle, rng: Rng) -> None:
         battle.perform(Order("defend", actor.id))
         return
     battle.end_turn()
+
+
+def _lair_target(battle: Battle, boss: Fighter) -> Square | str | None:
+    """Onde o Covil põe o Rótulo: a área que pega mais inimigos, ou o inimigo mais perto."""
+    label = battle.lair_label(boss.id)
+    enemies = [e for e in battle.enemies(boss) if e.joined]
+    if label is None or not enemies:
+        return None
+    if label.effect == "condition":
+        floor_squares = battle.book.rules.floor_squares
+        return min(
+            enemies,
+            key=lambda e: (
+                distance(boss.square, boss.side_len, e.square, e.side_len, floor_squares),
+                e.id,
+            ),
+        ).id
+    if label.effect not in ("zone", "trap"):
+        return None
+    best: tuple[int, Square] | None = None
+    for enemy in enemies:
+        floor, column, row = enemy.square
+        for dc in range(-label.area + 1, enemy.side_len):
+            for dr in range(-label.area + 1, enemy.side_len):
+                corner = (floor, column + dc, row + dr)
+                squares = footprint(corner, label.area)
+                if not all(battle.grid.fits(s, 1) for s in squares):
+                    continue
+                caught = sum(1 for e in enemies if set(e.spot) & set(squares))
+                if best is None or caught > best[0]:
+                    best = (caught, corner)
+    return best[1] if best is not None else None
 
 
 def _worth_defending(battle: Battle, actor: Fighter) -> bool:

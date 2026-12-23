@@ -137,6 +137,30 @@ def test_a_boss_has_the_phases_of_its_category(tmp_path: Path) -> None:
     assert f"creatures '{raw['entries'][0]['id']}': a categoria pede 3 Fases" in errors
 
 
+def boss_traits(tmp_path: Path, count: int, loot: str | None) -> list[str]:
+    root = copy_data(tmp_path)
+    path = root / "data" / "creatures" / "bosses.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    trait = {"name_key": "boss.minotaur.thick_hide", "armor": 1, "durability": 2}
+    raw["entries"][0]["boss"]["traits"] = [{"id": f"t{i}", **trait} for i in range(count)]
+    raw["entries"][0]["boss"]["traits"][0]["loot"] = loot
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    errors, _ = check_content.check(root)
+    return errors
+
+
+def test_a_boss_loot_exists(tmp_path: Path) -> None:
+    errors = boss_traits(tmp_path, 1, "golden_fleece")
+
+    assert errors == ["creatures 'minotaur': o saque 'golden_fleece' não existe"]
+
+
+def test_a_boss_has_no_more_traits_than_its_category(tmp_path: Path) -> None:
+    errors = boss_traits(tmp_path, 9, None)
+
+    assert errors == ["creatures 'minotaur': a categoria tem até 8 Características Lendárias"]
+
+
 def test_the_test_party_follows_the_creation_rules(tmp_path: Path) -> None:
     root = copy_data(tmp_path)
     path = root / "data" / "config" / "test_party.json"
@@ -227,3 +251,20 @@ def test_a_goal_model_without_a_listed_target_waits_for_its_system(tmp_path: Pat
     errors, _ = check_content.check(root)
 
     assert errors == ["goals 'protect': o alvo 'person' ainda não tem lista; ponha waits_key"]
+
+
+def test_a_dialogue_gives_items_and_reads_backgrounds_that_exist(tmp_path: Path) -> None:
+    root = copy_data(tmp_path)
+    path = root / "data" / "dialogues" / "hermit.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    node = raw["entries"][0]["nodes"][0]
+    node["lines"][0]["when"] = [
+        {"type": "not", "condition": {"type": "has_background", "background": "pirate"}}
+    ]
+    node["choices"][0]["effects"].append({"type": "give_item", "item": "golden_fleece"})
+    path.write_text(json.dumps(raw), encoding="utf-8")
+
+    errors, _ = check_content.check(root)
+
+    assert "dialogues 'hermit': o item 'golden_fleece' não existe" in errors
+    assert "dialogues 'hermit': o Background 'pirate' não existe" in errors
