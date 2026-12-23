@@ -121,6 +121,45 @@
         "soldier"
       ],
       "armor": 1
+    },
+    {
+      "id": "raider_archer",
+      "name_key": "creature.raider_archer.name",
+      "portrait": "portraits/creature/raider_archer",
+      "size": 3,
+      "level": 3,
+      "limits": {
+        "body": 5,
+        "mind": 5,
+        "spirit": 4
+      },
+      "aspects": [
+        {
+          "name_key": "creature.label.attack",
+          "level": 5,
+          "supports": [
+            "strike",
+            "shoot"
+          ]
+        },
+        {
+          "name_key": "creature.label.defense",
+          "level": 3,
+          "supports": [
+            "block",
+            "dodge",
+            "resist"
+          ]
+        }
+      ],
+      "weapon": {
+        "id": "bow",
+        "level": 1
+      },
+      "behavior": "coward",
+      "tags": [
+        "person"
+      ]
     }
   ]
 }

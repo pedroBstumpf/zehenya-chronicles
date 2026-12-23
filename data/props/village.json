@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "roof_house",
+      "image": "props/village/roof_house",
+      "size": [
+        8.6,
+        6.6
+      ],
+      "tags": [
+        "flammable"
+      ],
+      "cover": true
+    },
+    {
+      "id": "roof_mill",
+      "image": "props/village/roof_mill",
+      "size": [
+        8.6,
+        8.6
+      ],
+      "tags": [
+        "flammable"
+      ],
+      "cover": true
+    },
+    {
+      "id": "well",
+      "image": "props/village/well",
+      "size": [
+        1.8,
+        1.8
+      ],
+      "wall": "wall",
+      "tags": [
+        "water"
+      ]
+    },
+    {
+      "id": "hay_bale",
+      "image": "props/village/hay_bale",
+      "size": [
+        1.4,
+        1
+      ],
+      "wall": "low",
+      "tags": [
+        "flammable"
+      ]
+    },
+    {
+      "id": "crate",
+      "image": "props/village/crate",
+      "size": [
+        1,
+        1
+      ],
+      "wall": "low",
+      "tags": [
+        "flammable"
+      ]
+    },
+    {
+      "id": "anvil",
+      "image": "props/village/anvil",
+      "size": [
+        1,
+        0.6
+      ],
+      "wall": "low",
+      "tags": [
+        "metallic"
+      ]
+    },
+    {
+      "id": "table",
+      "image": "props/village/table",
+      "size": [
+        1.8,
+        1
+      ],
+      "wall": "low",
+      "tags": [
+        "flammable"
+      ]
+    },
+    {
+      "id": "bed",
+      "image": "props/village/bed",
+      "size": [
+        1,
+        2
+      ],
+      "tags": [
+        "flammable"
+      ]
+    },
+    {
+      "id": "dirt_path",
+      "image": "props/village/dirt_path",
+      "size": [
+        2.2,
+        2.2
+      ]
+    },
+    {
+      "id": "dry_grass",
+      "image": "props/village/dry_grass",
+      "size": [
+        4.2,
+        4.2
+      ],
+      "tags": [
+        "flammable"
+      ]
+    },
+    {
+      "id": "spring_pool",
+      "image": "props/village/spring_pool",
+      "size": [
+        5,
+        4
+      ],
+      "tags": [
+        "water"
+      ]
+    },
+    {
+      "id": "pillar",
+      "image": "props/village/pillar",
+      "size": [
+        1.2,
+        1.2
+      ],
+      "wall": "wall"
+    },
+    {
+      "id": "rubble",
+      "image": "props/village/rubble",
+      "size": [
+        2,
+        1.4
+      ],
+      "wall": "low"
+    },
+    {
+      "id": "altar",
+      "image": "props/village/altar",
+      "size": [
+        2.2,
+        1.2
+      ],
+      "wall": "low"
+    }
+  ]
+}

@@ -1,0 +1,677 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "elder",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.elder.hello_road",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "act1.left_home"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.elder.hello_end",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_minotaur"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.elder.hello_quest",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.quest_spring"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.elder.hello_touched",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "corruption_touched"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.elder.hello_watch",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "militia_watch"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.elder.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.elder.ask_spring",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.quest_spring"
+                },
+                {
+                  "type": "not_flag",
+                  "flag": "village.village_minotaur"
+                }
+              ],
+              "next": "spring"
+            },
+            {
+              "text_key": "dialogue.elder.ask_legend",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.quest_spring"
+                },
+                {
+                  "type": "not_flag",
+                  "flag": "village.village_minotaur"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "minotaur.flaw.blind_eye"
+                }
+              ],
+              "next": "legend"
+            },
+            {
+              "text_key": "dialogue.elder.tell_done",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_minotaur"
+                },
+                {
+                  "type": "not_flag",
+                  "flag": "act1.left_home"
+                }
+              ],
+              "unavailable_key": "dialogue.elder.not_yet",
+              "next": "end"
+            },
+            {
+              "text_key": "dialogue.elder.bye"
+            }
+          ]
+        },
+        {
+          "id": "spring",
+          "lines": [
+            {
+              "text_key": "dialogue.elder.spring"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.elder.ask_who",
+              "next": "who"
+            },
+            {
+              "text_key": "dialogue.elder.bye"
+            }
+          ]
+        },
+        {
+          "id": "who",
+          "lines": [
+            {
+              "text_key": "dialogue.elder.who_deserter",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "deserter"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.elder.who"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.elder.accept",
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "village.quest_spring"
+                }
+              ],
+              "next": "go"
+            },
+            {
+              "text_key": "dialogue.elder.later"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "lines": [
+            {
+              "text_key": "dialogue.elder.go"
+            }
+          ]
+        },
+        {
+          "id": "legend",
+          "lines": [
+            {
+              "text_key": "dialogue.elder.legend"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "lines": [
+            {
+              "text_key": "dialogue.elder.end"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.elder.ask_what",
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "act1.left_home"
+                }
+              ],
+              "next": "road"
+            }
+          ]
+        },
+        {
+          "id": "road",
+          "lines": [
+            {
+              "text_key": "dialogue.elder.road"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smith",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.smith.hello_after",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_goblins"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.smith.hello_child",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "smith_child"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.smith.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.smith.ask_help",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.village_goblins"
+                }
+              ],
+              "next": "help"
+            },
+            {
+              "text_key": "dialogue.smith.bye"
+            }
+          ]
+        },
+        {
+          "id": "help",
+          "lines": [
+            {
+              "text_key": "dialogue.smith.help"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.smith.ask_fire",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.gift_smith"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "village.gift_smith"
+                },
+                {
+                  "type": "give_item",
+                  "item": "fire_bomb"
+                }
+              ],
+              "next": "gift"
+            },
+            {
+              "text_key": "dialogue.smith.thanks"
+            }
+          ]
+        },
+        {
+          "id": "gift",
+          "lines": [
+            {
+              "text_key": "dialogue.smith.gift"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hunter",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.hunter.hello_after",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_wolves"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.hunter.hello_wolf",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "wolf_raised"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.hunter.hello_poacher",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "poacher"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.hunter.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.hunter.ask_wolves",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.village_wolves"
+                }
+              ],
+              "next": "wolves"
+            },
+            {
+              "text_key": "dialogue.hunter.ask_fire",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_wolves"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "minotaur.flaw.fear_of_fire"
+                }
+              ],
+              "next": "fire"
+            },
+            {
+              "text_key": "dialogue.hunter.bye"
+            }
+          ]
+        },
+        {
+          "id": "wolves",
+          "lines": [
+            {
+              "text_key": "dialogue.hunter.wolves"
+            }
+          ]
+        },
+        {
+          "id": "fire",
+          "lines": [
+            {
+              "text_key": "dialogue.hunter.fire"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "miller",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.miller.hello_after",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_goblins"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.miller.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.miller.ask_attic",
+              "next": "attic"
+            },
+            {
+              "text_key": "dialogue.miller.bye"
+            }
+          ]
+        },
+        {
+          "id": "attic",
+          "lines": [
+            {
+              "text_key": "dialogue.miller.attic"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "healer",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.healer.hello_child",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "healer_child"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.healer.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.healer.ask_potion",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.gift_healer"
+                }
+              ],
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "village.gift_healer"
+                },
+                {
+                  "type": "give_item",
+                  "item": "healing_potion"
+                }
+              ],
+              "next": "potion"
+            },
+            {
+              "text_key": "dialogue.healer.ask_how",
+              "next": "how"
+            },
+            {
+              "text_key": "dialogue.healer.bye"
+            }
+          ]
+        },
+        {
+          "id": "potion",
+          "lines": [
+            {
+              "text_key": "dialogue.healer.potion"
+            }
+          ]
+        },
+        {
+          "id": "how",
+          "lines": [
+            {
+              "text_key": "dialogue.healer.how"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "innkeeper",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.innkeeper.hello_after",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_raiders"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.innkeeper.hello_child",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "innkeeper_child"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.innkeeper.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.innkeeper.ask_tower",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.village_raiders"
+                }
+              ],
+              "next": "tower"
+            },
+            {
+              "text_key": "dialogue.innkeeper.bye"
+            }
+          ]
+        },
+        {
+          "id": "tower",
+          "lines": [
+            {
+              "text_key": "dialogue.innkeeper.tower"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.innkeeper.ask_more",
+              "next": "way"
+            },
+            {
+              "text_key": "dialogue.innkeeper.thanks"
+            }
+          ]
+        },
+        {
+          "id": "way",
+          "lines": [
+            {
+              "text_key": "dialogue.innkeeper.way"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "child",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.child.hello_open",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.lever_gate"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.child.hello_orphan",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "temple_orphan"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.child.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.child.ask_secret",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.lever_gate"
+                }
+              ],
+              "next": "secret"
+            },
+            {
+              "text_key": "dialogue.child.bye"
+            }
+          ]
+        },
+        {
+          "id": "secret",
+          "lines": [
+            {
+              "text_key": "dialogue.child.secret"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shepherd",
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "lines": [
+            {
+              "text_key": "dialogue.shepherd.hello_after",
+              "when": [
+                {
+                  "type": "has_flag",
+                  "flag": "village.village_minotaur"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.shepherd.hello_child",
+              "when": [
+                {
+                  "type": "has_background",
+                  "background": "shepherd_child"
+                }
+              ]
+            },
+            {
+              "text_key": "dialogue.shepherd.hello"
+            }
+          ],
+          "choices": [
+            {
+              "text_key": "dialogue.shepherd.ask_shrine",
+              "when": [
+                {
+                  "type": "not_flag",
+                  "flag": "village.village_minotaur"
+                }
+              ],
+              "next": "shrine"
+            },
+            {
+              "text_key": "dialogue.shepherd.bye"
+            }
+          ]
+        },
+        {
+          "id": "shrine",
+          "lines": [
+            {
+              "text_key": "dialogue.shepherd.shrine"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
