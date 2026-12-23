@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "village_wolves",
+      "map": "village",
+      "members": [
+        {
+          "creature": "wolf",
+          "floor": 0,
+          "at": [
+            50,
+            47
+          ]
+        },
+        {
+          "creature": "wolf",
+          "floor": 0,
+          "at": [
+            52.5,
+            51
+          ]
+        },
+        {
+          "creature": "wolf",
+          "floor": 0,
+          "at": [
+            47,
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "id": "village_goblins",
+      "map": "village",
+      "members": [
+        {
+          "creature": "goblin",
+          "floor": 0,
+          "at": [
+            31,
+            11
+          ]
+        },
+        {
+          "creature": "goblin",
+          "floor": 0,
+          "at": [
+            35,
+            8.5
+          ]
+        },
+        {
+          "creature": "goblin",
+          "floor": 0,
+          "at": [
+            41,
+            11.5
+          ]
+        },
+        {
+          "creature": "goblin",
+          "floor": 0,
+          "at": [
+            48.5,
+            7.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "village_raiders",
+      "map": "village",
+      "members": [
+        {
+          "creature": "raider",
+          "floor": 0,
+          "at": [
+            61,
+            31
+          ]
+        },
+        {
+          "creature": "raider",
+          "floor": 0,
+          "at": [
+            61.5,
+            36.5
+          ]
+        },
+        {
+          "creature": "raider_archer",
+          "floor": 1,
+          "at": [
+            67.5,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "id": "village_minotaur",
+      "map": "village",
+      "members": [
+        {
+          "creature": "minotaur",
+          "floor": 0,
+          "at": [
+            74,
+            13.5
+          ]
+        }
+      ]
+    }
+  ]
+}

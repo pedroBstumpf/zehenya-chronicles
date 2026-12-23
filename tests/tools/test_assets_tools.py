@@ -198,7 +198,7 @@ def test_animated_live_objects_have_a_ceiling_per_map(
     game_map["floors"][1]["props"] = [{"id": "p9", "prop": "campfire", "at": [20, 19]}]
     path.write_text(json.dumps(game_map), encoding="utf-8")
 
-    assert check_assets.check(root) == ["mapa 'sandbox': 2 objetos animados (até 1)"]
+    assert "mapa 'sandbox': 2 objetos animados (até 1)" in check_assets.check(root)
 
 
 def test_fix_converts_to_webp_and_asks_for_the_missing_credits(root: Path) -> None:

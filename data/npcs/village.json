@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "elder",
+      "name_key": "npc.elder.name",
+      "portrait": "portraits/npc/elder",
+      "home_map": "village",
+      "points": {
+        "work": "work_elder"
+      },
+      "dialogue": "elder"
+    },
+    {
+      "id": "smith",
+      "name_key": "npc.smith.name",
+      "portrait": "portraits/npc/smith",
+      "home_map": "village",
+      "points": {
+        "work": "work_smith"
+      },
+      "dialogue": "smith"
+    },
+    {
+      "id": "hunter",
+      "name_key": "npc.hunter.name",
+      "portrait": "portraits/npc/hunter",
+      "home_map": "village",
+      "points": {
+        "work": "work_hunter"
+      },
+      "dialogue": "hunter"
+    },
+    {
+      "id": "miller",
+      "name_key": "npc.miller.name",
+      "portrait": "portraits/npc/miller",
+      "home_map": "village",
+      "points": {
+        "work": "work_miller"
+      },
+      "dialogue": "miller"
+    },
+    {
+      "id": "healer",
+      "name_key": "npc.healer.name",
+      "portrait": "portraits/npc/healer",
+      "home_map": "village",
+      "points": {
+        "work": "work_healer"
+      },
+      "dialogue": "healer"
+    },
+    {
+      "id": "innkeeper",
+      "name_key": "npc.innkeeper.name",
+      "portrait": "portraits/npc/innkeeper",
+      "home_map": "village",
+      "points": {
+        "work": "work_innkeeper"
+      },
+      "dialogue": "innkeeper"
+    },
+    {
+      "id": "child",
+      "name_key": "npc.child.name",
+      "portrait": "portraits/npc/child",
+      "home_map": "village",
+      "points": {
+        "work": "work_child"
+      },
+      "dialogue": "child"
+    },
+    {
+      "id": "shepherd",
+      "name_key": "npc.shepherd.name",
+      "portrait": "portraits/npc/shepherd",
+      "home_map": "village",
+      "points": {
+        "work": "work_shepherd"
+      },
+      "dialogue": "shepherd"
+    }
+  ]
+}

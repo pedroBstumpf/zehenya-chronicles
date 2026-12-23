@@ -63,10 +63,10 @@ def test_title_without_saves_greys_out_continue_and_load(game: app.Game) -> None
 def test_new_game_opens_the_first_map_and_saves_at_once(game: app.Game) -> None:
     exploration = new_game(game)
 
-    assert exploration.party.leader.at == (6, 30)
+    assert exploration.party.leader.at == (12, 38.5)
     auto = game.context.saves.slot("auto").save
     assert auto is not None and auto.state.location is not None
-    assert auto.state.location.map == "sandbox"
+    assert auto.state.location.map == "village"
 
 
 def test_save_and_load_bring_the_party_back_as_it_was(game: app.Game) -> None:
@@ -75,7 +75,7 @@ def test_save_and_load_bring_the_party_back_as_it_was(game: app.Game) -> None:
     leader = exploration.party.leader
     leader.at = (9.0, 30.0)
     context = game.context
-    context.state = context.state.model_copy(update={"flags": frozenset({"sandbox.gate"})})
+    context.state = context.state.model_copy(update={"flags": frozenset({"village.lever_gate"})})
     context.play_seconds = 125
     seen = exploration.explored.cells[0].copy()
 
@@ -93,7 +93,7 @@ def test_save_and_load_bring_the_party_back_as_it_was(game: app.Game) -> None:
     assert loaded is not exploration
     assert loaded.party.leader.id == "companion_1"
     assert loaded.party.leader.at == pytest.approx((9, 30))
-    assert "sandbox.gate" in context.state.flags
+    assert "village.lever_gate" in context.state.flags
     assert context.play_seconds == pytest.approx(125)
     assert (loaded.explored.cells[0] >= seen).all()
 
@@ -163,7 +163,7 @@ def test_a_broken_save_offers_the_previous_copy(game: app.Game) -> None:
     assert top(game, SavesScene)._menu.focused.unavailable is None
     act(game, "confirm", "move_up", "confirm")  # sim, a cópia anterior
 
-    assert top(game, ExplorationScene).party.leader.at == (6, 30)
+    assert top(game, ExplorationScene).party.leader.at == (12, 38.5)
 
 
 def test_a_save_from_a_newer_version_shows_greyed_out(game: app.Game) -> None:
