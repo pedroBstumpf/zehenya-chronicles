@@ -79,7 +79,6 @@ from zehenya.ui.panel import Panel
 MARGIN = 32
 PADDING = 24
 LINE_GAP = 8
-HELP_WIDTH = 720
 PROMPT_WIDTH = 900
 # A escolha que encerra uma fala sem escolhas disponíveis.
 END = "end"
@@ -212,13 +211,7 @@ class ExplorationScene:
         self._floor_names = [context.text(floor.name_key) for floor in game_map.floors]
         frame = layout["panel"]
         self._panel = Panel(theme.assets.image(frame["image"]), frame["slice"], frame["border"])
-        self._floor_label = Label(theme, "", color="gold_300")
-        self._help = Label(
-            theme, context.text("exploration.help"), color="parchment_200", wrap_width=HELP_WIDTH
-        )
-        self._combat_help = Label(
-            theme, context.text("combat.help"), color="parchment_200", wrap_width=HELP_WIDTH
-        )
+        self._floor_label = Label(theme, "", role="reading", color="gold_300")
         self._prompt = Label(
             theme, context.text("exploration.jump"), color="gold_300", wrap_width=PROMPT_WIDTH
         )
@@ -323,13 +316,11 @@ class ExplorationScene:
     def draw(self, canvas: Canvas) -> None:
         canvas.clear(self._background)
         self._view.draw(canvas, self.camera, self.focus, self._tokens())
-        help_label = self._help if self.combat is None else self._combat_help
-        (floor_w, floor_h), (help_w, help_h) = self._floor_label.size, help_label.size
-        width = max(floor_w, help_w) + 2 * PADDING
-        height = floor_h + LINE_GAP + help_h + 2 * PADDING
-        self._panel.draw(canvas, (MARGIN, MARGIN, width, height))
-        self._floor_label.draw(MARGIN + PADDING, MARGIN + PADDING)
-        help_label.draw(MARGIN + PADDING, MARGIN + PADDING + floor_h + LINE_GAP)
+        # Só o lugar e o andar; as teclas ficam na pausa (Esc).
+        floor_w, floor_h = self._floor_label.size
+        pad = PADDING / 2
+        self._panel.draw(canvas, (MARGIN, MARGIN, floor_w + 2 * PADDING, floor_h + 2 * pad))
+        self._floor_label.draw(MARGIN + PADDING, MARGIN + pad)
         if self.combat is not None:
             self.combat.draw(canvas)
             return

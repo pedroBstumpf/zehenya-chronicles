@@ -3,8 +3,8 @@ docs/04, "Tela de combate"; docs/09).
 
 O mapa, a câmera e a névoa continuam os da exploração. Aqui ficam a luta (`Battle`), quem
 anima os eventos dela (`EventAnimator`) e a interface: as mãos e a barra rápida
-(`QuickBar`), as abas de Magia, Movimento, Interação e Estória, a prévia, o teste de
-tempo, os dados e as barras de Limite.
+(`QuickBar`), as abas de Magia, Movimento, Interação e Estória, a prévia, a lista da
+Reação, os dados e as barras de Limite.
 
 **Vez do grupo**: clicar num aliado que ainda não agiu o escolhe (vez livre), até o
 turno dele começar. Z e X abrem as ações da mão esquerda e da direita: os golpes do que
@@ -22,11 +22,10 @@ F troca a divisão do Poder: metade e metade, toda na ação ou toda nos Aspecto
 **Itens**: só o que está nas mãos e na barra serve na luta. A armadilha do grupo aparece
 no chão; a do outro lado, não.
 
-**Reação**, sem painel: cada mão diz, em cima dela, o que se recebe bloqueando ou
-aparando, e uma linha curta mostra Esquivar, Resistir e a Magia. Z ou X bloqueia com a
-mão, Shift esquiva, R resiste (só com armadura); Espaço para o marcador do teste de
-tempo. F8 troca o modo do teste: normal, calmo, desligado. Com a Salvaguarda de um aliado
-perto, G passa a Reação para ele, que recebe o que sobra.
+**Reação**: uma lista, uma linha por opção, com a tecla e o que se recebe em cada grau.
+Z ou X bloqueia ou apara com a mão, Shift esquiva, R resiste (só com armadura); as setas
+e Enter, ou o clique, também escolhem. Só os dados decidem. Com a Salvaguarda de um
+aliado perto, G passa a Reação para ele, que recebe o que sobra.
 
 **Habilidades de gatilho** (docs/06 §4): a Segunda Chance pergunta depois de uma Falha
 (Enter rola de novo o menor dado, Esc fica); V pede a Ação Surpresa, que entra na próxima
@@ -37,7 +36,7 @@ e rola tudo de novo, com +5 no Poder final se der certo; a aba Estória (F4) lis
 Rótulos que mudam o mundo, e os que esperam um sistema aparecem apagados, com o motivo.
 
 **Vez dos outros**: a IA dá um passo por vez (`combat_ai.step`), e cada passo espera a
-animação do anterior. Ninguém pressiona a escolha do jogador: só o marcador corre.
+animação do anterior. Ninguém pressiona a escolha do jogador.
 """
 
 from collections.abc import Mapping, Sequence
@@ -59,7 +58,7 @@ from zehenya.domain.combat import (
     Side,
     Winner,
 )
-from zehenya.domain.combat_rules import ActionKind, Split, Timing
+from zehenya.domain.combat_rules import ActionKind, Split
 from zehenya.domain.conditions import limit_bar
 from zehenya.domain.encounters import corner_at
 from zehenya.domain.grid import Square, footprint
@@ -89,7 +88,6 @@ from zehenya.ui.panel import Panel
 from zehenya.ui.power_slider import PowerSlider
 from zehenya.ui.quick_bar import QuickBar, Slot
 from zehenya.ui.tab_bar import TabBar
-from zehenya.ui.timing_bar import TimingBar
 from zehenya.ui.tooltip import Tooltip
 
 # As abas; Itens e Combate ficaram nas mãos e na barra (F2-03c). Estória não é ação: são
@@ -105,12 +103,9 @@ HAND_KINDS: tuple[ActionKind, ...] = ("attack", "defend", "aim", "push", "steal"
 BAR_KINDS: tuple[ActionKind, ...] = ("use_item", "throw", "trap")
 # Espaço para as legendas em cima da barra.
 CAPTION = 48
-TIMING_MODES = ("normal", "calm", "off")
 MARGIN = 32
 PADDING = 24
 LINE_GAP = 8
-# O que o grau do tempo diz na tela, em ordem: do melhor ao pior.
-GRADES: tuple[Timing, ...] = ("center", "band", "miss")
 # `open`: não age, abre os Métodos de uma Forma; `tab`: abre a aba da Magia.
 Aim = Literal["none", "square", "area", "fighter", "open", "tab"]
 # Como mirar a magia, pelo alcance do Método: En em si, In num lutador, Po numa área.
@@ -176,7 +171,6 @@ class CombatMode:
         layout = content.document("ui/combat")
         self._overlay_colors = layout["overlay"]
         self._token_layout = layout["token"]
-        self._timing_modes = layout["timing"]
         sizes = layout["layout"]
         animation = layout["animation"]
         width, height = theme.canvas.size
@@ -184,10 +178,12 @@ class CombatMode:
         self._grid = GridOverlay(theme.canvas, SQUARE)
         self._marks = TokenMarks(theme.canvas)
         self._effects = EffectPlayer(theme.assets)
-        # À esquerda, no meio da altura: em cima ficam a ajuda e o registro; embaixo, o menu.
+        # No alto à esquerda, embaixo do nome do andar: o meio é dos golpes, e embaixo, à
+        # esquerda, ficam o menu e a Reação.
+        under_floor = theme.font("reading").get_linesize() + 2 * PADDING
         dice_area = (
             MARGIN,
-            (height - sizes["dice_height"]) / 2,
+            MARGIN + under_floor + PADDING,
             sizes["dice_width"],
             sizes["dice_height"],
         )
@@ -228,30 +224,19 @@ class CombatMode:
         groups = [self._text(f"combat.group.{g}") for g in GROUPS]
         self._tabs = TabBar(theme, groups, self._tabs_area, role="reading")
         self._menu_bottom = bar_y - CAPTION
-        # A linha da Reação: quem reage, Esquivar, Resistir e a Magia, em cima da barra.
+        # A Reação: quem reage, a lista das opções e, embaixo, a Magia e a Salvaguarda.
         self._strip_title = Label(theme, "", role="reading", color="parchment_50")
-        self._strip_options = [Label(theme, "", role="reading") for _ in range(3)]
         self._strip_magic = Label(theme, "", role="reading", color="parchment_400")
-        self._strip_footer = Label(theme, "", role="measure", color="parchment_400")
         self._strip_guard = Label(theme, "", role="reading", color="parchment_400")
-        self._strip_rects: list[tuple[Area, ReplyKind | None]] = []
-        self._strip_kinds: list[ReplyKind | None] = []
+        self._reaction_menu: MenuList | None = None
+        self._reaction_replies: dict[str, Reply] = {}
         # A Ação Surpresa à direita da barra, no espaço que sobra até a margem.
         right = bar_x + self._bar.area[2] + PADDING
         self._surprise_area: Area = (right, bar_y, width - MARGIN - right, bar_height)
         self._surprise_label = Label(
             theme, "", role="reading", wrap_width=int(self._surprise_area[2] - PADDING)
         )
-        self._timing_bar = TimingBar(
-            theme,
-            (
-                (width - sizes["timing_width"]) / 2,
-                self._menu_bottom - 6 * sizes["timing_height"],
-                sizes["timing_width"],
-                sizes["timing_height"],
-            ),
-        )
-        self._slider_height = sizes["timing_height"] / 2
+        self._slider_height = sizes["slider_height"]
         self._slider = PowerSlider(theme, (0, 0, sizes["slider_width"], self._slider_height))
         self._tooltip = Tooltip(theme, panel)
         self._round = Label(theme, "", color="gold_300")
@@ -284,9 +269,7 @@ class CombatMode:
         self._reach_two_cache: tuple[tuple[object, ...], set[Square]] = ((), set())
         self._preview_key: tuple[object, ...] = ()
         self._cached_preview: list[PreviewLine] = []
-        self._timing_mode = 0
         self._last_reaction: Reply | None = None
-        self._reacting: Reply | None = None
         self._panel_shown = False
         # Salvaguarda: o aliado que reage no lugar. Ação Surpresa: quem espera a brecha.
         self._guard: str | None = None
@@ -331,11 +314,6 @@ class CombatMode:
             if not self.animator.busy and action.name == "confirm":
                 self.finished = battle.winner
             return
-        if action.name == "timing_mode":
-            self._timing_mode = (self._timing_mode + 1) % len(TIMING_MODES)
-            if self._panel_shown:
-                self._show_reaction()
-            return
         if action.name == "surprise":
             self._want_surprise()
             return
@@ -348,14 +326,10 @@ class CombatMode:
         battle = self.battle
         self.animator.update(dt)
         self._tray.update(dt)
-        self._timing_bar.update(dt)
         if self.animator.busy:
             return
         if battle.pending is not None:
-            result = self._timing_bar.result
-            if self._reacting is not None and result is not None:
-                self._respond(self._reacting, next(g for g in GRADES if g == result))
-            elif not self._panel_shown:
+            if not self._panel_shown:
                 self._show_reaction()
             return
         if battle.winner is not None:
@@ -988,9 +962,9 @@ class CombatMode:
     # --- Reação ---------------------------------------------------------------------
 
     def _show_reaction(self) -> None:
-        """Monta a Reação na barra: em cima de cada mão, o que se recebe bloqueando ou
-        aparando; na linha curta, Esquivar, Resistir e a Magia. Marca a última Reação, se
-        ainda cabe, ou a sugerida."""
+        """Monta a lista da Reação: bloquear ou aparar com cada mão, esquivar e resistir,
+        cada linha com a tecla e o que se recebe; a indisponível fica, com o motivo. O foco
+        começa na última Reação, se ainda cabe, ou na sugerida."""
         battle, text = self.battle, self._text
         pending = battle.pending
         if pending is None:
@@ -1012,26 +986,45 @@ class CombatMode:
             r.kind == last.kind and (r.hand == last.hand or r.kind != "block") for r in rows
         )
         wanted = last if last is not None and fits else suggested
-        captions: dict[str, tuple[str, str | None]] = {}
+        items: list[MenuItem] = []
+        self._reaction_replies = {}
         for hand in HANDS:
             row = next((r for r in rows if r.kind == "block" and r.hand == hand), None)
-            if row is None:
-                captions[hand] = ("", text("combat.reaction.only_resist"))
-                continue
             index = battle.holding(reactor, hand)
             item = (
                 battle.book.items[battle.fighters[reactor].bag[index].item]
                 if index is not None
                 else None
             )
-            verb = text(
-                "combat.reaction.parry"
-                if item is not None and item.weapon
-                else "combat.reaction.block"
-            )
-            captions[hand] = (f"{verb} · {self._row_detail(row)}", None)
+            parry = item is not None and item.weapon
+            verb = text("combat.reaction.parry" if parry else "combat.reaction.block")
+            label = _keyed(text(f"combat.key.{hand}"), verb)
+            key = f"block.{hand}"
+            if row is None:
+                items.append(MenuItem(key, label, text("combat.reaction.only_resist")))
+                continue
+            items.append(MenuItem(key, label, note=self._row_detail(row)))
+            self._reaction_replies[key] = Reply("block", hand=hand, guard=guard)
+        physical = "block" in pending.options
+        dodge = next((r for r in rows if r.kind == "dodge"), None)
+        label = _keyed(text("combat.key.dodge"), text("combat.reaction.dodge"))
+        if dodge is not None:
+            items.append(MenuItem("dodge", label, note=self._row_detail(dodge)))
+            self._reaction_replies["dodge"] = Reply("dodge", guard=guard)
+        elif physical:
+            items.append(MenuItem("dodge", label, text("combat.reaction.guard_no_dodge")))
+        resist = next((r for r in rows if r.kind == "resist"), None)
+        label = _keyed(text("combat.key.resist"), text("combat.reaction.resist"))
+        if resist is not None:
+            items.append(MenuItem("resist", label, note=self._row_detail(resist)))
+            self._reaction_replies["resist"] = Reply("resist", guard=guard)
+        else:
+            items.append(MenuItem("resist", label, text("combat.reaction.no_armor")))
+        wanted_key = f"block.{wanted.hand}" if wanted.kind == "block" else wanted.kind
+        focus = next((i for i, item in enumerate(items) if item.key == wanted_key), 0)
+        self._set_reaction_menu(items, focus)
         marked = wanted.hand if wanted.kind == "block" else None
-        self._bar.set(self._slots(battle.fighters[reactor], captions, marked))
+        self._bar.set(self._slots(battle.fighters[reactor], {}, marked))
         title = "combat.reaction.guard_title" if guard else "combat.reaction.title"
         self._strip_title.set(
             text(title).format(
@@ -1041,32 +1034,28 @@ class CombatMode:
                 guard=self._names.get(reactor, reactor),
             )
         )
-        physical = "block" in pending.options
-        lines: list[tuple[str, ReplyKind | None, bool]] = []
-        dodge = next((r for r in rows if r.kind == "dodge"), None)
-        if dodge is not None:
-            line = text("combat.reaction.key_dodge").format(detail=self._row_detail(dodge))
-            lines.append((line, "dodge", wanted.kind == "dodge"))
-        elif physical:
-            lines.append((text("combat.reaction.guard_no_dodge"), None, False))
-        resist = next((r for r in rows if r.kind == "resist"), None)
-        if resist is not None:
-            line = text("combat.reaction.key_resist").format(detail=self._row_detail(resist))
-            lines.append((line, "resist", wanted.kind == "resist"))
-        else:
-            lines.append((text("combat.reaction.no_armor"), None, False))
         forms = battle.reaction_forms(reactor)
         magic = "combat.reaction.magic_waits" if forms else "combat.reaction.no_magic"
         self._strip_magic.set(text(magic))
         self._strip_guard.set(self._guard_line(pending))
-        self._strip_kinds = []
-        for label, (line, kind, chosen) in zip(self._strip_options, lines, strict=False):
-            color = "parchment_400" if kind is None else "gold_300" if chosen else "text"
-            label.set(line, color)
-            self._strip_kinds.append(kind)
-        mode = text(f"combat.timing.{TIMING_MODES[self._timing_mode]}")
-        self._strip_footer.set(text("combat.timing.mode").format(mode=mode))
         self._panel_shown = True
+
+    def _set_reaction_menu(self, items: Sequence[MenuItem], focus: int) -> None:
+        """A lista fica no meio, em cima da barra; o painel em volta sai no desenho."""
+        width = self._sizes["reaction_width"]
+        line = self._sizes["menu_line"]
+        x = (self._size[0] - width) / 2 + PADDING
+        menu = MenuList(
+            self._context.theme,
+            items,
+            x=x,
+            y=0,
+            width=width - 2 * PADDING,
+            line_height=line,
+            role="reading",
+        )
+        menu.focus = focus
+        self._reaction_menu = menu
 
     @property
     def _reactor(self) -> str:
@@ -1089,7 +1078,7 @@ class CombatMode:
     def _show_reroll(self, pending: Pending) -> None:
         """A rolagem deu Falha: a Segunda Chance (docs/06 §4) rola de novo o menor dado; o
         PE (docs/06 §5, P) rola tudo de novo, com bônus no Poder final; Esc fica com ela.
-        Enter escolhe a primeira."""
+        Enter escolhe a opção em foco, que começa na primeira."""
         battle, text = self.battle, self._text
         fighter = battle.fighters[pending.target]
         bonus = next((t.bonus for t in fighter.talents if t.effect == "reroll"), 0)
@@ -1105,20 +1094,19 @@ class CombatMode:
         )
         texts: dict[ReplyKind, str] = {
             "reroll": text("combat.reroll.again").format(low=min(pending.dice), bonus=extra),
-            "story": story,
-            "keep": text("combat.reroll.keep"),
+            "story": _keyed(text("combat.key.story"), story),
+            "keep": _keyed(text("combat.key.keep"), text("combat.reroll.keep")),
         }
-        self._strip_kinds = []
-        for label, kind in zip(self._strip_options, pending.options, strict=False):
-            label.set(texts[kind], "gold_300" if kind == pending.options[0] else "text")
-            self._strip_kinds.append(kind)
+        kinds = [kind for kind in pending.options if kind in texts]
+        items = [MenuItem(kind, texts[kind]) for kind in kinds]
+        self._reaction_replies = {kind: Reply(kind) for kind in kinds}
+        self._set_reaction_menu(items, 0)
         uses = battle.uses_left(fighter.id, "reroll")
         notes = (
             [text("combat.reroll.uses").format(uses=uses)] if "reroll" in pending.options else []
         )
         self._strip_magic.set(" · ".join(notes))
         self._strip_guard.set("")
-        self._strip_footer.set("")
         self._panel_shown = True
 
     def _handle_reroll(self, action: Action) -> None:
@@ -1126,18 +1114,15 @@ class CombatMode:
         pending = self.battle.pending
         if pending is None:
             return
-        if action.name == "confirm" and action.pos is None:
-            reply = Reply(pending.options[0])
-        elif action.name == "story" and "story" in pending.options:
+        if action.name == "story" and "story" in pending.options:
             reply = Reply("story")
         elif action.name == "cancel":
             reply = Reply("keep")
-        elif action.name == "confirm" and action.pos is not None:
-            for (x, y, w, h), kind in self._strip_rects:
-                if kind and x <= action.pos[0] < x + w and y <= action.pos[1] < y + h:
-                    reply = Reply(kind)
+        elif self._reaction_menu is not None:
+            chosen = self._reaction_menu.handle(action)
+            reply = self._reaction_replies.get(chosen or "")
         if reply is not None:
-            self._respond(reply, None)
+            self._respond(reply)
 
     def _row_detail(self, row: ReactionRow) -> str:
         text = self._text
@@ -1151,10 +1136,6 @@ class CombatMode:
         return text("combat.reaction.detail").format(levels=levels, chance=chance)
 
     def _handle_reaction(self, action: Action) -> None:
-        if self._reacting is not None:
-            if action.name == "confirm":
-                self._timing_bar.stop()
-            return
         pending = self.battle.pending
         if not self._panel_shown or pending is None:
             return
@@ -1175,13 +1156,14 @@ class CombatMode:
             reply = Reply("dodge", guard=guard)
         elif action.name == "react_resist":
             reply = Reply("resist", guard=guard)
-        elif action.name == "confirm" and action.pos is not None:
+        elif action.name == "confirm" and action.pos is not None and self._bar.hit(action.pos):
             slot = self._bar.hit(action.pos)
             if slot in HANDS:
                 reply = Reply("block", hand="left" if slot == "left" else "right", guard=guard)
-            for (x, y, w, h), kind in self._strip_rects:
-                if kind and x <= action.pos[0] < x + w and y <= action.pos[1] < y + h:
-                    reply = Reply(kind, guard=guard)
+        elif self._reaction_menu is not None:
+            chosen = self._reaction_menu.handle(action)
+            if chosen is not None:
+                reply = self._reaction_replies.get(chosen)
         if reply is None:
             return
         if reply.kind not in self.battle.reaction_options(guard):
@@ -1194,27 +1176,13 @@ class CombatMode:
             self._say(self._text(reason))
             return
         self._last_reaction = reply
-        rolls = not (reply.kind == "resist" and "block" in pending.options)
-        mode = TIMING_MODES[self._timing_mode]
-        if not rolls:
-            self._respond(reply, None)
-        elif mode == "off":
-            self._respond(reply, "off")
-        else:
-            spec = self._timing_modes[mode]
-            self._timing_bar.start(spec["seconds"], spec["band"], spec["center"])
-            self._reacting = reply
+        self._respond(reply)
 
-    def _respond(self, reply: Reply, timing: Timing | None) -> None:
-        battle = self.battle
-        if timing in GRADES:
-            grade = self._text(f"combat.timing.{timing}")
-            bonus = battle.book.rules.timing[timing]
-            self._say(self._text("combat.timing.result").format(grade=grade, bonus=f"{bonus:+d}"))
-        self._reacting = None
+    def _respond(self, reply: Reply) -> None:
         self._panel_shown = False
         self._guard = None
-        battle.respond(replace(reply, timing=timing))
+        self._reaction_menu = None
+        self.battle.respond(reply)
         self.animator.sync()
         self._close_turn()
 
@@ -1358,14 +1326,12 @@ class CombatMode:
                 )
                 values.append(BarValue(self._text(f"combat.limit.{limit}"), bar.remaining, bar.cap))
             rows.append((fighter, values))
-        line = self._context.theme.font("reading").get_linesize()
-        measure = self._context.theme.font("measure").get_linesize()
-        each = line + 6 + 3 * (measure + 6) + LINE_GAP
-        heights = each * len(rows)
+        each = next(iter(self._bars.values())).row_height + LINE_GAP if self._bars else 0.0
+        heights = each * len(rows) - LINE_GAP
         area = (x, MARGIN, width, heights + 2 * PADDING)
         self._panel.draw(canvas, area)
         self._ui.append(area)
-        y = MARGIN + PADDING
+        y: float = MARGIN + PADDING
         for fighter, values in rows:
             color = "gold_300" if fighter.id == self.chosen else "parchment_50"
             if not fighter.standing:
@@ -1430,6 +1396,7 @@ class CombatMode:
             y=self._menu_bottom - len(items) * line - PADDING,
             width=self._sizes["actions_width"] - 2 * PADDING,
             line_height=line,
+            role="reading",
         )
         self._menu.focus = min(focus, len(items) - 1)
 
@@ -1486,41 +1453,33 @@ class CombatMode:
         self._bar.draw()
 
     def _draw_reaction(self, canvas: Canvas) -> None:
-        """A barra de quem reage, com as legendas nas mãos, e em cima dela três linhas:
-        quem reage e o modo do teste de tempo; Esquivar e Resistir; a Magia."""
+        """A barra de quem reage e, no lugar do menu de ações, o painel: quem reage, a lista
+        das opções (com o motivo da apagada) e, embaixo, a Magia e a Salvaguarda. Fica à
+        esquerda para não cobrir o meio do mapa, onde estão os golpes."""
         self._ui.append(self._bar.area)
         self._bar.draw()
-        options = self._strip_options[: len(self._strip_kinds)]
-        title, footer, magic = self._strip_title, self._strip_footer, self._strip_magic
-        guard = self._strip_guard
-        first = max(title.size[1], footer.size[1])
-        second = max((label.size[1] for label in options), default=0)
-        height = first + second + magic.size[1] + 2 * LINE_GAP
-        if guard.text:
-            height += guard.size[1] + LINE_GAP
-        x, _, width, _ = self._bar.area
+        menu = self._reaction_menu
+        if menu is None:
+            return
+        title, magic, guard = self._strip_title, self._strip_magic, self._strip_guard
+        notes = [label for label in (magic, guard) if label.text]
+        height = title.size[1] + LINE_GAP + menu.height
+        height += sum(label.size[1] + LINE_GAP for label in notes)
+        width = self._sizes["reaction_width"]
+        x = MARGIN
         top = self._menu_bottom - height - 2 * PADDING
         area = (x, top, width, height + 2 * PADDING)
         self._panel.draw(canvas, area)
         self._ui.append(area)
         y = top + PADDING
         title.draw(x + PADDING, y)
-        footer.draw(x + width - PADDING - footer.size[0], y + first - footer.size[1])
-        y += first + LINE_GAP
-        left = x + PADDING
-        self._strip_rects = []
-        for label, kind in zip(options, self._strip_kinds, strict=True):
-            label.draw(left, y)
-            self._strip_rects.append(((left, y, label.size[0], second), kind))
-            left += label.size[0] + 2 * PADDING
-        y += second + LINE_GAP
-        magic.draw(x + PADDING, y)
-        if guard.text:
-            guard.draw(x + PADDING, y + magic.size[1] + LINE_GAP)
-        if self._reacting is not None:
-            bar_w, bar_h = self._timing_bar.area[2:]
-            self._timing_bar.area = ((self._size[0] - bar_w) / 2, top - 3 * bar_h, bar_w, bar_h)
-            self._timing_bar.draw(self._text("combat.timing.caption"))
+        y += title.size[1] + LINE_GAP
+        menu.move_to(x + PADDING, y)
+        menu.draw()
+        y += menu.height + LINE_GAP
+        for label in notes:
+            label.draw(x + PADDING, y)
+            y += label.size[1] + LINE_GAP
 
     def _draw_slider(self, fighter: Fighter, choice: Choice, area: Area) -> Area:
         """Põe o controle de Poder em cima do menu e devolve o painel crescido."""
@@ -1771,3 +1730,8 @@ class CombatMode:
 def center_point(fighter: Fighter) -> Point:
     """O centro do espaço de um lutador, em metros: onde o token volta à exploração."""
     return center_of(fighter.square, fighter.side_len)
+
+
+def _keyed(key: str, text: str) -> str:
+    """A linha da lista com a tecla na frente: `Z  Bloquear`."""
+    return f"{key}  {text}"

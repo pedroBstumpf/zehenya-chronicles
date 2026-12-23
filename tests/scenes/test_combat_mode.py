@@ -102,8 +102,6 @@ def test_a_reaction_waits_for_the_choice_of_the_player(game: app.Game) -> None:
     settle(game, 1)
     waiting = battle.pending
     assert waiting is not None  # o jogo espera o tempo que for preciso
-    press(game, "f8")
-    press(game, "f8")  # desligado: sem marcador
     press(game, "x")  # bloqueia com a mão direita
 
     assert battle.pending is not waiting
@@ -329,8 +327,6 @@ def test_g_passes_the_reaction_to_the_ally_with_safeguard(game: app.Game) -> Non
     options: tuple = ("resist", "block", "dodge")
     got = wait_for(combat, Pending("test_1", wolf, 3, "body", options, guards=("test_2",)))
     settle(game, 0.2)
-    press(game, "f8")
-    press(game, "f8")  # sem o teste de tempo
 
     press(game, "g")
     game.scenes.draw(game.context.theme.canvas)

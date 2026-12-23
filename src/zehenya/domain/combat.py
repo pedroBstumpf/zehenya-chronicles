@@ -3,7 +3,7 @@
 A tela (F2-02) dá uma `Order`, e o `Battle` resolve com o `Rng`. **Um lançamento por
 ação**: numa área, os dados servem a todos, e cada alvo tem as próprias Vantagens e
 reage por si. Quando um personagem do jogador precisa reagir, a ordem para numa
-`Pending`: a tela mostra o painel e o teste de tempo, e devolve a escolha em `respond`.
+`Pending`: a tela mostra as opções e devolve a escolha em `respond`; só os dados decidem.
 Quem não é do jogador reage sozinho, pela conta da prévia.
 
 A ordem que espera uma Reação é um gerador: ele para no `yield` e continua de onde
@@ -61,7 +61,6 @@ from zehenya.domain.combat_rules import (
     HiddenFlaw,
     Phase,
     Split,
-    Timing,
     Trait,
     WeaponDef,
 )
@@ -514,13 +513,11 @@ class Pending:
 
 @dataclass(frozen=True)
 class Reply:
-    """A Reação escolhida e o grau do teste de tempo (ADR-0014): o domínio nunca vê segundos.
-    `hand`: com que mão bloqueia ou apara; o que ela segura ajuda (o escudo). `guard`: o
-    aliado que reage no lugar e recebe o que sobra (Salvaguarda). Na Segunda Chance, `kind`
-    é `reroll` ou `keep`."""
+    """A Reação escolhida; só os dados decidem o resultado. `hand`: com que mão bloqueia ou
+    apara; o que ela segura ajuda (o escudo). `guard`: o aliado que reage no lugar e recebe
+    o que sobra (Salvaguarda). Na Segunda Chance, `kind` é `reroll` ou `keep`."""
 
     kind: ReplyKind
-    timing: Timing | None = None
     hand: Hand | None = None
     guard: str | None = None
 
@@ -935,8 +932,8 @@ class Battle:
 
     def reaction_rows(self, guard: str | None = None) -> list[ReactionRow]:
         """Cada Reação possível para a `pending`, com o que deixa em cada grau (docs/04,
-        "Painel de Reação"). Sem o teste de tempo, que só se sabe depois. `guard`: as do
-        aliado que reage no lugar (Salvaguarda), que não esquiva."""
+        "Reação"). `guard`: as do aliado que reage no lugar (Salvaguarda), que não
+        esquiva."""
         pending = self.pending
         if pending is None or pending.kind != "reaction":
             raise CombatError("nenhuma Reação pendente")
@@ -1890,9 +1887,8 @@ class Battle:
         if kind == "dodge":
             power += 2 * max(attacker.size - target.size, 0)
         target.reactions += 1
-        timing = self.book.rules.timing[reply.timing] if reply.timing else 0
-        dice, bonus, lift = yield from self._roll(target, power + timing)
-        total = kept_sum(dice) + power + timing + bonus
+        dice, bonus, lift = yield from self._roll(target, power)
+        total = kept_sum(dice) + power + bonus
         outcome = outcome_of(total)
         picked = self._picked(target, kind, (), None, moment)
         self._practice(target, picked, outcome, kind, (), moment)

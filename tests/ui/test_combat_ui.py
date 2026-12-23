@@ -15,7 +15,6 @@ from zehenya.ui.power_slider import PowerSlider
 from zehenya.ui.quick_bar import QuickBar, Slot
 from zehenya.ui.tab_bar import TabBar
 from zehenya.ui.theme import FontRole, Theme
-from zehenya.ui.timing_bar import SPOT, TimingBar
 from zehenya.ui.tooltip import Tooltip
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -35,29 +34,6 @@ def theme(tmp_path: Path) -> Iterator[Theme]:
 def panel(theme: Theme) -> Panel:
     image = pygame.Surface((48, 48), pygame.SRCALPHA)
     return Panel(theme.canvas.load(image), 16, 16)
-
-
-def test_the_timing_bar_grades_where_the_marker_stops(theme: Theme) -> None:
-    bar = TimingBar(theme, (0, 0, 700, 26))
-
-    bar.start(1.0, 0.2, 0.05)
-    bar.update(SPOT)
-    assert bar.stop() == "center"
-    bar.start(1.0, 0.2, 0.05)
-    bar.update(SPOT - 0.08)
-    assert bar.stop() == "band"
-    bar.start(1.0, 0.2, 0.05)
-    bar.update(0.1)
-    assert bar.stop() == "miss"
-
-
-def test_the_marker_that_crosses_the_bar_misses(theme: Theme) -> None:
-    bar = TimingBar(theme, (0, 0, 700, 26))
-    bar.start(1.0, 0.2, 0.05)
-
-    bar.update(1.2)
-
-    assert not bar.running and bar.result == "miss"
 
 
 def test_the_power_slider_stays_between_one_and_the_cap(theme: Theme) -> None:
@@ -104,7 +80,8 @@ def test_the_limit_bar_tells_which_bar_is_under_the_cursor(theme: Theme) -> None
     height = bars.draw(10, 10, "Iara", values, "gold_300")
 
     assert height > 0
-    assert bars.hit((20, round(10 + height - 12))) == 2
+    assert bars.hit((10 + 380 - 20, round(10 + height / 2))) == 2
+    assert bars.hit((20, round(10 + height / 2))) is None  # o nome
     assert bars.hit((900, 900)) is None
 
 

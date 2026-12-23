@@ -37,7 +37,6 @@ ActionKind = Literal[
 # na primeira, metade e metade, tudo nas dos Aspectos.
 Split = Literal["first", "half", "second"]
 BossCategory = Literal["minor", "boss", "legendary"]
-Timing = Literal["center", "band", "miss", "off"]
 Squares = Annotated[int, Field(ge=0)]
 
 # Tipos que não rolam: não precisam de situação.
@@ -269,7 +268,6 @@ class CombatRules(Definition):
     actions_per_turn: Annotated[int, Field(ge=1)]
     advantage_cap: Annotated[int, Field(ge=0)]
     reaction_fatigue: tuple[int, ...] = Field(min_length=1)
-    timing: dict[Timing, int]
     dodge_squares: Squares
     push_squares: Squares
     push_down_power: Annotated[int, Field(ge=1)]
@@ -295,12 +293,6 @@ class CombatRules(Definition):
     trap_reaction: int
     steal: StealRules
     story: StoryRules
-
-    @model_validator(mode="after")
-    def _every_timing(self) -> Self:
-        if set(self.timing) != {"center", "band", "miss", "off"}:
-            raise ValueError("timing: precisa de center, band, miss e off")
-        return self
 
 
 class BossRules(Definition):

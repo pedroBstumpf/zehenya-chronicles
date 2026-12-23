@@ -181,15 +181,15 @@ def wolf_attacks(hero_fields: dict[str, object], faces: tuple[int, ...], **wolf:
     return fight, hero
 
 
-def test_the_player_chooses_the_reaction_and_the_timing_test_helps_only_the_roll() -> None:
+def test_the_player_chooses_the_reaction_and_only_the_dice_decide_it() -> None:
     # Lobo: 10 + 10 + 4 = 24, Crítico: 8, e a mordida 1: Ameaça 9.
-    fight, hero = wolf_attacks({}, (10, 10, 5, 5, 4))
+    fight, hero = wolf_attacks({}, (10, 10, 7, 8, 4))
 
     fight.perform(Order("pierce", (0, 2, 2)))
     assert fight.pending == Pending("a", "x", 9, "body", ("block", "dodge"))
 
-    # Bloquear com o centro do teste: 5 + 5 + 4 + 5 = 19, Sucesso: o Poder segue 4.
-    fight.respond(Reply("block", "center"))
+    # Bloquear: 7 + 8 + 4 = 19, Sucesso: o Poder segue 4.
+    fight.respond(Reply("block"))
 
     assert fight.pending is None
     assert hero.conditions == (Condition("puncture", 5),)
@@ -217,15 +217,6 @@ def test_each_roll_tells_its_dice() -> None:
 
     roll, reaction = kinds(fight.log, "roll")[0], kinds(fight.log, "reaction")[0]
     assert (roll.dice, reaction.dice) == ((10, 10), (5, 5))  # type: ignore[attr-defined]
-
-
-def test_without_the_timing_bonus_the_same_dice_give_less() -> None:
-    fight, hero = wolf_attacks({}, (10, 10, 5, 5, 4))
-
-    fight.perform(Order("pierce", (0, 2, 2)))
-    fight.respond(Reply("block"))
-
-    assert hero.conditions == (Condition("puncture", 7),)
 
 
 def test_when_the_armor_holds_it_all_the_game_resolves_alone() -> None:

@@ -21,10 +21,6 @@
     "seal_size": 0.5,
     "chips": 3
   },
-  "timing": {
-    "normal": {"seconds": 1.2, "band": 0.2, "center": 0.05},
-    "calm": {"seconds": 2.3, "band": 0.32, "center": 0.09}
-  },
   "animation": {
     "seconds_per_square": 0.07,
     "lunge_seconds": 0.28,
@@ -36,18 +32,18 @@
     "log_lines": 5
   },
   "layout": {
-    "actions_width": 720,
-    "tabs_height": 64,
-    "menu_line": 46,
-    "preview_width": 560,
-    "party_width": 420,
-    "hand_size": 136,
-    "cell_size": 96,
-    "timing_width": 700,
-    "timing_height": 26,
-    "dice_width": 520,
+    "actions_width": 480,
+    "tabs_height": 48,
+    "menu_line": 40,
+    "preview_width": 480,
+    "reaction_width": 700,
+    "party_width": 460,
+    "hand_size": 100,
+    "cell_size": 72,
+    "dice_width": 400,
     "dice_height": 150,
-    "slider_width": 460
+    "slider_width": 380,
+    "slider_height": 13
   },
   "effects": {
     "default": {"image": "effects/glow", "color": "#FFFFFF", "seconds": 0.5, "size": 1.6},
