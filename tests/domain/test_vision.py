@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 from movement_fakes import PROPS, ROOT, SIZE, game_map, upper
 
+from zehenya.domain import vision
 from zehenya.domain.maps import MapDef, Place, PropDef
 from zehenya.domain.movement import CELL, Ground
 from zehenya.domain.vision import Explored, Sight, VisionRules, visibility_polygon
@@ -185,6 +186,22 @@ def test_a_token_shows_when_any_part_of_it_is_in_sight() -> None:
 
     assert view.sees(watcher, target, radius=0.7)
     assert not view.sees(watcher, target, radius=0.1)
+
+
+def test_asking_again_from_the_same_cell_does_not_redo_the_polygon(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A luta pergunta a cada quadro quem o grupo vê: o polígono de cada célula sai uma vez.
+    view = sight(game_map(floors=[ground(walls=[wall("w", (10, 0), (10, 10))])]))
+    calls = []
+    real = vision.visibility_polygon
+    monkeypatch.setattr(vision, "visibility_polygon", lambda *a: calls.append(a) or real(*a))
+    watcher = [(Place(floor=0, at=(5, 5)), 15.0)]
+
+    for target in ((12, 11.5), (3, 3), (12, 11.5)):
+        view.sees(watcher, Place(floor=0, at=target), radius=0.7)
+
+    assert len(calls) == 1
 
 
 def test_sight_between_floors_is_symmetric() -> None:

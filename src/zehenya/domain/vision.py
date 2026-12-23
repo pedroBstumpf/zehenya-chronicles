@@ -39,6 +39,8 @@ EPSILON = 1e-4
 # de 25 cm, 16 bastam, e cada lado a menos poupa três raios.
 CIRCLE_SIDES = 16
 PARALLEL = 1e-12
+# Células de onde a visão fica guardada para `sees`; passou disso, recomeça.
+ASKED_LIMIT = 256
 
 Watcher = tuple[Place, float]  # onde está e até onde enxerga, em metros
 
@@ -163,6 +165,7 @@ class Sight:
         self._open = [self._openings(ground) for ground in grounds]
         self._templates: dict[float, tuple[np.ndarray, ...]] = {}
         self._patches: dict[tuple[int, int, int, float], dict[int, Patch]] = {}
+        self._asked: dict[tuple[int, int, int, float], dict[int, Patch]] = {}
         self._keys: tuple[tuple[int, int, int, float], ...] = ()
         self._grids: list[np.ndarray] = []
 
@@ -180,7 +183,7 @@ class Sight:
         keys = tuple(self._key(place, reach) for place, reach in watchers)
         if keys == self._keys and self._grids:
             return self._grids
-        self._patches = {key: self._patches.get(key) or self._watch(key) for key in keys}
+        self._patches = {key: self._patches_of(key) for key in keys}
         grids = [np.zeros(self.shape, dtype=bool) for _ in self._segments]
         for key in keys:
             for floor, patch in self._patches[key].items():
@@ -197,7 +200,7 @@ class Sight:
         """
         for place, reach in watchers:
             top, bottom = (place, target) if target.floor <= place.floor else (target, place)
-            patch = self._watch(self._key(top, reach)).get(bottom.floor)
+            patch = self._patches_of(self._key(top, reach)).get(bottom.floor)
             if patch is not None and _touches(patch, bottom.at, radius):
                 return True
         return False
@@ -208,6 +211,16 @@ class Sight:
         row = min(max(int(place.at[1] / CELL), 0), self.rows - 1)
         column = min(max(int(place.at[0] / CELL), 0), self.columns - 1)
         return place.floor, row, column, reach
+
+    def _patches_of(self, key: tuple[int, int, int, float]) -> dict[int, Patch]:
+        """O que se vê de uma célula, guardado: o mapa não muda enquanto o `Sight` existe,
+        e a luta pergunta a cada quadro quem o grupo vê."""
+        found = self._patches.get(key) or self._asked.get(key)
+        if found is None:
+            if len(self._asked) >= ASKED_LIMIT:
+                self._asked.clear()
+            found = self._asked[key] = self._watch(key)
+        return found
 
     def _watch(self, key: tuple[int, int, int, float]) -> dict[int, Patch]:
         """O que se vê do centro de uma célula: no próprio andar e nos de baixo."""
