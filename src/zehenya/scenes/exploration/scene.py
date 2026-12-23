@@ -39,7 +39,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from zehenya.content.loader import combat_book, evolution_book
-from zehenya.domain.characters import Character
+from zehenya.domain.characters import Character, receive
 from zehenya.domain.combat import (
     Battle,
     Fighter,
@@ -48,6 +48,7 @@ from zehenya.domain.combat import (
     fighter_from_character,
     sheet_after,
 )
+from zehenya.domain.combat_rules import flaw_flag
 from zehenya.domain.death import Fall
 from zehenya.domain.dialogue import Conversation
 from zehenya.domain.encounters import EncounterDef, defeated_flag, enlist
@@ -187,6 +188,7 @@ class ExplorationScene:
             [Npc(i, r.member.place) for i, r in self._residents.items()],
             radius=self._rules.token_radius,
             reach=content.document("rules/interaction")["reach"],
+            items=content.items,
         )
         self._live = self._things.live_map(context.state)
         self._view = MapView(self._live, content, theme.assets, theme.canvas)
@@ -433,9 +435,17 @@ class ExplorationScene:
         used = self._things.use(target, self.state, [m.place for m in self.party.members])
         if used.notice is not None:
             self._tell(self._context.text(f"exploration.{used.notice}"))
+        elif used.found:
+            self._tell(self._found_text(used.found))
         elif used.text_key is not None:
             self._tell(self._context.text(used.text_key))
         self._apply(used.state)
+
+    def _found_text(self, found: Sequence[str]) -> str:
+        """ "Encontrou: Poção de cura, Bomba de fogo." para o baú e o saque."""
+        text, items = self._context.text, self._context.content.items
+        names = ", ".join(text(items[i].name_key) for i in found)
+        return text("exploration.found").format(items=names)
 
     def _apply(self, state: GameState) -> None:
         """Guarda o estado novo. Se uma porta mudou, refaz os caminhos e a visão."""
@@ -455,7 +465,9 @@ class ExplorationScene:
             return
         self.party.stop()
         content = self._context.content
-        self.talk = Conversation(content.dialogues[dialogue], evolution_book(content).goal_book)
+        self.talk = Conversation(
+            content.dialogues[dialogue], evolution_book(content).goal_book, content.items
+        )
         self._speaker = resident
         self._show_line()
 
@@ -613,7 +625,11 @@ class ExplorationScene:
         for band in self._bands.values():
             for recruit in band.members:
                 creature = content.creatures[recruit.creature]
-                fighter = fighter_from(creature, recruit.id, (0, 0, 0))
+                flaws = creature.boss.flaws if creature.boss else ()
+                known = frozenset(
+                    f.id for f in flaws if flaw_flag(creature.id, f.id) in self.state.flags
+                )
+                fighter = fighter_from(creature, recruit.id, (0, 0, 0), known=known)
                 fighter.joined, fighter.band = band.encounter.id == band_id, band.encounter.id
                 wanted.append((fighter, recruit.member.place))
                 views[recruit.id] = recruit.view
@@ -693,6 +709,11 @@ class ExplorationScene:
             self._context.scenes.pop()
             return
         flags = set(self.state.flags)
+        for band in self._bands.values():
+            for recruit in band.members:
+                state = battle.fighters[recruit.id].boss
+                if state is not None:
+                    flags |= {flaw_flag(recruit.creature, f) for f in state.known}
         for band_id, band in list(self._bands.items()):
             standing = [r for r in band.members if battle.fighters[r.id].standing]
             if not standing:
@@ -717,6 +738,8 @@ class ExplorationScene:
             sheet_after(s, battle.fighters[s.id], battle.book) for s in self.state.party
         )
         silver = self.state.silver + battle.silver
+        loot = battle.loot()
+        party = receive(party, loot, self._context.content.items)
         update = {"flags": frozenset(flags), "party": party, "silver": silver}
         self._apply(self.state.model_copy(update=update))
         self._view.set_map(self._live)
@@ -733,6 +756,8 @@ class ExplorationScene:
             for f in battle.fighters.values()
             if f.player and f.death is not None
         ]
+        if loot:
+            self._tell(self._found_text(loot))
         if self._saving and (falls or winner == "foes"):
             self._context.scenes.push("death_roll", falls, winner == "foes", self._map_id)
 
