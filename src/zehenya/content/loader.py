@@ -222,6 +222,10 @@ def creation_book(content: ContentRepository) -> CreationBook:
         kinds=item_kinds(content.items, content.weapons),
         abilities=content.abilities,
         story_points=evolution_book(content).rules.starting_story_points,
+        theme_names={
+            a.archetype: content.texts.get(f"archetype.{a.archetype}.name", a.archetype)
+            for a in content.aspects.values()
+        },
     )
 
 
