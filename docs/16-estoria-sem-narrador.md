@@ -66,7 +66,6 @@ O que não está aqui é igual ao livro; o [docs/06](06-sistemas-de-jogo.md) e o
 | Ações por turno | uma (p. 35) | **duas** (Pedro) | na grade, andar custa uma |
 | Nível e XP | "ninguém sobe de nível" (p. 44) | barra de Nível × 10 (Pedro) | calibra regiões, chefes e companheiros |
 | Limites | fixos em 12 (p. 30) | +2 pontos por Nível; a tela mostra o que resta (Pedro) | sensação de crescer; o Chefe Lendário ganhou uma ação para acompanhar |
-| Reação | só dados | com teste de tempo (Pedro) | o turno do inimigo vira jogo |
 | Aspectos | escritos pelo jogador (p. 23) | lista de 74 | o computador não julga texto |
 | Ações | o jogador descreve, o Narrador interpreta | cinco grupos fixos, iguais para todos (Pedro) | o computador precisa de uma lista; o mapa tem alcance e área |
 | Dividir o Poder | livre (p. 38) | padrão por ação; livre no Crítico e na magia | ritmo da luta |

@@ -229,7 +229,7 @@ Quem está no mapa, em metros, como os moradores. `hostile` (o padrão) começa 
 ```
 `target` é `nearest` (quem está mais perto) ou `best` (o ataque que rende mais). `flee_below` faz fugir quando o Corpo que resta cai abaixo dessa parte.
 
-**Regras do combate** (`data/rules/combat.json` e `data/rules/bosses.json`): ações por turno, o cansaço da Reação, o teste de tempo, os quadrados de esquiva, empurrão e andar, as zonas que machucam, a tabela de lugar do ferimento e as Condições de cada regra; e, por categoria de chefe, os dados, as Fases, o Limite por personagem e as ações.
+**Regras do combate** (`data/rules/combat.json` e `data/rules/bosses.json`): ações por turno, o cansaço da Reação, os quadrados de esquiva, empurrão e andar, as zonas que machucam, a tabela de lugar do ferimento e as Condições de cada regra; e, por categoria de chefe, os dados, as Fases, o Limite por personagem e as ações.
 
 **Evento de viagem** (`data/events/forest.json`)
 ```json

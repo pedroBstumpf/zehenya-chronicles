@@ -55,7 +55,7 @@ sequenceDiagram
 - **Evento** (`Event`): o que aconteceu (`roll`, `reaction`, `condition`, `move`, `down`…). A cena só anima eventos e **nunca calcula regra**.
 - `preview` e `perform` usam a mesma função de cálculo, então a prévia nunca mente.
 
-- **Reação**: uma ordem pode parar em `battle.pending` (`Pending`), quando um personagem do jogador precisa reagir. A cena mostra o painel, faz o teste de tempo e chama `battle.respond(Reply(reação, acerto))`. O domínio recebe só o grau do acerto (`center`, `band`, `miss`, `off`), nunca segundos: continua puro e testável ([ADR-0014](decisoes.md#adr-0014)).
+- **Reação**: uma ordem pode parar em `battle.pending` (`Pending`), quando um personagem do jogador precisa reagir. A cena mostra as opções e chama `battle.respond(Reply(reação, mão))`; só os dados decidem o resultado ([ADR-0023](decisoes.md#adr-0023)).
 
 Esse formato também deixa aberta a porta para replays e multiplayer ([ADR-0007](decisoes.md#adr-0007)).
 

@@ -7,7 +7,7 @@
 | `map_editor` | Ferramenta de produção, aberta com `--editor <id>` ([docs/14 §6](14-mapas-andares-e-visao.md#6-o-editor-de-mapas)) | F1-02 |
 | `character_creation` | Aberta pelo Novo jogo: Cartão, Histórico, Temas e pontos, Defeitos, Habilidades (do Aspecto que começa no 3 ou 4), Magia, Mochila e Resumo, em abas; Sortear; um companheiro opcional ([docs/06 §12](06-sistemas-de-jogo.md#12-protagonista-e-criação)) | F2-03b |
 | `exploration` | Mapa local, com os modos explorar, diálogo e combate. Abre pelo novo jogo, por um save, com `--map <id>` ou pelo F5 do editor (`map_test`, que não salva e volta ao editor com Esc) | F1-01 |
-| `pause` | Menu do Esc na exploração: voltar, salvar, carregar, sair para o título | F1-06 |
+| `pause` | Menu do Esc na exploração: voltar, salvar, carregar, teclas (as da exploração e as do combate, que não tem pausa), sair para o título | F1-06 |
 | `saves` | Espaços de save, para salvar ou carregar, com andar, tempo de jogo e data | F1-06 |
 | `party` | Ficha em seis abas ([docs/06 §3](06-sistemas-de-jogo.md#a-ficha)), por cima da exploração: C abre na Ficha, I na Mochila. Na Evolução, Enter num espaço de Treino abre o que ele pode treinar, em colunas, e P gasta 1 PE nele, com pergunta; num Tema sem Objetivo, Enter escolhe o modelo, o alvo e o nome, e P marca 1 Avanço. A linha da Realização abre os passos dela, um por lista. Enter também põe pontos de barra, escolhe Formas e Habilidades e baixa Defeitos. Na Ficha, cada Aspecto mostra as Habilidades dele, e cada Tema, o Objetivo; com 4 ou 5 Temas, os cartões estreitam. Na Mochila, Enter põe o item no lugar de costume, Z e X numa mão, 1 a 6 na barra rápida, e G dá a outro do grupo; embaixo, as mãos e a barra (`QuickBar`) | F2-04d |
 | `world_map` | Ilustração com hexágonos, rota, custo em períodos, clima e Influência | F3-03 |
@@ -50,7 +50,6 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 | `ability` | G: na Reação, passa a vez de reagir a um aliado com Salvaguarda; na magia com área, liga o Engrandecer | Clique na linha do Engrandecer, na prévia |
 | `surprise` | V: pede a Ação Surpresa, que entra na próxima brecha entre turnos; de novo, desiste | — |
 | `choose_1` a `choose_3` | 1 a 3 | Clique na opção |
-| `timing_mode` | F8 | — |
 | `swap_aspects` | Q | Clique na linha do par, na prévia |
 | `split` | F | Clique na linha da divisão, na prévia |
 | `menu_prev`, `menu_next` | PgUp e PgDn | Clique na aba ou no retrato: passos da criação, personagem da ficha |
@@ -79,28 +78,29 @@ Num campo de texto, como o nome do personagem, as letras viram texto e as teclas
 
 **Ações**: as mesmas para todos ([docs/06 §4](06-sistemas-de-jogo.md#ações)). Embaixo, as duas mãos nas pontas e seis espaços de uso rápido no meio (`QuickBar`). Z e X abrem a lista da mão: os ataques do que ela segura (com escudo, primeiro Preparar defesa), depois Preparar defesa, Mirar, Empurrar, Furtar e Magia. De 1 a 6, o item do espaço: arma ou escudo vai para a mão na hora (Trocar a arma); o resto mostra Usar, Arremessar ou Armar. Magia, Movimento, Interação e Estória ficam nas abas, em F1 a F4. Na Estória, os Rótulos para mudar o mundo com 1 PE; os que esperam outro sistema aparecem apagados, com o motivo. Em Magia, primeiro a Forma, depois o Método; o `PowerSlider` escolhe o Poder antes de rolar. **Os dois Aspectos**: o par que mais soma já vem escolhido; Q passa ao próximo par que cabe (`▾`), e F troca a divisão do Poder quando um Aspecto do par aplica Condição. Furtar mira uma pessoa colada. A armadilha do grupo aparece no chão. **Vez livre**: no seu lado, clique em qualquer aliado que ainda não agiu. O turno fecha sozinho quando as ações acabam, contando as da Rapidez.
 
-**Habilidades de gatilho** ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)): à direita da barra, sempre à vista, a Ação Surpresa diz quem a faz e os usos (V). Na magia com área, a prévia mostra o Engrandecer e a área que fica (G). Quando uma rolagem do grupo dá Falha e há Segunda Chance ou PE, a faixa da Reação pergunta: Enter faz a primeira opção (a Segunda Chance rola de novo o menor dado), P refaz tudo com PE e +5, Esc fica. O registro conta o Contra-Ataque, a Segunda Chance, a Ação Surpresa, a Salvaguarda, o PE e a Rolagem de Morte.
+**Habilidades de gatilho** ([docs/06 §4](06-sistemas-de-jogo.md#habilidades)): à direita da barra, sempre à vista, a Ação Surpresa diz quem a faz e os usos (V). Na magia com área, a prévia mostra o Engrandecer e a área que fica (G). Quando uma rolagem do grupo dá Falha e há Segunda Chance ou PE, o painel da Reação pergunta, numa lista: Enter faz a opção marcada (de início, a Segunda Chance, que rola de novo o menor dado), P refaz tudo com PE e +5, Esc fica. O registro conta o Contra-Ataque, a Segunda Chance, a Ação Surpresa, a Salvaguarda, o PE e a Rolagem de Morte.
 
 **Chefes** ([docs/09](09-combate.md#chefes)): com um chefe na área do golpe, B passa pelas Características Lendárias inteiras dele, e a prévia diz em qual o dano vai. O Defeito revelado aparece na prévia como uma soma. A armadilha do Covil tem a cor própria, e o registro conta o Covil, o desgaste, a quebra e o Defeito descoberto. Ao vencer, a mensagem diz o que foi saqueado.
 
-O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam à esquerda e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa; salva sozinho ao começar, e não no meio. No fim, o painel do resultado lista o que cada um treinou, aprendeu ou alcançou (`growth_lines`); Enter fecha, e a ficha guarda. Se alguém caiu, ou o grupo perdeu, vem a cena `death_roll`.
+O cursor mira: a área do golpe e os quadrados alcançáveis aparecem pintados, e a prévia muda com ele. Os números sobem do token atingido, os dados rolam no alto, à esquerda, e o registro, em cima, diz o motivo de cada combinação. Na vez dos outros, cada passo da IA espera a animação do anterior. O combate é um modo da exploração ([docs/02](02-arquitetura.md#combate-dentro-da-exploração)): sem pausa; salva sozinho ao começar, e não no meio. No fim, o painel do resultado lista o que cada um treinou, aprendeu ou alcançou (`growth_lines`); Enter fecha, e a ficha guarda. Se alguém caiu, ou o grupo perdeu, vem a cena `death_roll`.
 
 ### Reação
-Quando um personagem do jogador é alvo, a mesma barra de baixo vira a Reação, sem painel. O jogo espera o tempo que for preciso.
+Quando um personagem do jogador é alvo, o painel da Reação abre no lugar do menu de ações, à esquerda, e a barra de baixo passa a ser a de quem reage. O jogo espera o tempo que for preciso; só os dados decidem ([ADR-0023](decisoes.md#adr-0023)).
 
 ```text
-┌──────────────────────────────────────────────────┐
-│ Iara reage a Lobo: Ameaça 5     Tempo: normal · F8│
-│ Shift Esquivar · 35% ilesa   R Resistir · recebe 4│
-│ Magia: nenhuma Forma do Grimório serve de Reação │
-└──────────────────────────────────────────────────┘
- Bloquear · recebe 3/2/0/0        Aparar · recebe 3/1/0/0
+┌─────────────────────────────────────────────┐
+│ Iara reage a Lobo 1: Ameaça 5               │
+│   Z      Bloquear   recebe 5/3/2/0 · 2% ileso│
+│ › X      Aparar     recebe 5/3/2/0 · 4% ileso│
+│   Shift  Esquivar   recebe 5/4/3/- · 0% ileso│
+│   R      Resistir                  recebe 4 │
+│ Magia: nenhuma Forma do Grimório serve       │
+└─────────────────────────────────────────────┘
  ┌Z──┐ 1  2  3  4  5  6 ┌X──┐
 ```
-- Z ou X bloqueia com o que a mão segura: com escudo, Bloquear; com arma, Aparar. Shift esquiva; R resiste. Contra a Mente e o Espírito, só R. O motivo aparece quando a Reação não cabe ([docs/09](09-combate.md#reação)).
-- Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e já conta o cansaço da Reação. A barra marca a última Reação, se ainda cabe, ou a sugerida. O resultado do tempo aparece em palavras e em número, não só em cor.
+- Cada linha mostra a tecla: Z ou X bloqueia com o que a mão segura (com escudo, Bloquear; com arma, Aparar), Shift esquiva, R resiste. As setas e Enter, ou o clique, escolhem na lista; clicar numa mão da barra também bloqueia com ela. Contra a Mente e o Espírito, só R. A opção que não cabe fica apagada, e o motivo aparece embaixo ([docs/09](09-combate.md#reação)).
+- Cada opção diz quantos Níveis se recebem em falha, parcial, sucesso e crítico, e a chance de sair ileso; já conta o cansaço da Reação. O foco começa na última Reação, se ainda cabe, ou na sugerida, e a barra marca a mão dela.
 - **Salvaguarda**: se um aliado perto tem a Habilidade, uma linha a mais oferece G. Com G, a barra e as linhas passam a ser as dele, sem Esquivar; G de novo passa a outro ou devolve.
-- O teste de tempo vale para toda Reação que rola; Resistir a um golpe físico é fixo e não tem marcador. Espaço para o marcador; F8 troca o modo (normal, calmo, desligado), também no meio da luta.
 
 ## Catálogo de componentes
 Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A coluna "Tarefa" diz quando ele nasce; marque ✓ quando existir.
@@ -134,10 +134,10 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `Theme` | Cores da paleta e fontes por papel (`title`, `ui`, `reading`…) | Todos | F0-04 | ✓ |
 | `Panel` | Moldura de 9 partes | Todos os menus | F0-04 | ✓ |
 | `Label` | Texto com quebra e cor da paleta | Todos | F0-04 | ✓ |
-| `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; escolhida com • e ouro; nota à direita; colunas; fonte por papel | Título, diálogo, itens, loja, editor, criação, ficha | F0-04 | ✓ |
+| `MenuList` | Lista com foco, teclado e mouse; opção indisponível apagada, com o motivo; escolhida com • e ouro; nota à direita; colunas; fonte por papel; `move_to` muda o lugar sem refazer a lista | Título, diálogo, itens, loja, editor, criação, ficha | F0-04 | ✓ |
 | `TextField` | Campo de uma linha: digita, apaga, Enter termina e Esc volta ao texto de antes; vazio, mostra a dica | Criação, nomes da Evolução | F2-03b | ✓ |
 | `DialogueBox` | Retrato, nome, fala e escolhas (um `MenuList`), embaixo da tela; recebe o texto pronto e devolve a escolha | Diálogo, eventos | F1-05 | ✓ |
-| `LimitBar` | Corpo, Mente e Espírito: quanto resta; diz que barra está sob o cursor, e o `Tooltip` lista as Condições | Combate, ficha | F2-02 | ✓ |
+| `LimitBar` | Uma linha: o nome e, à direita, Corpo, Mente e Espírito, cada um com o número e uma barra fina do que resta; diz que barra está sob o cursor, e o `Tooltip` lista as Condições | Combate, ficha | F2-02 | ✓ |
 | `PowerSlider` | Quanto Poder usar na magia, com a Mana gasta e o Espírito que sobra | Combate, acampamento | F2-02 | ✓ |
 | `ProgressPips` | Marcos e usos de Kit, com o número ao lado | Ficha, diário, mochila | F2-03b | ✓ |
 | `TagChip` | Pílula com ícone (se houver) e nome; a explicação vai no `Tooltip` (`hit`) | Combate, ficha, inspeção, criação | F2-03b | ✓ |
@@ -147,11 +147,10 @@ Consulte antes de criar. Componente novo entra nesta tabela no mesmo commit. A c
 | `AspectList` | Aspectos de um arquétipo, que ‹ › trocam, com o Nível, a escolha e uma nota ("par") | Ficha, criação | F2-03b | ✓ |
 | `ThemeCard` | Tema: nome, Aspectos e Defeito com o Nível e, embaixo, a linha do Objetivo; diz a linha sob o cursor | Ficha, criação, combate | F2-03b | ✓ |
 | `LevelDiamond` | Número do nível num losango (`ui/diamond`, pintado): dourado, vermelho ou apagado | Ficha, criação | F2-03b | ✓ |
-| `TabBar` | Abas com filete dourado na ativa; fonte por papel | Magia, Movimento e Interação no combate, ficha, opções | F2-02 | ✓ |
+| `TabBar` | Abas com filete dourado na ativa; fonte por papel; iguais se os nomes cabem, senão cada uma da largura do nome | Magia, Movimento e Interação no combate, ficha, opções | F2-02 | ✓ |
 | `QuickBar` | Duas mãos nas pontas e seis espaços no meio: tecla, ícone, nota no canto, legenda em cima, moldura dourada no marcado, cinza com motivo | Combate, Mochila | F2-03c | ✓ |
 | `DiceTray` | 2d12 e 3d6 rolando, com a conta e a faixa | Combate, eventos, Sorte, Morte | F2-02 | ✓ |
 | `ChallengeBar` | Nível do Desafio caindo e o prazo | Exploração, viagem, eventos | F3-02 | |
-| `TimingBar` | Marcador e faixas; devolve o grau (`center`, `band`, `miss`), nunca segundos | Combate, opções | F2-02 | ✓ |
 | `ItemCard` | Carta de Item: imagem, nome, descrição, Rótulos (`TagChip`, com o modo de cada um) e usos. O Limite do item entra quando itens se estragarem | Mochila, loja, saque, criação | F2-03b | ✓ |
 
 ### Apresentação (`presentation/`)
