@@ -87,7 +87,8 @@
       "react_resist": ["r"],
       "ability": ["g"],
       "surprise": ["v"],
-      "story": ["p"]
+      "story": ["p"],
+      "aim_trait": ["b"]
     }
   }
 }

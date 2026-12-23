@@ -295,6 +295,7 @@ class CombatMode:
         self._tuned_for: str | None = None
         self._pair_index = 0
         self._split = 0
+        self._aim = 0
         self._enlarge = False
         self._tune_lines: dict[int, str] = {}
         self._tune_rects: list[tuple[Area, str]] = []
@@ -547,7 +548,7 @@ class CombatMode:
             return
         menu = self._menu
         choice = self._focused()
-        if action.name in ("swap_aspects", "split"):
+        if action.name in ("swap_aspects", "split", "aim_trait"):
             self._tune(action.name)
             return
         if action.name == "ability" and choice is not None:
@@ -820,13 +821,34 @@ class CombatMode:
             pairs = self._pairs(order)
             if len(pairs) > 1:
                 order = replace(order, aspects=pairs[self._pair_index % len(pairs)])
+        if self._aim:
+            traits = self._traits(order)
+            if traits:
+                order = replace(order, aim=traits[(self._aim - 1) % len(traits)][1])
         return replace(order, split=SPLITS[self._split])
+
+    def _traits(self, order: Order) -> list[tuple[str, str]]:
+        """As Características Lendárias inteiras dos chefes na área do golpe, como (chefe,
+        Característica): o que B pode mirar (docs/09, "Chefes")."""
+        battle = self.battle
+        if battle.book.actions[order.action].kind not in ("attack", "throw"):
+            return []
+        try:
+            targets = battle.preview(replace(order, aim=None), self.chosen)
+        except CombatError:
+            return []
+        found = []
+        for target in targets:
+            state = battle.fighters[target.target].boss
+            if state is not None:
+                found += [(target.target, t.id) for t in state.traits if state.trait(t.id)]
+        return found
 
     def _retune(self, choice: Choice) -> None:
         """O par, a divisão e o Engrandecer valem para a ação em foco; outra, de novo."""
         if choice.key != self._tuned_for:
             self._tuned_for, self._pair_index, self._split = choice.key, 0, 0
-            self._enlarge = False
+            self._enlarge, self._aim = False, 0
 
     def _can_enlarge(self, choice: Choice) -> bool:
         order = choice.order
@@ -906,7 +928,8 @@ class CombatMode:
         return any(a.applies for a in aspects if a.key in pair)
 
     def _tune(self, what: str) -> None:
-        """Q troca o par; F, a divisão do Poder. Só quando há o que trocar."""
+        """Q troca o par; F, a divisão do Poder; B, a Característica Lendária mirada. Só
+        quando há o que trocar."""
         choice = self._focused()
         order = self._order(choice) if choice is not None else None
         if order is None:
@@ -915,6 +938,8 @@ class CombatMode:
             self._pair_index += 1
         elif what == "split" and self._split_matters(order):
             self._split = (self._split + 1) % len(SPLITS)
+        elif what == "aim_trait" and (traits := self._traits(order)):
+            self._aim = (self._aim + 1) % (len(traits) + 1)
         elif what == "ability" and choice is not None:
             self._toggle_enlarge(choice)
 
@@ -1210,13 +1235,16 @@ class CombatMode:
             for floor in {s[0] for s in temporary.squares}:
                 cells = [(s[1], s[2]) for s in temporary.squares if s[0] == floor]
                 found.append((floor, self._grid.fill(cells, zone, colors["zone_alpha"])))
-        trap = theme.color(colors["trap"])
+        trap, lair = theme.color(colors["trap"]), theme.color(colors["lair"])
         for placed in battle.traps:
-            if placed.side != "party":
+            # As do inimigo ficam escondidas; as do Covil, não: o chefe as cria às claras.
+            from_lair = battle.fighters[placed.owner].boss is not None
+            if placed.side != "party" and not from_lair:
                 continue
+            color = lair if from_lair else trap
             for floor in {s[0] for s in placed.squares}:
                 cells = [(s[1], s[2]) for s in placed.squares if s[0] == floor]
-                found.append((floor, self._grid.fill(cells, trap, colors["trap_alpha"])))
+                found.append((floor, self._grid.fill(cells, color, colors["trap_alpha"])))
         if not self._players_turn() or self.chosen is None:
             return found
         actor = battle.fighters[self.chosen]
@@ -1644,6 +1672,20 @@ class CombatMode:
             split = text(f"combat.split.{order.split}")
             found.append(PreviewLine(text("combat.preview.split").format(split=split)))
             self._tune_lines[len(found)] = "split"
+        traits = self._traits(order)
+        if traits:
+            line = text("combat.preview.aim_boss")
+            if order.aim is not None:
+                boss, _ = next(t for t in traits if t[1] == order.aim)
+                boss_state = self.battle.fighters[boss].boss
+                trait = boss_state.trait(order.aim) if boss_state else None
+                if boss_state is not None and trait is not None:
+                    left = trait.durability - boss_state.wear.get(trait.id, 0)
+                    line = text("combat.preview.aim_trait").format(
+                        trait=text(trait.name_key), left=left
+                    )
+            found.append(PreviewLine(line, "gold_300" if order.aim else "parchment_200"))
+            self._tune_lines[len(found)] = "aim_trait"
         choice = self._focused()
         if choice is not None and self._can_enlarge(choice):
             state = text("combat.enlarge.on" if order.enlarge else "combat.enlarge.off")

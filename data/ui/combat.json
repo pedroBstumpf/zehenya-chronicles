@@ -6,6 +6,7 @@
     "grid": "parchment_50",
     "fire": "seal",
     "trap": "moss",
+    "lair": "seal",
     "zone": "parchment_400",
     "reach_alpha": 70,
     "area_alpha": 130,

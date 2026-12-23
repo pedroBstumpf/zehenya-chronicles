@@ -256,8 +256,66 @@ class EventAnimator:
         return [_Step(self._time.hit_seconds, lambda: self._log("fled", name=name), tick)]
 
     def _on_phase(self, event: Event) -> list[_Step]:
+        """A Fase nova e o que conta para ela (docs/09, "Chefes")."""
         name = self.names.get(event.fighter, event.fighter)
-        return [_Step(0, lambda: self._log("phase", name=name, phase=event.value + 1))]
+        state = self.battle.fighters[event.fighter].boss
+        text = self.texts[state.phases[event.value].text_key] if state else ""
+
+        def begin() -> None:
+            self._log("phase", name=name, phase=event.value + 1)
+            if text:
+                self.say(text)
+
+        return [_Step(self._time.pause_seconds, begin)]
+
+    def _on_lair(self, event: Event) -> list[_Step]:
+        name = self.names.get(event.fighter, event.fighter)
+        state = self.battle.fighters[event.fighter].boss
+        label = next(lab for lab in state.lair if lab.id == event.detail) if state else None
+        if label is None:
+            return []
+        values = {"name": name, "label": self.texts[label.name_key], "level": event.value}
+        text = self.texts[label.text_key]
+
+        def begin() -> None:
+            self._log("lair", **values)
+            self.say(text)
+
+        return [_Step(self._time.pause_seconds, begin)]
+
+    def _on_wear(self, event: Event) -> list[_Step]:
+        values = self._trait(event) | {"value": event.value}
+        return [_Step(0, lambda: self._log("wear", **values))]
+
+    def _on_broken(self, event: Event) -> list[_Step]:
+        values = self._trait(event)
+
+        def begin() -> None:
+            self._log("broken", **values)
+            self._popup(event.fighter, values["trait"], "seal_light")
+
+        return [_Step(self._time.pause_seconds, begin)]
+
+    def _on_weakness(self, event: Event) -> list[_Step]:
+        """O Defeito escondido descoberto: o nome no token e o que ele quer dizer."""
+        state = self.battle.fighters[event.fighter].boss
+        flaw = next(f for f in state.flaws if f.id == event.detail) if state else None
+        if flaw is None:
+            return []
+        name, text = self.texts[flaw.name_key], self.texts[flaw.text_key]
+
+        def begin() -> None:
+            self._log("weakness", flaw=name)
+            self.say(text)
+            self._popup(event.fighter, name, "gold_300")
+
+        return [_Step(2 * self._time.pause_seconds, begin)]
+
+    def _trait(self, event: Event) -> dict[str, str]:
+        state = self.battle.fighters[event.fighter].boss
+        trait = next(t for t in state.traits if t.id == event.detail) if state else None
+        name = self.names.get(event.fighter, event.fighter)
+        return {"name": name, "trait": self.texts[trait.name_key] if trait else event.detail}
 
     def _on_drain(self, event: Event) -> list[_Step]:
         text = self.texts["combat.popup.drain"].format(value=event.value)
