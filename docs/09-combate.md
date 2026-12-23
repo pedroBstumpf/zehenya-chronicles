@@ -203,9 +203,9 @@ Jogam com as regras próprias do livro (p. 59 a 62):
 - **Turnos**: um para cada dois personagens, arredondando para cima. Cada turno do Chefe Menor e do Chefe é **andar e uma ação**. O Lendário tem **duas ações**, como os personagens.
 - **Cada Fase diz o que conta** para o Limite dela: só golpes na ferida, só luz, destruir os cristais. O resto atrapalha o chefe, mas não aproxima da vitória. O texto aparece na tela quando alguém descobre.
 - Ao vencer uma Fase, ele perde parte das Condições e ganha Rótulos novos. O Limite seguinte é igual ou menor.
-- **Características Lendárias são itens**: podem ser quebradas na luta e **saqueadas** depois.
-- **Defeitos escondidos**: quem explora um soma o Nível dele à rolagem. Descobrem-se com Perceber, Reconhecimento ou Reunir informações.
-- **Covil**: o chefe gasta Poder para criar Rótulos no mapa, como `Teto Instável`.
+- **Características Lendárias são itens**: cada uma soma na arma ou na armadura do chefe e tem uma resistência. Quem ataca pode **mirar** numa delas (B na prévia): o dano gasta a resistência em vez do Corpo, e a quebrada deixa de somar. Depois da vitória, as **inteiras** viram o item do campo `loot`; as quebradas se perdem.
+- **Defeitos escondidos**: quem explora um soma o Nível dele ao ataque. Explora quem ataca com uma tag do Defeito (`fear_of_fire` com fogo) ou pelo flanco (`flank`). Escondido, não soma. Revela-se de dois jeitos: **conversando** com quem conhece o chefe (o diálogo marca a flag `<criatura>.flaw.<id>`) ou no **primeiro acerto** que por acaso o explora; daí em diante, soma e aparece na prévia.
+- **Covil**: uma vez por rodada, na vez do chefe e sem gastar ação, ele rola com o melhor Aspecto (até +6), e o Poder final vira o Nível do próximo Rótulo da lista `lair`, como na aba Estória: Condição num alvo, zona ou armadilha. A armadilha do Covil cai na hora em quem está embaixo, e a tela a pinta de outra cor.
 
 ## Metas de balanceamento
 `tools/simulate_combat.py`, 21/12/2026, 150 lutas por caso: as regras do domínio na grade de 26 × 18, a IA nos dois lados, sem cura e sem Habilidades. O grupo segue os perfis de referência, com Corpo 12 e espada; as criaturas são as de `data/creatures/`. "Muretas" põe trechos de mureta no meio; a IA não procura cobertura, então o caso mede só o terreno no caminho.
@@ -225,15 +225,27 @@ Jogam com as regras próprias do livro (p. 59 a 62):
 | fim | Elite da Terra Corrompida | aberto | 62% | 72% | 69% | 3,2 | 12,0 |
 | fim | Elite da Terra Corrompida | muretas | 73% | 89% | 75% | 3,9 | 11,9 |
 
-| Chefe | Grupo | 2 | 3 | 4 | 5 | Rodadas |
+| Chefe sem Covil, Características nem Defeitos | Grupo | 2 | 3 | 4 | 5 | Rodadas |
 |-------|-------|:---:|:---:|:---:|:---:|:---:|
-| Menor: ataque 6, Reação 5, espada 2, armadura 1 | começo | 92% | 95% | 99% | 99% | 2,3 |
-| Chefe: ataque 6, Reação 6, espada 3, armadura 2 | meio | 96% | 97% | 97% | 100% | 2,4 |
-| Lendário: ataque 6, Reação 6, espada 4, armadura 3 | fim | 84% | 92% | 97% | 97% | 2,5 |
+| Menor: ataque 6, Reação 5, espada 2, armadura 1 | começo | 91% | 94% | 96% | 99% | 2,4 |
+| Chefe: ataque 6, Reação 6, espada 3, armadura 2 | meio | 95% | 93% | 99% | 100% | 2,3 |
+| Lendário: ataque 6, Reação 6, espada 4, armadura 3 | fim | 87% | 91% | 96% | 97% | 2,5 |
+
+| Chefe de `data/` (23/12/2026) | Grupo | 2 | 3 | 4 | 5 | Rodadas |
+|-------|-------|:---:|:---:|:---:|:---:|:---:|
+| Minotauro, Defeitos escondidos | começo | 68% em 4,0 | 83% em 3,8 | 93% em 3,0 | 98% em 2,8 | 3,4 |
+| Minotauro, Defeitos conhecidos | começo | 69% em 3,9 | 84% em 3,7 | 93% em 2,9 | 99% em 2,6 | 3,3 |
+
+| Bando de `data/` (23/12/2026), contra o começo | 1 | 2 | 3 | Rodadas |
+|-------|:---:|:---:|:---:|:---:|
+| Lobos da vila (2) | 81% em 2,1 | 99% em 2,1 | 100% em 2,0 | 2,1 |
+| Goblins da vila (3) | 68% em 2,2 | 96% em 2,2 | 99% em 2,0 | 2,2 |
+| Saqueador e arqueiro da vila | 17% em 1,9 | 76% em 2,9 | 97% em 3,0 | 2,6 |
 
 - **As lutas difíceis estão na faixa de quem ignora o terreno**, de 60% a 85%, em 3 a 4 rodadas. Uma IA que não usa o cenário é o jogador que o ignora; quem cerca, protege e usa o terreno deve passar dos 85%.
 - **As fáceis acabam em 2 a 3 rodadas.** É o esperado para inimigos de Nível abaixo do grupo.
-- **Os chefes caem em 2 a 3 rodadas**, abaixo da meta. Aqui, toda Fase conta qualquer golpe, e o chefe não tem Covil, Características Lendárias nem Defeitos escondidos. Eles entram na F2-05, que mede de novo.
+- **O Minotauro dura 4 rodadas contra 2 ou 3 personagens**, dentro da meta, com a armadura da Couraça e o Covil. Contra 4 ou 5, cai em 3: o cansaço das Reações dele pesa com tantos atacantes. A IA do grupo não mira nas Características nem procura o Defeito; quem faz isso luta mais e ganha o saque.
+- **A vila é medida para 1 ou 2 personagens**, o grupo do novo jogo. A terceira luta, com o arqueiro na torre, é para dois. As fichas sorteadas (Ctrl+R) espalham os pontos e lutam pior que o perfil do começo, com par de ataque perto de 4: contra os lobos, 20% sozinhas e 62% em dupla; contra os goblins, 10% e 51%.
 - Um grupo com só um Aspecto bom por rolagem sofre. A criação deve sugerir pares.
 
 **Metas**: combate comum em 3 a 5 rodadas; 85% ou mais para quem usa o terreno, 60% a 85% para quem o ignora. Chefe em 4 a 8 rodadas.

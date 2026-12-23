@@ -153,10 +153,7 @@ O que já está decidido está em [decisoes.md](decisoes.md) e no documento de c
 | **Quanto custa uma montaria?** Itens já têm fórmula | O Pedro decide, com a conta de ganho por hora em mãos | **F3-07** |
 | `madrugador` é quem fica acordado até tarde ou quem acorda cedo? | Dois costumes: `notívago` e `madrugador` ([docs/15 §2](15-mundo-vivo-e-npcs.md#2-tags-de-costume)) | F3-01 |
 | Quem é o vilão e por que está preso? | Definir em uma página, com o segredo que o jogador descobre | F3-08 |
-| Por que o camponês sai de casa? | Um acontecimento na vila inicial, igual para todos, com reações ao Background | F2-05 |
 | Quem são os 4 companheiros prontos? | Um por faixa de Nível ([docs/06 §8](06-sistemas-de-jogo.md#8-companheiros)), cada um com uma Questline pessoal | F3-06 |
 | Um bando no mapa-múndi vira quantos na luta? | 1 integrante = 1 token, até 8; quem sobra, foge | F3-04 |
 | Morador importante pode morrer? | Cai e se recupera, salvo se o jogador insistir, com aviso | F3-02 |
-| Como ensinar? | Uma ideia por vez: andar, tag, luta, andar de cima, Aspecto | F2-05 |
-| Explorar recompensa? | Todo mapa tem 1 segredo em outro andar e 1 atalho | F2-05 |
 | Há níveis de dificuldade? | Três, que mudam só o teste das Reações: +2, 0, −2 | F5-02 |
