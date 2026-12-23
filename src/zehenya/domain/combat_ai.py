@@ -56,8 +56,13 @@ def act(battle: Battle, rng: Rng) -> None:
         with contextlib.suppress(CombatError):
             battle.lair(actor.id, _lair_target(battle, actor))
         return
-    can_move = actor.actions > 0 or actor.free_move or (actor.moving and actor.move_left > 0)
+    held = battle.held(actor.id)
+    can_move = not held and (
+        actor.actions > 0 or actor.free_move or (actor.moving and actor.move_left > 0)
+    )
     if _fleeing(battle, actor, behavior):
+        if held and _break_free(battle, actor):
+            return
         if set(actor.spot) & battle.grid.exits:
             battle.flee()
             return
@@ -72,6 +77,8 @@ def act(battle: Battle, rng: Rng) -> None:
         if here is not None:
             _pick_and_do(battle, rng, here)
             return
+    if held and _break_free(battle, actor):
+        return
     if can_move and not actor.moving:
         spot = _best_spot(battle, actor, behavior)
         if spot is not None and spot != actor.square:
@@ -113,6 +120,17 @@ def _lair_target(battle: Battle, boss: Fighter) -> Square | str | None:
                 if best is None or caught > best[0]:
                     best = (caught, corner)
     return best[1] if best is not None else None
+
+
+def _break_free(battle: Battle, actor: Fighter) -> bool:
+    """Preso e sem ataque daqui: gasta a ação para se soltar, se ainda tem uma."""
+    if actor.actions <= 0:
+        return False
+    action = next((a for a in battle.book.actions.values() if a.kind == "break_free"), None)
+    if action is None:
+        return False
+    battle.perform(Order(action.id))
+    return True
 
 
 def _worth_defending(battle: Battle, actor: Fighter) -> bool:
